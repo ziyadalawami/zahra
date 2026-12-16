@@ -144,8 +144,8 @@ the Arabic site mirrors the whole layout right to left, and the logo pairs the t
 You need **Node.js 24**, **npm** and **Docker** (for PostgreSQL).
 
 ```bash
-git clone https://github.com/ziyadalawami/zahra-flowers.git
-cd zahra-flowers
+git clone https://github.com/ziyadalawami/zahra.git
+cd zahra
 npm install
 
 # Settings: copy the example, then fill in the two secrets below
