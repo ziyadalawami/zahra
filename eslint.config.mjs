@@ -36,6 +36,7 @@ const eslintConfig = defineConfig([
     "generated/**",
     // Vendored design-skill assets and local-only skill files, not store code.
     ".agents/**",
+    ".claude/**",
     ".taste-skill/**",
   ]),
 ]);
