@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse direct commits on main. Merges into main still work.
+git_dir=$(git rev-parse --git-dir)
+# Finishing a merge (e.g. after fixing conflicts) is allowed.
+[ -f "$git_dir/MERGE_HEAD" ] && exit 0
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  echo "pre-commit: don't commit on $branch. Make a branch first:  git switch -c feat/your-change" >&2
+  exit 1
+fi
