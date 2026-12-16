@@ -115,7 +115,9 @@ or broken access control are the most likely and most damaging failures.
 
 **Visual design**:
 
-- The mood is soft, elegant, fresh, and delicate; the site MUST feel like entering a garden.
+- The mood is a warm florist's studio: deep pomegranate and gold, with rose accents on light
+  grounds, confident but calm. The site MUST feel crafted by hand (kraft price tags, the arched
+  window, real paper and ribbon), never like a generic template.
 - Large, professional, real-life flower photos MUST be the main visual element. Illustrations
   support photos; they do not replace them.
 - Product photos MUST share one consistent style: the same studio backdrop, light, and camera
@@ -128,8 +130,8 @@ or broken access control are the most likely and most damaging failures.
 - Every page MUST look equally good in English and in Arabic (RTL): spacing, alignment, image
   cropping, and typography are reviewed in both locales, not only translated.
 
-**Rationale**: The store sells beauty and feeling; a consistent, garden-like look built on real
-flower photos is what earns trust. The content rules keep the brand welcoming to every customer
+**Rationale**: The store sells beauty and feeling; a consistent, hand-made studio look built on
+real flower photos is what earns trust. The content rules keep the brand welcoming to every customer
 and consistent in both markets.
 
 ### VIII. Single Currency & Integer Prices
@@ -205,4 +207,4 @@ makes prices read naturally in both languages.
   code review MUST verify compliance. Any deviation MUST be documented with justification in the
   plan's Complexity Tracking section, or the constitution amended first.
 
-**Version**: 1.5.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-11-19
+**Version**: 1.6.0 | **Ratified**: 2026-11-13 | **Last Amended**: 2026-12-17
