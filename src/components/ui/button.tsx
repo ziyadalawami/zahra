@@ -4,34 +4,33 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * shadcn/ui Button, restyled for the garden theme (specs/003-design-system research R3):
- * soft corners (brand round 2026-11-27; it lifts a pixel on hover and presses to 97% on click, the
- * animate skill's press: 160 ms, strong ease-out), theme tokens,
- * and 44 px tall at the default and large sizes. Focus uses the
- * global `:focus-visible` ring from globals.css.
+ * shadcn/ui Button, rebuilt to the boards' kit (specs/024-brand-foundation contracts/pieces.md
+ * "Buttons", K `.btn`): 52 px (small 44 px), 8 px corners, the text face at 16 px medium. It lifts
+ * a pixel on hover and presses to 98% (180 ms, strong ease-out); colours change over 180 ms. An
+ * arrow marked `data-arrow` moves 3 px toward the end on hover. Inside a `data-ground="dark"`
+ * section the outline and ghost kinds turn to paper. Focus uses the global ring from globals.css.
  */
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent whitespace-nowrap [transition:color_200ms_ease,background-color_200ms_ease,border-color_200ms_ease,translate_200ms_var(--ease-out),scale_160ms_var(--ease-out)] select-none hover:-translate-y-px active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-[10px] rounded-md border border-transparent font-sans text-base font-medium whitespace-nowrap select-none [transition:color_200ms_ease,background-color_200ms_ease,border-color_200ms_ease,translate_200ms_var(--ease-out),scale_160ms_var(--ease-out)] hover:-translate-y-px active:translate-y-0 active:scale-[0.97] motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100 disabled:pointer-events-none disabled:opacity-55 aria-disabled:pointer-events-none aria-disabled:opacity-55 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
-        default: "label-text bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_var(--primary)] hover:bg-secondary-foreground",
-        secondary: "label-text bg-secondary text-secondary-foreground hover:bg-[color-mix(in_srgb,var(--secondary),var(--secondary-foreground)_10%)]",
+        default: "bg-pomegranate text-paper hover:bg-pomegranate-hover",
+        paper: "bg-paper text-pomegranate",
         outline:
-          "label-text border-primary/50 bg-transparent text-primary hover:border-primary hover:bg-primary hover:text-primary-foreground",
-        ghost: "label-text text-foreground hover:bg-secondary hover:text-secondary-foreground",
-        link: "rounded-sm px-0 text-base font-medium text-primary underline-offset-4 hover:underline",
-        destructive: "label-text bg-destructive text-white hover:bg-[color-mix(in_srgb,var(--destructive),black_20%)]",
+          "border-pomegranate/[.22] bg-transparent text-ink hover:border-ink in-data-[ground=dark]:border-paper/40 in-data-[ground=dark]:text-paper in-data-[ground=dark]:hover:border-paper",
+        ghost: "text-current hover:bg-pomegranate/[.06] in-data-[ground=dark]:hover:bg-paper/[.08]",
+        destructive: "bg-destructive text-paper",
       },
       size: {
-        sm: "h-9 px-4",
-        default: "min-h-11 px-6 py-2",
-        lg: "min-h-12 px-9 py-3",
-        icon: "size-11",
-        "icon-sm": "size-9",
+        default: "h-[52px] px-[26px]",
+        sm: "h-11 px-[18px] text-[15px]",
+        icon: "size-11 rounded-full px-0",
+      },
+      full: {
+        true: "w-full",
       },
     },
-    compoundVariants: [{ variant: "link", className: "h-auto min-h-11 px-0" }],
     defaultVariants: {
       variant: "default",
       size: "default",
@@ -45,14 +44,14 @@ type ButtonProps = ComponentProps<"button"> &
     asChild?: boolean;
   };
 
-function Button({ className, variant, size, asChild = false, ...props }: ButtonProps) {
+function Button({ className, variant, size, full, asChild = false, ...props }: ButtonProps) {
   const Comp = asChild ? Slot.Root : "button";
   return (
     <Comp
       data-slot="button"
       data-variant={variant ?? "default"}
       data-size={size ?? "default"}
-      className={cn(buttonVariants({ variant, size, className }))}
+      className={cn(buttonVariants({ variant, size, full, className }))}
       {...props}
     />
   );

@@ -26,7 +26,6 @@ export function SubmitButton({ label, pendingLabel, disabled = false, variant = 
   return (
     <Button
       type="submit"
-      size="lg"
       variant={VARIANTS[variant]}
       disabled={pending || disabled}
       aria-busy={pending}

@@ -27,8 +27,8 @@ word, the basket icon.
       icon), footer, the dark page opening that replaces `PageIntro`, product cards, the emails'
       shared layout, `/style-guide`, and the CLAUDE.md design-system section.
       Boards: home (header, footer), `emails/`, any page for the opening and cards.
-      🎬 Motion: only what the canvas already shows (button press, card lift, logo). No motion
-      round yet: the pages come next.
+      🎬 Motion: the site's existing motion is kept (owner, 2026-12-18); the boards' motion
+      waits for the motion round after the redesign. New pieces with no old motion use the board's.
 - [ ] **025 home-and-story.** Home, About, Contact, Privacy. Boards: `home/`, `story/`,
       `arabic/ArHome*`.
       🎬 **Animation round after the build:** `/find-animation-opportunities` on home and About,

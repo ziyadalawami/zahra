@@ -1,10 +1,10 @@
-import { getTranslations } from "next-intl/server";
-import { BloomMark, SprigMark } from "@/components/brand/botanical-marks";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArchMark } from "@/components/brand/arch-mark";
+import { SprigMark } from "@/components/brand/flower-drawings";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { getDirection } from "@/i18n/locale-config";
-import { getTwinLocale } from "@/i18n/twin-translations";
+import { getDirection, getOtherLocale } from "@/i18n/locale-config";
 
 /**
  * The page's closing note (home redesign 2026-11-24): a sealed envelope that opens as the visitor
@@ -21,7 +21,8 @@ import { getTwinLocale } from "@/i18n/twin-translations";
 export async function NoteBand() {
   const t = await getTranslations("home.note");
   const tCommon = await getTranslations("common");
-  const twinLocale = await getTwinLocale();
+  // The logo pair: the store's name in the other script, beside its own.
+  const twinLocale = getOtherLocale((await getLocale()) === "ar" ? "ar" : "en");
   const tTwin = await getTranslations({ locale: twinLocale, namespace: "common" });
   return (
     <section
@@ -29,7 +30,7 @@ export async function NoteBand() {
       aria-labelledby="home-note-title"
       className="note-scroll relative isolate overflow-clip bg-secondary/70"
     >
-      <div className="note-stage relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden px-4 py-16 sm:px-6">
+      <div className="note-stage relative flex min-h-[calc(100svh-var(--header-h))] items-center justify-center overflow-hidden px-4 py-16 sm:px-6">
         <SprigMark className="absolute -start-12 top-10 -z-10 w-64 text-primary/15 sm:w-[26rem]" />
         <SprigMark className="absolute -end-12 bottom-8 -z-10 w-64 rotate-180 text-primary/15 sm:w-[26rem]" />
 
@@ -50,7 +51,7 @@ export async function NoteBand() {
           <div className="note-pocket relative z-[3] col-start-1 row-start-1 flex items-end [clip-path:inset(-100vh_-50vw_3px_-50vw)]">
             <div className="note-card mx-auto mb-[calc(var(--env-h)*0.18)] w-[92%] rounded-sm border border-border bg-card px-6 pt-10 pb-[calc(var(--env-h)*0.82+2rem)] text-center shadow-soft sm:px-10">
               <div className="flex flex-col items-center">
-                <BloomMark className="size-7 text-primary" />
+                <ArchMark height={28} className="text-primary" />
                 <h2
                   id="home-note-title"
                   className="mt-4 text-4xl leading-[1.15] text-foreground sm:text-5xl [&:lang(ar)]:leading-[1.4]"
@@ -58,7 +59,7 @@ export async function NoteBand() {
                   {t("title")}
                 </h2>
                 <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">{t("body")}</p>
-                <Button asChild size="lg" className="mt-7">
+                <Button asChild className="mt-7">
                   <Link href="/shop" className="relative">
                     {t("cta")}
                     <PendingLinkIndicator />
@@ -88,7 +89,7 @@ export async function NoteBand() {
             aria-hidden="true"
             className="note-seal relative z-[6] col-start-1 row-start-1 mb-[calc(var(--env-h)*0.45-1.75rem)] grid size-14 place-items-center self-end justify-self-center rounded-full bg-primary text-primary-foreground shadow-soft"
           >
-            <BloomMark className="size-7" />
+            <ArchMark height={28} />
           </div>
         </div>
       </div>

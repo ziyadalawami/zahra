@@ -152,7 +152,7 @@ export async function OrderConfirmation({
       {tooLate ? (
         <p data-slot="order-cancel-too-late" className="text-muted-foreground">
           {tooLate}{" "}
-          <Link href="/contact" className="font-medium text-foreground underline underline-offset-4">
+          <Link href="/contact" className="text-link-inline font-medium">
             {tCancel("contactLink")}
           </Link>
         </p>

@@ -7,7 +7,7 @@ function Card({ className, ...props }: ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "flex flex-col gap-6 rounded-lg border border-border bg-card py-6 text-card-foreground shadow-soft sm:py-8",
+        "flex flex-col gap-6 rounded-md border border-pomegranate/10 bg-card py-6 text-card-foreground sm:py-8",
         className,
       )}
       {...props}

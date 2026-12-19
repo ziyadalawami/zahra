@@ -219,7 +219,7 @@ function PaymentOption({
 function PlaceOrderButton({ label, cardLabel, pendingLabel }: { label: string; cardLabel: string; pendingLabel: string }) {
   const { pending } = useFormStatus();
   return (
-    <Button type="submit" size="lg" disabled={pending} aria-busy={pending} className="w-full sm:w-auto sm:self-start">
+    <Button type="submit" disabled={pending} aria-busy={pending} className="w-full sm:w-auto sm:self-start">
       {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
       {pending ? (
         pendingLabel

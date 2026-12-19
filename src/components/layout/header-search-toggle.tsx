@@ -4,6 +4,7 @@ import { SearchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, type KeyboardEvent, type MouseEvent, type SyntheticEvent } from "react";
 import { usePathname } from "@/i18n/navigation";
+import { IconButton } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 import { SearchBox } from "./search-box";
 
@@ -25,8 +26,9 @@ function focusField(tries = FOCUS_TRIES) {
 }
 
 /**
- * Search on phones (specs/005-shop-discovery FR-010, research R8): a search icon that opens a
- * full-width search row under the header in one tap. It is a native `<details>`, so it opens
+ * Search (specs/005-shop-discovery FR-010, research R8; at every width since 024 clarification 3):
+ * a round search icon in the header that opens search in one tap: a full-width row under the
+ * header on phones, a small card under the icon from 1024px. It is a native `<details>`, so it opens
  * without JavaScript; with JavaScript, opening it also focuses the field. From a pointer the row
  * unrolls from the header's edge and rolls back up before it closes (`data-closing`), so the way
  * out plays in every browser; from the keyboard it opens and closes at once.
@@ -127,6 +129,7 @@ export function HeaderSearchToggle({ className }: { className?: string }) {
       onKeyDown={handleKeyDown}
       className={cn("group", className)}
     >
+      <IconButton asChild>
       <summary
         aria-label={t("open")}
         // From the keyboard the row opens and closes at once, like every header menu; a pointer
@@ -136,15 +139,24 @@ export function HeaderSearchToggle({ className }: { className?: string }) {
         }}
         onPointerDown={() => detailsRef.current?.removeAttribute("data-instant")}
         onClick={handleSummaryClick}
-        className="press-icon inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary [&::-webkit-details-marker]:hidden"
+        className="press-icon cursor-pointer list-none [&::-webkit-details-marker]:hidden"
       >
-        <span data-slot="icon-swap" aria-hidden="true" className="relative block size-6">
-          <SearchIcon strokeWidth={1.25} className="size-6" />
-          <XIcon strokeWidth={1.25} className="size-6" />
+        <span data-slot="icon-swap" aria-hidden="true" className="relative block size-[22px]">
+          <SearchIcon strokeWidth={1.25} className="size-[22px]" />
+          <XIcon strokeWidth={1.25} className="size-[22px]" />
         </span>
       </summary>
-      <div data-slot="search-panel" className="absolute inset-x-0 top-full border-b border-border/70 bg-background px-4 py-3 shadow-sm">
-        <SearchBox variant="panel" inputId={INPUT_ID} onSearched={closeAtOnce} />
+      </IconButton>
+      {/* A light row under the dark header, so it takes the light-ground colours (globals.css). */}
+      <div
+        data-slot="search-panel"
+        data-ground="light"
+        // Phones: a full-width row under the header. From 1024px: a 560px card under the icons at
+        // the header's end edge, styled like the account menu (owner check 2026-12-17: a bar
+        // across the whole page did not look elegant).
+        className="absolute inset-x-0 top-full border-b border-border bg-background px-4 py-3 shadow-sm lg:inset-x-auto lg:end-[52px] lg:mt-2 lg:w-[560px] lg:rounded-lg lg:border lg:bg-popover lg:p-2 lg:shadow-soft"
+      >
+        <SearchBox inputId={INPUT_ID} onSearched={closeAtOnce} />
       </div>
     </details>
   );

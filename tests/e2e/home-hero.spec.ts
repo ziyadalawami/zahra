@@ -1,27 +1,23 @@
 import { expect, test } from "@playwright/test";
 
 // specs/003-design-system US1, FR-011–FR-017 as amended by the brand round 2026-11-27 and the hero
-// redesign 2026-12-02: the home hero is one photo with the twin word across its top;
-// nothing changes slides.
+// redesign 2026-12-02: the home hero is one photo; nothing changes slides. The twin word across
+// its top was removed in specs/024-brand-foundation FR-029.
 
 const TEXT = {
   en: {
     heading: "Bouquets tied by hand, delivered on your day",
     shop: "Shop bouquets",
-    twin: "زهرة",
-    twinLang: "ar",
   },
   ar: {
     heading: "باقات نربطها بأيدينا، وتصل في يومك",
     shop: "تسوّق الباقات",
-    twin: "Zahra",
-    twinLang: "en",
   },
 } as const;
 
 test.describe("home hero (US1)", () => {
   for (const locale of ["en", "ar"] as const) {
-    test(`one photo, the heading, the shop link and the twin word (${locale})`, async ({ page }) => {
+    test(`one photo, the heading, the shop link and no twin word (${locale})`, async ({ page }) => {
       await page.goto(`/${locale}`);
       const hero = page.locator('[data-slot="home-hero"]');
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT[locale].heading);
@@ -32,13 +28,9 @@ test.describe("home hero (US1)", () => {
       await expect(hero.getByRole("img")).toHaveCount(1);
       await expect(hero.getByRole("img")).toBeInViewport();
 
-      // The twin word is the store's name in the other script, decorative and hidden from
-      // assistive tech, across the top half of the photo.
-      const twin = hero.locator(`[data-twin="${TEXT[locale].twin}"]`);
-      await expect(twin).toHaveAttribute("aria-hidden", "true");
-      await expect(twin).toHaveAttribute("lang", TEXT[locale].twinLang);
-      const [heroBox, twinBox] = await Promise.all([hero.boundingBox(), twin.boundingBox()]);
-      expect(twinBox!.y + twinBox!.height / 2).toBeLessThan(heroBox!.y + heroBox!.height / 2);
+      // The twin word is gone (024 FR-029): nothing in the hero is in the other language.
+      await expect(hero.locator("[data-twin]")).toHaveCount(0);
+      await expect(hero.locator(`[lang="${locale === "en" ? "ar" : "en"}"]`)).toHaveCount(0);
     });
   }
 

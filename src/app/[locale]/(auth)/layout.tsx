@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
-import { PageEyebrow } from "@/components/page-intro";
 import { Card } from "@/components/ui/card";
 
 /**
@@ -19,7 +18,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
       </div>
       <div className="mx-auto w-full max-w-lg px-4 py-14 sm:py-20">
         <Card className="hero-enter gap-0 px-6 sm:px-10 sm:py-10">
-          <PageEyebrow className="mb-4">{t("eyebrow")}</PageEyebrow>
+          <p className="label-text mb-4 text-primary">{t("eyebrow")}</p>
           <div>{children}</div>
         </Card>
       </div>

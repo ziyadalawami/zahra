@@ -47,7 +47,7 @@ type StemProps = { from: [number, number]; to: [number, number]; bend?: number }
 function Stem({ from, to, bend = 0 }: StemProps) {
   const midX = (from[0] + to[0]) / 2 + bend;
   const midY = (from[1] + to[1]) / 2;
-  return <path d={`M${from[0]} ${from[1]}Q${midX} ${midY} ${to[0]} ${to[1]}`} className="fill-none stroke-leaf" />;
+  return <path d={`M${from[0]} ${from[1]}Q${midX} ${midY} ${to[0]} ${to[1]}`} className="fill-none stroke-muted-foreground" />;
 }
 function Canvas({ children }: { children: ReactNode }) {
   return (
@@ -226,7 +226,7 @@ export function DeliverIllustration() {
       <circle cx={106} cy={142} r={2.2} className="fill-current stroke-none" />
       <Pivot x={80} y={62} part="swing">
         <g transform="translate(80 72)">
-          <circle r={9} className="fill-none stroke-leaf" />
+          <circle r={9} className="fill-none stroke-muted-foreground" />
           {[0, 45, 90, 135, 180, 225, 270, 315].map((turn) => (
             <ellipse key={turn} cx={9} rx={2.6} ry={1.5} transform={`rotate(${turn}) rotate(60 9 0)`} className={LEAF_DARK} />
           ))}

@@ -1,7 +1,5 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { TWIN_HEADING_SIZE_CLASSES, TwinWord } from "@/components/brand/twin-word";
-import { getTwinLocale } from "@/i18n/twin-translations";
 import intro from "@/assets/images/about/intro.jpg";
 
 /**
@@ -12,8 +10,6 @@ import intro from "@/assets/images/about/intro.jpg";
  */
 export async function AboutHero() {
   const t = await getTranslations("about");
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "about" });
   return (
     <section
       data-slot="about-hero"
@@ -33,14 +29,9 @@ export async function AboutHero() {
       <div className="absolute inset-x-0 bottom-0">
         <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-20">
           <div className="hero-enter flex max-w-2xl flex-col items-start text-white">
-            <TwinWord
-              text={tTwin("twin")}
-              locale={twinLocale}
-              className={`${TWIN_HEADING_SIZE_CLASSES} text-white/35`}
-            />
             <h1
               id="about-title"
-              className="relative -mt-[0.5em] text-[2.75rem] leading-[1.02] text-white sm:text-6xl lg:text-7xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl lg:[&:lang(ar)]:text-6xl"
+              className="text-[2.75rem] leading-[1.02] text-white sm:text-6xl lg:text-7xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl lg:[&:lang(ar)]:text-6xl"
             >
               {t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
             </h1>

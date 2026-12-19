@@ -63,7 +63,7 @@ type LocaleLayoutProps = {
 
 /** The phone's browser bar takes the page's cream, so it reads as part of the header. */
 export const viewport: Viewport = {
-  themeColor: COLOR_TOKENS.find((token) => token.name === "background")?.hex,
+  themeColor: COLOR_TOKENS.find((token) => token.name === "background")?.value,
 };
 
 export async function generateMetadata({

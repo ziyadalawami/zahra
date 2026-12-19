@@ -1,6 +1,6 @@
 import { ArrowRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { BloomMark } from "@/components/brand/botanical-marks";
+import { ArchMark } from "@/components/brand/arch-mark";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -17,7 +17,7 @@ export async function AboutClose() {
       aria-labelledby="about-close-title"
       className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 py-24 text-center sm:px-6 sm:py-32"
     >
-      <BloomMark className="size-9 text-primary" />
+      <ArchMark height={36} className="text-primary" />
       <h2
         id="about-close-title"
         className="mt-6 max-w-2xl text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl [&_em]:text-primary"
@@ -26,7 +26,7 @@ export async function AboutClose() {
       </h2>
       <p className="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">{t("body")}</p>
       <div className="mt-10 flex w-full flex-col items-center gap-3 sm:w-auto sm:flex-row">
-        <Button asChild size="lg" className="w-full sm:w-auto">
+        <Button asChild className="w-full sm:w-auto">
           <Link href="/shop" className="group/shop relative">
             {t("shop")}
             <ArrowRightIcon
@@ -37,7 +37,7 @@ export async function AboutClose() {
             <PendingLinkIndicator />
           </Link>
         </Button>
-        <Button asChild size="lg" variant="outline" className="w-full sm:w-auto">
+        <Button asChild variant="outline" className="w-full sm:w-auto">
           <Link href="/occasions" className="relative">
             {t("occasions")}
             <PendingLinkIndicator />

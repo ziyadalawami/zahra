@@ -12,6 +12,11 @@ function card(page: Page, slug: string) {
   return page.locator(`[data-slot="product-card"][data-product-slug="${slug}"]`);
 }
 
+/** The product page's "Add to cart" (cards have none since 024, clarification 1). */
+function addButton(page: Page, name: string | RegExp = "Add to cart") {
+  return page.getByRole("main").getByRole("button", { name });
+}
+
 /** Waits until client components are interactive (the toast viewport only exists after hydration). */
 async function waitForHydration(page: Page) {
   await expect(page.locator('[data-slot="cart-toasts"]')).toBeAttached();
@@ -19,34 +24,36 @@ async function waitForHydration(page: Page) {
 }
 
 test.describe("adding to the cart (US1)", () => {
-  test("a card adds one product without leaving the page or its scroll position", async ({ page }) => {
-    await page.goto("/en/shop");
+  test("the product page adds one product without leaving the page or its scroll position", async ({ page }) => {
+    await page.goto("/en/products/blush-rose-posy");
     await waitForHydration(page);
-    const target = card(page, "blush-rose-posy");
+    const target = addButton(page);
     await target.scrollIntoViewIfNeeded();
     const scrollBefore = await page.evaluate(() => window.scrollY);
 
-    await target.getByRole("button", { name: "Add to cart" }).click();
+    await target.click();
 
     const toast = page.locator(TOAST);
     await expect(toast).toContainText("Blush Rose Posy added to your cart");
     await expect(toast.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/en/cart");
-    await expect(page).toHaveURL(/\/en\/shop$/);
+    await expect(page).toHaveURL(/\/en\/products\/blush-rose-posy$/);
     expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
     expect(await cartCount(page)).toBe(1);
   });
 
   test("the toast and count arrive within a second (SC-002)", async ({ page }) => {
-    await page.goto("/en/shop");
-    await waitForHydration(page);
     // Timed in the page, from the click to the toast appearing, so test overhead doesn't count.
-    await page.evaluate(() => {
-      const state = window as unknown as { clickedAt?: number; shownAt?: number };
-      document.addEventListener("click", () => (state.clickedAt ??= performance.now()), true);
-      new MutationObserver(() => {
-        if (document.querySelector('[data-slot="cart-toast"]')) state.shownAt ??= performance.now();
-      }).observe(document.body, { childList: true, subtree: true });
-    });
+    const openTimed = async (slug: string) => {
+      await page.goto(`/en/products/${slug}`);
+      await waitForHydration(page);
+      await page.evaluate(() => {
+        const state = window as unknown as { clickedAt?: number; shownAt?: number };
+        document.addEventListener("click", () => (state.clickedAt ??= performance.now()), true);
+        new MutationObserver(() => {
+          if (document.querySelector('[data-slot="cart-toast"]')) state.shownAt ??= performance.now();
+        }).observe(document.body, { childList: true, subtree: true });
+      });
+    };
     const elapsed = () =>
       page.evaluate(() => {
         const state = window as unknown as { clickedAt?: number; shownAt?: number };
@@ -58,13 +65,13 @@ test.describe("adding to the cart (US1)", () => {
 
     // The first add also creates the cart and its cookie; setting a cookie makes the framework
     // render the page again in the same answer, so it gets more room.
-    await card(page, "tulip-carnival").getByRole("button", { name: "Add to cart" }).click();
+    await openTimed("tulip-carnival");
+    await addButton(page).click();
     await expect(page.locator(TOAST)).toBeVisible();
     expect(await elapsed()).toBeLessThan(2_000);
 
-    await page.locator(TOAST).getByRole("button", { name: "Close" }).click();
-    await expect(page.locator(TOAST)).toHaveCount(0);
-    await card(page, "blush-rose-posy").getByRole("button", { name: "Add to cart" }).click();
+    await openTimed("blush-rose-posy");
+    await addButton(page).click();
     await expect(page.locator(TOAST)).toBeVisible();
     expect(await elapsed()).toBeLessThan(1_000);
     expect(await cartCount(page)).toBe(2);
@@ -108,13 +115,13 @@ test.describe("adding to the cart (US1)", () => {
   });
 
   test("the button is busy while adding", async ({ page }) => {
-    await page.goto("/en/shop");
+    await page.goto("/en/products/tulip-carnival");
     await waitForHydration(page);
-    await page.route("**/en/shop", async (route) => {
+    await page.route("**/en/products/tulip-carnival", async (route) => {
       if (route.request().method() === "POST") await new Promise((resolve) => setTimeout(resolve, 800));
       await route.continue();
     });
-    const button = card(page, "tulip-carnival").getByRole("button", { name: /Add to cart|Adding/ });
+    const button = addButton(page, /Add to cart|Adding/);
     await button.click();
     await expect(button).toBeDisabled();
     await expect(button).toHaveAttribute("aria-busy", "true");
@@ -123,9 +130,9 @@ test.describe("adding to the cart (US1)", () => {
   });
 
   test("the toast closes with its button, and on its own after about 6 seconds", async ({ page }) => {
-    await page.goto("/en/shop");
+    await page.goto("/en/products/tulip-carnival");
     await waitForHydration(page);
-    const add = card(page, "tulip-carnival").getByRole("button", { name: "Add to cart" });
+    const add = addButton(page);
     await add.click();
     const toast = page.locator(TOAST);
     await expect(toast).toBeVisible();
@@ -142,34 +149,47 @@ test.describe("adding to the cart (US1)", () => {
     await expect(toast).toHaveCount(0, { timeout: 9_000 });
   });
 
-  test("every product grid has add buttons", async ({ page }) => {
+  test("every product grid's cards show a price tag and lead to the product page to add (024 clarification 1)", async ({
+    page,
+  }) => {
     for (const path of ["/en/shop/plants", "/en/occasions/sympathy", "/en/shop?q=rose", "/en"]) {
       await page.goto(path);
       const cards = page.locator('[data-slot="product-card"]');
       const count = await cards.count();
       expect(count, path).toBeGreaterThan(0);
-      await expect(page.locator('[data-slot="product-card"] [data-slot="add-to-cart-button"]')).toHaveCount(count);
+      await expect(page.locator('[data-slot="product-card"] [data-slot="kraft-tag"]')).toHaveCount(count);
+      await expect(page.locator('[data-slot="product-card"] [data-slot="add-to-cart-button"]')).toHaveCount(0);
+      const first = cards.first();
+      const slug = await first.getAttribute("data-product-slug");
+      await expect(first.locator('[data-slot="product-card-link"]')).toHaveAttribute("href", `/en/products/${slug}`);
     }
   });
 
   test("works in Arabic", async ({ page }) => {
-    await page.goto("/ar/shop");
+    await page.goto("/ar/products/blush-rose-posy");
     await waitForHydration(page);
-    await card(page, "blush-rose-posy").getByRole("button", { name: "أضف إلى السلة" }).click();
+    await addButton(page, "أضف إلى السلة").click();
     const toast = page.locator(TOAST);
     await expect(toast).toContainText(`أُضيف ${nameOf("blush-rose-posy", "ar")} إلى سلتك`);
     await expect(toast.getByRole("link", { name: "عرض السلة" })).toHaveAttribute("href", "/ar/cart");
   });
 
-  test("keyboard only: add, reach the notice with F8, open the cart (SC-007)", async ({ page }) => {
+  test("keyboard only: open a product from its card, add, reach the notice with F8, open the cart (SC-007)", async ({
+    page,
+  }) => {
     await page.goto("/en/shop");
     await waitForHydration(page);
     await card(page, "tulip-carnival").locator('[data-slot="product-card-link"]').focus();
-    // The wishlist heart (specs/016-wishlist) sits between the card link and "Add to cart".
-    await page.keyboard.press("Tab");
-    await expect(card(page, "tulip-carnival").locator('[data-slot="wishlist-heart-button"]')).toBeFocused();
-    await page.keyboard.press("Tab");
-    await expect(card(page, "tulip-carnival").getByRole("button", { name: "Add to cart" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/en\/products\/tulip-carnival$/);
+    await waitForHydration(page);
+    // From the quantity field, Tab reaches "Add to cart" past the increase button.
+    await page.getByLabel("Quantity of Tulip Carnival", { exact: true }).focus();
+    const add = addButton(page);
+    for (let presses = 0; presses < 3 && !(await add.evaluate((el) => el === document.activeElement)); presses += 1) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(add).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator(TOAST)).toBeVisible();
     // F8 focuses the notices region; Tab reaches the notice, then its link.
@@ -195,11 +215,11 @@ test.describe("adding to the cart (US1)", () => {
 test.describe("adding without JavaScript (FR-006)", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("a card add returns to the same page with a status line", async ({ page }) => {
-    await page.goto("/en/shop");
-    await card(page, "tulip-carnival").getByRole("button", { name: "Add to cart" }).click();
-    await expect(page).toHaveURL(/\/en\/shop$/);
-    const status = card(page, "tulip-carnival").locator('[data-slot="add-to-cart-status"]');
+  test("the product page add returns to the same page with a status line", async ({ page }) => {
+    await page.goto("/en/products/tulip-carnival");
+    await addButton(page).click();
+    await expect(page).toHaveURL(/\/en\/products\/tulip-carnival$/);
+    const status = page.locator('[data-slot="add-to-cart-status"]');
     await expect(status).toContainText("Tulip Carnival added to your cart");
     await expect(status.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/en/cart");
     expect(await cartCount(page)).toBe(1);
@@ -337,7 +357,7 @@ test.describe("the cart page (US2)", () => {
     const empty = page.locator('[data-slot="cart-empty"]');
     await expect(empty).toContainText("Your cart is empty");
     await expect(empty.getByRole("link", { name: "Go to the shop" })).toHaveAttribute("href", "/en/shop");
-    await expect(page.locator('[data-slot="cart-count"]')).toHaveCount(0);
+    await expect(page.locator('[data-slot="header-cart"] [data-slot="count-badge"]')).toHaveCount(0);
   });
 
   test("an empty cart on a first visit shows the empty state", async ({ page }) => {

@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ShopView } from "@/components/catalog/shop-view";
 import { redirect } from "@/i18n/navigation";
-import { getOtherLocale } from "@/i18n/locale-config";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeCategory, localizeOccasion } from "@/lib/catalog/localize";
 import { getShopCategories, getShopOccasions } from "@/lib/catalog/queries";
@@ -63,14 +62,12 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   }
   const category = localizeCategory(current, locale);
   const t = await getTranslations({ locale, namespace: "shop" });
-  // The twin word is the category's own name in the other language (brand round 2026-11-27).
-  const twin = localizeCategory(current, getOtherLocale(locale)).name;
 
   return (
     <ShopView
       title={category.name}
       intro={t("categoryDescription", { category: category.name })}
-      twin={twin}
+      crumbs={[{ href: "/shop", label: t("title") }, { label: category.name }]}
       categories={categories.map((item) => localizeCategory(item, locale))}
       occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))}
       currentCategorySlug={category.slug}

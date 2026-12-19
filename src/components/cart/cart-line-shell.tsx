@@ -169,7 +169,7 @@ export function CartLineShell({ slug, name, quantity, photo, unitPrice, lineTota
                   <input type="hidden" name="productSlug" value={slug} />
                   <Button
                     type="submit"
-                    variant="secondary"
+                    variant="outline"
                     size="sm"
                     disabled={pending}
                     aria-describedby={stockId}

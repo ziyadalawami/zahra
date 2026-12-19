@@ -59,11 +59,11 @@ above (for the single stems, a close-up looking down into the bloom).
 | `crimson-bloom-basket-1.jpg`, `crimson-bloom-basket-2.jpg` |
 | `blooming-pincushion-cactus-1.jpg`, `blooming-pincushion-cactus-2.jpg` |
 
-## Email logo mark (`public/email/logo-mark.png`)
+## Email logo marks (`public/email/logo-mark.png`, `public/email/logo-mark-foot.png`)
 
-Original store artwork: the `BloomMark` from `src/components/brand/botanical-marks.tsx`, drawn by
-`npm run email:logo` (specs/014-order-emails research R6) for the email header. A line-drawn flower
-only, with no text, people or faces.
+Original store artwork: the `ArchMark` from `src/components/brand/arch-mark.tsx`, drawn by
+`npm run email:logo` (specs/014-order-emails research R6, 024 T055) for the email band and footer.
+An arch with a flowering sprig only, with no text, people or faces.
 
 ## Google "G" mark (`public/images/brand/google-g.svg`)
 

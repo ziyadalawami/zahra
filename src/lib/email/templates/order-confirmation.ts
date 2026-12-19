@@ -12,7 +12,7 @@ export function buildOrderConfirmationEmail(
   { timeZone, baseUrl }: { timeZone: string; baseUrl: string },
 ): RenderedEmail {
   const t = getEmailTranslator(view.locale);
-  const { format, site, price, orderNumber, deliveryDate, slotText, count } = orderEmailFormat(view, timeZone);
+  const { format, site, price, orderNumber, plainOrderNumber, deliveryDate, slotText, count } = orderEmailFormat(view, timeZone);
   const total = price(view.totalMinor);
   const separator = view.locale === "ar" ? "، " : ", ";
 
@@ -29,7 +29,6 @@ export function buildOrderConfirmationEmail(
   ];
 
   const blocks: EmailBlock[] = [
-    { kind: "paragraph", text: t("common.greeting", { name: isolate(view.customerName) }) },
     {
       kind: "paragraph",
       text: t("orderConfirmation.intro", {
@@ -69,6 +68,7 @@ export function buildOrderConfirmationEmail(
     },
     {
       kind: "note",
+      tone: "pay",
       title: t("orderConfirmation.paymentTitle"),
       // A card order is emailed once it is paid: nothing is due on delivery (015 research R13).
       text:
@@ -80,14 +80,17 @@ export function buildOrderConfirmationEmail(
             ? site("checkout.payment.buyerPays", { total })
             : site("checkout.payment.recipientPays", { total }),
     },
-    ...(view.giftMessage ? [{ kind: "note" as const, title: t("orderConfirmation.giftTitle"), text: view.giftMessage }] : []),
+    ...(view.giftMessage ? [{ kind: "note" as const, tone: "gift" as const, title: t("orderConfirmation.giftTitle"), text: view.giftMessage }] : []),
   ];
 
   return renderEmailLayout({
     locale: view.locale,
+    greeting: t("common.greeting", { name: isolate(view.customerName) }),
     subject: t("orderConfirmation.subject", { orderNumber }),
     preheader: t("orderConfirmation.preheader", { date: deliveryDate, total }),
-    heading: t("orderConfirmation.heading"),
+    // The heading's `<em>` is the rose accent (024 T054), so it is read raw and the layout escapes it.
+    heading: t.raw("orderConfirmation.heading") as string,
+    tag: { label: t("orderConfirmation.orderTag"), value: plainOrderNumber },
     blocks,
     button: { label: t("orderConfirmation.viewOrder"), url: view.orderUrl },
     reason: t("orderConfirmation.reason", { orderNumber, storeName: t("common.storeName") }),

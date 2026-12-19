@@ -52,13 +52,13 @@ function GatewayButtons({ pay, decline, cancel }: { pay: string; decline: string
   const { pending } = useFormStatus();
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-      <Button type="submit" name="intent" value="pay" size="lg" disabled={pending}>
+      <Button type="submit" name="intent" value="pay" disabled={pending}>
         {pay}
       </Button>
-      <Button type="submit" name="intent" value="decline" size="lg" variant="outline" disabled={pending}>
+      <Button type="submit" name="intent" value="decline" variant="outline" disabled={pending}>
         {decline}
       </Button>
-      <Button type="submit" name="intent" value="cancel" size="lg" variant="ghost" disabled={pending}>
+      <Button type="submit" name="intent" value="cancel" variant="ghost" disabled={pending}>
         {cancel}
       </Button>
     </div>

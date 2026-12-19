@@ -10,7 +10,6 @@ import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
 import { OccasionHeader } from "@/components/occasions/occasion-header";
 import { OCCASION_PHOTO_ALT_KEYS, OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { Button } from "@/components/ui/button";
-import { getOtherLocale } from "@/i18n/locale-config";
 import { Link, redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion } from "@/lib/catalog/localize";
@@ -47,8 +46,6 @@ async function loadOccasion(params: PageProps["params"]) {
   return {
     locale,
     occasion: localizeOccasion(row, locale),
-    // The twin word: the occasion's name in the other language, as on category pages.
-    twin: localizeOccasion(row, getOtherLocale(locale)).name,
     occasions: rows.map((occasion) => localizeOccasion(occasion, locale)),
   };
 }
@@ -84,7 +81,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
  * (redesign 2026-11-25).
  */
 export default async function OccasionPage({ params, searchParams }: PageProps) {
-  const { locale, occasion, occasions, twin } = await loadOccasion(params);
+  const { locale, occasion, occasions } = await loadOccasion(params);
   const t = await getTranslations({ locale, namespace: "occasions" });
   const listing = await loadListing(locale, { kind: "occasion", occasionSlug: occasion.slug }, await searchParams);
   const { products, window, query } = listing;
@@ -95,8 +92,8 @@ export default async function OccasionPage({ params, searchParams }: PageProps) 
 
   return (
     <>
-      <OccasionHeader occasion={occasion} twin={twin} />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+      <OccasionHeader occasion={occasion} />
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24 lg:pt-12">
         <ShopResultsShell>
           <div id="results" tabIndex={-1} className="flex scroll-mt-24 flex-col gap-8 outline-none">
             {/* The occasions as tabs, like the shop's categories; switching keeps the sort. */}

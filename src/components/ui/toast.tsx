@@ -80,7 +80,7 @@ function ToastClose({ className, closeLabel, ...props }: ToastCloseProps) {
     <ToastPrimitive.Close
       aria-label={closeLabel}
       className={cn(
-        "absolute top-1.5 end-1.5 inline-flex size-11 items-center justify-center rounded-sm text-current opacity-80 transition-opacity duration-150 hover:opacity-100",
+        "absolute top-1.5 end-1.5 inline-flex size-11 items-center justify-center rounded-[50%] text-current opacity-80 transition-opacity duration-150 hover:opacity-100",
         className,
       )}
       {...props}

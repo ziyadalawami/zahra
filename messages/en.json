@@ -22,13 +22,14 @@
     "login": "Log in",
     "mainNavigation": "Main navigation",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "breadcrumb": "Breadcrumb"
   },
   "languageSwitch": {
     "switchTo": "Switch to Arabic",
-    "short": {
-      "en": "EN",
-      "ar": "عربي"
+    "names": {
+      "en": "English",
+      "ar": "العربية"
     }
   },
   "footer": {
@@ -49,7 +50,6 @@
     },
     "gallery": {
       "title": "Made for <em>your moments</em>",
-      "twin": "Moments",
       "photos": {
         "bicycle": "A wrapped bunch of pink and peach tulips in the wicker basket of a mint bicycle on a cobbled lane",
         "gardenBench": "A wicker basket of freshly cut lilac and white stock on a wooden garden bench, a few loose stems beside it",
@@ -61,19 +61,16 @@
     },
     "featured": {
       "title": "Our picks <em>this week</em>",
-      "twin": "Picks",
       "viewAll": "See all products",
       "body": "Our favourites this week, tied by hand and delivered on the day you choose."
     },
     "occasions": {
       "title": "Shop by <em>occasion</em>",
-      "twin": "Occasions",
       "body": "From the happiest day to a quiet thank-you, find flowers that say it for you.",
       "viewAll": "See all occasions"
     },
     "steps": {
       "title": "How a bouquet <em>is made</em>",
-      "twin": "How it works",
       "items": {
         "pick": {
           "title": "Chosen fresh",
@@ -109,7 +106,6 @@
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
     "backToAll": "See all products",
-    "twin": "Shop",
     "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose."
   },
   "occasions": {
@@ -197,7 +193,7 @@
       "green": "Green"
     },
     "outOfStock": "Out of stock",
-    "outOfStockSuffix": ", out of stock"
+    "soldOut": "Sold out"
   },
   "product": {
     "backToCategory": "Back to {category}",
@@ -247,13 +243,11 @@
   "about": {
     "title": "About us",
     "description": "Zahra is a flower studio that chooses stems fresh, ties every bouquet by hand and delivers on the day you choose.",
-    "twin": "Our story",
     "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
     "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
     "heroAlt": "Peach garden roses, butter-yellow ranunculus and eucalyptus laid along a wooden table, with a spool of ribbon and scissors",
     "journey": {
       "title": "From the market <em>to their door</em>",
-      "twin": "How it works",
       "steps": {
         "source": {
           "title": "Chosen at the market",
@@ -297,7 +291,6 @@
   "contact": {
     "title": "Contact us",
     "description": "Email the Zahra flower studio about an order, a delivery or flowers for an occasion.",
-    "twin": "Contact",
     "heading": "Questions about an order? <em>Write to us</em>",
     "body": "Send a note about an order, a delivery, or flowers for an occasion, and the studio will reply by email.",
     "emailLabel": "Email",
@@ -311,7 +304,6 @@
     "photoAlt": "A posy of coral, blush and peach sweet peas tied with a cream ribbon, lying beside a sealed envelope on a sage linen tablecloth",
     "help": {
       "title": "Quick <em>answers</em>",
-      "twin": "Answers",
       "body": "Most questions about an order can be answered from its own page.",
       "myOrders": "Go to My orders",
       "items": {
@@ -692,7 +684,7 @@
     "orderConfirmation": {
       "subject": "Order {orderNumber} confirmed",
       "preheader": "Delivery on {date}. Total {total}.",
-      "heading": "Thank you for your order",
+      "heading": "Thank you for <em>your order</em>",
       "intro": "We've received your order {orderNumber}, placed on {date}. Here are the details.",
       "deliveryTitle": "Delivery",
       "recipientLabel": "Recipient",
@@ -709,7 +701,8 @@
       "reason": "You're receiving this because you placed order {orderNumber} at {storeName}.",
       "paidOnline": "Paid online by card. Nothing to pay on delivery.",
       "discountLabel": "Discount ({code})",
-      "discountAmount": "−{amount}"
+      "discountAmount": "−{amount}",
+      "orderTag": "Order"
     },
     "orderStatus": {
       "orderLabel": "Order number",
@@ -776,13 +769,14 @@
     "sections": {
       "colors": "Colors",
       "typography": "Typography",
-      "spacing": "Spacing and corners",
+      "spacing": "Corners",
       "buttons": "Buttons",
       "fields": "Form fields",
       "alerts": "Alerts",
       "connection": "Connection",
       "cards": "Cards",
       "productCard": "Product card",
+      "kraftTag": "Kraft tag",
       "listing": "Sorting, pages and gallery",
       "flowerInfo": "Flower facts panel",
       "productColors": "Product colors",
@@ -790,10 +784,12 @@
       "cart": "Cart",
       "checkout": "Checkout",
       "brand": "Logo",
-      "stock": "Stock",
       "dialog": "Dialog",
       "googleLogin": "Google login",
-      "dashboard": "Admin dashboard"
+      "dashboard": "Admin dashboard",
+      "iconButtons": "Icon buttons",
+      "links": "Links",
+      "pageOpening": "Page opening"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -802,19 +798,33 @@
       "state": "States"
     },
     "colors": {
-      "background": "Cream",
-      "card": "Petal white",
-      "muted": "Linen",
+      "background": "Paper",
+      "card": "Card",
+      "muted": "Photo ground",
       "secondary": "Blush",
-      "accent": "Sage mist",
-      "border": "Soft edge",
-      "foreground": "Moss ink",
-      "mutedForeground": "Bark",
+      "accent": "Sage",
+      "kraftLight": "Light kraft",
+      "blushSoft": "Soft blush",
+      "photoGround": "Photo ground",
+      "emailPage": "Email page",
+      "emailFoot": "Email footer",
+      "border": "Line",
+      "foreground": "Ink",
+      "mutedForeground": "Muted ink",
       "secondaryForeground": "Deep rose",
-      "accentForeground": "Fern",
+      "accentForeground": "Ink on sage",
+      "cardForeground": "Ink on card",
+      "popover": "Menu",
+      "popoverForeground": "Ink on menu",
+      "ink": "Ink",
+      "pomegranate": "Pomegranate",
+      "pomegranateHover": "Pomegranate, hover",
+      "mullion": "Window bar",
+      "paper": "Paper",
+      "gold": "Gold",
+      "kraft": "Kraft",
       "primary": "Rose",
       "primaryForeground": "On rose",
-      "leaf": "Leaf",
       "input": "Field edge",
       "ring": "Focus ring",
       "destructive": "Error",
@@ -825,63 +835,50 @@
     "typeScale": "Type scale",
     "fontRoles": {
       "display": "Headings",
-      "body": "Body text",
-      "twin": "Twin word"
+      "body": "Body text"
     },
     "scripts": {
       "latin": "English",
       "arabic": "Arabic"
     },
     "type": {
-      "displayXl": "Display XL",
-      "displayLg": "Display L",
-      "heading": "Heading",
-      "subheading": "Subheading",
-      "bodyLg": "Body L",
+      "h1": "Page title",
+      "h2": "Section title",
+      "h3": "Small title",
+      "lead": "Lead",
       "body": "Body",
-      "small": "Small",
-      "caption": "Caption"
+      "label": "Label"
     },
-    "spacingScale": "Spacing scale",
-    "spacingValue": "{step} · {px} px",
     "radiusScale": "Corner radius",
     "radius": {
-      "sm": "Small · buttons, fields",
-      "md": "Medium · alerts",
-      "lg": "Large · cards, menus",
-      "xl": "Extra large",
-      "xxl": "Largest",
-      "full": "Round · dots"
+      "md": "8 px · buttons, fields, cards, photos",
+      "full": "Round · dots, icon buttons"
     },
     "buttonVariants": {
-      "default": "Primary",
-      "secondary": "Secondary",
+      "default": "Pomegranate",
+      "paper": "Paper",
       "outline": "Outline",
       "ghost": "Ghost",
-      "link": "Link",
-      "destructive": "Destructive"
+      "destructive": "Delete"
     },
     "buttonSizes": {
-      "sm": "Small",
       "default": "Default",
-      "lg": "Large",
-      "icon": "Icon"
+      "sm": "Small",
+      "full": "Full width"
     },
     "buttonStates": {
       "disabled": "Disabled",
-      "loading": "Loading…"
+      "loading": "Loading…",
+      "focused": "Focused"
     },
-    "variantsHeading": "Variants",
     "sizesHeading": "Sizes",
     "statesHeading": "States",
     "sampleButton": "Shop flowers",
-    "iconButton": "Next",
     "connectionSamples": {
       "toast": "Toast when a form isn't sent offline",
       "notice": "Offline notice"
     },
     "textLinks": {
-      "heading": "Text links",
       "action": "Back to the shop",
       "sentence": "Added to your cart. <link>View cart</link>"
     },
@@ -944,15 +941,8 @@
       "city": "Riyadh",
       "giftMessage": "Thinking of you today!\nWith love from all of us"
     },
-    "brandNote": "The five-petal flower, seen from the side and a little above, beside the name in both scripts. In the header it is a bud that opens on hover; elsewhere it is shown open.",
+    "brandNote": "The arch: a window with a flowering sprig cut out of it, beside the name in both scripts. In the header its buds open while the pointer is on the logo; elsewhere it is shown open.",
     "occasionPhotos": "Occasion photos",
-    "stockSample": {
-      "badgesNote": "Badges: muted for sold-out products, warning for low stock, destructive outline for out of stock in the admin panel.",
-      "low": "Low stock",
-      "out": "Out of stock",
-      "alertNote": "The warning alert, used on the cart when items need attention.",
-      "cardNote": "The second product card above shows the out-of-stock state."
-    },
     "dialogSample": {
       "open": "Open the dialog",
       "close": "Close the dialog",
@@ -965,6 +955,22 @@
       "pickerNote": "Period picker, normal and with a refused custom range",
       "chartNote": "Orders placed per day: 7 days, 30 days and a period without orders",
       "listsNote": "Top products, orders by status and stock alerts, filled and empty"
+    },
+    "accentSample": "Flowers for <em>every day</em>",
+    "onDark": "On pomegranate",
+    "onLight": "On paper",
+    "pageFrame": "Page frame",
+    "pageFrameNote": "Content stays inside the frame: 16 px from the edges on phones, 64 px from 1024 px wide, 1440 px at most.",
+    "arrowButton": "Shop the bouquets",
+    "iconButtons": {
+      "search": "Search",
+      "basket": "Basket, {count, plural, one {{count, number, latn} item} other {{count, number, latn} items}}"
+    },
+    "linkSamples": {
+      "header": "Header links",
+      "footer": "Footer links",
+      "single": "A link on its own",
+      "inline": "A link in a sentence"
     }
   },
   "checkout": {

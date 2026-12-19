@@ -5,8 +5,8 @@ import { waitForAuthFormHydration } from "./helpers/users";
 // specs/003-design-system US3, FR-021, FR-022, SC-005.
 
 const SECTIONS = {
-  en: ["Colors", "Typography", "Spacing and corners", "Buttons", "Form fields", "Alerts", "Cards", "Product card", "Sorting, pages and gallery", "Flower facts panel", "Product colors", "Side panel", "Cart", "Admin dashboard"],
-  ar: ["الألوان", "الخطوط", "المسافات والزوايا", "الأزرار", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة المنتج", "الترتيب والصفحات والمعرض", "لوحة حقائق الزهور", "ألوان المنتجات", "لوحة جانبية", "السلة", "لوحة معلومات الإدارة"],
+  en: ["Colors", "Typography", "Corners", "Buttons", "Icon buttons", "Links", "Form fields", "Alerts", "Cards", "Kraft tag", "Product card", "Page opening", "Sorting, pages and gallery", "Flower facts panel", "Logo", "Product colors", "Side panel", "Cart", "Admin dashboard"],
+  ar: ["الألوان", "الخطوط", "الزوايا", "الأزرار", "أزرار الأيقونات", "الروابط", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة السعر", "بطاقة المنتج", "افتتاحية الصفحة", "الترتيب والصفحات والمعرض", "لوحة حقائق الزهور", "الشعار", "ألوان المنتجات", "لوحة جانبية", "السلة", "لوحة معلومات الإدارة"],
 } as const;
 
 for (const locale of ["en", "ar"] as const) {
@@ -22,7 +22,7 @@ for (const locale of ["en", "ar"] as const) {
     for (const token of COLOR_TOKENS) {
       const swatch = main.locator(`figure[data-token="${token.name}"]`);
       await expect(swatch).toHaveCount(1);
-      await expect(swatch).toContainText(token.hex, { ignoreCase: true });
+      await expect(swatch).toContainText(token.value, { ignoreCase: true });
     }
   });
 }

@@ -95,7 +95,8 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
           className="pointer-events-none absolute end-0 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         />
       </div>
-      <Button type="submit" variant="outline" className={hydrated ? "hidden" : undefined}>
+      {/* Small (44px, the select's height), so hiding it after hydration doesn't shift the grid. */}
+      <Button type="submit" variant="outline" size="sm" className={hydrated ? "hidden" : undefined}>
         {t("apply")}
       </Button>
     </form>

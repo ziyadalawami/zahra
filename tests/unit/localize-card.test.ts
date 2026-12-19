@@ -19,6 +19,7 @@ const product = (images: ReturnType<typeof photo>[], stock = 20, ratingCount = 0
   ratingCount,
   ratingSum,
   images,
+  category: { nameEn: "Bouquets", nameAr: "باقات" },
 });
 
 describe("localizeProductCard photos", () => {
@@ -68,5 +69,12 @@ describe("localizeProductCard rating", () => {
 
   it("summarizes published reviews", () => {
     expect(localizeProductCard(product([photo(1)], 20, 3, 13), "ar").rating).toEqual({ count: 3, average: 4.3, stars: 4.5 });
+  });
+});
+
+describe("localizeProductCard category name (024 data-model §4)", () => {
+  it("shows the category in the page's language only", () => {
+    expect(localizeProductCard(product([photo(1)]), "en").categoryName).toBe("Bouquets");
+    expect(localizeProductCard(product([photo(1)]), "ar").categoryName).toBe("باقات");
   });
 });

@@ -4,8 +4,8 @@ import { chromium } from "@playwright/test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
-import { BloomMark } from "../src/components/brand/botanical-marks";
-import { BLOOM_VIEW_BOX } from "../src/lib/brand/bloom-geometry";
+import { ArchMark } from "../src/components/brand/arch-mark";
+import { ARCH_VIEW_BOX } from "../src/lib/brand/arch-mark-geometry";
 import { getDirection, getOtherLocale } from "../src/i18n/locale-config";
 import { routing, type AppLocale } from "../src/i18n/routing";
 import { COLOR_TOKENS } from "../src/lib/design-tokens";
@@ -17,12 +17,11 @@ import { SHARE_IMAGE, shareImagePath } from "../src/lib/share-image";
  * the output.
  *
  * - `public/images/og/zahra-{locale}.jpg` (1200 x 630): the whole hero photo, darkened toward the
- *   foot like the home hero (2026-12-02, option B), with the logo and the store's line in white at
- *   the bottom on the reading-start side, that language's name first.
+ *   foot like the home hero (2026-12-02, option B), with the logo (the arch mark in gold, 024) and
+ *   the store's line in paper at the bottom on the reading-start side, that language's name first.
  *   Chromium draws it with the brand fonts (Alexandria, IBM Plex Sans/Arabic from Google Fonts),
  *   so Arabic is shaped as on the site.
- * - `src/app/icon.svg`: the open bloom mark in the primary colour on a cream rounded square
- *   (logo round 2026-12-03).
+ * - `src/app/icon.svg`: the open arch mark in gold on a pomegranate rounded square (024 T056).
  * - `src/app/apple-icon.png` (180 x 180) and `src/app/favicon.ico` (16, 32, 48): the site icon
  *   for iPhones and for clients that only ask for `/favicon.ico`.
  */
@@ -34,7 +33,7 @@ const FONTS =
 function token(name: string): string {
   const found = COLOR_TOKENS.find((candidate) => candidate.name === name);
   if (!found) throw new Error(`Missing design token ${name}`);
-  return found.hex;
+  return found.value;
 }
 
 type Messages = { common: { logoWord: string }; metadata: { defaultDescription: string } };
@@ -50,22 +49,22 @@ function escapeHtml(text: string): string {
 async function shareImageHtml(locale: AppLocale, photo: string): Promise<string> {
   const twin = getOtherLocale(locale);
   const [own, other] = await Promise.all([messages(locale), messages(twin)]);
-  const mark = renderToStaticMarkup(createElement(BloomMark, {}));
+  const mark = renderToStaticMarkup(createElement(ArchMark, { height: 90 }));
   return `<!doctype html><html lang="${locale}" dir="${getDirection(locale)}"><head>
   <link rel="stylesheet" href="${FONTS}">
   <style>
     html, body { margin: 0; }
-    #card { position: relative; overflow: hidden; width: ${SHARE_IMAGE.width}px; height: ${SHARE_IMAGE.height}px; background: ${token("foreground")} url(${photo}) center / cover no-repeat; color: #fff; }
+    #card { position: relative; overflow: hidden; width: ${SHARE_IMAGE.width}px; height: ${SHARE_IMAGE.height}px; background: ${token("pomegranate")} url(${photo}) center / cover no-repeat; color: ${token("paper")}; }
     #shade { position: absolute; inset: 0; background: linear-gradient(to top, rgb(30 18 20 / 0.8), rgb(30 18 20 / 0.3) 45%, transparent 70%); }
     #text { position: absolute; inset-inline: 64px; bottom: 56px; }
     #logo { display: flex; align-items: center; gap: 18px; }
-    #mark { width: 52px; height: 52px; color: #fff; }
-    #mark svg { width: 100%; height: 100%; display: block; }
+    #mark { height: 70px; color: ${token("gold")}; }
+    #mark svg { width: auto; height: 100%; display: block; }
     #name { display: flex; align-items: baseline; gap: 19px; font-family: Alexandria; line-height: 1; font-size: 76px; }
     #name .own { font-weight: 400; letter-spacing: -0.02em; }
-    #name .twin { font-weight: 300; letter-spacing: -0.02em; color: ${token("secondary")}; }
+    #name .twin { font-weight: 300; letter-spacing: -0.02em; color: ${token("gold")}; }
     #name :lang(ar) { letter-spacing: 0; }
-    #line { margin-top: 20px; max-width: 900px; text-wrap: balance; font: 400 26px/1.45 "IBM Plex Sans"; color: rgb(255 255 255 / 0.88); }
+    #line { margin-top: 20px; max-width: 900px; text-wrap: balance; font: 400 26px/1.45 "IBM Plex Sans"; color: ${token("paper")}; opacity: 0.88; }
     :lang(ar) #line { font-family: "IBM Plex Sans Arabic"; }
   </style></head><body><div id="card">
     <div id="shade"></div>
@@ -76,18 +75,22 @@ async function shareImageHtml(locale: AppLocale, photo: string): Promise<string>
   </div></body></html>`;
 }
 
-/** The site icon: the open mark, a little inset, on a cream square with soft corners. */
+/** The site icon: the open arch mark in gold, a little inset, on a pomegranate square with soft corners. */
 function iconSvg(): string {
-  const [x, y, size] = BLOOM_VIEW_BOX.split(" ").map(Number);
+  // The arch is taller than wide: centre it in a square around its height.
+  const [ax, y, width, size] = ARCH_VIEW_BOX.split(" ").map(Number);
+  const x = ax - (size - width) / 2;
   const frame = size * 1.12;
   const fx = x - (frame - size) / 2;
   const fy = y - (frame - size) / 2;
-  const mark = renderToStaticMarkup(createElement(BloomMark, {})).replace(
+  const mark = renderToStaticMarkup(createElement(ArchMark, { height: 90 }))
+    .replace(/ width="\d+" height="\d+"/, "")
+    .replace(
     "<svg ",
-    `<svg x="${x}" y="${y}" width="${size}" height="${size}" color="${token("primary")}" `,
+    `<svg x="${x}" y="${y}" width="${size}" height="${size}" color="${token("gold")}" `,
   );
   const f = (value: number) => value.toFixed(2);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(fx)} ${f(fy)} ${f(frame)} ${f(frame)}"><rect x="${f(fx)}" y="${f(fy)}" width="${f(frame)}" height="${f(frame)}" rx="${f(frame * 0.27)}" fill="${token("background")}"/>${mark}</svg>
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${f(fx)} ${f(fy)} ${f(frame)} ${f(frame)}"><rect x="${f(fx)}" y="${f(fy)}" width="${f(frame)}" height="${f(frame)}" rx="${f(frame * 0.27)}" fill="${token("pomegranate")}"/>${mark}</svg>
 `;
 }
 

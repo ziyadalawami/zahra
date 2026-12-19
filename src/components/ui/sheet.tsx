@@ -58,7 +58,7 @@ function SheetContent({ className, children, closeLabel, ...props }: SheetConten
         {children}
         <SheetPrimitive.Close
           aria-label={closeLabel}
-          className="absolute top-3 end-3 inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
+          className="absolute top-3 end-3 inline-flex size-11 items-center justify-center rounded-[50%] text-foreground transition-colors duration-150 hover:bg-pomegranate/[.06]"
         >
           <XIcon aria-hidden="true" strokeWidth={1.25} className="size-6" />
         </SheetPrimitive.Close>

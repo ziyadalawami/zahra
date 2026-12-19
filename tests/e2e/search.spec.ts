@@ -10,6 +10,13 @@ function headerSearch(page: Page) {
   return page.getByRole("banner").getByRole("searchbox", { name: /Search products|ابحث في المنتجات/ });
 }
 
+/** The header search is a round icon that opens the search row at every width (024 clarification 3). */
+async function openHeaderSearch(page: Page) {
+  await page.locator('[data-slot="search-toggle"] summary').click();
+  await expect(headerSearch(page)).toBeVisible();
+  return headerSearch(page);
+}
+
 async function expectResults(page: Page, search: string) {
   const expected = expectedSlugs(search);
   await expect(page.locator('[data-slot="shop-results"] [data-slot="product-card-link"]')).toHaveCount(
@@ -19,23 +26,25 @@ async function expectResults(page: Page, search: string) {
 }
 
 test.describe("search (US2)", () => {
-  test("the desktop header box opens the shop with matching products", async ({ page }) => {
+  test("the header search on a desktop opens the shop with matching products", async ({ page }) => {
     await page.goto("/en/about");
-    await headerSearch(page).fill("tulip");
-    await headerSearch(page).press("Enter");
+    const field = await openHeaderSearch(page);
+    await field.fill("tulip");
+    await field.press("Enter");
     await expect(page).toHaveURL(/\/en\/shop\?q=tulip$/);
     await expectResults(page, "q=tulip");
     expect(await cardSlugs(page)).toEqual(["tulip-carnival", "flame-tulip", "sunset-tulips"]);
     await expect(page.locator('[data-slot="result-count"]')).toHaveText("3 products match");
     await expect(page.getByRole("link", { name: "Remove Search: tulip" })).toBeVisible();
-    // The box keeps the query on the shop.
-    await expect(headerSearch(page)).toHaveValue("tulip");
+    // The field keeps the query on the shop (the row itself closes once the results show).
+    await expect(page.locator("#header-search-panel")).toHaveValue("tulip");
   });
 
   test("a search from a category page covers every category", async ({ page }) => {
     await page.goto("/en/shop/plants");
-    await headerSearch(page).fill("rose");
-    await headerSearch(page).press("Enter");
+    const field = await openHeaderSearch(page);
+    await field.fill("rose");
+    await field.press("Enter");
     await expect(page).toHaveURL(/\/en\/shop\?q=rose$/);
     await expectResults(page, "q=rose");
   });
@@ -175,10 +184,11 @@ test.describe("search (US2)", () => {
 test.describe("search without JavaScript (FR-026)", () => {
   test.use({ javaScriptEnabled: false });
 
-  test("the desktop box submits as a normal form", async ({ page }) => {
+  test("the desktop search row opens and submits as a normal form", async ({ page }) => {
     await page.goto("/en");
-    await headerSearch(page).fill("tulip");
-    await headerSearch(page).press("Enter");
+    const field = await openHeaderSearch(page);
+    await field.fill("tulip");
+    await field.press("Enter");
     await expect(page).toHaveURL(/\/en\/shop\?q=tulip$/);
     expect(await cardSlugs(page)).toEqual(["tulip-carnival", "flame-tulip", "sunset-tulips"]);
   });

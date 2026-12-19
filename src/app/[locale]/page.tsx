@@ -6,7 +6,6 @@ import { HomeHero } from "@/components/home/home-hero";
 import { NoteBand } from "@/components/home/note-band";
 import { ShopByOccasion } from "@/components/home/shop-by-occasion";
 import { StudioSteps } from "@/components/home/studio-steps";
-import { getOtherLocale } from "@/i18n/locale-config";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion, localizeProductCard } from "@/lib/catalog/localize";
 import { getFeaturedProducts, getOccasions } from "@/lib/catalog/queries";
@@ -39,16 +38,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  */
 export default async function HomePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
-  const twinLocale = getOtherLocale(locale);
-  const [featured, occasions, tTwin] = await Promise.all([
-    getFeaturedProducts(),
-    getOccasions(),
-    getTranslations({ locale: twinLocale, namespace: "common" }),
-  ]);
+  const [featured, occasions] = await Promise.all([getFeaturedProducts(), getOccasions()]);
   return (
     <>
-      {/* The hero's twin word is the store's name in the other script (brand round 2026-11-27). */}
-      <HomeHero twin={{ text: tTwin("logoWord"), locale: twinLocale }} />
+      <HomeHero />
       <FlowerGallery />
       <FeaturedProducts products={featured.map((row) => localizeProductCard(row, locale))} />
       <ShopByOccasion occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))} />

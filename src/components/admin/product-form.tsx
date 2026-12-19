@@ -314,7 +314,7 @@ export function ProductForm({
           <span className="flex flex-col gap-2">
             <span>{notice.text}</span>
             {"reload" in notice && productId ? (
-              <a href={`/${locale}/admin/products/${productId}`} className="font-medium underline underline-offset-4">
+              <a href={`/${locale}/admin/products/${productId}`} className="text-link-inline font-medium">
                 {tCommon("reload")}
               </a>
             ) : null}

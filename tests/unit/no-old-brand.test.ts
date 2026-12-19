@@ -1,0 +1,69 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Replace, don't layer (specs/024-brand-foundation research R18, FR-003, SC-003): the old brand's
+ * colours, classes and pieces are gone from the code once their replacement is in.
+ */
+const ROOT = join(import.meta.dirname, "..", "..");
+const SCANNED_DIRS = ["src", "scripts"];
+const SOURCE_FILE = /\.(ts|tsx|css|mjs|js)$/;
+
+/** The old palette's values that have no place in the new one (data-model.md §1). */
+const OLD_COLOURS = ["#74625f", "#eee1dc", "#f8e7e4", "#7d3a45", "#5f7357", "#f5eeea", "#b42318", "#3f4c3d"];
+
+/** Classes and button variants the new pieces removed. */
+const OLD_CLASSES = /(?<![\w-])(text-leaf|bg-leaf|border-leaf|fill-leaf|stroke-leaf)(?![\w-])|variant="(secondary|link)"/;
+
+/**
+ * Old pieces, each switched on (`removed: true`) by the task that deletes it. Until then the name
+ * is still in use and its check is skipped.
+ */
+const REMOVED_COMPONENTS: { name: string; removed: boolean; task: string }[] = [
+  { name: "PageIntro", removed: true, task: "T044" },
+  { name: "PageEyebrow", removed: true, task: "T044" },
+  { name: "PAGE_TITLE_CLASSES", removed: true, task: "T044" },
+  { name: "TwinWord", removed: true, task: "T034" },
+  { name: "getTwinLocale", removed: true, task: "T034" },
+  { name: "BloomMark", removed: true, task: "T033" },
+  { name: "AnimatedBloomMark", removed: true, task: "T033" },
+  { name: "BloomShape", removed: true, task: "T033" },
+  { name: "bloom-geometry", removed: true, task: "T033" },
+];
+
+function sourceFiles(): { path: string; text: string }[] {
+  return SCANNED_DIRS.flatMap((dir) =>
+    readdirSync(join(ROOT, dir), { recursive: true, encoding: "utf8" })
+      .filter((file) => SOURCE_FILE.test(file))
+      .map((file) => ({ path: `${dir}/${file.replaceAll("\\", "/")}`, text: readFileSync(join(ROOT, dir, file), "utf8") })),
+  );
+}
+
+describe("no old brand (024 FR-003, SC-003)", () => {
+  const files = sourceFiles();
+
+  it("uses none of the old colours", () => {
+    const hits = files.flatMap(({ path, text }) =>
+      OLD_COLOURS.filter((hex) => text.toLowerCase().includes(hex)).map((hex) => `${path} → ${hex}`),
+    );
+    expect(hits).toEqual([]);
+  }, 30_000);
+
+  it("uses none of the removed classes or button variants", () => {
+    const hits = files.flatMap(({ path, text }) =>
+      text.split("\n").flatMap((line, index) => {
+        const match = OLD_CLASSES.exec(line);
+        return match ? [`${path}:${index + 1} → "${match[0]}"`] : [];
+      }),
+    );
+    expect(hits).toEqual([]);
+  }, 30_000);
+
+  for (const { name, removed, task } of REMOVED_COMPONENTS) {
+    it.skipIf(!removed)(`no longer uses ${name} (removed by ${task})`, () => {
+      const hits = files.filter(({ text }) => text.includes(name)).map(({ path }) => path);
+      expect(hits).toEqual([]);
+    });
+  }
+});

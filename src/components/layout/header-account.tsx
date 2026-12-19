@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { UserIcon } from "@/components/icons/user-icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useMenuPrefetch } from "./menu-prefetch";
 import { PendingLinkIndicator } from "./pending-link-indicator";
@@ -42,7 +43,10 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
   }, [refetch]);
 
   if (isPending) {
-    return (
+    // The same size as what replaces it, so nothing shifts.
+    return variant === "inline" ? (
+      <span aria-hidden="true" className="invisible inline-block size-11 shrink-0" />
+    ) : (
       <span aria-hidden="true" className={`${CONTROL_CLASSES} invisible`}>
         <UserIcon className="size-6 shrink-0" />
         <span>{t("login")}</span>
@@ -55,7 +59,15 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
     const href = isAuthPath(pathname)
       ? "/login"
       : { pathname: "/login", query: { next: `/${locale}${pathname === "/" ? "" : pathname}` } };
-    return (
+    // In the header: a round account icon named "Log in" (024 T037); in the phone menu: the text link.
+    return variant === "inline" ? (
+      <IconButton asChild>
+        <Link href={href} prefetch={prefetch}>
+          <UserIcon className="size-[22px]" />
+          <span className="sr-only">{t("login")}</span>
+        </Link>
+      </IconButton>
+    ) : (
       <Link href={href} prefetch={prefetch} className={CONTROL_CLASSES}>
         <UserIcon className="size-6 shrink-0" />
         <span>{t("login")}</span>

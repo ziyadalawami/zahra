@@ -200,8 +200,10 @@ test.describe("status emails (US2)", () => {
   });
 });
 
-test("the email logo mark is served as a plain static image (US3)", async ({ request }) => {
-  const response = await request.get("/email/logo-mark.png");
-  expect(response.status()).toBe(200);
-  expect(response.headers()["content-type"]).toBe("image/png");
+test("the email logo marks are served as plain static images (US3, 024 T055)", async ({ request }) => {
+  for (const path of ["/email/logo-mark.png", "/email/logo-mark-foot.png"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toBe("image/png");
+  }
 });

@@ -14,12 +14,9 @@ import { QuantityStepper } from "./quantity-stepper";
 type AddToCartFormProps = {
   productSlug: string;
   productName: string;
-  /** `card`: one outline button that adds 1. `page`: a quantity control and a large button. */
-  variant: "card" | "page";
   /**
    * False when the product is out of stock (specs/011-product-inventory FR-007, contracts/ui-stock.md):
-   * the button keeps its size but is disabled and says so, and the page variant has no quantity
-   * control. The form stays, so the layout doesn't jump; the server refuses a post anyway.
+   * the button keeps its size but is disabled and says so, and there is no quantity control. The form stays, so the layout doesn't jump; the server refuses a post anyway.
    */
   available: boolean;
   className?: string;
@@ -29,11 +26,12 @@ const subscribeNothing = () => () => {};
 
 /**
  * "Add to cart" (specs/006-shopping-cart US1, FR-001–FR-006, contracts/ui-cart.md
- * "AddToCartForm"). A form bound to `addToCartAction`, so it works before hydration and without
+ * "AddToCartForm"), on the product page: a quantity control and the button. Product cards have
+ * no button since 024 (clarification 1). A form bound to `addToCartAction`, so it works before hydration and without
  * JavaScript; then the answer is shown inline under the button. Once hydrated, the answer updates
  * the header count and shows a notice instead.
  */
-export function AddToCartForm({ productSlug, productName, variant, available, className }: AddToCartFormProps) {
+export function AddToCartForm({ productSlug, productName, available, className }: AddToCartFormProps) {
   const t = useTranslations("cart");
   const tCatalog = useTranslations("catalog");
   const locale = useLocale();
@@ -67,13 +65,12 @@ export function AddToCartForm({ productSlug, productName, variant, available, cl
     <form
       action={formAction}
       data-slot="add-to-cart"
-      data-variant={variant}
       className={cn("flex flex-col gap-3", className)}
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
-      <div className={cn("flex gap-3", variant === "page" ? "flex-wrap items-end" : "flex-col")}>
-        {variant === "page" && available ? (
+      <div className="flex flex-wrap items-end gap-3">
+        {available ? (
           <QuantityStepper
             defaultValue={1}
             productName={productName}
@@ -84,14 +81,14 @@ export function AddToCartForm({ productSlug, productName, variant, available, cl
         ) : null}
         <Button
           type="submit"
-          variant={variant === "page" ? "default" : "outline"}
-          size={variant === "page" ? "lg" : "default"}
+          variant="default"
+          size="default"
           disabled={isPending || !available}
           aria-disabled={!available || undefined}
           aria-busy={isPending || undefined}
           data-slot="add-to-cart-button"
           data-available={available}
-          className={variant === "page" ? "min-w-48 flex-1 sm:flex-none" : "w-full"}
+          className="min-w-48 flex-1 sm:flex-none"
         >
           {isPending ? (
             <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />

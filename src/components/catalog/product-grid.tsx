@@ -11,7 +11,7 @@ type ProductGridProps = {
 const EAGER_CARDS = 2;
 
 /**
- * Product cards in a grid: 2 columns on phones, 3 from `sm`, 4 from `lg`. When the results change
+ * Product cards in a grid: 2 columns on phones, 4 from 1024 px (`ProductGridList`). When the results change
  * (the key is the list of products shown), the old grid fades out through a view transition while
  * the new cards rise in (globals.css, "Shop grid"; design-motion 2026-11-29). Browsers without
  * view transitions simply swap the grid.

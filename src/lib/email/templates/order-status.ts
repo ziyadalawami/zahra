@@ -46,7 +46,6 @@ export function buildOrderStatusEmail(
   const refund = change.to === "CANCELLED" && view.payment.status === "PAID" && view.payment.method === "CARD";
 
   const blocks: EmailBlock[] = [
-    { kind: "paragraph", text: t("common.greeting", { name: isolate(view.customerName) }) },
     { kind: "paragraph", text: t(`orderStatus.${kind}.body`, values) },
     { kind: "details", rows },
     ...(refund ? [{ kind: "paragraph" as const, text: t("orderStatus.refundNote") }] : []),
@@ -57,6 +56,7 @@ export function buildOrderStatusEmail(
 
   return renderEmailLayout({
     locale: view.locale,
+    greeting: t("common.greeting", { name: isolate(view.customerName) }),
     subject: t(`orderStatus.${kind}.subject`, values),
     preheader: t(`orderStatus.${kind}.preheader`, values),
     heading: t(`orderStatus.${kind}.heading`),

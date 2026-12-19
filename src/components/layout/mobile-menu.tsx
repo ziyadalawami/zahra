@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { IconButton } from "@/components/ui/icon-button";
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons/close-icon";
 import { MenuIcon } from "@/components/icons/menu-icon";
@@ -132,7 +133,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
 
   return (
     <div className={className} onBlur={handleBlur}>
-      <button
+      <IconButton
         ref={buttonRef}
         type="button"
         aria-expanded={isOpen}
@@ -146,13 +147,13 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         }}
         onPointerDown={(event) => event.currentTarget.removeAttribute("data-instant")}
         data-slot="mobile-menu-button"
-        className="press-icon inline-flex size-11 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:text-primary"
+        className="press-icon"
       >
-        <span data-slot="icon-swap" aria-hidden="true" className="relative block size-6">
-          <MenuIcon className="size-6" />
-          <CloseIcon className="size-6" />
+        <span data-slot="icon-swap" aria-hidden="true" className="relative block size-[22px]">
+          <MenuIcon className="size-[22px]" />
+          <CloseIcon className="size-[22px]" />
         </span>
-      </button>
+      </IconButton>
 
       <div
         aria-hidden="true"
@@ -161,7 +162,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         onClick={close}
         data-slot="mobile-menu-shade"
         // No blur: fading a blurred layer re-blurs the page every frame (animation review 2026-12-01).
-        className="fixed inset-x-0 top-[calc(4rem+var(--offline-notice-height,0px))] bottom-0 z-30 bg-foreground/30"
+        className="fixed inset-x-0 top-[calc(var(--header-h)+var(--offline-notice-height,0px))] bottom-0 z-30 bg-foreground/30"
       />
 
       <div
@@ -172,14 +173,16 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         // Closed but still sliding out: out of reach for keyboard and screen readers.
         inert={!isOpen}
         data-slot="mobile-menu-panel"
-        className="fixed end-0 top-[calc(4rem+var(--offline-notice-height,0px))] bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
+        // A light panel under the dark header, so it takes the light-ground colours (globals.css).
+        data-ground="light"
+        className="fixed end-0 top-[calc(var(--header-h)+var(--offline-notice-height,0px))] bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
       >
         <MenuPrefetchContext value={isSettled ? undefined : false}>
           <nav aria-label={t("mainNavigation")}>
             <ul className="flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
-                  <NavLink href={item.href} onClick={close} tone="plain" className="w-full font-display text-2xl">
+                  <NavLink href={item.href} onClick={close} tone="menu" className="w-full text-2xl">
                     {t(item.labelKey)}
                   </NavLink>
                 </li>

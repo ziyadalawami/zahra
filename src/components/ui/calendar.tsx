@@ -58,9 +58,9 @@ function Calendar({ labels, className, ...props }: CalendarProps) {
           month: "flex flex-col gap-3",
           nav: "absolute inset-x-0 top-0 flex items-center justify-between",
           button_previous:
-            "inline-flex size-9 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-40",
+            "inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-40",
           button_next:
-            "inline-flex size-9 items-center justify-center rounded-sm text-foreground transition-colors duration-150 hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-40",
+            "inline-flex size-9 items-center justify-center rounded-md text-foreground transition-colors duration-150 hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-40",
           month_caption: "flex h-9 items-center justify-center",
           caption_label: "font-display text-lg text-foreground",
           month_grid: "border-collapse",
@@ -70,7 +70,7 @@ function Calendar({ labels, className, ...props }: CalendarProps) {
           week: "flex",
           day: "group size-10 p-0 text-center",
           day_button:
-            "inline-flex size-10 items-center justify-center rounded-sm text-sm tabular-nums text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none",
+            "inline-flex size-10 items-center justify-center rounded-md text-sm tabular-nums text-foreground transition-colors duration-150 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none",
           selected: "[&>button]:bg-primary [&>button]:text-primary-foreground [&>button]:hover:bg-primary",
           today: "[&>button]:font-semibold [&>button]:underline [&>button]:underline-offset-4",
           outside: "[&>button]:text-muted-foreground [&>button]:opacity-60",
