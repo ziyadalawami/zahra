@@ -1,5 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
-import { COLOR_TOKENS, type ColorTokenName } from "@/lib/design-tokens";
+import { colorToken, type ColorTokenName } from "@/lib/design-tokens";
 
 /**
  * The email design's colors and type (specs/014-order-emails research R5; 024 T053, the board
@@ -21,23 +21,20 @@ const EMAIL_COLOR_NAMES = [
   "ink",
   "muted-foreground",
   "primary",
+  "border",
 ] as const satisfies readonly ColorTokenName[];
 
 type EmailColorName = (typeof EMAIL_COLOR_NAMES)[number];
 
 function pickColors(): Record<EmailColorName, string> {
   const colors = {} as Record<EmailColorName, string>;
-  for (const name of EMAIL_COLOR_NAMES) {
-    const token = COLOR_TOKENS.find((candidate) => candidate.name === name);
-    if (!token) throw new Error(`Missing design token for emails: ${name}`);
-    colors[name] = token.value.toLowerCase();
-  }
+  for (const name of EMAIL_COLOR_NAMES) colors[name] = colorToken(name).toLowerCase();
   return colors;
 }
 
 export const EMAIL_COLORS = pickColors();
 
-/** A token color at an alpha, as `rgba()`: the board's hairlines (pomegranate 14% and 22%) and the gift card's dashed rose. */
+/** A token color at an alpha, as `rgba()`: the board's stronger hairline (pomegranate 22%) and the gift card's dashed rose. */
 export function emailAlpha(name: "pomegranate" | "primary", alpha: number): string {
   const hex = EMAIL_COLORS[name].slice(1);
   const [r, g, b] = [0, 2, 4].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
@@ -76,7 +73,3 @@ export const EMAIL_FOOT_LOGO_PATH = "/email/logo-mark-foot.png";
 /** Display sizes (the board's 40 x 54 and 22 x 30). */
 export const EMAIL_LOGO_SIZE = { width: 40, height: 54 } as const;
 export const EMAIL_FOOT_LOGO_SIZE = { width: 22, height: 30 } as const;
-
-export function emailLogoUrl(baseUrl: string, path: string = EMAIL_LOGO_PATH): string {
-  return `${baseUrl.replace(/\/+$/, "")}${path}`;
-}

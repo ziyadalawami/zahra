@@ -1,7 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
 
 /** One step of the path above the title. The last one is the current page and has no `href`. */
 export type PageCrumb = { href?: string; label: string };
@@ -64,7 +63,7 @@ export async function PageOpening({ id, title, lead, crumbs, children, slot, lea
           {title}
         </h1>
         {lead ? (
-          <p data-slot={leadSlot} className={cn("type-lead mt-[14px] max-w-[560px] break-words text-paper/80")}>
+          <p data-slot={leadSlot} className="type-lead mt-[14px] max-w-[560px] break-words text-paper/80">
             {lead}
           </p>
         ) : null}

@@ -44,8 +44,8 @@ export type StemDrawing = {
   eye: { cx: string; cy: string; r: string };
 };
 
-export function stemDrawing(width: number = STEM_WIDTH): StemDrawing {
-  const end = width - 3;
+export function stemDrawing(): StemDrawing {
+  const end = STEM_WIDTH - 3;
   const points: string[] = [];
   for (let x = 0; x <= end; x += 1) {
     points.push(`${x} ${round(stemY(x, end))}`);

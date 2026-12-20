@@ -4,7 +4,7 @@ import { chromium, type Page } from "@playwright/test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ArchMark } from "../src/components/brand/arch-mark";
-import { COLOR_TOKENS } from "../src/lib/design-tokens";
+import { colorToken as token } from "../src/lib/design-tokens";
 import {
   EMAIL_FOOT_LOGO_PATH,
   EMAIL_FOOT_LOGO_SIZE,
@@ -20,11 +20,6 @@ import {
  * image serves both languages.
  */
 
-function token(name: string): string {
-  const found = COLOR_TOKENS.find((candidate) => candidate.name === name);
-  if (!found) throw new Error(`Missing design token ${name}`);
-  return found.value;
-}
 
 async function drawMark(
   page: Page,

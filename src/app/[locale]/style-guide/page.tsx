@@ -36,7 +36,7 @@ import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { IconButton } from "@/components/ui/icon-button";
+import { CountBadge, IconButton } from "@/components/ui/icon-button";
 import { PageOpening } from "@/components/layout/page-opening";
 import { TextLink } from "@/components/layout/text-link";
 import {
@@ -295,19 +295,22 @@ export default async function StyleGuidePage({ params }: PageProps) {
             <IconButton data-sample="icon-button" aria-label={t("iconButtons.search")}>
               <SearchIcon aria-hidden="true" strokeWidth={1.25} />
             </IconButton>
-            <IconButton data-sample="icon-button-count" aria-label={t("iconButtons.basket", { count: 3 })} badge={badge(3)}>
+            <IconButton data-sample="icon-button-count" aria-label={t("iconButtons.basket", { count: 3 })}>
               <ShoppingBasketIcon aria-hidden="true" strokeWidth={1.25} />
+              <CountBadge>{badge(3)}</CountBadge>
             </IconButton>
           </div>
           <div data-ground="dark" className="flex items-center gap-1 rounded-md bg-pomegranate px-3 py-2">
             <IconButton aria-label={t("iconButtons.search")}>
               <SearchIcon aria-hidden="true" strokeWidth={1.25} />
             </IconButton>
-            <IconButton aria-label={t("iconButtons.basket", { count: 12 })} badge={badge(12)}>
+            <IconButton aria-label={t("iconButtons.basket", { count: 12 })}>
               <ShoppingBasketIcon aria-hidden="true" strokeWidth={1.25} />
+              <CountBadge>{badge(12)}</CountBadge>
             </IconButton>
-            <IconButton aria-label={t("iconButtons.basket", { count: 120 })} badge={badge(120)}>
+            <IconButton aria-label={t("iconButtons.basket", { count: 120 })}>
               <ShoppingBasketIcon aria-hidden="true" strokeWidth={1.25} />
+              <CountBadge>{badge(120)}</CountBadge>
             </IconButton>
           </div>
         </div>

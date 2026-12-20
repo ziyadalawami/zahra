@@ -8,7 +8,7 @@ import { ArchMark } from "../src/components/brand/arch-mark";
 import { ARCH_VIEW_BOX } from "../src/lib/brand/arch-mark-geometry";
 import { getDirection, getOtherLocale } from "../src/i18n/locale-config";
 import { routing, type AppLocale } from "../src/i18n/routing";
-import { COLOR_TOKENS } from "../src/lib/design-tokens";
+import { colorToken as token } from "../src/lib/design-tokens";
 import { SHARE_IMAGE, shareImagePath } from "../src/lib/share-image";
 
 /**
@@ -30,11 +30,6 @@ const ROOT = process.cwd();
 const FONTS =
   "https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400&family=IBM+Plex+Sans+Arabic:wght@400&family=IBM+Plex+Sans:wght@400&display=block";
 
-function token(name: string): string {
-  const found = COLOR_TOKENS.find((candidate) => candidate.name === name);
-  if (!found) throw new Error(`Missing design token ${name}`);
-  return found.value;
-}
 
 type Messages = { common: { logoWord: string }; metadata: { defaultDescription: string } };
 

@@ -139,7 +139,7 @@ export function HeaderSearchToggle({ className }: { className?: string }) {
         }}
         onPointerDown={() => detailsRef.current?.removeAttribute("data-instant")}
         onClick={handleSummaryClick}
-        className="press-icon cursor-pointer list-none [&::-webkit-details-marker]:hidden"
+        className="cursor-pointer list-none [&::-webkit-details-marker]:hidden"
       >
         <span data-slot="icon-swap" aria-hidden="true" className="relative block size-[22px]">
           <SearchIcon strokeWidth={1.25} className="size-[22px]" />

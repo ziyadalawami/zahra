@@ -47,13 +47,12 @@ export default async function CartPage({ params, searchParams }: PageProps) {
 
   return (
     <>
-    <PageOpening id="cart-title" title={t("title")}>
-      {cart.lines.length > 0 ? (
-        <p data-slot="cart-opening-count" className="type-lead mt-[14px] text-paper/80">
-          {t("summary.items", { count: cart.totalQuantity })}
-        </p>
-      ) : null}
-    </PageOpening>
+    <PageOpening
+      id="cart-title"
+      title={t("title")}
+      lead={cart.lines.length > 0 ? t("summary.items", { count: cart.totalQuantity }) : undefined}
+      leadSlot="cart-opening-count"
+    />
     <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24 lg:pt-12">
       {stockChanged ? (
         <Alert variant="warning" data-slot="cart-stock-changed" className="mb-8">

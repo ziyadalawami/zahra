@@ -54,6 +54,13 @@ export const COLOR_TOKENS = [
 
 export type ColorTokenName = (typeof COLOR_TOKENS)[number]["name"];
 
+/** A token's value by name, for places outside CSS (emails, scripts, the browser theme colour). */
+export function colorToken(name: ColorTokenName): string {
+  const token = COLOR_TOKENS.find((candidate) => candidate.name === name);
+  if (!token) throw new Error(`Missing design token ${name}`);
+  return token.value;
+}
+
 export const COLOR_TOKEN_GROUPS: readonly ColorTokenGroup[] = ["surface", "text", "brand", "state"];
 
 /** WCAG 2.2 AA: 4.5:1 for text, 3:1 for field borders, focus rings and icons. */

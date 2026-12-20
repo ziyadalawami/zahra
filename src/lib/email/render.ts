@@ -1,13 +1,13 @@
 import { createTranslator } from "next-intl";
-import { getDirection } from "@/i18n/locale-config";
+import { getDirection, getOtherLocale } from "@/i18n/locale-config";
 import {
   EMAIL_COLORS,
   EMAIL_FOOT_LOGO_PATH,
   EMAIL_FOOT_LOGO_SIZE,
+  EMAIL_LOGO_PATH,
   EMAIL_LOGO_SIZE,
   emailAlpha,
   emailFonts,
-  emailLogoUrl,
 } from "./email-theme";
 import type { AppLocale } from "@/i18n/routing";
 import { INTL_FORMATS } from "@/lib/locale-format";
@@ -215,13 +215,13 @@ export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
   const contactUs = emails("common.contactUs");
   const tagline = site.raw("footer.tagline") as string;
   const arabic = locale === "ar";
-  const line = emailAlpha("pomegranate", 0.14);
+  const line = C.border;
   const strongLine = emailAlpha("pomegranate", 0.22);
 
   // The logo: the page's own language first, then the other ("Zahra زهرة", "زهرة Zahra").
-  const logoWords: { lang: AppLocale; word: string }[] = (arabic ? ["ar", "en"] : ["en", "ar"]).map((lang) => ({
-    lang: lang as AppLocale,
-    word: getSiteTranslator(lang as AppLocale)("common.logoWord"),
+  const logoWords = [locale, getOtherLocale(locale)].map((lang) => ({
+    lang,
+    word: getSiteTranslator(lang)("common.logoWord"),
   }));
 
   // Letter-spacing never applies to Arabic (it would break letter joining).
@@ -232,8 +232,11 @@ export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
     `background-color: ${background}; color: ${color}; font-family: ${fonts.body}; text-align: start;${extra ? ` ${extra}` : ""}`;
   const table = (margin: string, extra = "") =>
     `<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: ${margin};${extra}">`;
-  const paragraph = (value: string, extra = "") =>
-    `<p style="margin: 0 0 16px; text-align: start; ${WRAP}${extra}">${escapeHtml(value)}</p>`;
+  // `after` is ready-made markup (a paragraph's link).
+  const paragraph = (value: string, extra = "", after = "") =>
+    `<p style="margin: 0 0 16px; text-align: start; ${WRAP}${extra}">${escapeHtml(value)}${after}</p>`;
+  const logoImg = (path: string, { width, height }: { width: number; height: number }) =>
+    `<img src="${escapeHtml(`${base}${path}`)}" width="${width}" height="${height}" alt="" style="display: block; margin: 0 auto; border: 0; width: ${width}px; height: ${height}px;">`;
   const display = (size: number, weight: number) =>
     `font-family: ${fonts.heading}; font-size: ${size}px; font-weight: ${weight};${tracking(-0.025)}`;
   const subheading = (title: string | undefined) =>
@@ -243,17 +246,18 @@ export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
   const ACCENT = `font-style: normal; color: ${C.primary}; font-weight: 400;`;
 
   // The opening paragraphs come before the button (the board's lead), the rest after it.
-  const leadCount = Math.max(0, blocks.findIndex((block) => block.kind !== "paragraph"));
-  const lead = blocks.every((block) => block.kind === "paragraph") ? blocks : blocks.slice(0, leadCount);
+  const cut = blocks.findIndex((block) => block.kind !== "paragraph");
+  const lead = cut === -1 ? blocks : blocks.slice(0, cut);
   const rest = blocks.slice(lead.length);
 
-  const blockHtml = (block: EmailBlock, index: number, muted: boolean): string => {
+  // The email's first paragraph is muted, as the board's lead line.
+  const blockHtml = (block: EmailBlock, muted = false): string => {
     switch (block.kind) {
       case "paragraph": {
-        const color = muted && index === 0 ? ` color: ${C["muted-foreground"]};` : "";
-        return block.link
-          ? `<p style="margin: 0 0 16px; text-align: start; ${WRAP}${color}">${escapeHtml(block.text)} <a href="${escapeHtml(block.link.url)}" style="color: ${C.primary};">${escapeHtml(block.link.label)}</a></p>`
-          : paragraph(block.text, color);
+        const link = block.link
+          ? ` <a href="${escapeHtml(block.link.url)}" style="color: ${C.primary};">${escapeHtml(block.link.label)}</a>`
+          : "";
+        return paragraph(block.text, muted ? ` color: ${C["muted-foreground"]};` : "", link);
       }
       case "details":
         return `${subheading(block.title)}
@@ -342,7 +346,7 @@ ${table("0")}
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table class="email-card" role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; width: 100%; max-width: 600px; margin: 0 auto; border-radius: 8px; overflow: hidden;">
 <tr><td bgcolor="${C.pomegranate}" style="${cell(C.pomegranate, C.paper, "padding: 30px 24px 26px; text-align: center;")}">
-<img src="${escapeHtml(emailLogoUrl(base))}" width="${EMAIL_LOGO_SIZE.width}" height="${EMAIL_LOGO_SIZE.height}" alt="" style="display: block; margin: 0 auto; border: 0; width: ${EMAIL_LOGO_SIZE.width}px; height: ${EMAIL_LOGO_SIZE.height}px;">
+${logoImg(EMAIL_LOGO_PATH, EMAIL_LOGO_SIZE)}
 <p style="margin: 12px 0 0; font-family: ${emailFonts("en").heading}; font-size: 26px; font-weight: 400; line-height: 1.2; color: ${C.paper}; text-align: center;">${logoWords
     .map(({ lang, word }) => `<span lang="${lang}" dir="${getDirection(lang)}" style="font-family: ${emailFonts(lang).heading};">${escapeHtml(word)}</span>`)
     .join("&nbsp; ")}</p>
@@ -352,15 +356,15 @@ ${table("0")}
 <tr><td class="email-body" style="${cell(C.card, C.ink, "padding: 36px 32px 32px; font-size: 16px; line-height: 1.6;")}">
 ${greeting ? paragraph(greeting, " margin: 0;") : ""}
 <h1 class="email-h1" style="margin: 10px 0 14px; ${display(32, 300)} line-height: 1.2; color: ${C.ink}; text-align: start;">${accentHtml(heading, ACCENT)}</h1>
-${lead.map((block, index) => blockHtml(block, index, true)).join("\n")}
+${lead.map((block, index) => blockHtml(block, index === 0)).join("\n")}
 ${tagHtml}
 ${buttonHtml}
-${rest.map((block, index) => blockHtml(block, index + lead.length, false)).join("\n")}
+${rest.map((block) => blockHtml(block)).join("\n")}
 ${afterButton.map((value) => paragraph(value, " margin-top: 16px;")).join("\n")}
 ${paragraph(signOff, " margin: 30px 0 0;")}
 </td></tr>
 <tr><td style="${cell(C["email-foot"], C["muted-foreground"], "padding: 26px 24px 30px; font-size: 13px; line-height: 1.6; text-align: center;")}">
-<img src="${escapeHtml(emailLogoUrl(base, EMAIL_FOOT_LOGO_PATH))}" width="${EMAIL_FOOT_LOGO_SIZE.width}" height="${EMAIL_FOOT_LOGO_SIZE.height}" alt="" style="display: block; margin: 0 auto; border: 0; width: ${EMAIL_FOOT_LOGO_SIZE.width}px; height: ${EMAIL_FOOT_LOGO_SIZE.height}px;">
+${logoImg(EMAIL_FOOT_LOGO_PATH, EMAIL_FOOT_LOGO_SIZE)}
 <p style="margin: 10px 0 8px; ${display(19, 300)} line-height: 1.4; color: ${C.ink}; text-align: center;">${accentHtml(tagline, `font-style: normal; color: ${C.primary};`)}</p>
 <p style="margin: 0 0 8px; text-align: center;"><a href="${escapeHtml(homeUrl)}" style="color: ${C.primary};">${escapeHtml(visitStore)}</a> &middot; <a href="${escapeHtml(contactUrl)}" style="color: ${C.primary};">${escapeHtml(contactUs)}</a></p>
 <p style="margin: 0; text-align: center; ${WRAP}">${escapeHtml(reason)}</p>
