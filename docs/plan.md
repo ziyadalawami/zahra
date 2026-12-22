@@ -20,10 +20,10 @@ word, the basket icon.
 
 ### Steps
 
-- [ ] **0. Constitution.** Principle VII says the site "MUST feel like entering a garden" with a
+- [x] **0. Constitution.** Principle VII says the site "MUST feel like entering a garden" with a
       "soft, elegant, fresh, and delicate" mood. The new brand is a warm florist's studio. Update
       the wording with `/speckit-constitution` before the first spec. (Tiny.)
-- [ ] **024 brand-foundation.** Everything the pages build on: colour tokens and
+- [x] **024 brand-foundation.** Everything the pages build on: colour tokens and
       `design-tokens.ts`, type, 8px corners, buttons, kraft tags, the arch logo (replaces the
       bloom mark, with `email:logo` and `share:images` redrawn, favicon included), header (basket
       icon), footer, the dark page opening that replaces `PageIntro`, product cards, the emails'
