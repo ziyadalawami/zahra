@@ -31,7 +31,7 @@ word, the basket icon.
       Boards: home (header, footer), `emails/`, any page for the opening and cards.
       🎬 Motion: the site's existing motion is kept (owner, 2026-12-18); the boards' motion
       waits for the motion round after the redesign. New pieces with no old motion use the board's.
-- [ ] **025 home-and-story.** Home, About, Contact, Privacy. Boards: `home/`, `story/`,
+- [x] **025 home-and-story.** Home, About, Contact, Privacy. Boards: `home/`, `story/`,
       `arabic/ArHome*`.
 - [ ] **026 shop-and-product.** Shop, category, occasions and one occasion, product page, all
       reviews, search, filters, the phone menu. Boards: `shop/`, `arabic/ArShop*`,

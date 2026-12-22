@@ -28,10 +28,10 @@ export async function SiteFooter() {
   });
 
   return (
-    <footer className="relative isolate mt-auto overflow-hidden bg-linear-to-b from-paper from-25% to-blush-soft">
+    <footer className="skip-offscreen relative isolate mt-auto overflow-hidden bg-linear-to-b from-paper from-25% to-blush-soft [--section-height:550px]">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-20 text-center sm:px-6 lg:pt-16">
         <ArchMark height={34} className="h-[30px] w-[23px] text-primary lg:h-[34px] lg:w-[26px]" />
-        <p className="mt-4 font-display text-3xl leading-snug text-foreground sm:text-[2.25rem] lg:text-[1.875rem] [&_em]:font-normal [&_em]:text-primary [&:lang(ar)_em]:font-medium">
+        <p className="mt-4 font-display text-3xl leading-snug text-foreground sm:text-[2.25rem] lg:text-[1.875rem] [&_em]:font-normal [&_em]:text-primary [&_em]:not-italic [&:lang(ar)_em]:font-medium">
           {t.rich("footer.tagline", { em: (chunks) => <em>{chunks}</em> })}
         </p>
         <nav aria-label={t("footer.footerNavigation")} className="mt-6">

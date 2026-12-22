@@ -3,39 +3,53 @@ import { cn } from "@/lib/utils";
 
 type SectionHeadingProps = {
   id: string;
-  /** May hold an `<em>` accent word, set heavier and in the brand colour. */
+  /** May hold an `<em>` accent word (rose on light grounds, gold on dark). */
   title: ReactNode;
-  body?: string;
-  align?: "center" | "start";
-  /** Shown at the inline end on wide screens (a "see all" link or the gallery arrows). */
+  body?: ReactNode;
+  /** For a line that needs more room than the usual measure. */
+  bodyClassName?: string;
+  /** The boards' heading sizes: home sections 32/52 px, story pages 32/48 px. */
+  size?: "home" | "story";
+  align?: "start" | "center";
+  /** Beside the heading from `lg` only; on phones the section shows it below its content. */
   action?: ReactNode;
-  className?: string;
 };
 
 /**
- * The heading block of a home page section (brand round 2026-11-27; twin words removed in
- * specs/024-brand-foundation FR-029): the light title and an optional line of body text.
+ * The heading block of a home or story page section (specs/025-home-and-story, boards `Final` and
+ * `StoryAbout`): the light title, an optional line of text and an optional button at the end side
+ * on desktop. In Arabic the title's lines sit further apart (board `ArHome`).
  */
-export function SectionHeading({ id, title, body, align = "start", action, className }: SectionHeadingProps) {
+export function SectionHeading({ id, title, body, bodyClassName, size = "home", align = "start", action }: SectionHeadingProps) {
   const centered = align === "center";
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-6",
-        centered ? "items-center text-center" : "sm:flex-row sm:items-end sm:justify-between",
-        className,
-      )}
-    >
-      <div className={cn("flex max-w-2xl flex-col", centered && "items-center")}>
+    <div className={cn(action && "lg:flex lg:items-end lg:justify-between lg:gap-12", centered && "text-center")}>
+      <div>
         <h2
           id={id}
-          className={`text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl [&_em]:text-primary`}
+          className={cn(
+            "break-words",
+            size === "home"
+              ? "text-[32px] leading-[1.1] lg:text-[52px] [&:lang(ar)]:leading-[1.3]"
+              : "type-h2 [&:lang(ar)]:leading-[1.3]",
+          )}
         >
           {title}
         </h2>
-        {body ? <p className="mt-4 max-w-xl text-lg leading-relaxed text-muted-foreground">{body}</p> : null}
+        {body ? (
+          <p
+            className={cn(
+              "type-lead mt-[14px] text-muted-foreground in-data-[ground=dark]:text-paper/80",
+              size === "home" ? "max-w-[460px]" : "max-w-[520px]",
+              centered && "mx-auto text-balance",
+              bodyClassName,
+            )}
+          >
+            {body}
+          </p>
+        ) : null}
       </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="hidden shrink-0 lg:block">{action}</div> : null}
     </div>
   );
 }

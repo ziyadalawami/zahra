@@ -3,12 +3,14 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type KraftTagProps = {
-  /** `small` on product cards. */
-  size?: "normal" | "small";
+  /** `small` on product cards; `growing` is small on phones and normal from `lg` (home picks). */
+  size?: "normal" | "small" | "growing";
   /** Shows "Sold out" on the dark tag in place of the children. */
   soldOut?: boolean;
   /** The price (`Price`). */
   children?: ReactNode;
+  /** The product's name above the price, from `lg` only (home picks); kept when sold out. */
+  name?: string;
   className?: string;
 };
 
@@ -18,7 +20,7 @@ type KraftTagProps = {
  * Sold out, it turns ink with a gold dot and says so. The dot and the shadow are in globals.css
  * ("Kraft tag").
  */
-export function KraftTag({ size = "normal", soldOut = false, children, className }: KraftTagProps) {
+export function KraftTag({ size = "normal", soldOut = false, children, name, className }: KraftTagProps) {
   const t = useTranslations("catalog");
   return (
     <span
@@ -28,10 +30,16 @@ export function KraftTag({ size = "normal", soldOut = false, children, className
       className={cn(
         "relative inline-flex flex-col gap-[2px] rounded-s-[3px] rounded-e-[6px]",
         soldOut ? "bg-ink text-paper" : "bg-kraft text-pomegranate",
-        size === "small" ? "py-[5px] ps-[20px] pe-[10px] text-[13px] font-medium" : "py-[10px] ps-[26px] pe-[14px]",
+        size === "normal"
+          ? "py-[10px] ps-[26px] pe-[14px]"
+          : "py-[5px] ps-[20px] pe-[10px] text-[13px] font-medium",
+        size === "growing" && "lg:py-[10px] lg:ps-[26px] lg:pe-[14px] lg:text-sm",
         className,
       )}
     >
+      {name ? (
+        <span className="hidden font-display text-xl leading-tight font-normal break-words lg:block [&:lang(en)]:tracking-[-0.01em]">{name}</span>
+      ) : null}
       {soldOut ? t("soldOut") : children}
     </span>
   );

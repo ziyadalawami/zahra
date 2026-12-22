@@ -9,8 +9,7 @@ import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
-/** The delivery table shows the slot times and the last bookable date, so the page is rebuilt
- * every five minutes (and at once when staff save the delivery settings). */
+/** The delivery table shows the staff's slot times, so the page is rebuilt every five minutes (and at once when staff save the delivery settings). */
 export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -24,10 +23,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * About (redesign 2026-11-25): the studio table full-bleed with the page's heading, the four
- * steps from the market to the door beside their photos, a table of the delivery times on sage, and
- * the
- * two ways into the shop.
+ * About (specs/025-home-and-story US2, board `StoryAbout`): the opening with the studio table, the
+ * four steps from the market to the door, the delivery times on sage, and the two ways into the
+ * shop.
  */
 export default async function AboutPage({ params }: PageProps) {
   await resolveLocale(params);

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ContactHelp } from "@/components/contact/contact-help";
 import { ContactIntro } from "@/components/contact/contact-intro";
+import { ContactWays } from "@/components/contact/contact-ways";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
@@ -18,15 +19,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * Contact (redesign 2026-11-25): the email and studio hours beside a still life, then quick
- * answers to the questions customers ask most. There is no contact form; the email and hours
- * are stand-ins kept in `src/lib/store-contact.ts`.
+ * Contact (specs/025-home-and-story US3, board `StoryContact`): the opening with its arched still
+ * life, the four ways to reach the studio, then quick answers to the questions customers ask most.
+ * There is no contact form; the details are stand-ins kept in `src/lib/store-contact.ts`.
  */
 export default async function ContactPage({ params }: PageProps) {
   await resolveLocale(params);
   return (
     <>
       <ContactIntro />
+      <ContactWays />
       <ContactHelp />
     </>
   );

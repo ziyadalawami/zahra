@@ -65,8 +65,8 @@ Sources: [shared-kit.css](board-css/shared-kit.css) (K), [links-z3.css](board-cs
 | Stem | 12px tall box, 3px above the link's bottom edge (Arabic 1px); paper 85% on dark, ink on light | Z `.ln` |
 | Stem drawing | wave length 90, height 0.8, calming over the last 18 units; one leaf 11 units before the tip; five petals r 1.05 at 1.75 from the centre, centre r 0.7 in the ground colour | Z, `links-board.py` |
 | Grow | clip from the start side; in 340ms, out 180ms, `--ease-out` | Z `.ln`, `.nav:hover .ln` |
-| Leaf | opens at 400ms (260ms transform, 200ms fade), from `scale(.25)` | Z `.lf` |
-| Blossom | opens at 380ms (300ms), from `scale(.3) rotate(-70deg)` | Z `.tip` |
+| Leaf | opens at 100ms (260ms transform, 160ms fade; the board's 400ms felt like a wait, owner 2026-12-22), from `scale(.25)` | Z `.lf` |
+| Blossom | opens at 120ms (300ms; board 380ms), from `scale(.3) rotate(-70deg)` | Z `.tip` |
 | Current page | whole stem shown; gold on dark, rose on light | Z `[aria-current]` |
 | In a sentence | underline 1px, offset 5px, ink 35%; hover rose text and line, 200ms | Z `.il` |
 | Focus | outline 2px, offset 4px, radius 4px; rose, gold on dark | Z `a:focus-visible` |

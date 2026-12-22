@@ -32,9 +32,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * The home page (specs/005-shop-discovery US4; redesign 2026-11-25): the hero, the gallery of
- * real-life photos, featured bouquets, the occasions gallery, how a bouquet comes together, and
- * the closing envelope that opens on scroll to show the gift-note message.
+ * The home page (specs/005-shop-discovery US4; specs/025-home-and-story US1, board `Final`): the
+ * shop window, the gallery behind its arched door, the occasions, this week's picks, how a bouquet
+ * is made, and the gift envelope that opens as it scrolls past.
  */
 export default async function HomePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
@@ -43,8 +43,8 @@ export default async function HomePage({ params }: PageProps) {
     <>
       <HomeHero />
       <FlowerGallery />
-      <FeaturedProducts products={featured.map((row) => localizeProductCard(row, locale))} />
       <ShopByOccasion occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))} />
+      <FeaturedProducts products={featured.map((row) => localizeProductCard(row, locale))} />
       <StudioSteps />
       <NoteBand />
     </>

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 /**
  * shadcn/ui Button, rebuilt to the boards' kit (specs/024-brand-foundation contracts/pieces.md
  * "Buttons", K `.btn`): 52 px (small 44 px), 8 px corners, the text face at 16 px medium. It lifts
- * a pixel on hover and presses to 98% (180 ms, strong ease-out); colours change over 180 ms. An
- * arrow marked `data-arrow` moves 3 px toward the end on hover. Inside a `data-ground="dark"`
+ * a pixel on hover and presses to 98% (180 ms, strong ease-out); colours change over 180 ms. A
+ * link with an arrow is `ButtonLink`. Inside a `data-ground="dark"`
  * section the outline and ghost kinds turn to paper. Focus uses the global ring from globals.css.
  */
 const buttonVariants = cva(

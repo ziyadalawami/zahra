@@ -1,14 +1,15 @@
 import Image from "next/image";
-import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import { ArrowUpRightIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ArchWindow } from "@/components/arch-window";
+import { ButtonLink } from "@/components/layout/button-link";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
-import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
-import { formatCount } from "@/lib/locale-format";
+import { formatStepNumber } from "@/lib/locale-format";
 import { OccasionIndex } from "./occasion-index";
+import { OccasionStrip } from "./occasion-strip";
 import { SectionHeading } from "./section-heading";
 
 type ShopByOccasionProps = { occasions: readonly OccasionView[] };
@@ -17,44 +18,74 @@ type ShopByOccasionProps = { occasions: readonly OccasionView[] };
 const HOME_OCCASION_COUNT = 4;
 
 /**
- * "Shop by occasion" on the home page (specs/005-shop-discovery FR-032; redesign 2026-11-25): the
- * first four occasions as an index rather than a grid. Each occasion is one row of large serif
- * type with its number, a line of description and a round arrow; from `lg` up an arched window
- * beside the list shows the photo of the row under the pointer or focus (`OccasionIndex`),
- * changing with a slow cross-fade and settle. On phones each row carries its own small arched
- * photo, its number above the name and a plain arrow instead (brand round 2026-11-27). A link to the occasions overview follows for the rest. The CSS lives in
- * globals.css under "occasion index".
+ * "Shop by occasion" on the home page (specs/005-shop-discovery FR-032; specs/025-home-and-story
+ * FR-013 to FR-015, board `Final`): the first four occasions on the gallery's sage ground. Phones
+ * and tablets get a row of arched photos to swipe (`OccasionStrip`); from `lg` the occasions are
+ * large rows beside one arched window that shows the photo of the row under the pointer or focus
+ * (`OccasionIndex`, CSS in globals.css under "occasion index"). Only one of the two is displayed,
+ * so the other is neither read out nor focusable and its photos don't load.
  */
 export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
+  const shown = occasions.slice(0, HOME_OCCASION_COUNT);
+  if (shown.length === 0) return null;
   const t = await getTranslations("home.occasions");
   const format = await getFormatter();
-  const shown = occasions.slice(0, HOME_OCCASION_COUNT);
 
   return (
     <section
       data-slot="home-occasions"
       aria-labelledby="home-occasions-title"
-      className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
+      className="skip-offscreen bg-accent pt-6 pb-[72px] [--section-height:850px] lg:pt-10 lg:pb-28"
     >
-      <SectionHeading
-        id="home-occasions-title"
-        title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
-        action={
-          <p className="max-w-sm text-lg leading-relaxed text-muted-foreground sm:text-end">
-            {t("body")}
-          </p>
-        }
-      />
-      <OccasionIndex className="mt-12 grid items-center gap-10 sm:mt-16 lg:grid-cols-12 lg:gap-16">
-        {/* The arched window, like the florist's windows of the steps section further down. */}
-        <ArchWindow decorative className="hidden lg:col-span-5 lg:block">
+      <div className="page-wrap">
+        <SectionHeading
+          id="home-occasions-title"
+          title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
+          body={t("body")}
+          action={
+            <ButtonLink href="/occasions" variant="outline">
+              {t("viewAll")}
+            </ButtonLink>
+          }
+        />
+      </div>
+
+      <div className="lg:hidden">
+        <OccasionStrip
+          namesLabel={t("namesLabel")}
+          shopLabel={t("shopThese")}
+          occasions={shown.map((occasion) => ({
+            slug: occasion.slug,
+            name: occasion.name,
+            description: occasion.description,
+            photo: (
+              <Image
+                src={OCCASION_PHOTOS[occasion.slug]}
+                // The link around it is named after the occasion.
+                alt={""}
+                fill
+                sizes="300px"
+                placeholder={"blur"}
+                className="object-cover"
+              />
+            ),
+          }))}
+        >
+          <ButtonLink href="/occasions" variant="ghost" className="fit-button h-11 px-0 hover:bg-transparent">
+            {t("viewAll")}
+          </ButtonLink>
+        </OccasionStrip>
+      </div>
+
+      <OccasionIndex className="page-wrap mt-16 hidden grid-cols-[5fr_7fr] items-center gap-[72px] lg:grid">
+        <ArchWindow decorative>
           {shown.map((occasion, index) => (
             <Image
               key={occasion.slug}
               src={OCCASION_PHOTOS[occasion.slug]}
               alt={""}
               fill
-              sizes="(min-width: 1024px) 28rem, 1px"
+              sizes="(min-width: 1024px) 560px, 1px"
               placeholder={"blur"}
               data-occasion-photo={index}
               data-current={index === 0 ? "" : undefined}
@@ -63,7 +94,7 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
           ))}
         </ArchWindow>
 
-        <ul className="border-t border-border lg:col-span-7">
+        <ul className="min-w-0 border-t border-border">
           {shown.map((occasion, index) => (
             <li key={occasion.slug} className="border-b border-border">
               <Link
@@ -71,49 +102,21 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
                 data-slot="occasion-tile"
                 data-occasion-row={index}
                 data-current={index === 0 ? "" : undefined}
-                className="occasion-index-row group relative flex items-center gap-4 py-5 outline-none sm:gap-6 lg:py-8"
+                className="occasion-index-row relative flex items-center gap-6 py-[26px] text-inherit no-underline"
               >
-                {/* Phones: a small arched window, like the large one beside the list on desktop. */}
-                <span className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-t-full rounded-b-sm bg-muted sm:w-24 lg:hidden">
-                  <Image
-                    src={OCCASION_PHOTOS[occasion.slug]}
-                    alt={""}
-                    fill
-                    sizes="6rem"
-                    className="object-cover"
-                  />
+                <span aria-hidden="true" className="w-8 shrink-0 font-display text-base font-light text-primary [&:lang(en)]:tracking-[-0.025em]">
+                  {formatStepNumber(format, index)}
+                </span>
+                <span className="occasion-index-text flex min-w-0 flex-1 flex-col gap-[14px]">
+                  <h3 className="text-[48px] leading-[1.1] break-words [&:lang(ar)]:leading-[1.2]">{occasion.name}</h3>
+                  <span className="text-base leading-[1.25] text-muted-foreground">{occasion.description}</span>
                 </span>
                 <span
                   aria-hidden="true"
-                  className="occasion-index-number hidden w-8 shrink-0 font-display text-lg text-muted-foreground tabular-nums lg:block"
+                  className="occasion-index-arrow grid size-12 shrink-0 place-items-center rounded-full border border-border"
                 >
-                  {formatCount(format, index + 1).padStart(2, "0")}
-                </span>
-                <span className="occasion-index-text flex min-w-0 flex-1 flex-col gap-1.5">
-                  {/* Phones show the number above the name; desktop has its own column for it. */}
-                  <span
-                    aria-hidden="true"
-                    className="font-display text-sm text-muted-foreground tabular-nums lg:hidden"
-                  >
-                    {formatCount(format, index + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="text-[1.75rem] leading-tight break-words text-foreground sm:text-4xl lg:text-5xl [&:lang(ar)]:text-2xl sm:[&:lang(ar)]:text-3xl lg:[&:lang(ar)]:text-4xl">
-                    {occasion.name}
-                  </h3>
-                  <span className="text-sm text-muted-foreground sm:text-base lg:line-clamp-2">
-                    {occasion.description}
-                  </span>
-                </span>
-                <ArrowRightIcon
-                  aria-hidden="true"
-                  strokeWidth={1.25}
-                  className="size-5 shrink-0 text-primary transition-transform duration-200 group-hover:translate-x-1 lg:hidden rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
-                />
-                <span
-                  aria-hidden="true"
-                  className="occasion-index-arrow hidden size-11 shrink-0 place-items-center rounded-full border border-border text-foreground sm:size-12 lg:grid"
-                >
-                  <ArrowUpRightIcon strokeWidth={1.25} className="size-4 rtl:-scale-x-100" />
+                  {/* Mirrored for Arabic by its own transform, so the turn in CSS stays a plain `rotate`. */}
+                  <ArrowUpRightIcon strokeWidth={1.25} className="size-[18px] rtl:-scale-x-100" />
                 </span>
                 <PendingLinkIndicator />
               </Link>
@@ -121,19 +124,6 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
           ))}
         </ul>
       </OccasionIndex>
-      <div className="mt-14 flex justify-center sm:mt-16">
-        <Button asChild variant="outline">
-          <Link href="/occasions" className="group/all relative">
-            {t("viewAll")}
-            <ArrowRightIcon
-              aria-hidden="true"
-              strokeWidth={1.25}
-              className="transition-transform duration-200 group-hover/all:translate-x-1 rtl:-scale-x-100 rtl:group-hover/all:-translate-x-1"
-            />
-            <PendingLinkIndicator />
-          </Link>
-        </Button>
-      </div>
     </section>
   );
 }

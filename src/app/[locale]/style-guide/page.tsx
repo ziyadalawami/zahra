@@ -1,4 +1,4 @@
-import { ArrowRightIcon, InfoIcon, CircleAlertIcon, CircleCheckIcon, SearchIcon, ShoppingBasketIcon } from "lucide-react";
+import { InfoIcon, CircleAlertIcon, CircleCheckIcon, SearchIcon, ShoppingBasketIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -38,6 +38,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { CountBadge, IconButton } from "@/components/ui/icon-button";
 import { PageOpening } from "@/components/layout/page-opening";
+import { ButtonLink } from "@/components/layout/button-link";
 import { TextLink } from "@/components/layout/text-link";
 import {
   Card,
@@ -242,12 +243,7 @@ export default async function StyleGuidePage({ params }: PageProps) {
             </Button>
             <Button variant="ghost">{t("buttonVariants.ghost")}</Button>
             <Button variant="destructive">{t("buttonVariants.destructive")}</Button>
-            <Button asChild>
-              <Link href="/shop">
-                {t("arrowButton")}
-                <ArrowRightIcon data-arrow="" aria-hidden="true" strokeWidth={1.25} className="rtl:-scale-x-100" />
-              </Link>
-            </Button>
+            <ButtonLink href="/shop">{t("arrowButton")}</ButtonLink>
           </div>
         </div>
         <div>

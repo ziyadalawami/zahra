@@ -1,25 +1,32 @@
 import { getImageProps } from "next/image";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ArchWindowPan } from "@/components/arch-window-pan";
+import { ButtonLink } from "@/components/layout/button-link";
+import { getDirection, getOtherLocale } from "@/i18n/locale-config";
 import { HOME_HERO } from "@/lib/home-hero";
 
 /** Where the phone crop is used: narrow screens in portrait, taller than 4:5. */
 const PHONE_MEDIA = "(max-width: 767px) and (max-aspect-ratio: 4/5)";
 
 /**
- * Home hero (hero redesign 2026-12-02, board option A; specs/003-design-system FR-011 as amended):
- * one photo edge to edge under the header, nothing moving but the entrance. It needs no
- * JavaScript. It stops short of the screen's foot (about four fifths of it) so the page below
- * shows. The heading, line and button
- * sit at the foot on the reading-start side and rise in once on load. A shade at the top and a
- * deeper one at the foot keep both readable.
+ * The shop window (specs/025-home-and-story FR-010, FR-011, research R3; board `HeroSill`): the
+ * studio photo behind window bars, standing on a sill, with the words under it on the pomegranate
+ * that runs on into the gallery's doorway. On desktop the shop's two names are on the top middle
+ * pane. The window is the part that gets shorter, so the button stays on the first screen. Heights
+ * and bars are in globals.css under "Shop window". A mouse over the hero shifts the room a little
+ * the other way, as when you lean at a window; without JavaScript it is simply still.
  */
-export function HomeHero() {
-  const t = useTranslations("home.hero");
-  // Art direction (mobile-perf 2026-11-30): a portrait phone gets the photo's centre, which is all
-  // its frame shows (object-cover, centred), at half the pixels. Either photo can be the page's
-  // largest, so both load early with high priority instead of a preload (next/image docs).
+export async function HomeHero() {
+  const locale = await getLocale();
+  const twinLocale = getOtherLocale(locale === "ar" ? "ar" : "en");
+  const [t, tCommon, tTwin] = await Promise.all([
+    getTranslations("home.hero"),
+    getTranslations("common"),
+    getTranslations({ locale: twinLocale, namespace: "common" }),
+  ]);
+  // Art direction (mobile-perf 2026-11-30): a portrait phone gets its own crop at half the pixels.
+  // Either photo can be the page's largest, so both load early with high priority instead of a
+  // preload (next/image docs).
   const common = {
     alt: t("alt"),
     fill: true,
@@ -31,48 +38,76 @@ export function HomeHero() {
   const { props: phone } = getImageProps({
     ...common,
     src: HOME_HERO.phoneImage,
-    // The phone photo is 4:5 and the frame nearly twice as tall as it is wide, so the photo shows
-    // at about 1.5 times the screen's width.
-    sizes: "150vw",
+    // On a phone the window shows the photo about 1.1 times as wide as the screen. 102vw lets a
+    // 3x phone take the 1200 px file instead of the 1920 px one, with no difference to see.
+    sizes: "102vw",
   });
   const { props: wide } = getImageProps({
     ...common,
     src: HOME_HERO.image,
-    // Below 768px (a landscape phone, a small tablet) the frame is still taller than the photo's
-    // shape, so object-cover shows a middle slice: ask for a source wide enough for it to stay sharp.
-    sizes: "(max-width: 767px) 360vw, 100vw",
+    // The photo is enlarged by 14%.
+    sizes: "120vw",
   });
 
   return (
     <section
       data-slot="home-hero"
+      data-ground="dark"
       aria-labelledby="hero-heading"
-      className="relative isolate h-[calc(100svh-15rem)] max-h-[56rem] min-h-[30rem] overflow-hidden bg-foreground sm:h-[calc(100svh-11rem)]"
+      className="home-hero relative bg-pomegranate"
     >
-      <picture>
-        <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes={phone.sizes} />
-        <img {...wide} alt={wide.alt} className="hero-photo-enter object-cover" />
-      </picture>
-      <div aria-hidden="true" className="hero-shade hero-shade-top absolute inset-0" />
-
-      {/* The words line up with the logo and the page content (max-w-6xl). */}
-      <div className="absolute inset-x-0 bottom-0 mx-auto max-w-6xl px-6 pb-12 sm:pb-16 lg:pb-20">
-        <div className="hero-enter flex max-w-2xl flex-col items-start text-start text-white">
-          <h1
-            id="hero-heading"
-            className="text-[2.75rem] leading-[1.05] text-white sm:text-6xl [&_em]:font-normal [&_em]:text-[color-mix(in_srgb,var(--color-primary)_38%,white)] [&:lang(ar)_em]:font-medium lg:text-[4.25rem] [&:lang(ar)]:text-5xl [&:lang(ar)]:leading-[1.35] sm:[&:lang(ar)]:text-6xl lg:[&:lang(ar)]:text-[4.25rem]"
-          >
-            {t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
-          </h1>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-white/85 sm:text-lg">
+      <div className="home-hero-window relative isolate overflow-hidden border-x-[9px] border-pomegranate bg-studio-dark lg:border-x-[14px]">
+        <ArchWindowPan panX={0.8} panY={1.25} className="absolute inset-0 scale-[1.14]">
+          <picture>
+            <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes={phone.sizes} />
+            <img
+              {...wide}
+              alt={wide.alt}
+              className="hero-photo-enter object-cover object-[50%_60%] lg:object-center"
+            />
+          </picture>
+        </ArchWindowPan>
+        {/* The panes: three small ones over one large one on phones, 22/56/22 twice on desktop. */}
+        <div
+          aria-hidden="true"
+          className="window-panes absolute inset-0 grid grid-cols-3 grid-rows-[84px_1fr] gap-[7px] lg:grid-cols-[22fr_56fr_22fr] lg:grid-rows-[132px_1fr]"
+        >
+          <span className="bg-studio-dark/[.42]" />
+          <span className="bg-studio-dark/[.42]" />
+          <span className="bg-studio-dark/[.42]" />
+          <span className="col-span-full lg:col-span-1" />
+          <span className="hidden lg:block" />
+          <span className="hidden lg:block" />
+        </div>
+        <p
+          aria-hidden="true"
+          data-slot="home-hero-names"
+          className="window-names absolute inset-x-0 top-0 hidden h-[132px] items-center justify-center gap-[29px] font-display text-[58px] leading-none text-gold lg:flex"
+        >
+          <span className="[&:lang(en)]:tracking-[-0.025em]">{tCommon("logoWord")}</span>
+          <span lang={twinLocale} dir={getDirection(twinLocale)} className="[&:lang(en)]:tracking-[-0.025em]">
+            {tTwin("logoWord")}
+          </span>
+        </p>
+      </div>
+      <div
+        aria-hidden="true"
+        className="window-sill h-[10px] shrink-0 border-t border-gold/[.34] bg-pomegranate-hover lg:h-[14px]"
+      />
+      <div className="hero-enter page-wrap flex w-full shrink-0 flex-col gap-3 pt-7 lg:flex-row lg:items-end lg:justify-between lg:gap-[clamp(32px,4.4vw,64px)] lg:pt-[63px] lg:pb-6">
+        <h1
+          id="hero-heading"
+          className="text-[40px] leading-[1.1] text-paper lg:max-w-[820px] lg:text-[clamp(48px,4.72vw,68px)] lg:leading-[1.05] [&:lang(ar)]:leading-[1.3]"
+        >
+          {t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
+        </h1>
+        <div className="flex flex-col items-start lg:max-w-[clamp(280px,25vw,360px)] lg:shrink-0 lg:pb-[6px]">
+          <p className="text-[15px] leading-normal text-paper/[.82] lg:text-[18px] lg:leading-[1.55] lg:text-paper/[.86]">
             {t("body")}
           </p>
-          <Button
-            asChild
-            className="mt-8 bg-white text-foreground shadow-none hover:bg-secondary hover:text-secondary-foreground"
-          >
-            <Link href={HOME_HERO.href}>{t("cta")}</Link>
-          </Button>
+          <ButtonLink href={HOME_HERO.href} variant="paper" className="fit-button mt-[22px]">
+            {t("cta")}
+          </ButtonLink>
         </div>
       </div>
     </section>
