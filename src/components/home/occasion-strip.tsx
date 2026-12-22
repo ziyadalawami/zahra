@@ -53,11 +53,15 @@ export function OccasionStrip({ occasions, namesLabel, shopLabel, children }: Oc
   const stripRef = useRef<HTMLUListElement>(null);
   /** Set while a tapped scroll runs: its scroll events must not pick another occasion. */
   const settling = useRef<number | undefined>(undefined);
+  const shownName = useRef(0);
 
   useEffect(() => () => window.clearTimeout(settling.current), []);
 
   // Keep the current name in view when a swipe moves on to one past the edge.
   useEffect(() => {
+    // Nothing to measure at load: the first name is already in view.
+    if (shownName.current === current) return;
+    shownName.current = current;
     const names = namesRef.current;
     const name = names?.children[current];
     if (!names || !name) return;
@@ -99,7 +103,7 @@ export function OccasionStrip({ occasions, namesLabel, shopLabel, children }: Oc
   if (!chosen) return null;
 
   return (
-    <div data-slot="occasion-strip" className="occasion-strip">
+    <div data-slot="occasion-strip">
       <div className="page-wrap mt-6">
         <div
           ref={namesRef}

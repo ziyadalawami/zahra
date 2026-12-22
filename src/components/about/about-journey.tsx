@@ -5,7 +5,7 @@ import journeyCard from "@/assets/images/about/journey-fresh.jpg";
 import journeyDeliver from "@/assets/images/about/journey-deliver.jpg";
 import journeySource from "@/assets/images/about/journey-source.jpg";
 import { SectionHeading } from "@/components/home/section-heading";
-import { formatCount } from "@/lib/locale-format";
+import { formatStepNumber } from "@/lib/locale-format";
 
 type StepId = "source" | "arrange" | "card" | "deliver";
 
@@ -55,14 +55,14 @@ export async function AboutJourney() {
                     src={image}
                     alt={t(`steps.${id}.alt`)}
                     fill
-                    sizes="(min-width: 1024px) 25vw, (min-width: 632px) 50vw, 100vw"
+                    sizes="(min-width: 1440px) 310px, (min-width: 1024px) 25vw, (min-width: 632px) 50vw, 100vw"
                     placeholder={"blur"}
                     className="object-cover photo-zoom"
                   />
                 </div>
                 {/* The list already numbers the steps for assistive tech. */}
                 <p aria-hidden="true" className="font-display text-base font-light text-primary [&:lang(en)]:tracking-[-0.025em]">
-                  {formatCount(format, index + 1).padStart(2, "0")}
+                  {formatStepNumber(format, index)}
                 </p>
                 <h3 className="type-h3">{t(`steps.${id}.title`)}</h3>
                 <p className="text-base text-muted-foreground">{t(`steps.${id}.body`)}</p>

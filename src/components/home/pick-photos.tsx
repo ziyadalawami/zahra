@@ -24,9 +24,12 @@ export function PickPhotos({ children, count }: PickPhotosProps) {
     if (row) setCurrent(slideFromScroll(row.scrollLeft, row.scrollWidth - row.clientWidth, count));
   }, [count]);
 
-  // The photos may have been swiped before this script arrived.
+  // The photos may have been swiped before this script arrived. Off screen they can't have been, and
+  // measuring there would lay out a section the page skips (globals.css, `skip-offscreen`).
   useEffect(() => {
-    const frame = requestAnimationFrame(followScroll);
+    const frame = requestAnimationFrame(() => {
+      if (ref.current?.checkVisibility({ contentVisibilityAuto: true })) followScroll();
+    });
     return () => cancelAnimationFrame(frame);
   }, [followScroll]);
 
@@ -41,7 +44,7 @@ export function PickPhotos({ children, count }: PickPhotosProps) {
         {children}
       </div>
       {count > 1 ? (
-        <span aria-hidden="true" data-slot="pick-dots" className="absolute end-[10px] top-[216px] flex gap-1 lg:hidden">
+        <span aria-hidden="true" data-slot="pick-dots" className="absolute end-[10px] bottom-[9px] flex gap-1 lg:hidden">
           {Array.from({ length: count }, (_, index) => (
             <span
               key={index}

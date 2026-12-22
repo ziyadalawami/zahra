@@ -25,7 +25,7 @@ export async function FeaturedProducts({ products }: FeaturedProductsProps) {
       className="skip-offscreen bg-pomegranate text-paper [--section-height:890px]"
     >
       <div className="page-wrap py-[72px] lg:grid lg:grid-cols-[4fr_8fr] lg:items-start lg:gap-[72px] lg:py-[120px]">
-        <div className="flex flex-col items-start gap-8 lg:sticky lg:top-24">
+        <div className="flex flex-col items-start gap-8 lg:sticky lg:top-[calc(6rem+var(--offline-notice-height,0px))]">
           <SectionHeading
             id="home-featured-title"
             title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}

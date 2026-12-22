@@ -35,7 +35,7 @@ export async function AboutDelivery() {
           title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
           body={t("body", { days: MAX_DELIVERY_DAYS_AHEAD, hours: SAME_DAY_LEAD_MINUTES / 60 })}
         />
-        <div className="rounded-lg border border-border bg-card px-6 pt-2 pb-1">
+        <div className="panel px-6 pt-2 pb-1">
           <table role="table" className="block w-full border-collapse lg:table">
             <caption className="sr-only">{t("caption")}</caption>
             <thead role="rowgroup" className="sr-only lg:not-sr-only lg:table-header-group">

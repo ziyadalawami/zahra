@@ -988,13 +988,14 @@ html[data-wait-photo] .hero-photo-enter {
  * is tall enough, the section grows to a little over two screens and its stage holds still while
  * the scroll plays it, both ways: the string slips off, the envelope settles as its flap folds back,
  * and the card rises. Only transform and opacity move: drawing the string out, or a glow behind the
- * envelope, made the browser repaint on every frame (measured 2026-12-22). While held, the envelope takes the
- * size the heading and button leave it (`--env-rest`).
+ * envelope, made the browser repaint on every frame (measured 2026-12-22).
+ * While held, the envelope takes the size the heading and button leave it (`--env-rest`).
  */
 .gift-note {
-  --env-w: min(350px, 100%);
+  --env-max: min(350px, 100%);
+  --env-w: var(--env-max);
   @media (width >= 64rem) {
-    --env-w: 480px;
+    --env-max: 480px;
   }
 }
 .envelope {
@@ -1094,12 +1095,9 @@ html[data-wait-photo] .hero-photo-enter {
     .gift-note {
       --stage-h: calc(100svh - var(--header-h) - var(--offline-notice-height, 0px));
       --env-rest: 262px;
-      --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), min(350px, 100%));
+      --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), var(--env-max));
       view-timeline: --gift block;
       height: 230svh;
-      @media (width >= 64rem) {
-        --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), 480px);
-      }
     }
     .gift-stage {
       position: sticky;
@@ -1977,17 +1975,18 @@ html[data-menu-open] {
   background: linear-gradient(to right, var(--color-background), transparent);
 }
 
+/* The arch window (ArchWindow, home occasions and Contact): the pane is enlarged so the pan
+   (at most 3% by 1.8%, eased in script) never shows an edge. */
+.arch-window-pan {
+  scale: 1.08;
+}
+
 /*
  * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25, the board's rows since 025). The row marked
  * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has
  * its name underlined in rose and its arrow filled and turned; its photo fades into the arched window while
  * settling from a slight zoom. Hovering any row slides its words a little toward the arrow.
  */
-/* The arch window (ArchWindow, home occasions and Contact): the pane is enlarged so the pan
-   (at most 3% by 1.8%, eased in script) never shows an edge. */
-.arch-window-pan {
-  scale: 1.08;
-}
 /* The occasion photos inside the window: the next one settles in from a little larger. */
 .occasion-index-photo {
   opacity: 0;

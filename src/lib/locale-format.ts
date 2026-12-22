@@ -50,6 +50,11 @@ export function formatCount(format: LocaleFormatter, value: number): string {
   return format.number(value, INTL_FORMATS.number.latn);
 }
 
+/** A step's number from its place in the list ("01"). */
+export function formatStepNumber(format: LocaleFormatter, index: number): string {
+  return formatCount(format, index + 1).padStart(2, "0");
+}
+
 /** A number with exactly `digits` fraction digits ("4.5"), for rating averages. */
 export function formatDecimal(format: LocaleFormatter, value: number, digits: number): string {
   return format.number(value, { ...INTL_FORMATS.number.latn, minimumFractionDigits: digits, maximumFractionDigits: digits });

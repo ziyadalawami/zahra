@@ -5,11 +5,9 @@ import { Button } from "@/components/ui/button";
 import { formatSlotTime } from "@/lib/locale-format";
 import { STORE_CONTACT } from "@/lib/store-contact";
 
-const NO_BREAK_SPACE = String.fromCharCode(0xa0);
-
 /** Joins a time's parts ("7:00 PM") with no-break spaces, so it never wraps inside. */
 function keepTogether(time: string): string {
-  return time.replace(/\s/g, NO_BREAK_SPACE);
+  return time.replace(/\s/g, "\u00a0");
 }
 
 type WayProps = {

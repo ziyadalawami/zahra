@@ -5,7 +5,7 @@ import { PageOpening } from "@/components/layout/page-opening";
 import { PRIVACY_SECTIONS, PrivacyContents } from "@/components/privacy/privacy-contents";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { env } from "@/lib/env";
-import { formatCount, formatDate } from "@/lib/locale-format";
+import { formatStepNumber, formatDate } from "@/lib/locale-format";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -70,7 +70,7 @@ export default async function PrivacyPage({ params }: PageProps) {
               className="mt-11 border-t border-border pt-11"
             >
               <p aria-hidden="true" className="font-display text-[15px] font-light text-primary [&:lang(en)]:tracking-[-0.025em]">
-                {formatCount(format, index + 1).padStart(2, "0")}
+                {formatStepNumber(format, index)}
               </p>
               <h2 id={`${id}-title`} className="mt-[6px] text-[30px] leading-[1.15] break-words [&:lang(ar)]:leading-[1.3]">
                 {t(`sections.${id}.title`)}

@@ -9,8 +9,8 @@ import type { ProductCardView } from "@/lib/catalog/localize";
 import { PRODUCT_MORPH_SHARE, PRODUCT_MORPH_TYPES, productMorphName } from "@/lib/catalog/product-morph";
 import { PickPhotos } from "./pick-photos";
 
-/** Four across from 632 px, two across on phones and on desktop beside the heading. */
-const PICK_SIZES = "(min-width: 1024px) 32vw, (min-width: 632px) 25vw, 50vw";
+/** Two across on phones, four from 632 px; on desktop a 4:5 photo drawn 520 px tall. */
+const PICK_SIZES = "(min-width: 1024px) 416px, (min-width: 632px) 25vw, 50vw";
 
 /**
  * One of this week's picks (specs/025-home-and-story FR-016, research R7, board `Final`). Phones:
@@ -56,7 +56,7 @@ export function PickCard({ product }: { product: ProductCardView }) {
               tabIndex={-1}
               aria-hidden="true"
               transitionTypes={PRODUCT_MORPH_TYPES}
-              className="relative block size-full shrink-0 snap-start overflow-hidden rounded-lg lg:hidden lg:[@media(hover:hover)]:absolute lg:[@media(hover:hover)]:inset-0 lg:[@media(hover:hover)]:block"
+              className="relative block size-full shrink-0 snap-start overflow-hidden rounded-lg lg:absolute lg:inset-0 lg:[@media(hover:none)]:hidden"
             >
               <Image
                 src={product.hoverImage.path}

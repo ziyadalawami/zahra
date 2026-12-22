@@ -1,5 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { formatCount } from "@/lib/locale-format";
+import { formatStepNumber } from "@/lib/locale-format";
 
 /** The policy's numbered sections, in order. Each is a message key and the section's `id`. */
 export const PRIVACY_SECTIONS = ["collect", "use", "share", "google", "cookies", "keep"] as const;
@@ -29,7 +29,7 @@ export async function PrivacyContents() {
               className="flex min-h-11 items-center border-b border-border text-[15px] text-inherit no-underline transition-colors duration-150 hover:text-primary"
             >
               <span aria-hidden="true" className="w-[26px] shrink-0 font-display text-sm font-light text-primary [&:lang(en)]:tracking-[-0.025em]">
-                {formatCount(format, index + 1).padStart(2, "0")}
+                {formatStepNumber(format, index)}
               </span>
               {t(`sections.${id}.title`)}
             </a>

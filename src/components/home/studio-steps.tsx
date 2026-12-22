@@ -1,7 +1,7 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { ButtonLink } from "@/components/layout/button-link";
-import { formatCount } from "@/lib/locale-format";
+import { formatStepNumber } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 import { ArrangeDrawing, DeliverDrawing, PickDrawing, WrapDrawing } from "./step-drawings";
@@ -79,7 +79,7 @@ export async function StudioSteps() {
                     aria-hidden="true"
                     className="font-display text-sm leading-[1.3] font-light text-primary lg:mt-6 lg:text-base lg:leading-[1.2] [&:lang(en)]:tracking-[-0.025em]"
                   >
-                    {formatCount(format, index + 1).padStart(2, "0")}
+                    {formatStepNumber(format, index)}
                   </p>
                   <h3 className="mt-1 text-xl leading-[1.25] font-normal lg:mt-[6px] lg:text-2xl [&:lang(ar)]:leading-[1.3]">
                     {t(`items.${id}.title`)}

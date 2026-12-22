@@ -7,7 +7,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
-import { formatCount } from "@/lib/locale-format";
+import { formatStepNumber } from "@/lib/locale-format";
 import { OccasionIndex } from "./occasion-index";
 import { OccasionStrip } from "./occasion-strip";
 import { SectionHeading } from "./section-heading";
@@ -105,7 +105,7 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
                 className="occasion-index-row relative flex items-center gap-6 py-[26px] text-inherit no-underline"
               >
                 <span aria-hidden="true" className="w-8 shrink-0 font-display text-base font-light text-primary [&:lang(en)]:tracking-[-0.025em]">
-                  {formatCount(format, index + 1).padStart(2, "0")}
+                  {formatStepNumber(format, index)}
                 </span>
                 <span className="occasion-index-text flex min-w-0 flex-1 flex-col gap-[14px]">
                   <h3 className="text-[48px] leading-[1.1] break-words [&:lang(ar)]:leading-[1.2]">{occasion.name}</h3>
