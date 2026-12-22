@@ -110,12 +110,12 @@ test.describe("shop page (US1)", () => {
     await page.keyboard.press("Tab");
     await expect(card).toBeFocused();
     await expect(photo).toHaveCSS("opacity", "1");
-    // The wishlist heart (specs/016-wishlist), then the card's own "Add to cart" button
-    // (specs/006-shopping-cart R11) come right after its link.
+    // The wishlist heart (specs/016-wishlist) comes right after its link, then the next card's
+    // link: cards have no "Add to cart" since 024 (clarification 1).
     await page.keyboard.press("Tab");
     await expect(page.locator('[data-slot="product-card"]').first().locator('[data-slot="wishlist-heart-button"]')).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.locator('[data-slot="product-card"]').first().getByRole("button", { name: "Add to cart" })).toBeFocused();
+    await expect(page.locator(CARD).nth(1)).toBeFocused();
   });
 
   test("on a touch device the second photo stays hidden and a tap opens the product", async ({

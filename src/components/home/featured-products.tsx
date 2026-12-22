@@ -1,6 +1,5 @@
 import { ArrowRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { getTwinLocale } from "@/i18n/twin-translations";
 import { ProductCard } from "@/components/catalog/product-card";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
@@ -23,8 +22,6 @@ export async function FeaturedProducts({ products }: FeaturedProductsProps) {
     return null;
   }
   const t = await getTranslations("home.featured");
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "home.featured" });
 
   return (
     <section
@@ -37,11 +34,10 @@ export async function FeaturedProducts({ products }: FeaturedProductsProps) {
           <div className="flex flex-col items-start gap-8 lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
             <SectionHeading
               id="home-featured-title"
-              twin={{ text: tTwin("twin"), locale: twinLocale }}
               title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
               body={t("body")}
             />
-            <Button asChild variant="outline" size="lg">
+            <Button asChild variant="outline">
               <Link href="/shop" className="group/all relative">
                 {t("viewAll")}
                 <ArrowRightIcon

@@ -178,7 +178,7 @@ test.describe("write", () => {
 });
 
 test.describe("shopping", () => {
-  test("ratings and reviews show on cards, the product page and in JSON-LD", async ({ page, browser }) => {
+  test("ratings and reviews show on the product page and in JSON-LD, not on cards", async ({ page, browser }) => {
     const product = await reviewProduct();
     const writers = await Promise.all([0, 1, 2, 3].map((n) => insertReviewer(`Writer${n} Lastname`)));
     // Two published and one awaiting before the first visit; the third published one goes through
@@ -189,19 +189,18 @@ test.describe("shopping", () => {
     const third = await insertReview({ email: writers[3].email, productId: product.id, rating: 4, body: "Fresh and well wrapped.", status: "PENDING" });
     await publishAsStaff(browser, third.id);
 
-    // 13 / 3 → 4.3.
+    // Cards show no stars since 024 (clarification 1); the product page shows 13 / 3 → 4.3.
     for (const locale of ["en", "ar"] as const) {
       await page.goto(`/${locale}/shop?q=${encodeURIComponent(product.nameEn)}`);
-      const summary = productCard(page, product.slug).locator('[data-slot="rating-summary"]');
-      await expect(summary).toContainText("4.3");
-      await expect(summary).toContainText("(3)");
+      await expect(productCard(page, product.slug)).toBeVisible();
+      await expect(productCard(page, product.slug).locator('[data-slot="rating-summary"]')).toHaveCount(0);
+      await page.goto(`/${locale}/products/${product.slug}`);
+      await expect(page.locator('a[data-slot="rating-summary"]').first()).toContainText("4.3");
     }
-    await page.goto(`/en/shop?q=${encodeURIComponent(product.nameEn)}`);
-    await expect(productCard(page, product.slug).locator('[data-slot="rating-summary"] .sr-only')).toHaveText(
-      "Rated 4.3 out of 5, 3 reviews",
-    );
-
     await page.goto(`/en/products/${product.slug}`);
+    await expect(page.locator('a[data-slot="rating-summary"] .sr-only').first()).toHaveText("Rated 4.3 out of 5, 3 reviews");
+    await expect(page.locator('a[data-slot="rating-summary"]').first()).toContainText("3 reviews");
+
     await waitForHydration(page);
     await expect(page.locator('a[data-slot="rating-summary"]').first()).toHaveAttribute("href", "#reviews");
     const cards = reviewsSection(page).locator('[data-slot="review-card"]');

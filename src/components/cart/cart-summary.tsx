@@ -44,7 +44,6 @@ export async function CartSummary({
           {/* Not a link: there is nowhere to go until the lines are fixed. */}
           <Button
             type="button"
-            size="lg"
             className="w-full"
             disabled
             aria-disabled="true"
@@ -55,7 +54,7 @@ export async function CartSummary({
           </Button>
         </>
       ) : (
-        <Button asChild size="lg" className="w-full">
+        <Button asChild className="w-full">
           <Link href="/checkout" data-slot="cart-checkout" className="relative">
             {t("checkout")}
             <PendingLinkIndicator />

@@ -6,7 +6,7 @@ import { CartLine } from "@/components/cart/cart-line";
 import { CartNotices } from "@/components/cart/cart-notices";
 import { CartSummary } from "@/components/cart/cart-summary";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { PageIntro } from "@/components/page-intro";
+import { PageOpening } from "@/components/layout/page-opening";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { readCartRows, resolveCartOwner } from "@/lib/cart/cart-store";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
@@ -47,8 +47,13 @@ export default async function CartPage({ params, searchParams }: PageProps) {
 
   return (
     <>
-    <PageIntro id="cart-title" title={t("title")} />
-    <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+    <PageOpening
+      id="cart-title"
+      title={t("title")}
+      lead={cart.lines.length > 0 ? t("summary.items", { count: cart.totalQuantity }) : undefined}
+      leadSlot="cart-opening-count"
+    />
+    <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24 lg:pt-12">
       {stockChanged ? (
         <Alert variant="warning" data-slot="cart-stock-changed" className="mb-8">
           <AlertDescription>{t("notices.stockChanged")}</AlertDescription>

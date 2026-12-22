@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 const STATUS: Record<OrderStatusValue, { Icon: LucideIcon; className: string }> = {
   PENDING: { Icon: ClockIcon, className: "border-warning/40 text-foreground" },
   PREPARING: { Icon: ScissorsIcon, className: "border-accent/50 text-foreground" },
-  OUT_FOR_DELIVERY: { Icon: TruckIcon, className: "border-leaf/50 text-foreground" },
+  OUT_FOR_DELIVERY: { Icon: TruckIcon, className: "border-muted-foreground/50 text-foreground" },
   DELIVERED: { Icon: CircleCheckIcon, className: "border-success/40 text-success" },
   CANCELLED: { Icon: CircleXIcon, className: "border-border text-muted-foreground" },
 };

@@ -1,6 +1,5 @@
 import { ArrowRightIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { getTwinLocale } from "@/i18n/twin-translations";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -38,8 +37,6 @@ const STEPS: readonly { id: StepId; Illustration: () => React.JSX.Element }[] =
  */
 export async function StudioSteps() {
   const t = await getTranslations("home.steps");
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "home.steps" });
   return (
     <section
       data-slot="home-steps"
@@ -51,7 +48,6 @@ export async function StudioSteps() {
         <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
           <SectionHeading
             id="home-steps-title"
-            twin={{ text: tTwin("twin"), locale: twinLocale }}
             title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
             align="center"
           />
@@ -127,7 +123,7 @@ export async function StudioSteps() {
           </InViewStage>
           <div className="mt-16 flex justify-center">
             {/* The same outline button as the other home sections' closing links. */}
-            <Button asChild variant="outline" size="lg">
+            <Button asChild variant="outline">
               <Link href="/about" className="group/story relative">
                 {t("cta")}
                 <ArrowRightIcon

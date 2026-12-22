@@ -19,7 +19,7 @@ export function AccountSubmitButton({
   name,
   value,
   ariaLabel,
-  size = "lg",
+  size = "default",
 }: {
   label: string;
   pendingLabel: string;
@@ -27,7 +27,7 @@ export function AccountSubmitButton({
   name?: string;
   value?: string;
   ariaLabel?: string;
-  size?: "lg" | "default" | "sm";
+  size?: "default" | "sm";
 }) {
   const { pending } = useFormStatus();
   return (

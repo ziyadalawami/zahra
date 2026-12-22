@@ -4,7 +4,7 @@ import { expect, test } from "./helpers/users";
 // specs/006-shopping-cart US3: the header's item count (FR-021–FR-023, research R7).
 
 const LINK = '[data-slot="header-cart"]';
-const BADGE = '[data-slot="cart-count"]';
+const BADGE = '[data-slot="header-cart"] [data-slot="count-badge"]';
 
 test.describe("header cart count (US3)", () => {
   test("no badge on a fresh visit, and the link keeps its size when the count arrives", async ({ page }) => {

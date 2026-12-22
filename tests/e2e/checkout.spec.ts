@@ -21,7 +21,7 @@ const LINES: [string, number][] = [
   ["sunset-tulips", 2],
   ["blush-rose-posy", 1],
 ];
-const BADGE = '[data-slot="cart-count"]';
+const BADGE = '[data-slot="header-cart"] [data-slot="count-badge"]';
 
 test.describe("checkout happy path (US1)", () => {
   test("a customer reviews the order, confirms cash on delivery and places it", async ({ page }) => {

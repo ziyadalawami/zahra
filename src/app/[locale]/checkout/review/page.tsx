@@ -8,7 +8,7 @@ import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { CouponForm, type CouponPageNotice } from "@/components/checkout/coupon-form";
 import { CouponNotice } from "@/components/checkout/coupon-notice";
 import { OrderSummary } from "@/components/checkout/order-summary";
-import { PageIntro } from "@/components/page-intro";
+import { PageOpening } from "@/components/layout/page-opening";
 import { PlaceOrderForm } from "@/components/checkout/place-order-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { redirect } from "@/i18n/navigation";
@@ -213,12 +213,10 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
 
   return (
     <>
-      <PageIntro
-        id="review-title"
-        eyebrow={cart.lines.length > 0 ? <CheckoutSteps current="review" /> : undefined}
-        title={t("reviewTitle")}
-      />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-16 sm:px-6 sm:pb-24">
+      <PageOpening id="review-title" title={t("reviewTitle")} />
+      {/* The steps stay under the band until checkout's own redesign (024 differences D-06). */}
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pt-8 pb-16 sm:px-6 sm:pb-24">
+        {cart.lines.length > 0 ? <CheckoutSteps current="review" /> : null}
         {addressNotice ? <CheckoutAddressNotice notice={addressNotice} /> : null}
         {content}
       </div>

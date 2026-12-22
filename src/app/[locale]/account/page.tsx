@@ -65,7 +65,7 @@ export default async function AccountPage({ params, searchParams }: PageProps) {
             {notice ? <AccountNotice notice={notice} newDefaultName={newDefaultName} /> : null}
             <SavedAddressList addresses={addresses} />
             {canAddAddress(addresses.length) ? (
-              <Button asChild size="lg" className="relative self-stretch sm:self-start">
+              <Button asChild className="relative self-stretch sm:self-start">
                 <Link href="/account/addresses/new">
                   {t("addresses.add")}
                   <PendingLinkIndicator />

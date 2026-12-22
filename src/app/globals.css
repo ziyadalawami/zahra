@@ -1,35 +1,56 @@
 @import "tailwindcss";
 
 /*
- * Garden theme (specs/003-design-system research R7–R10). Colors are hex so
- * tests/unit/theme-contrast.test.ts can check them; src/lib/design-tokens.ts lists the same
- * values for the style guide and MUST stay in sync (the test enforces it).
+ * Brand tokens (specs/024-brand-foundation data-model.md §1), copied from the boards' shared kit
+ * (contracts/board-css/shared-kit.css). Colours are hex so tests/unit/theme-contrast.test.ts can
+ * check them; src/lib/design-tokens.ts lists the same values and MUST stay in sync (the test
+ * enforces it). The shadcn role names stay, so the ui components keep working; the brand names
+ * are new.
  */
 :root {
-  --background: #fcf8f6;
-  --foreground: #33282a;
-  --card: #ffffff;
-  --card-foreground: #33282a;
-  --popover: #ffffff;
-  --popover-foreground: #33282a;
-  --primary: #a24a5b;
-  --primary-foreground: #ffffff;
-  --secondary: #f8e7e4;
-  --secondary-foreground: #7d3a45;
-  --accent: #ebeee5;
-  --accent-foreground: #3f4c3d;
-  --leaf: #5f7357;
-  --muted: #f5eeea;
-  --muted-foreground: #74625f;
-  --border: #eee1dc;
+  --background: #FCF8F6;
+  --foreground: #33282A;
+  --card: #FFFDFB;
+  --card-foreground: #33282A;
+  --popover: #FFFDFB;
+  --popover-foreground: #33282A;
+  --primary: #A24A5B;
+  --primary-foreground: #FCF8F6;
+  --secondary: #F4DCD7;
+  --secondary-foreground: #8A3A49;
+  --accent: #EBEEE5;
+  --accent-foreground: #33282A;
+  --muted: #EADFD3;
+  --muted-foreground: #5E5250;
+  /* Lines: pomegranate at 14%. Decorative, so not in the hex contrast check. */
+  --border: rgba(58, 30, 36, 0.14);
+  /* Field borders keep #958581: the kit's 22% pomegranate is 1.55:1, below the 3:1 rule (D-08). */
   --input: #958581;
-  --ring: #a24a5b;
-  --destructive: #b42318;
-  --success: #2e6b3b;
-  --warning: #8a5300;
+  --ring: #A24A5B;
+  --destructive: #9B2F3F;
+  --success: #3B5530;
+  --warning: #6B4A1E;
 
-  /* Soft corners (brand round 2026-11-27): 8 px frames, and buttons, fields and chips are soft
-     rectangles, not pills. True circles (dots, round icon buttons) stay round. */
+  --pomegranate: #3A1E24;
+  --pomegranate-hover: #4A2830;
+  --mullion: #5C303A;
+  --paper: #FCF8F6;
+  --ink: #33282A;
+  --gold: #E3B866;
+  --kraft: #D9BE94;
+  --kraft-light: #F1E3CC;
+  --blush-soft: #F6E6E2;
+  --photo-ground: #EADFD3;
+  --email-page: #F3ECE8;
+  --email-foot: #F7EEEB;
+
+  /* The page frame (kit .wrap): 1440 px wide at most, 16 px sides, 64 px from 1024 px. */
+  --wrap-max: 1440px;
+  /* The header's height (kit .hd): 60 px on phones, 76 px from 1024 px. */
+  --header-h: 60px;
+
+  /* Corners: 8 px on buttons, fields, cards, panels and photo tiles; only true circles are round
+     (024 FR-010). */
   --radius: 0.5rem;
 
   /* Motion (design-motion 2026-11-29, animate skill): the strong ease-out for controls entering,
@@ -41,6 +62,11 @@
   /* Slow photo and decoration motion (hover zooms, the logo's turn): one gentle, strong ease-out
      so every photo moves the same way (animation review 2026-12-01). */
   --ease-photo: cubic-bezier(0.33, 1, 0.68, 1);
+}
+@media (width >= 64rem) {
+  :root {
+    --header-h: 76px;
+  }
 }
 
 /*
@@ -74,7 +100,6 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-leaf: var(--leaf);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -83,13 +108,27 @@
   --color-destructive: var(--destructive);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-pomegranate: var(--pomegranate);
+  --color-pomegranate-hover: var(--pomegranate-hover);
+  --color-mullion: var(--mullion);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-gold: var(--gold);
+  --color-kraft: var(--kraft);
+  --color-kraft-light: var(--kraft-light);
+  --color-blush-soft: var(--blush-soft);
+  --color-photo-ground: var(--photo-ground);
+  --color-email-page: var(--email-page);
+  --color-email-foot: var(--email-foot);
 
-  /* Softened site-wide (redesign 2026-11-25): even the smallest corners read as rounded. */
-  --radius-sm: calc(var(--radius) * 0.8);
+  /* One corner, 8 px, on every frame (024 FR-010, SC-003): pages not yet rebuilt that still ask
+     for a smaller or larger step get the same corner. */
+  --radius-sm: var(--radius);
   --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) * 1.2);
-  --radius-xl: calc(var(--radius) * 1.5);
-  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
 
   --font-sans: var(--font-body);
   --font-display: var(--font-heading);
@@ -112,14 +151,14 @@
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
-  /* The sticky header (h-16) never covers what Tab or an anchor link scrolls to (UX audit
+  /* The sticky header (`--header-h`) never covers what Tab or an anchor link scrolls to (UX audit
      2026-11-30, WCAG 2.4.11): the header's height plus a little room. A margin on the page's
      content, not padding on the whole page: with page padding the browser also "uncovered" the
      header's own links and buttons when they took focus, and jumped up the page (behaviour review
      2026-12-01). */
   :where(main, footer) * {
     /* Plus the offline notice while it shows in the header (specs/023-offline-forms). */
-    scroll-margin-top: calc(5rem + var(--offline-notice-height, 0px));
+    scroll-margin-top: calc(var(--header-h) + 1rem + var(--offline-notice-height, 0px));
   }
 
   body {
@@ -135,83 +174,310 @@
     cursor: pointer;
   }
 
-  /* Headings are light Alexandria (brand round 2026-11-27). */
+  /* The page text (kit .pg): IBM Plex Sans 16 px / 1.55, ink on paper. */
+  body {
+    line-height: 1.55;
+  }
+
+  /* Headings are the display face (kit .d): Alexandria light, -0.025em, the same weight and size
+     in both languages, never letter-spaced in Arabic (024 FR-008, FR-009). */
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
     font-weight: 300;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+  }
+  h1,
+  h2 {
     text-wrap: balance;
   }
-
-  /* An accent word in a heading (`<em>` from the messages) steps up in weight, never italic, so
-     it works the same way in both scripts. Components colour it. */
-  :is(h1, h2, h3) em {
-    font-style: normal;
-    font-weight: 500;
-  }
-
-  /* Arabic letterforms are lighter at the same weight: one step heavier, no letter spacing. */
   :lang(ar) :is(h1, h2, h3) {
-    font-weight: 400;
-    line-height: 1.5;
-    letter-spacing: normal;
-  }
-  :lang(ar) :is(h1, h2, h3) em {
-    font-weight: 600;
+    letter-spacing: 0;
   }
 
+  /* The accent word (`<em>` from the messages, kit .d em): never italic, one step heavier, rose
+     on light grounds and gold on pomegranate. */
+  :is(h1, h2, h3, .type-h1, .type-h2, .type-h3) em {
+    font-style: normal;
+    font-weight: 400;
+    color: var(--primary);
+  }
+  [data-ground="dark"] :is(h1, h2, h3, .type-h1, .type-h2, .type-h3) em {
+    color: var(--gold);
+  }
+
+  /* A dark ground (the header, the page opening, any pomegranate section): paper text. */
+  [data-ground="dark"] {
+    color: var(--paper);
+  }
+  /* A light panel inside a dark ground (the header's menu, search row and account menu): back to
+     ink, and every dark-ground rule below has a light counterpart. */
+  [data-ground="light"] {
+    color: var(--foreground);
+  }
+
+  /* The focus ring (kit :focus-visible, 024 FR-015): 2 px, 2 px away, rose on light grounds and
+     gold on a dark one. Always shown for the keyboard. */
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
   }
+  [data-ground="dark"] :focus-visible {
+    outline-color: var(--gold);
+  }
+  [data-ground="dark"] [data-ground="light"] :focus-visible {
+    outline-color: var(--color-ring);
+  }
 }
 
 /*
- * The small label voice for navigation, buttons, table heads and badges (brand round
- * 2026-11-27): the text face in sentence case at medium weight. The tracked capitals of the
- * first redesign are gone. Arabic is set one step larger, as its letters read smaller.
+ * The small label (kit .lbl, 024 research R5): the text face at 13 px, medium, a touch of
+ * letter spacing that Arabic never gets. Used for navigation labels, table heads and badges.
  */
 @utility label-text {
-  /* Always the text face, also on headings that use it as a small label. */
   font-family: var(--font-body);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: 13px;
+  line-height: normal;
   font-weight: 500;
-  letter-spacing: 0;
+  letter-spacing: 0.01em;
 
   &:lang(ar) {
-    font-size: 0.95rem;
-    line-height: 1.5rem;
+    letter-spacing: 0;
   }
 }
 
 /*
- * The twin word (brand round 2026-11-27): a section's name in the store's other language, set
- * large and faint behind the heading. Zahra's signature, used on the home page and the page
- * openings. It is decorative: `TwinWord` hides it from assistive tech, and it is never the only
- * label. Its colour is the brand rose blended into the page.
+ * The kit's type styles (contracts/pieces.md "Type"). Phone sizes below 1024 px, desktop sizes
+ * from `lg` (research R3). The heading styles carry the display face, so they work on any element.
  */
-@utility twin-word {
-  display: block;
+@utility type-h1 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  font-size: 40px;
+  line-height: 1.08;
+  &:lang(ar) {
+    letter-spacing: 0;
+  }
+  @media (width >= 64rem) {
+    font-size: 64px;
+    line-height: 1.05;
+  }
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  font-size: 32px;
+  line-height: 1.1;
+  &:lang(ar) {
+    letter-spacing: 0;
+  }
+  @media (width >= 64rem) {
+    font-size: 48px;
+    line-height: 1.08;
+  }
+}
+
+@utility type-h3 {
   font-family: var(--font-display);
   font-weight: 400;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: color-mix(in srgb, var(--color-primary) 18%, var(--color-background));
-  user-select: none;
-  pointer-events: none;
-
-  /* The word itself, drawn as an ornament from `data-twin` (see `TwinWord`). */
-  &::before {
-    content: attr(data-twin);
-  }
-
+  letter-spacing: -0.025em;
+  font-size: 22px;
+  line-height: 1.2;
   &:lang(ar) {
-    letter-spacing: normal;
-    line-height: 1.25;
+    letter-spacing: 0;
   }
+  @media (width >= 64rem) {
+    font-size: 24px;
+  }
+}
+
+@utility type-lead {
+  font-size: 16px;
+  line-height: 1.55;
+  @media (width >= 64rem) {
+    font-size: 18px;
+  }
+}
+
+/* The page frame (kit .wrap): 1440 px at most, 16 px sides on phones, 64 px from 1024 px. */
+@utility page-wrap {
+  box-sizing: border-box;
+  max-width: var(--wrap-max);
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 64rem) {
+    padding-inline: 64px;
+  }
+}
+
+/*
+ * Z3, the decided link style (specs/024-brand-foundation research R8, FR-012), copied from
+ * contracts/board-css/links-z3.css with its numbers unchanged. Header, footer and single links
+ * (`NavLink`, `TextLink kind="single"`) get a stem that grows from the start side on hover, then a
+ * leaf and a blossom open at its tip. The current page keeps it shown: gold on a dark ground, rose
+ * on a light one. Hover motion only where the pointer can hover; a press shows it too. In the
+ * components layer, so a caller's utility classes (a bigger menu size) still win.
+ */
+@layer components {
+.link-z3 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  padding-inline-end: 6px;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.link-z3:lang(ar),
+.link-z3 [lang="ar"] {
+  letter-spacing: 0;
+}
+.link-z3[data-tone="footer"] {
+  font-size: 16px;
+}
+.link-z3[data-tone="single"] {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.link-z3:focus-visible {
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.link-stem {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 3px;
+  height: 12px;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--ink);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 180ms var(--ease-out);
+}
+.link-stem:dir(rtl) {
+  clip-path: inset(0 0 0 100%);
+}
+.link-z3:lang(ar) .link-stem,
+.link-z3:has(> [lang="ar"]) .link-stem {
+  bottom: 1px;
+}
+[data-ground="dark"] .link-stem {
+  color: rgb(252 248 246 / 0.85);
+}
+[data-ground="dark"] [data-ground="light"] .link-stem {
+  color: var(--ink);
+}
+.link-stem svg {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  display: block;
+  overflow: visible;
+}
+.link-stem svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.link-stem-leaf,
+.link-stem-tip {
+  transform-box: fill-box;
+  opacity: 0;
+  transition:
+    transform 140ms ease,
+    opacity 120ms ease;
+}
+.link-stem-leaf {
+  transform-origin: 0% 50%;
+  transform: scale(0.25);
+  fill-opacity: 0.7;
+}
+.link-stem-tip {
+  transform-origin: 50% 50%;
+  transform: scale(0.3) rotate(-70deg);
+}
+/* The blossom's eye is the ground's colour. */
+.link-stem-eye {
+  fill: var(--paper);
+}
+[data-ground="dark"] .link-stem-eye {
+  fill: var(--pomegranate);
+}
+[data-ground="dark"] [data-ground="light"] .link-stem-eye {
+  fill: var(--paper);
+}
+
+.link-z3[aria-current] .link-stem,
+.link-z3:active .link-stem {
+  clip-path: inset(0);
+}
+.link-z3[aria-current] .link-stem {
+  color: var(--primary);
+}
+[data-ground="dark"] .link-z3[aria-current] .link-stem {
+  color: var(--gold);
+}
+[data-ground="dark"] [data-ground="light"] .link-z3[aria-current] .link-stem {
+  color: var(--primary);
+}
+.link-z3[aria-current] :is(.link-stem-leaf, .link-stem-tip),
+.link-z3:active :is(.link-stem-leaf, .link-stem-tip) {
+  transform: none;
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-z3:hover .link-stem {
+    clip-path: inset(0);
+    transition-duration: 340ms;
+  }
+  .link-z3:hover .link-stem-leaf {
+    transform: none;
+    opacity: 1;
+    transition:
+      transform 260ms var(--ease-out) 400ms,
+      opacity 200ms ease 400ms;
+  }
+  .link-z3:hover .link-stem-tip {
+    transform: none;
+    opacity: 1;
+    transition:
+      transform 300ms var(--ease-out) 380ms,
+      opacity 200ms ease 380ms;
+  }
+}
+.link-z3:active .link-stem {
+  transition-duration: 340ms;
+}
+
+/* Reduced motion: nothing grows or turns; the line, leaf and blossom fade in. */
+@media (prefers-reduced-motion: reduce) {
+  .link-stem,
+  .link-stem:dir(rtl) {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .link-z3:is([aria-current], :active, :hover) .link-stem {
+    opacity: 1;
+  }
+  .link-stem-leaf,
+  .link-stem-tip {
+    transform: none !important;
+    transition: opacity 200ms ease !important;
+  }
+}
 }
 
 /*
@@ -413,11 +679,10 @@
  */
 
 /*
- * Text links (cleanup 2026-12-09, which brought twelve spellings back to two). `text-link` is a
- * link on its own or beside buttons ("View all orders", "Back to products"): rose, medium weight,
- * underlined on hover, 44 px tall to tap. `text-link-inline` is a link inside a sentence ("Added
- * to your cart. View cart"): always underlined, as links in text must be, and darker on hover.
- * Both are `relative`, so a `PendingLinkIndicator` inside sits under the text.
+ * Text links (cleanup 2026-12-09). `text-link` is a link on its own or beside buttons ("View all
+ * orders", "Back to products"): rose, medium weight, underlined on hover, 44 px tall to tap. Each
+ * moves to `TextLink kind="single"` (the Z3 stem) as its page is redesigned (024 differences D-09).
+ * `text-link-inline`, below, is a link inside a sentence.
  */
 @utility text-link {
   position: relative;
@@ -434,16 +699,34 @@
     }
   }
 }
+/*
+ * A link inside a sentence (the "Decided details" board, 024 FR-013, replacing the rose link of
+ * 2026-12-09): the text's own colour with a straight 1 px underline in ink at 35%, 5 px below; it
+ * turns rose with its text on hover or press. Its tap area reaches 44 px without moving anything
+ * (kit `.lnk::after`), and it stays `relative` for a `PendingLinkIndicator` inside.
+ */
 @utility text-link-inline {
   position: relative;
-  font-weight: 500;
-  color: var(--color-primary);
   text-decoration-line: underline;
-  text-underline-offset: 4px;
-  transition: color 150ms ease;
-  @media (hover: hover) {
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  text-decoration-color: rgb(51 40 42 / 0.35);
+  transition:
+    text-decoration-color 200ms ease,
+    color 200ms ease;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -12px -4px;
+  }
+  &:active {
+    color: var(--color-primary);
+    text-decoration-color: currentColor;
+  }
+  @media (hover: hover) and (pointer: fine) {
     &:hover {
-      color: var(--color-foreground);
+      color: var(--color-primary);
+      text-decoration-color: currentColor;
     }
   }
 }
@@ -504,8 +787,7 @@
 
 /*
  * Home hero (redesign 2026-11-25; one shorter photo since 2026-12-02). The shade rises
- * from the foot so the words read on the photo, and a lighter one falls from the top under the
- * twin word. On load the first photo settles from a slight zoom and the words rise in one after
+ * from the foot so the words read on the photo, and a lighter one falls from the top. On load the first photo settles from a slight zoom and the words rise in one after
  * another, once; nothing is hidden before it runs, and reduced motion ends it at once.
  */
 .hero-shade {
@@ -528,7 +810,7 @@
     );
   }
 }
-/* A light shade from the top as well, so the twin word across the photo reads on bright flowers. */
+/* A light shade from the top as well, which settles the photo under the header (kept when the twin word went, 024 FR-029; 025 redoes the hero). */
 .hero-shade-top::before {
   content: "";
   position: absolute;
@@ -826,8 +1108,8 @@ html[data-wait-photo] .hero-photo-enter {
     }
     .note-stage {
       position: sticky;
-      top: calc(4rem + var(--offline-notice-height, 0px));
-      height: calc(100svh - 4rem - var(--offline-notice-height, 0px));
+      top: calc(var(--header-h) + var(--offline-notice-height, 0px));
+      height: calc(100svh - var(--header-h) - var(--offline-notice-height, 0px));
     }
     .note-envelope,
     .note-seal,
@@ -915,7 +1197,8 @@ html[data-wait-photo] .hero-photo-enter {
 }
 
 /*
- * Cart count (design-motion 2026-11-29, "roll", header-cart-link.tsx): the numbers roll like a
+ * Cart count (design-motion 2026-11-29, "roll", header-cart-link.tsx; kept on the 024 gold badge,
+ * differences D-13): the numbers roll like a
  * counter. Going up, the old number (drawn from `data-from`, so it is never part of the badge's
  * text) slides up and out as the new one rises in, and the first item grows the badge in. Going
  * down, a quicker roll the other way; at zero the badge fades away. Checked against the animate
@@ -923,29 +1206,29 @@ html[data-wait-photo] .hero-photo-enter {
  * changes (the fade at zero is kept so its end is still reported; the global rule makes it
  * instant).
  */
-[data-slot="cart-count"] > span,
-[data-slot="cart-count"]::before {
+[data-slot="count-badge"] > span,
+[data-slot="count-badge"]::before {
   grid-area: 1 / 1;
 }
-[data-slot="cart-count"][data-roll="first"] {
+[data-slot="count-badge"][data-roll="first"] {
   animation: cart-count-grow 250ms var(--ease-out);
 }
-[data-slot="cart-count"]:is([data-roll="up"], [data-roll="down"])::before {
+[data-slot="count-badge"]:is([data-roll="up"], [data-roll="down"])::before {
   content: attr(data-from);
 }
-[data-slot="cart-count"][data-roll="up"]::before {
+[data-slot="count-badge"][data-roll="up"]::before {
   animation: cart-count-out-up 300ms var(--ease-out) forwards;
 }
-[data-slot="cart-count"][data-roll="up"] > span {
+[data-slot="count-badge"][data-roll="up"] > span {
   animation: cart-count-in-up 300ms var(--ease-out);
 }
-[data-slot="cart-count"][data-roll="down"]::before {
+[data-slot="count-badge"][data-roll="down"]::before {
   animation: cart-count-out-down 200ms var(--ease-out) forwards;
 }
-[data-slot="cart-count"][data-roll="down"] > span {
+[data-slot="count-badge"][data-roll="down"] > span {
   animation: cart-count-in-down 200ms var(--ease-out);
 }
-[data-slot="cart-count"][data-roll="leave"] {
+[data-slot="count-badge"][data-roll="leave"] {
   animation: cart-count-leave 150ms var(--ease-out) forwards;
 }
 @keyframes cart-count-grow {
@@ -985,11 +1268,11 @@ html[data-wait-photo] .hero-photo-enter {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="cart-count"]:not([data-roll="leave"]),
-  [data-slot="cart-count"] > span {
+  [data-slot="count-badge"]:not([data-roll="leave"]),
+  [data-slot="count-badge"] > span {
     animation: none;
   }
-  [data-slot="cart-count"]:is([data-roll="up"], [data-roll="down"])::before {
+  [data-slot="count-badge"]:is([data-roll="up"], [data-roll="down"])::before {
     content: none;
   }
 }
@@ -1067,6 +1350,12 @@ html[data-wait-photo] .hero-photo-enter {
   clip-path: inset(0 0 -1rem 0);
   transition-duration: 200ms;
 }
+@media (width >= 64rem) {
+  /* The desktop card keeps its shadow on every side as it unrolls. */
+  [data-slot="search-toggle"][open] [data-slot="search-panel"] {
+    clip-path: inset(-1rem -1rem -2rem -1rem);
+  }
+}
 [data-slot="search-panel"] > * {
   opacity: 0;
   transition: opacity 100ms var(--ease-out);
@@ -1097,8 +1386,12 @@ html[data-wait-photo] .hero-photo-enter {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* No time on the panel itself: the global rule would turn its transition into colour and shadow
+     ones, which then start on the closed (hidden) panel whenever the width crosses 1024px, where
+     the row becomes the card, and never finish. Its contents still fade. */
   [data-slot="search-toggle"] [data-slot="search-panel"] {
     clip-path: none;
+    transition-duration: 0s;
   }
 }
 
@@ -1592,6 +1885,33 @@ html[data-menu-open] {
     transition: none;
     transform: none;
   }
+}
+
+/*
+ * Kraft tag (kraft-tag.tsx, kit .kt, .kt::before): its soft shadow, and the punched dot at the
+ * tag's start, centred, pomegranate; gold on the sold-out tag.
+ */
+[data-slot="kraft-tag"] {
+  box-shadow: 0 2px 6px rgb(58 30 36 / 0.12);
+}
+[data-slot="kraft-tag"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 9px;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pomegranate);
+}
+[data-slot="kraft-tag"][data-size="small"]::before {
+  inset-inline-start: 7px;
+  top: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+}
+[data-slot="kraft-tag"][data-sold-out]::before {
+  background: var(--gold);
 }
 
 /*

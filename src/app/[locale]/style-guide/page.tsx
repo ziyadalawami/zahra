@@ -1,7 +1,7 @@
-import { ChevronRightIcon, InfoIcon, CircleAlertIcon, CircleCheckIcon } from "lucide-react";
+import { ArrowRightIcon, InfoIcon, CircleAlertIcon, CircleCheckIcon, SearchIcon, ShoppingBasketIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { OfflineNotice } from "@/components/connection/offline-notice";
 import { OfflineSubmitToast } from "@/components/connection/offline-submit-toast";
 import { Spinner } from "@/components/auth/spinner";
@@ -10,11 +10,12 @@ import { ListingPagination } from "@/components/catalog/listing-pagination";
 import { ListingSort } from "@/components/catalog/listing-sort";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ColorSwatch as ProductColorSwatch } from "@/components/catalog/color-swatch";
+import { KraftTag } from "@/components/catalog/kraft-tag";
 import { Price } from "@/components/catalog/price";
 import { ProductCard } from "@/components/catalog/product-card";
-import { SprigMark } from "@/components/brand/botanical-marks";
+import { ArchMark } from "@/components/brand/arch-mark";
 import { SiteLogo } from "@/components/brand/site-logo";
-import { TwinWord } from "@/components/brand/twin-word";
+import { LinkStem } from "@/components/brand/link-stem";
 import { OCCASION_PHOTO_ALT_KEYS, OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { ColorSwatch } from "@/components/style-guide/color-swatch";
 import {
@@ -32,11 +33,12 @@ import { DashboardSample } from "@/components/style-guide/dashboard-sample";
 import { DialogSample } from "@/components/style-guide/dialog-sample";
 import { GoogleLoginSample } from "@/components/style-guide/google-login-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
-import { StockBadge } from "@/components/catalog/stock-badge";
 import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CountBadge, IconButton } from "@/components/ui/icon-button";
+import { PageOpening } from "@/components/layout/page-opening";
+import { TextLink } from "@/components/layout/text-link";
 import {
   Card,
   CardContent,
@@ -58,17 +60,19 @@ import {
   COLOR_TOKEN_GROUPS,
   COLOR_TOKENS,
   RADIUS_SCALE,
-  SPACING_SCALE,
   TYPE_SCALE,
 } from "@/lib/design-tokens";
 import { HOME_HERO } from "@/lib/home-hero";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { formatBadgeCount } from "@/lib/cart/badge-count";
+import { formatCount } from "@/lib/locale-format";
+import { NAV_ITEMS } from "@/lib/nav-items";
+import { cn } from "@/lib/utils";
+import { CATEGORY_SEEDS } from "../../../../prisma/seed-data/categories";
 import { PRODUCT_SEEDS } from "../../../../prisma/seed-data/products";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
-const BUTTON_VARIANTS = ["default", "secondary", "outline", "ghost", "link", "destructive"] as const;
-const BUTTON_SIZES = ["sm", "default", "lg"] as const;
 /**
  * Sample products for the catalog pieces: static seed data, so this page reads no database. The
  * second one is shown out of stock (specs/011-product-inventory tasks T027).
@@ -79,6 +83,7 @@ const SAMPLE_PRODUCTS = PRODUCT_SEEDS.slice(0, 2).map((product, index) => ({
   stock: index === 1 ? 0 : 20,
   ratingCount: index === 0 ? 3 : 0,
   ratingSum: index === 0 ? 13 : 0,
+  category: CATEGORY_SEEDS.find((category) => category.slug === product.categorySlug) ?? CATEGORY_SEEDS[0],
 }));
 const CART_SAMPLE = PRODUCT_SEEDS.find((product) => product.slug === "blush-rose-posy") ?? PRODUCT_SEEDS[0];
 
@@ -86,6 +91,8 @@ const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
 /** A static listing state for the sort and page links: page 5 of 10, sorted by price. */
 const LISTING_QUERY = { ...EMPTY_QUERY, sort: "price-asc" as const };
 const LISTING_WINDOW = paginate(240, 5);
+/** The focus ring drawn statically, as the global `:focus-visible` rule draws it (024 FR-015). */
+const FOCUS_RING_DEMO = "outline-2 outline-offset-2 outline-ring";
 /** Looks like the real `:focus-visible` ring, so the focused state can be shown statically. */
 const FOCUS_DEMO_CLASSES =
   "border-primary shadow-[0_0_0_4px_rgb(162_74_91/0.15)] outline-2 outline-offset-2 outline-ring";
@@ -111,13 +118,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function StyleGuidePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: "styleGuide" });
-  const tCart = await getTranslations({ locale, namespace: "cart" });
   const tOccasions = await getTranslations({ locale, namespace: "occasions" });
   const tColors = await getTranslations({ locale, namespace: "catalog.colors" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
   const tDate = await getTranslations({ locale, namespace: "checkout.date" });
-  // The twin word sample is the store name in Arabic (brand round 2026-11-27).
-  const tArabicCommon = await getTranslations({ locale: "ar", namespace: "common" });
+  const tNav = await getTranslations({ locale, namespace: "nav" });
+  const tShop = await getTranslations({ locale, namespace: "shop" });
+  const format = await getFormatter({ locale });
+  const badge = (count: number) => formatBadgeCount(count, (value) => formatCount(format, value));
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -130,13 +138,13 @@ export default async function StyleGuidePage({ params }: PageProps) {
         {COLOR_TOKEN_GROUPS.map((group) => (
           <div key={group}>
             <StyleGuideSubheading>{t(`colorGroups.${group}`)}</StyleGuideSubheading>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-6">
               {COLOR_TOKENS.filter((token) => token.group === group).map((token) => (
                 <ColorSwatch
                   key={token.name}
                   label={t(`colors.${token.labelKey}`)}
                   token={token.name}
-                  hex={token.hex}
+                  hex={token.value}
                 />
               ))}
             </div>
@@ -147,34 +155,26 @@ export default async function StyleGuidePage({ params }: PageProps) {
       <StyleGuideSection id="typography" title={t("sections.typography")}>
         <div>
           <StyleGuideSubheading>{t("typefaces")}</StyleGuideSubheading>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             {(["latin", "arabic"] as const).map((script) => {
               const lang = script === "latin" ? "en" : "ar";
               const display = script === "latin" ? "displayLatin" : "displayArabic";
               const body = script === "latin" ? "bodyLatin" : "bodyArabic";
               return (
                 <Card key={script} className="gap-4 px-6">
-                  <p className="text-sm font-medium text-muted-foreground">{t(`scripts.${script}`)}</p>
+                  <p className="label-text text-muted-foreground">{t(`scripts.${script}`)}</p>
                   <div lang={lang} dir={lang === "ar" ? "rtl" : "ltr"} className="flex flex-col gap-4 text-start">
                     <div>
                       <p dir="ltr" className="text-start text-xs text-muted-foreground">
                         {t("fontLabel", { role: t("fontRoles.display"), font: t(`fonts.${display}`) })}
                       </p>
-                      <p className="mt-1 font-display text-4xl leading-snug">{t(`samples.${script}`)}</p>
+                      <p className="mt-1 font-display text-4xl leading-snug font-light">{t(`samples.${script}`)}</p>
                     </div>
-                    {script === "latin" ? (
-                      <div>
-                        <p dir="ltr" className="text-start text-xs text-muted-foreground">
-                          {t("fontLabel", { role: t("fontRoles.twin"), font: t("fonts.displayLatin") })}
-                        </p>
-                        <TwinWord text={tArabicCommon("logoWord")} locale="ar" className="mt-1 text-6xl" />
-                      </div>
-                    ) : null}
                     <div>
                       <p dir="ltr" className="text-start text-xs text-muted-foreground">
                         {t("fontLabel", { role: t("fontRoles.body"), font: t(`fonts.${body}`) })}
                       </p>
-                      <p className="mt-1 font-sans text-lg leading-relaxed">{t(`samples.${script}`)}</p>
+                      <p className="mt-1 font-sans text-lg">{t(`samples.${script}`)}</p>
                     </div>
                   </div>
                 </Card>
@@ -184,42 +184,47 @@ export default async function StyleGuidePage({ params }: PageProps) {
         </div>
         <div>
           <StyleGuideSubheading>{t("typeScale")}</StyleGuideSubheading>
+          {/* The kit's type styles in the page's language; the measurement test reads these
+              (specs/024-brand-foundation tests/e2e/helpers/board-values.ts). */}
           <ul className="flex flex-col divide-y divide-border">
             {TYPE_SCALE.map((step) => (
-              <li key={step.key} className="grid gap-2 py-4 md:grid-cols-[10rem_1fr_1fr] md:items-baseline">
-                <span className="text-sm text-muted-foreground">{t(`type.${step.key}`)}</span>
-                <span lang="en" dir="ltr" className={`text-start break-words ${step.className}`}>
-                  {t("samples.latin")}
-                </span>
-                <span lang="ar" dir="rtl" className={`text-start break-words ${step.className}`}>
-                  {t("samples.arabic")}
-                </span>
+              <li key={step.key} className="grid gap-2 py-4 lg:grid-cols-[10rem_1fr] lg:items-baseline">
+                <span className="label-text text-muted-foreground">{t(`type.${step.key}`)}</span>
+                <p
+                  data-sample={`type-${step.key}`}
+                  className={cn("text-start break-words", step.className, step.key === "label" && "text-muted-foreground")}
+                >
+                  {step.key === "h1" ? t.rich("accentSample", { em: (chunks) => <em>{chunks}</em> }) : t(`samples.${locale === "ar" ? "arabic" : "latin"}`)}
+                </p>
               </li>
             ))}
           </ul>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("onDark")}</StyleGuideSubheading>
+          <div data-ground="dark" className="rounded-md bg-pomegranate px-6 py-8">
+            <p data-sample="type-h2-dark" className="type-h2">
+              {t.rich("accentSample", { em: (chunks) => <em>{chunks}</em> })}
+            </p>
+          </div>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("pageFrame")}</StyleGuideSubheading>
+          <div className="overflow-hidden rounded-md border border-border">
+            <div data-sample="wrap" className="page-wrap bg-secondary/60">
+              <p className="bg-card py-3 text-muted-foreground">{t("pageFrameNote")}</p>
+            </div>
+          </div>
         </div>
       </StyleGuideSection>
 
       <StyleGuideSection id="spacing" title={t("sections.spacing")}>
         <div>
-          <StyleGuideSubheading>{t("spacingScale")}</StyleGuideSubheading>
-          <ul className="flex flex-col gap-3">
-            {SPACING_SCALE.map((step) => (
-              <li key={step.step} className="flex items-center gap-4">
-                <span className={`h-4 shrink-0 rounded-sm bg-primary/70 ${step.className}`} />
-                <span dir="ltr" className="text-sm text-muted-foreground">
-                  {t("spacingValue", { step: String(step.step), px: String(step.px) })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
           <StyleGuideSubheading>{t("radiusScale")}</StyleGuideSubheading>
           <ul className="flex flex-wrap gap-4">
             {RADIUS_SCALE.map((step) => (
               <li key={step.key} className="flex flex-col items-center gap-2">
-                <span className={`size-20 border border-primary/40 bg-secondary ${step.className}`} />
+                <span className={`size-20 border border-pomegranate/[.22] bg-photo-ground ${step.className}`} />
                 <span className="text-sm text-muted-foreground">{t(`radius.${step.key}`)}</span>
               </li>
             ))}
@@ -229,25 +234,45 @@ export default async function StyleGuidePage({ params }: PageProps) {
 
       <StyleGuideSection id="buttons" title={t("sections.buttons")}>
         <div>
-          <StyleGuideSubheading>{t("variantsHeading")}</StyleGuideSubheading>
+          <StyleGuideSubheading>{t("onLight")}</StyleGuideSubheading>
           <div className="flex flex-wrap items-center gap-3">
-            {BUTTON_VARIANTS.map((variant) => (
-              <Button key={variant} variant={variant}>
-                {t(`buttonVariants.${variant}`)}
-              </Button>
-            ))}
+            <Button data-sample="button-default">{t("buttonVariants.default")}</Button>
+            <Button data-sample="button-outline" variant="outline">
+              {t("buttonVariants.outline")}
+            </Button>
+            <Button variant="ghost">{t("buttonVariants.ghost")}</Button>
+            <Button variant="destructive">{t("buttonVariants.destructive")}</Button>
+            <Button asChild>
+              <Link href="/shop">
+                {t("arrowButton")}
+                <ArrowRightIcon data-arrow="" aria-hidden="true" strokeWidth={1.25} className="rtl:-scale-x-100" />
+              </Link>
+            </Button>
+          </div>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("onDark")}</StyleGuideSubheading>
+          <div data-ground="dark" className="flex flex-wrap items-center gap-3 rounded-md bg-pomegranate px-6 py-8">
+            <Button data-sample="button-paper" variant="paper">
+              {t("buttonVariants.paper")}
+            </Button>
+            <Button data-sample="button-outline-dark" variant="outline">
+              {t("buttonVariants.outline")}
+            </Button>
+            <Button variant="ghost">{t("buttonVariants.ghost")}</Button>
           </div>
         </div>
         <div>
           <StyleGuideSubheading>{t("sizesHeading")}</StyleGuideSubheading>
-          <div className="flex flex-wrap items-center gap-3">
-            {BUTTON_SIZES.map((size) => (
-              <Button key={size} size={size}>
-                {t(`buttonSizes.${size}`)}
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button>{t("buttonSizes.default")}</Button>
+              <Button data-sample="button-sm" size="sm">
+                {t("buttonSizes.sm")}
               </Button>
-            ))}
-            <Button size="icon" variant="outline" aria-label={t("iconButton")}>
-              <ChevronRightIcon aria-hidden="true" className="rtl:-scale-x-100" />
+            </div>
+            <Button data-sample="button-full" full className="lg:max-w-md">
+              {t("buttonSizes.full")}
             </Button>
           </div>
         </div>
@@ -259,27 +284,91 @@ export default async function StyleGuidePage({ params }: PageProps) {
               <Spinner />
               <span>{t("buttonStates.loading")}</span>
             </Button>
-            <Button asChild variant="outline">
-              <Link href="/shop">{t("sampleButton")}</Link>
-            </Button>
+            <Button className={FOCUS_RING_DEMO}>{t("buttonStates.focused")}</Button>
+          </div>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="icon-buttons" title={t("sections.iconButtons")}>
+        <div className="flex flex-wrap items-center gap-6">
+          <div className="flex items-center gap-1 text-foreground">
+            <IconButton data-sample="icon-button" aria-label={t("iconButtons.search")}>
+              <SearchIcon aria-hidden="true" strokeWidth={1.25} />
+            </IconButton>
+            <IconButton data-sample="icon-button-count" aria-label={t("iconButtons.basket", { count: 3 })}>
+              <ShoppingBasketIcon aria-hidden="true" strokeWidth={1.25} />
+              <CountBadge>{badge(3)}</CountBadge>
+            </IconButton>
+          </div>
+          <div data-ground="dark" className="flex items-center gap-1 rounded-md bg-pomegranate px-3 py-2">
+            <IconButton aria-label={t("iconButtons.search")}>
+              <SearchIcon aria-hidden="true" strokeWidth={1.25} />
+            </IconButton>
+            <IconButton aria-label={t("iconButtons.basket", { count: 12 })}>
+              <ShoppingBasketIcon aria-hidden="true" strokeWidth={1.25} />
+              <CountBadge>{badge(12)}</CountBadge>
+            </IconButton>
+            <IconButton aria-label={t("iconButtons.basket", { count: 120 })}>
+              <ShoppingBasketIcon aria-hidden="true" strokeWidth={1.25} />
+              <CountBadge>{badge(120)}</CountBadge>
+            </IconButton>
+          </div>
+        </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="links" title={t("sections.links")}>
+        <div>
+          <StyleGuideSubheading>{t("linkSamples.header")}</StyleGuideSubheading>
+          <div data-ground="dark" className="flex h-[76px] flex-wrap items-center gap-x-10 rounded-md bg-pomegranate px-6">
+            {NAV_ITEMS.slice(1).map((item, index) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="link-z3"
+                data-sample={index === 0 ? "link-nav-current" : index === 1 ? "link-nav" : undefined}
+                aria-current={index === 0 ? "page" : undefined}
+              >
+                {tNav(item.labelKey)}
+                <LinkStem />
+              </Link>
+            ))}
           </div>
         </div>
         <div>
-          <StyleGuideSubheading>{t("textLinks.heading")}</StyleGuideSubheading>
-          <div className="flex flex-col gap-2">
-            <Link href="/shop" className="text-link">
-              {t("textLinks.action")}
-            </Link>
-            <p className="text-foreground">
-              {t.rich("textLinks.sentence", {
-                link: (chunks) => (
-                  <Link href="/cart" className="text-link-inline">
-                    {chunks}
-                  </Link>
-                ),
-              })}
-            </p>
+          <StyleGuideSubheading>{t("linkSamples.footer")}</StyleGuideSubheading>
+          <div className="flex flex-wrap items-center gap-x-8 rounded-md border border-pomegranate/10 bg-linear-to-b from-paper to-blush-soft px-6 py-4">
+            {NAV_ITEMS.slice(1).map((item, index) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="link-z3"
+                data-tone="footer"
+                data-sample={index === 0 ? "link-footer-current" : index === 1 ? "link-footer" : undefined}
+                aria-current={index === 0 ? "page" : undefined}
+              >
+                {tNav(item.labelKey)}
+                <LinkStem />
+              </Link>
+            ))}
           </div>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("linkSamples.single")}</StyleGuideSubheading>
+          <TextLink kind="single" href="/shop" data-sample="link-single">
+            {t("textLinks.action")}
+          </TextLink>
+        </div>
+        <div>
+          <StyleGuideSubheading>{t("linkSamples.inline")}</StyleGuideSubheading>
+          <p className="max-w-[46ch] text-foreground">
+            {t.rich("textLinks.sentence", {
+              link: (chunks) => (
+                <TextLink kind="inline" href="/cart" data-sample="link-inline">
+                  {chunks}
+                </TextLink>
+              ),
+            })}
+          </p>
         </div>
       </StyleGuideSection>
 
@@ -391,6 +480,25 @@ export default async function StyleGuidePage({ params }: PageProps) {
         </div>
       </StyleGuideSection>
 
+      {/* 024 contracts/pieces.md "Kraft tag": normal, small, sold out. */}
+      <StyleGuideSection id="kraft-tag" title={t("sections.kraftTag")}>
+        <div className="flex flex-wrap items-center gap-4">
+          <span data-sample="kraft-normal" className="contents">
+            <KraftTag>
+              <Price amountMinor={SAMPLE_PRODUCTS[0].priceMinor} />
+            </KraftTag>
+          </span>
+          <span data-sample="kraft-small" className="contents">
+            <KraftTag size="small">
+              <Price amountMinor={SAMPLE_PRODUCTS[0].priceMinor} />
+            </KraftTag>
+          </span>
+          <span data-sample="kraft-sold-out" className="contents">
+            <KraftTag size="small" soldOut />
+          </span>
+        </div>
+      </StyleGuideSection>
+
       <StyleGuideSection id="product-card" title={t("sections.productCard")}>
         <ul className="grid max-w-xl grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6">
           {SAMPLE_PRODUCTS.map((product) => (
@@ -401,19 +509,22 @@ export default async function StyleGuidePage({ params }: PageProps) {
         </ul>
       </StyleGuideSection>
 
-      {/* specs/011-product-inventory contracts/ui-stock.md */}
-      <StyleGuideSection id="stock" title={t("sections.stock")}>
-        <StyleGuideSubheading>{t("stockSample.badgesNote")}</StyleGuideSubheading>
-        <div className="flex flex-wrap items-center gap-3">
-          <StockBadge />
-          <Badge variant="warning">{t("stockSample.low")}</Badge>
-          <Badge variant="destructive-outline">{t("stockSample.out")}</Badge>
+      {/* The page opening with and without its path and lead (024 research R17). It runs to the
+          page's edges on its real pages, so the samples sit in a frame here. */}
+      <StyleGuideSection id="page-opening" title={t("sections.pageOpening")}>
+        <div className="flex flex-col gap-6">
+          <div data-sample="opening-full" className="overflow-hidden rounded-md">
+            <PageOpening
+              id="style-guide-opening-full"
+              title={tShop("title")}
+              lead={tShop("intro")}
+              crumbs={[{ href: "/shop", label: tShop("title") }, { label: tNav("occasions") }]}
+            />
+          </div>
+          <div data-sample="opening-plain" className="overflow-hidden rounded-md">
+            <PageOpening id="style-guide-opening-plain" title={tShop("title")} />
+          </div>
         </div>
-        <StyleGuideSubheading>{t("stockSample.alertNote")}</StyleGuideSubheading>
-        <Alert variant="warning" className="max-w-xl">
-          <AlertDescription>{tCart("summary.needsAttention")}</AlertDescription>
-        </Alert>
-        <p className="text-muted-foreground">{t("stockSample.cardNote")}</p>
       </StyleGuideSection>
 
       <StyleGuideSection id="listing" title={t("sections.listing")}>
@@ -438,10 +549,20 @@ export default async function StyleGuidePage({ params }: PageProps) {
       </StyleGuideSection>
 
       <StyleGuideSection id="brand" title={t("sections.brand")}>
-        <div className="flex flex-col items-center gap-10 rounded-lg border border-border bg-muted px-6 py-10 sm:flex-row sm:justify-around">
-          <SiteLogo variant="stacked" />
-          <SiteLogo variant="inline" />
-          <SprigMark className="w-48 text-leaf" />
+        <div className="flex flex-col items-center gap-10 rounded-md border border-border bg-muted px-6 py-10 lg:flex-row lg:justify-around">
+          <div data-ground="dark" className="rounded-md bg-pomegranate px-6 py-4">
+            <Link href="/" className="inline-flex min-h-11 items-center">
+              <SiteLogo />
+            </Link>
+          </div>
+          <div data-ground="dark" data-sample="arch-dark" className="flex items-center gap-6 rounded-md bg-pomegranate px-6 py-4">
+            <ArchMark open={0} height={34} className="text-gold" />
+            <ArchMark height={34} className="text-gold" />
+          </div>
+          <div data-sample="arch-light" className="flex items-center gap-6">
+            <ArchMark open={0} height={34} className="text-primary" />
+            <ArchMark height={34} className="text-primary" />
+          </div>
         </div>
         <p className="mt-4 text-muted-foreground">{t("brandNote")}</p>
         <StyleGuideSubheading>{t("occasionPhotos")}</StyleGuideSubheading>

@@ -84,7 +84,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
         "relative size-5 shrink-0 transition-colors duration-150",
         // On the page the heart takes the button's own colour; on a card it sits on a pale disc
         // and keeps its own colours.
-        variant === "card" && (saved ? "text-primary" : "text-foreground"),
+        variant === "card" && (saved ? "text-primary" : "text-ink"),
       )}
     >
       <HeartIcon strokeWidth={1.25} className="size-5 fill-transparent" />
@@ -127,9 +127,10 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
             aria-busy={isPending || undefined}
             disabled={isPending}
             data-slot="wishlist-heart-button"
+            // An icon button on paper at 92% (024 contracts/pieces.md "Product card", kit .pc .heart).
             className={cn(
-              "press-icon inline-flex size-11 items-center justify-center rounded-full bg-card/80 shadow-sm backdrop-blur-sm",
-              "transition-colors duration-150 hover:bg-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              "press-icon inline-grid size-11 place-items-center rounded-[50%] bg-paper/[.92]",
+              "transition-colors duration-150 hover:bg-paper focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               "disabled:cursor-wait",
             )}
           >
@@ -140,7 +141,6 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
         <Button
           type="submit"
           variant="outline"
-          size="lg"
           // No aria-label: the visible text is the name (axe label-content-name-mismatch), and
           // the product's name is the page heading right above.
           aria-pressed={saved}

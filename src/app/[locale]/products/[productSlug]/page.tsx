@@ -143,7 +143,6 @@ export default async function ProductPage({ params }: PageProps) {
                 (specs/016-wishlist FR-001, research R4). */}
             <div className="flex flex-wrap items-end gap-3">
               <AddToCartForm
-                variant="page"
                 productSlug={product.slug}
                 productName={product.name}
                 available={product.inStock}

@@ -1,6 +1,5 @@
 import { ArrowRightIcon, PlusIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { getTwinLocale } from "@/i18n/twin-translations";
 import { SectionHeading } from "@/components/home/section-heading";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
@@ -20,8 +19,6 @@ const QUESTIONS: readonly QuestionId[] = ["track", "cancel", "delivery", "paymen
  */
 export async function ContactHelp() {
   const t = await getTranslations("contact.help");
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "contact.help" });
   const values = {
     days: MAX_DELIVERY_DAYS_AHEAD,
     hours: SAME_DAY_LEAD_MINUTES / 60,
@@ -34,7 +31,6 @@ export async function ContactHelp() {
         <div className="flex flex-col items-start gap-8 lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
           <SectionHeading
             id="contact-help-title"
-            twin={{ text: tTwin("twin"), locale: twinLocale }}
             title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
             body={t("body")}
           />

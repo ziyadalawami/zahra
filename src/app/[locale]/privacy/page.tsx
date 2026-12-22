@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { PageIntro } from "@/components/page-intro";
+import { PageOpening } from "@/components/layout/page-opening";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { env } from "@/lib/env";
 import { formatDate } from "@/lib/locale-format";
@@ -27,8 +27,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /**
  * Privacy (deployment, 2026-12-03): what the store keeps and who helps handle it, linked from the
- * footer. Google asks for it before a login app can be published. Words only, so it opens with
- * the text-only `PageIntro`.
+ * footer. Google asks for it before a login app can be published. It opens with the dark
+ * `PageOpening`, with the date it was last changed under the lead.
  */
 export default async function PrivacyPage({ params }: PageProps) {
   await resolveLocale(params);
@@ -37,13 +37,17 @@ export default async function PrivacyPage({ params }: PageProps) {
 
   return (
     <>
-      <PageIntro
+      <PageOpening
         id="privacy-title"
         slot="privacy-intro"
         title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
-        body={t("body")}
-      />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6 sm:pb-32">
+        lead={t("body")}
+      >
+        <p data-slot="privacy-updated" className="mt-4 text-[13px] text-paper/70">
+          {t("updated", { date: formatDate(format, LAST_UPDATED, env.STORE_TIME_ZONE) })}
+        </p>
+      </PageOpening>
+      <div className="mx-auto w-full max-w-6xl px-4 pt-4 pb-24 sm:px-6 sm:pb-32 lg:pt-8">
         <div className="max-w-2xl border-t border-foreground/15">
           {SECTIONS.map((id) => (
             <section key={id} aria-labelledby={`privacy-${id}`} className="border-b border-foreground/15 py-8">
@@ -55,9 +59,6 @@ export default async function PrivacyPage({ params }: PageProps) {
               </p>
             </section>
           ))}
-          <p className="mt-8 text-sm text-muted-foreground">
-            {t("updated", { date: formatDate(format, LAST_UPDATED, env.STORE_TIME_ZONE) })}
-          </p>
         </div>
       </div>
     </>

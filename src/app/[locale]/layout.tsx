@@ -12,7 +12,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages";
 import { getDirection } from "@/i18n/locale-config";
-import { COLOR_TOKENS } from "@/lib/design-tokens";
+import { colorToken } from "@/lib/design-tokens";
 import { ENTRANCE_GATE_SCRIPT } from "@/lib/entrance-gate";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { routing } from "@/i18n/routing";
@@ -63,7 +63,7 @@ type LocaleLayoutProps = {
 
 /** The phone's browser bar takes the page's cream, so it reads as part of the header. */
 export const viewport: Viewport = {
-  themeColor: COLOR_TOKENS.find((token) => token.name === "background")?.hex,
+  themeColor: colorToken("background"),
 };
 
 export async function generateMetadata({

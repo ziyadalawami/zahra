@@ -62,7 +62,9 @@ describe.each(LOCALES)("order confirmation (%s)", (locale) => {
   it("names the order in the subject and is written in the order's language", () => {
     expect(email.subject).toContain("K7MQ-4T9D");
     expect(email.html).toContain(`dir="${locale === "ar" ? "rtl" : "ltr"}"`);
-    expect(email.text).toContain(m.emails.orderConfirmation.heading);
+    // The heading's rose accent is `<em>` in the message (024); the plain text drops the mark.
+    expect(email.text).toContain(m.emails.orderConfirmation.heading.replace(/<\/?em>/g, ""));
+    expect(email.html).toMatch(/<h1[^>]*>.*<em style="[^"]*">/);
     expectNoRawKeys(email.html);
     expectNoRawKeys(email.text);
   });

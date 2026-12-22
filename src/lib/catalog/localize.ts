@@ -42,6 +42,8 @@ type BilingualProductCard = {
   ratingCount: number;
   ratingSum: number;
   images: readonly BilingualImage[];
+  /** The product's category; only its name in the page's language reaches the card (024 data-model §4). */
+  category: { nameEn: string; nameAr: string };
 };
 
 type BilingualFlowerInfo = {
@@ -82,6 +84,8 @@ export type ProductCardView = {
   inStock: boolean;
   /** Published reviews only; null when there are none (specs/017-product-reviews FR-019). */
   rating: RatingSummaryView | null;
+  /** The product's category name in the page's language, never the other language (024 data-model §4). */
+  categoryName: string;
 };
 
 export type FlowerInfoView = {
@@ -165,6 +169,7 @@ export function localizeProductCard(
     hoverImage: hover ? localizeImage(hover, locale) : null,
     inStock: !isOutOfStock(product.stock),
     rating: ratingSummary(product.ratingSum, product.ratingCount),
+    categoryName: pick(locale, product.category.nameEn, product.category.nameAr),
   };
 }
 

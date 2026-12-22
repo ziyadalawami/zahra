@@ -67,7 +67,6 @@ export function GoogleButtonView({ label, pendingLabel, pending = false, type = 
   return (
     <Button
       type={type}
-      size="lg"
       variant="outline"
       disabled={pending}
       aria-busy={pending}

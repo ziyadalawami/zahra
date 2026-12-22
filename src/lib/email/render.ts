@@ -1,6 +1,14 @@
 import { createTranslator } from "next-intl";
 import { getDirection, getOtherLocale } from "@/i18n/locale-config";
-import { EMAIL_COLORS, EMAIL_LOGO_SIZE, emailFonts, emailLogoUrl } from "./email-theme";
+import {
+  EMAIL_COLORS,
+  EMAIL_FOOT_LOGO_PATH,
+  EMAIL_FOOT_LOGO_SIZE,
+  EMAIL_LOGO_PATH,
+  EMAIL_LOGO_SIZE,
+  emailAlpha,
+  emailFonts,
+} from "./email-theme";
 import type { AppLocale } from "@/i18n/routing";
 import { INTL_FORMATS } from "@/lib/locale-format";
 import arMessages from "../../../messages/ar.json";
@@ -82,11 +90,9 @@ export function renderAccountEmail({ locale, subject, intro, button, notes, name
     locale,
     subject,
     preheader: intro[0] ?? subject,
+    greeting: t("common.greeting", { name: isolate(name) }),
     heading: subject,
-    blocks: [
-      { kind: "paragraph", text: t("common.greeting", { name: isolate(name) }) },
-      ...intro.map((text) => ({ kind: "paragraph" as const, text })),
-    ],
+    blocks: intro.map((text) => ({ kind: "paragraph" as const, text })),
     button,
     afterButton: notes,
     reason: t("common.footer", { storeName: t("common.storeName") }),
@@ -108,14 +114,20 @@ export type EmailBlock =
   | { kind: "details"; title?: string; rows: { label: string; value: string | EmailValue }[] }
   | { kind: "items"; title?: string; rows: { name: string; detail: string; amount: string }[] }
   | { kind: "totals"; rows: { label: string; value: string }[] }
-  | { kind: "note"; title: string; text: string };
+  /** A boxed note: the payment line on kraft paper (`pay`), or the gift message on a dashed card (`gift`). */
+  | { kind: "note"; title: string; text: string; tone?: "pay" | "gift" };
 
 export type EmailLayoutContent = {
   locale: AppLocale;
   subject: string;
   /** The hidden preview line most inboxes show after the subject. */
   preheader: string;
+  /** "Hi Layla," above the heading. */
+  greeting?: string;
+  /** The heading; an `<em>…</em>` in it is the rose accent words (the message's own markup). */
   heading: string;
+  /** The kraft order tag under the opening paragraphs ("Order K7MQ-4T9D"). */
+  tag?: { label: string; value: string };
   blocks: EmailBlock[];
   button?: { label: string; url: string };
   /** Paragraphs after the button (expiry, "didn't request this"). */
@@ -166,13 +178,31 @@ function blockText(block: EmailBlock): string {
   }
 }
 
+/**
+ * Escapes text, then turns the message's own `<em>…</em>` back into the rose accent (the heading
+ * and the footer tagline, which come from the message files, never from customer data).
+ */
+function accentHtml(value: string, style: string): string {
+  return escapeHtml(value).replace(/&lt;em&gt;([\s\S]*?)&lt;\/em&gt;/g, `<em style="${style}">$1</em>`);
+}
+
+function stripAccent(value: string): string {
+  return value.replace(/<\/?em>/g, "");
+}
+
+/**
+ * The layout (024 T054): the board `EmailOrder` (contracts/board-css/email.css,
+ * email-markup.html) in tables and inline styles. A 600 px card on the warm page, the pomegranate
+ * band with the gold arch mark and "Zahra زهرة", the 6 px mullion, the body, and the blush footer
+ * with the tagline. The greeting sits above the heading and the button follows the opening
+ * paragraphs, as on the board. Rounded corners, web fonts and the narrow-screen rules are extras:
+ * without them the card still reads.
+ */
 export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
-  const { locale, subject, preheader, heading, blocks, button, reason, baseUrl } = content;
+  const { locale, subject, preheader, greeting, heading, tag, blocks, button, reason, baseUrl } = content;
   const afterButton = content.afterButton ?? [];
   const emails = getEmailTranslator(locale);
   const site = getSiteTranslator(locale);
-  const twinLocale = getOtherLocale(locale);
-  const twinWord = getSiteTranslator(twinLocale)("common.logoWord");
   const dir = getDirection(locale);
   const fonts = emailFonts(locale);
   const base = baseUrl.replace(/\/+$/, "");
@@ -183,7 +213,16 @@ export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
   const linkFallback = emails("common.linkFallback");
   const visitStore = emails("common.visitStore");
   const contactUs = emails("common.contactUs");
+  const tagline = site.raw("footer.tagline") as string;
   const arabic = locale === "ar";
+  const line = C.border;
+  const strongLine = emailAlpha("pomegranate", 0.22);
+
+  // The logo: the page's own language first, then the other ("Zahra زهرة", "زهرة Zahra").
+  const logoWords = [locale, getOtherLocale(locale)].map((lang) => ({
+    lang,
+    word: getSiteTranslator(lang)("common.logoWord"),
+  }));
 
   // Letter-spacing never applies to Arabic (it would break letter joining).
   const tracking = (em: number) => (arabic ? "" : ` letter-spacing: ${em}em;`);
@@ -191,65 +230,93 @@ export function renderEmailLayout(content: EmailLayoutContent): RenderedEmail {
   // pair and text stays readable (research R7).
   const cell = (background: string, color: string, extra = "") =>
     `background-color: ${background}; color: ${color}; font-family: ${fonts.body}; text-align: start;${extra ? ` ${extra}` : ""}`;
-  const table = (margin: string) =>
-    `<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: ${margin};">`;
-  const paragraph = (value: string, extra = "") =>
-    `<p style="margin: 0 0 16px; text-align: start; ${WRAP}${extra}">${escapeHtml(value)}</p>`;
+  const table = (margin: string, extra = "") =>
+    `<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; margin: ${margin};${extra}">`;
+  // `after` is ready-made markup (a paragraph's link).
+  const paragraph = (value: string, extra = "", after = "") =>
+    `<p style="margin: 0 0 16px; text-align: start; ${WRAP}${extra}">${escapeHtml(value)}${after}</p>`;
+  const logoImg = (path: string, { width, height }: { width: number; height: number }) =>
+    `<img src="${escapeHtml(`${base}${path}`)}" width="${width}" height="${height}" alt="" style="display: block; margin: 0 auto; border: 0; width: ${width}px; height: ${height}px;">`;
+  const display = (size: number, weight: number) =>
+    `font-family: ${fonts.heading}; font-size: ${size}px; font-weight: ${weight};${tracking(-0.025)}`;
   const subheading = (title: string | undefined) =>
     title
-      ? `<h2 style="margin: 24px 0 8px; font-family: ${fonts.heading}; font-size: 21px; font-weight: ${arabic ? 400 : 600}; color: ${C.foreground}; text-align: start;">${escapeHtml(title)}</h2>`
+      ? `<h2 style="margin: 34px 0 6px; ${display(20, 400)} line-height: 1.3; color: ${C.ink}; text-align: start;">${escapeHtml(title)}</h2>`
       : "";
+  const ACCENT = `font-style: normal; color: ${C.primary}; font-weight: 400;`;
 
-  const blockHtml = (block: EmailBlock): string => {
+  // The opening paragraphs come before the button (the board's lead), the rest after it.
+  const cut = blocks.findIndex((block) => block.kind !== "paragraph");
+  const lead = cut === -1 ? blocks : blocks.slice(0, cut);
+  const rest = blocks.slice(lead.length);
+
+  // The email's first paragraph is muted, as the board's lead line.
+  const blockHtml = (block: EmailBlock, muted = false): string => {
     switch (block.kind) {
-      case "paragraph":
-        return block.link
-          ? `<p style="margin: 0 0 16px; text-align: start; ${WRAP}">${escapeHtml(block.text)} <a href="${escapeHtml(block.link.url)}" style="color: ${C.primary};">${escapeHtml(block.link.label)}</a></p>`
-          : paragraph(block.text);
+      case "paragraph": {
+        const link = block.link
+          ? ` <a href="${escapeHtml(block.link.url)}" style="color: ${C.primary};">${escapeHtml(block.link.label)}</a>`
+          : "";
+        return paragraph(block.text, muted ? ` color: ${C["muted-foreground"]};` : "", link);
+      }
       case "details":
         return `${subheading(block.title)}
-${table("0 0 16px")}
+${table(block.title ? "0" : "24px 0 0", ` border-top: 1px solid ${line};`)}
 ${block.rows
   .map(
     (row) =>
-      `<tr><td style="${cell(C.card, C["muted-foreground"], "padding: 8px 0 0; font-size: 13px;")}">${escapeHtml(row.label)}</td></tr>
-<tr><td style="${cell(C.card, C.foreground, `padding: 0 0 8px; font-size: 16px; border-bottom: 1px solid ${C.border}; ${WRAP}`)}">${valueHtml(row.value)}</td></tr>`,
+      `<tr><td class="email-row-l" width="150" style="${cell(C.card, C["muted-foreground"], `padding: 11px 0; padding-inline-end: 12px; font-size: 15px; vertical-align: top; border-bottom: 1px solid ${line};`)}">${escapeHtml(row.label)}</td><td class="email-row-v" style="${cell(C.card, C.ink, `padding: 11px 0; font-size: 15px; border-bottom: 1px solid ${line}; ${WRAP}`)}">${valueHtml(row.value)}</td></tr>`,
   )
   .join("\n")}
 </table>`;
       case "items":
         return `${subheading(block.title)}
-${table("0 0 8px")}
+${table("0", ` border-top: 1px solid ${line};`)}
 ${block.rows
   .map(
     (row) => `<tr>
-<td style="${cell(C.card, C.foreground, `padding: 10px 0; border-bottom: 1px solid ${C.border}; ${WRAP}`)}"><bdi style="font-weight: 600;">${escapeHtml(row.name)}</bdi><br><span style="font-size: 13px; color: ${C["muted-foreground"]};">${escapeHtml(row.detail)}</span></td>
-<td style="${cell(C.card, C.foreground, `padding: 10px 0; padding-inline-start: 12px; border-bottom: 1px solid ${C.border}; text-align: end; white-space: nowrap; vertical-align: top;`)}"><bdi>${escapeHtml(row.amount)}</bdi></td>
+<td style="${cell(C.card, C.ink, `padding: 12px 0; border-bottom: 1px solid ${line}; ${WRAP}`)}"><bdi style="display: block; ${display(17, 300)} color: ${C.ink};">${escapeHtml(row.name)}</bdi><span style="font-size: 14px; color: ${C["muted-foreground"]};"><bdi>${escapeHtml(row.detail)}</bdi></span></td>
+<td style="${cell(C.card, C.ink, `padding: 12px 0; padding-inline-start: 16px; border-bottom: 1px solid ${line}; font-size: 15px; font-weight: 500; text-align: end; white-space: nowrap; vertical-align: top;`)}"><bdi>${escapeHtml(row.amount)}</bdi></td>
 </tr>`,
   )
   .join("\n")}
 </table>`;
       case "totals":
-        return `${table("0 0 16px")}
+        return `${table("10px 0 0")}
 ${block.rows
   .map((row, index) => {
-    const weight = index === block.rows.length - 1 ? " font-weight: 700; font-size: 17px;" : "";
-    return `<tr><td style="${cell(C.card, C.foreground, `padding: 6px 0;${weight}`)}">${escapeHtml(row.label)}</td><td style="${cell(C.card, C.foreground, `padding: 6px 0; text-align: end; white-space: nowrap;${weight}`)}"><bdi>${escapeHtml(row.value)}</bdi></td></tr>`;
+    const last = index === block.rows.length - 1;
+    const style = last
+      ? `padding: 12px 0 7px; font-size: 18px; font-weight: 600; border-top: 1px solid ${strongLine};`
+      : "padding: 7px 0; font-size: 15px;";
+    return `<tr><td style="${cell(C.card, C.ink, style)}">${escapeHtml(row.label)}</td><td style="${cell(C.card, C.ink, `${style} text-align: end; white-space: nowrap;`)}"><bdi>${escapeHtml(row.value)}</bdi></td></tr>`;
   })
   .join("\n")}
 </table>`;
       case "note":
-        return `${table("8px 0 16px")}
-<tr><td style="${cell(C.accent, C["accent-foreground"], `padding: 14px 16px; border-radius: 2px; ${WRAP}`)}"><p style="margin: 0 0 4px; font-weight: 700; text-align: start;">${escapeHtml(block.title)}</p><p style="margin: 0; text-align: start; white-space: pre-line;"><bdi>${escapeHtml(block.text)}</bdi></p></td></tr>
+        return block.tone === "gift"
+          ? `${table("14px 0 0", " border-collapse: separate;")}
+<tr><td style="${cell(C.card, C.ink, `padding: 18px; border: 1px dashed ${emailAlpha("primary", 0.55)}; border-radius: 8px; font-size: 15px; ${WRAP}`)}"><p style="margin: 0 0 6px; font-weight: 600; color: ${C.primary}; text-align: start;">${escapeHtml(block.title)}</p><p style="margin: 0; ${display(18, 300)} line-height: 1.45; color: ${C.ink}; text-align: start; white-space: pre-line;"><bdi>${escapeHtml(block.text)}</bdi></p></td></tr>
+</table>`
+          : `${table("28px 0 0", " border-collapse: separate;")}
+<tr><td style="${cell(C["kraft-light"], C.ink, `padding: 16px 18px; border-radius: 8px; font-size: 15px; ${WRAP}`)}"><p style="margin: 0 0 2px; font-weight: 600; text-align: start;">${escapeHtml(block.title)}</p><p style="margin: 0; text-align: start; white-space: pre-line;"><bdi>${escapeHtml(block.text)}</bdi></p></td></tr>
 </table>`;
     }
   };
 
+  // The board's kraft tag (`.tagk`, 18px under the lead, whose paragraph already leaves 16px): its
+  // punched hole is a small round span, since an email cannot draw `::before`.
+  const tagHtml = tag
+    ? `<table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; margin: 2px 0 0;">
+<tr><td style="${cell(C.kraft, C.pomegranate, "padding: 6px 12px; padding-inline-start: 8px; border-radius: 6px; border-start-start-radius: 3px; border-end-start-radius: 3px; font-size: 14px; font-weight: 500; white-space: nowrap;")}"><span style="display: inline-block; width: 6px; height: 6px; margin-inline-end: 8px; border-radius: 50%; background-color: ${C.pomegranate}; vertical-align: middle;"></span>${escapeHtml(tag.label)} <b style="${display(15, 400)}"><bdi dir="ltr">${escapeHtml(tag.value)}</bdi></b></td></tr>
+</table>`
+    : "";
+
   const buttonHtml = button
-    ? `<table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; margin: 24px 0 8px;">
-<tr><td bgcolor="${C.primary}" style="${cell(C.primary, C["primary-foreground"], "border-radius: 2px;")}"><a href="${escapeHtml(button.url)}" style="display: inline-block; padding: 14px 28px; font-family: ${fonts.body}; font-size: 15px; font-weight: 700; line-height: 20px; color: ${C["primary-foreground"]}; text-decoration: none; border-radius: 2px;${tracking(0.06)}">${escapeHtml(button.label)}</a></td></tr>
+    ? `<table role="presentation" dir="${dir}" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; margin: 24px 0 0;">
+<tr><td bgcolor="${C.pomegranate}" style="${cell(C.pomegranate, C.paper, "border-radius: 8px;")}"><a href="${escapeHtml(button.url)}" style="display: inline-block; padding: 0 28px; font-family: ${fonts.body}; font-size: 16px; font-weight: 500; line-height: 52px; color: ${C.paper}; text-decoration: none; border-radius: 8px;">${escapeHtml(button.label)}</a></td></tr>
 </table>
-<p style="margin: 0 0 16px; font-size: 13px; color: ${C["muted-foreground"]}; text-align: start;">${escapeHtml(linkFallback)}<br><a href="${escapeHtml(button.url)}" dir="ltr" style="color: ${C.primary}; ${WRAP}">${escapeHtml(button.url)}</a></p>`
+<p style="margin: 10px 0 0; font-size: 13px; color: ${C["muted-foreground"]}; text-align: start;">${escapeHtml(linkFallback)}<br><a href="${escapeHtml(button.url)}" dir="ltr" style="color: ${C.primary}; ${WRAP}">${escapeHtml(button.url)}</a></p>`
     : "";
 
   const html = `<!doctype html>
@@ -262,30 +329,44 @@ ${block.rows
 <title>${escapeHtml(subject)}</title>
 <style>
 :root { color-scheme: light; }
-@media (max-width: 620px) { .email-gutter { padding: 12px 6px !important; } .email-panel { padding: 24px 18px !important; } }
+@media (max-width: 520px) {
+  .email-gutter { padding: 12px 0 24px !important; }
+  .email-card { border-radius: 0 !important; }
+  .email-body { padding: 28px 20px 26px !important; }
+  .email-h1 { font-size: 28px !important; }
+  .email-row-l, .email-row-v { display: block !important; width: auto !important; }
+  .email-row-l { padding-bottom: 0 !important; border-bottom: 0 !important; }
+}
 </style>
 </head>
-<body style="margin: 0; padding: 0; background-color: ${C.background}; color: ${C.foreground};">
+<body style="margin: 0; padding: 0; background-color: ${C["email-page"]}; color: ${C.ink};">
 <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">${escapeHtml(preheader)}</div>
 ${table("0")}
-<tr><td class="email-gutter" style="${cell(C.background, C.foreground, "padding: 24px 16px;")}">
+<tr><td class="email-gutter" style="${cell(C["email-page"], C.ink, "padding: 28px 16px 40px;")}">
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-<table role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: collapse; width: 100%; max-width: 600px; margin: 0 auto;">
-<tr><td style="${cell(C.secondary, C.foreground, `padding: 30px 24px 24px; text-align: center; border-bottom: 1px solid ${C.border};`)}">
-<img src="${escapeHtml(emailLogoUrl(base))}" width="${EMAIL_LOGO_SIZE.width}" height="${EMAIL_LOGO_SIZE.height}" alt="" style="display: block; margin: 0 auto 12px; border: 0; width: ${EMAIL_LOGO_SIZE.width}px; height: ${EMAIL_LOGO_SIZE.height}px;">
-<p style="margin: 0; font-family: ${fonts.heading}; font-size: 40px; font-weight: 400; line-height: 1.15; color: ${C.foreground}; text-align: center;">${escapeHtml(site("common.logoWord"))} <span lang="${twinLocale}" dir="${getDirection(twinLocale)}" style="font-family: ${emailFonts(twinLocale).heading}; font-weight: 300; color: ${C.primary};">${escapeHtml(twinWord)}</span></p>
-<p style="margin: 12px 0 0; font-family: ${fonts.body}; font-size: 13px; font-weight: 500; color: ${C.primary}; text-align: center;">${escapeHtml(site("common.logoSub"))}</p>
+<table class="email-card" role="presentation" dir="${dir}" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse: separate; width: 100%; max-width: 600px; margin: 0 auto; border-radius: 8px; overflow: hidden;">
+<tr><td bgcolor="${C.pomegranate}" style="${cell(C.pomegranate, C.paper, "padding: 30px 24px 26px; text-align: center;")}">
+${logoImg(EMAIL_LOGO_PATH, EMAIL_LOGO_SIZE)}
+<p style="margin: 12px 0 0; font-family: ${emailFonts("en").heading}; font-size: 26px; font-weight: 400; line-height: 1.2; color: ${C.paper}; text-align: center;">${logoWords
+    .map(({ lang, word }) => `<span lang="${lang}" dir="${getDirection(lang)}" style="font-family: ${emailFonts(lang).heading};">${escapeHtml(word)}</span>`)
+    .join("&nbsp; ")}</p>
+<p style="margin: 6px 0 0; font-family: ${fonts.body}; font-size: 12px; font-weight: 500; color: ${C.gold}; text-align: center;">${escapeHtml(site("common.logoSub"))}</p>
 </td></tr>
-<tr><td class="email-panel" style="${cell(C.card, C.foreground, "padding: 32px 28px; font-size: 16px; line-height: 1.6;")}">
-<h1 style="margin: 0 0 20px; font-family: ${fonts.heading}; font-size: ${arabic ? 28 : 30}px; font-weight: ${arabic ? 400 : 600}; line-height: 1.25; color: ${C.foreground}; text-align: start;">${escapeHtml(heading)}</h1>
-${blocks.map(blockHtml).join("\n")}
+<tr><td height="6" style="${cell(C.mullion, C.paper, "height: 6px; font-size: 0; line-height: 0;")}">&nbsp;</td></tr>
+<tr><td class="email-body" style="${cell(C.card, C.ink, "padding: 36px 32px 32px; font-size: 16px; line-height: 1.6;")}">
+${greeting ? paragraph(greeting, " margin: 0;") : ""}
+<h1 class="email-h1" style="margin: 10px 0 14px; ${display(32, 300)} line-height: 1.2; color: ${C.ink}; text-align: start;">${accentHtml(heading, ACCENT)}</h1>
+${lead.map((block, index) => blockHtml(block, index === 0)).join("\n")}
+${tagHtml}
 ${buttonHtml}
-${afterButton.map((value) => paragraph(value)).join("\n")}
-${paragraph(signOff, " margin-top: 24px;")}
+${rest.map((block) => blockHtml(block)).join("\n")}
+${afterButton.map((value) => paragraph(value, " margin-top: 16px;")).join("\n")}
+${paragraph(signOff, " margin: 30px 0 0;")}
 </td></tr>
-<tr><td style="${cell(C.background, C["muted-foreground"], "padding: 20px 24px; font-size: 13px; line-height: 1.6; text-align: center;")}">
-<p style="margin: 0 0 6px; font-family: ${fonts.heading}; font-size: 16px; color: ${C.foreground}; text-align: center;">${escapeHtml(storeName)}</p>
-<p style="margin: 0 0 10px; text-align: center;"><a href="${escapeHtml(homeUrl)}" style="color: ${C.primary};">${escapeHtml(visitStore)}</a> &middot; <a href="${escapeHtml(contactUrl)}" style="color: ${C.primary};">${escapeHtml(contactUs)}</a></p>
+<tr><td style="${cell(C["email-foot"], C["muted-foreground"], "padding: 26px 24px 30px; font-size: 13px; line-height: 1.6; text-align: center;")}">
+${logoImg(EMAIL_FOOT_LOGO_PATH, EMAIL_FOOT_LOGO_SIZE)}
+<p style="margin: 10px 0 8px; ${display(19, 300)} line-height: 1.4; color: ${C.ink}; text-align: center;">${accentHtml(tagline, `font-style: normal; color: ${C.primary};`)}</p>
+<p style="margin: 0 0 8px; text-align: center;"><a href="${escapeHtml(homeUrl)}" style="color: ${C.primary};">${escapeHtml(visitStore)}</a> &middot; <a href="${escapeHtml(contactUrl)}" style="color: ${C.primary};">${escapeHtml(contactUs)}</a></p>
 <p style="margin: 0; text-align: center; ${WRAP}">${escapeHtml(reason)}</p>
 </td></tr>
 </table>
@@ -296,9 +377,12 @@ ${paragraph(signOff, " margin-top: 24px;")}
 </html>`;
 
   const text = [
-    heading,
-    ...blocks.map(blockText),
+    ...(greeting ? [greeting] : []),
+    stripAccent(heading),
+    ...lead.map(blockText),
+    ...(tag ? [`${tag.label} ${tag.value}`] : []),
     ...(button ? [`${button.label}: ${button.url}`] : []),
+    ...rest.map(blockText),
     ...afterButton,
     signOff,
     "--",

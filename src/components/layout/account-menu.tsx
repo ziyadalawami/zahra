@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { UserIcon } from "@/components/icons/user-icon";
+import { IconButton } from "@/components/ui/icon-button";
 import { Link, usePathname } from "@/i18n/navigation";
 import { PendingLinkIndicator } from "./pending-link-indicator";
 import { useLogOut } from "./use-log-out";
@@ -114,7 +115,8 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsOpen(false);
       }}
     >
-      <button
+      {/* A round icon button in the header (024 T037); its name carries the account's name. */}
+      <IconButton
         ref={buttonRef}
         id={buttonId}
         type="button"
@@ -126,11 +128,9 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
         onKeyDown={handleButtonKeyDown}
         onPointerDown={(event) => event.currentTarget.removeAttribute("data-instant")}
         data-slot="account-menu-button"
-        className="inline-flex min-h-11 items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary aria-expanded:text-primary"
       >
-        <UserIcon className="size-6 shrink-0" />
-        <span className="max-w-20 truncate xl:max-w-28">{name}</span>
-      </button>
+        <UserIcon className="size-[22px]" />
+      </IconButton>
 
       <div
         ref={menuRef}
@@ -143,6 +143,7 @@ export function AccountMenu({ name, email, isAdmin = false }: AccountMenuProps) 
         // Closed but still shrinking away: out of reach for keyboard and screen readers.
         inert={!isOpen}
         data-slot="account-menu"
+        data-ground="light"
         className="absolute end-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-popover p-2 text-popover-foreground shadow-soft"
       >
         <div role="none" className="flex flex-col gap-0.5 border-b border-border px-3 pt-2 pb-3">

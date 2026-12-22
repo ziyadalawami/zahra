@@ -1,5 +1,4 @@
 import { getTranslations } from "next-intl/server";
-import { getTwinLocale } from "@/i18n/twin-translations";
 import { ActiveFilters } from "@/components/catalog/active-filters";
 import { CategoryNav } from "@/components/catalog/category-nav";
 import { ListingPagination } from "@/components/catalog/listing-pagination";
@@ -9,7 +8,7 @@ import { MobileFilters } from "@/components/catalog/mobile-filters";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { ShopFilters } from "@/components/catalog/shop-filters";
 import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
-import { PageIntro } from "@/components/page-intro";
+import { PageOpening, type PageCrumb } from "@/components/layout/page-opening";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -32,11 +31,8 @@ type ShopViewProps = {
   title: string;
   /** One line under the heading. */
   intro: string;
-  /**
-   * The twin word: the heading's name in the other language. A category page passes its
-   * category's other name; the shop page leaves it out and uses the shop's own twin.
-   */
-  twin?: string;
+  /** The path above the heading on a category page (Shop / Bouquets). */
+  crumbs?: readonly PageCrumb[];
   categories: readonly CategoryView[];
   occasions: readonly OccasionView[];
   /** The products shown on this page. */
@@ -54,7 +50,8 @@ type ShopViewProps = {
 /**
  * The shop page body, shared by `/shop` and `/shop/{category}` (specs/004-product-catalog US1,
  * specs/005-shop-discovery US2, US3, contracts/ui-discovery.md `ShopView`; redesign 2026-11-25):
- * the shared `PageIntro` (heading and its line of text), then the filters beside the results
+ * the dark `PageOpening` (heading, its line of text and, on a category, the path back to the
+ * shop), then the filters beside the results
  * column (desktop) or behind a button at its top (phones). The column opens with the category
  * tabs and the sort on one line (desktop), or the filters button and the sort on one line above
  * the tabs (phones); then the count, the active filters, the products, and the empty and
@@ -63,7 +60,7 @@ type ShopViewProps = {
 export async function ShopView({
   title,
   intro,
-  twin,
+  crumbs,
   categories,
   occasions,
   products,
@@ -74,8 +71,6 @@ export async function ShopView({
   currency,
 }: ShopViewProps) {
   const t = await getTranslations("shop");
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "shop" });
   const tFilters = await getTranslations("filters");
   const tSearch = await getTranslations("search");
   const basePath =
@@ -103,13 +98,8 @@ export async function ShopView({
 
   return (
     <>
-      <PageIntro
-        id="shop-title"
-        twin={{ text: twin ?? tTwin("twin"), locale: twinLocale }}
-        title={title}
-        body={intro}
-      />
-      <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
+      <PageOpening id="shop-title" title={title} lead={intro} crumbs={crumbs} />
+      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24 lg:pt-12">
         <ShopResultsShell
           controls={controls}
           className="flex flex-col gap-6 lg:flex-row lg:gap-10"

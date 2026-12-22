@@ -1,18 +1,19 @@
 import { getFormatter, getTranslations } from "next-intl/server";
-import { BloomMark } from "@/components/brand/botanical-marks";
-import { Link } from "@/i18n/navigation";
+import { ArchMark } from "@/components/brand/arch-mark";
 import { env } from "@/lib/env";
 import { formatSlotTime, formatYear } from "@/lib/locale-format";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { STORE_CONTACT } from "@/lib/store-contact";
 import { NavLink } from "./nav-link";
+import { TextLink } from "./text-link";
 
 /**
  * Shared footer (001 FR-004; redesign 2026-11-25; centred at every width since 2026-12-02, board
- * option 4a): soft, light and uncrowded, with no block of colour. The page's cream warms into the
- * faintest blush toward the foot. One centred column, the same on phones and desktops: the petal
- * mark, a one-line tagline, the main links (heading font, current page rose and underlined, like
- * the header), the studio's email, district and hours in one quiet line, and the copyright line.
+ * option 4a; 024 research R13 for the mark, ground and links, D-07 for its sizes): soft, light and
+ * uncrowded, with no block of colour. Paper warms into the faintest blush toward the foot. One
+ * centred column, the same on phones and desktops: the open arch mark in rose, a one-line
+ * tagline, the main links (Z3, as in the header), the studio's email, district and hours in one
+ * quiet line, and the copyright line; the email and privacy links read as text.
  * Under them the name, the page's own word alone ("Zahra" or "زهرة"), set very large in a rose that
  * fades into the blush, sinks past the foot of the page.
  */
@@ -27,9 +28,9 @@ export async function SiteFooter() {
   });
 
   return (
-    <footer className="relative isolate mt-auto overflow-hidden bg-gradient-to-b from-background from-25% to-secondary">
+    <footer className="relative isolate mt-auto overflow-hidden bg-linear-to-b from-paper from-25% to-blush-soft">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center px-4 pt-20 text-center sm:px-6 lg:pt-16">
-        <BloomMark className="size-8 shrink-0 text-primary" />
+        <ArchMark height={34} className="h-[30px] w-[23px] text-primary lg:h-[34px] lg:w-[26px]" />
         <p className="mt-4 font-display text-3xl leading-snug text-foreground sm:text-[2.25rem] lg:text-[1.875rem] [&_em]:font-normal [&_em]:text-primary [&:lang(ar)_em]:font-medium">
           {t.rich("footer.tagline", { em: (chunks) => <em>{chunks}</em> })}
         </p>
@@ -37,7 +38,7 @@ export async function SiteFooter() {
           <ul className="flex flex-wrap justify-center gap-x-3 lg:gap-x-5">
             {NAV_ITEMS.map((item) => (
               <li key={item.href}>
-                <NavLink href={item.href} tone="display" className="px-2">
+                <NavLink href={item.href} tone="footer">
                   {t(`nav.${item.labelKey}`)}
                 </NavLink>
               </li>
@@ -46,10 +47,8 @@ export async function SiteFooter() {
         </nav>
         {/* The studio in one quiet line (fictional details, shared with Contact). */}
         <address className="mt-5 flex flex-col items-center gap-x-3 text-sm text-muted-foreground not-italic sm:flex-row sm:flex-wrap sm:justify-center sm:gap-y-1">
-          <a
-            href={`mailto:${STORE_CONTACT.email}`}
-            className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 hover:text-primary hover:underline sm:min-h-0"
-          >
+          {/* A mail link, so a plain `<a>` with the in-sentence link style. */}
+          <a href={`mailto:${STORE_CONTACT.email}`} className="text-link-inline">
             {STORE_CONTACT.email}
           </a>
           <span aria-hidden="true" className="hidden size-1 rounded-full bg-primary/40 sm:block" />
@@ -62,12 +61,9 @@ export async function SiteFooter() {
           <span aria-hidden="true" className="hidden size-1 rounded-full bg-primary/40 sm:block" />
           <p>{t("footer.madeWith")}</p>
           <span aria-hidden="true" className="hidden size-1 rounded-full bg-primary/40 sm:block" />
-          <Link
-            href="/privacy"
-            className="inline-flex min-h-11 items-center underline-offset-4 transition-colors duration-150 hover:text-primary hover:underline sm:min-h-0"
-          >
+          <TextLink kind="inline" href="/privacy">
             {t("footer.privacy")}
-          </Link>
+          </TextLink>
         </div>
       </div>
 

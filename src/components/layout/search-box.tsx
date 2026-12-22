@@ -9,9 +9,7 @@ import { SEARCH_MAX_LENGTH } from "@/lib/catalog/shop-query";
 import { cn } from "@/lib/utils";
 
 type SearchBoxProps = {
-  /** `inline`: in the desktop header row. `panel`: full width, in the phone search row. */
-  variant: "inline" | "panel";
-  /** Id of the input, unique per variant. */
+  /** Id of the input. */
   inputId: string;
   /** Called once a search has finished loading its results (the phone row closes then). */
   onSearched?: () => void;
@@ -40,13 +38,14 @@ function QuerySync({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> 
 }
 
 /**
- * The header search box (specs/005-shop-discovery US2, FR-010, research R8, contracts/ui-discovery.md
+ * The header search box, in the search row under the header at every width since 024 (clarification 3;
+ * specs/005-shop-discovery US2, FR-010, research R8, contracts/ui-discovery.md
  * `SearchBox`). A plain GET form to the localized shop with one field named `q`, so it works
  * before JavaScript loads. After hydration it submits with a client-side navigation and shows a
  * pending spinner while the shop renders (R18). A new search always covers all categories and
  * starts without filters (FR-011).
  */
-export function SearchBox({ variant, inputId, onSearched, className }: SearchBoxProps) {
+export function SearchBox({ inputId, onSearched, className }: SearchBoxProps) {
   const t = useTranslations("search");
   const locale = useLocale();
   const router = useRouter();
@@ -78,7 +77,7 @@ export function SearchBox({ variant, inputId, onSearched, className }: SearchBox
       method="get"
       onSubmit={handleSubmit}
       data-slot="search-box"
-      className={cn("relative flex items-center", variant === "inline" ? "w-48 shrink-0 xl:w-52" : "w-full", className)}
+      className={cn("relative flex w-full items-center", className)}
     >
       <Suspense fallback={null}>
         <QuerySync inputRef={inputRef} />
@@ -93,7 +92,7 @@ export function SearchBox({ variant, inputId, onSearched, className }: SearchBox
         autoComplete="off"
         aria-label={t("label")}
         placeholder={t("placeholder")}
-        className="min-h-11 w-full min-w-0 rounded-md border border-border bg-muted/60 ps-5 pe-12 text-base text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(162_74_91/0.15)] lg:text-sm [&::-webkit-search-cancel-button]:hidden"
+        className="min-h-11 w-full min-w-0 rounded-md border border-border bg-muted/60 ps-5 pe-12 text-base text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(162_74_91/0.15)] [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="submit"

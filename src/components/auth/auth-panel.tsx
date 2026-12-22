@@ -22,8 +22,8 @@ export function AuthPanel({ heading, body, role, children }: AuthPanelProps) {
 }
 
 /**
- * Page heading on auth pages: the display face and Arabic sizing of `PAGE_TITLE_CLASSES`, one
- * step smaller to fit the card (redesign 2026-11-25).
+ * Page heading on auth pages: the display face, a step smaller than the page title (`type-h1`) to
+ * fit the card (redesign 2026-11-25).
  */
 export const AUTH_HEADING_CLASSES =
   "text-4xl leading-[1.05] break-words text-foreground sm:text-5xl [&:lang(ar)]:text-3xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-4xl [&_em]:text-primary";

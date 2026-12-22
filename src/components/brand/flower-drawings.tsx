@@ -5,6 +5,8 @@
  * is centred on the origin at radius 10, so callers place it with `translate`/`scale`.
  */
 
+import { cn } from "@/lib/utils";
+
 export type FlowerKind = "rose" | "ranunculus" | "peony" | "anemone" | "waxflower";
 
 /** Opaque mixes of the theme colours, so nearer flowers fully hide the ones behind them. */
@@ -13,8 +15,8 @@ export const PETAL_LIGHT = "fill-[color-mix(in_srgb,var(--secondary)_70%,var(--c
 export const PETAL_BLUSH = "fill-secondary";
 export const PETAL_ROSE = "fill-[color-mix(in_srgb,var(--primary)_32%,var(--card))]";
 export const PETAL_DEEP = "fill-[color-mix(in_srgb,var(--primary)_58%,var(--card))]";
-export const LEAF_FILL = "fill-[color-mix(in_srgb,var(--leaf)_45%,var(--accent))]";
-export const LEAF_DARK = "fill-[color-mix(in_srgb,var(--leaf)_75%,var(--accent))]";
+export const LEAF_FILL = "fill-[color-mix(in_srgb,var(--muted-foreground)_45%,var(--accent))]";
+export const LEAF_DARK = "fill-[color-mix(in_srgb,var(--muted-foreground)_75%,var(--accent))]";
 
 /** A closed wavy circle, for ruffled petals. */
 function scallopPath(radius: number, lobes: number, depth: number): string {
@@ -128,5 +130,76 @@ export function Place({ x, y, size = 10, rotate = 0, children }: PlaceProps) {
     <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`} strokeWidth={1 / scale}>
       {children}
     </g>
+  );
+}
+
+/** A leaf pointing along +x from the origin, with a fine centre vein. */
+function SprigLeaf({ transform }: { transform: string }) {
+  return (
+    <g transform={transform}>
+      <path d="M0 0C6 -6.2 15 -6.6 22 -1.2C15 4.4 6 5 0 0Z" fill="currentColor" fillOpacity={0.08} />
+      <path d="M2 -.2Q11 -1.6 19 -1.2" strokeWidth={0.55} />
+    </g>
+  );
+}
+
+function SprigBud({ transform }: { transform: string }) {
+  return (
+    <path
+      transform={transform}
+      d="M0 0C-2.4 -3 -2.2 -6.8 0 -9C2.2 -6.8 2.4 -3 0 0Z"
+      fill="currentColor"
+      fillOpacity={0.1}
+    />
+  );
+}
+
+const SPRIG_PETAL_ANGLES = [0, 72, 144, 216, 288] as const;
+
+/** Five open petals around a filled centre: the "zahra" (flower) of the name. */
+function SprigBloom({ transform }: { transform?: string }) {
+  return (
+    <g transform={transform}>
+      <g fill="currentColor" fillOpacity={0.1}>
+        {SPRIG_PETAL_ANGLES.map((angle) => (
+          <ellipse key={angle} cy={-5.2} rx={2.7} ry={4.7} transform={`rotate(${angle})`} />
+        ))}
+      </g>
+      <circle r={1.5} fill="currentColor" stroke="none" />
+    </g>
+  );
+}
+
+/**
+ * A line-drawn sprig: an arching branch with alternate leaves, two buds and one open flower, in
+ * `currentColor` hairlines. The old logo's sprig, kept as the home note band's faint decoration
+ * until 025 rebuilds that band. Decorative; mirrored in RTL so the branch grows toward the
+ * reading direction.
+ */
+export function SprigMark({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="-4 4 120 50"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("rtl:-scale-x-100", className)}
+    >
+      <path d="M4 50C26 43 48 33 70 26C80 23 88 21.5 96 21" />
+      <SprigLeaf transform="translate(14 46.8) rotate(-128)" />
+      <SprigLeaf transform="translate(24 43.6) rotate(18)" />
+      <SprigLeaf transform="translate(37 38.6) rotate(-120) scale(.94)" />
+      <SprigLeaf transform="translate(49 34) rotate(20) scale(.88)" />
+      <SprigLeaf transform="translate(61 29.4) rotate(-112) scale(.78)" />
+      <path d="M72 25.4Q72 18 75 12.5" />
+      <SprigBud transform="translate(75 12.5) rotate(22)" />
+      <path d="M82 23Q88 28 93 29" />
+      <SprigBud transform="translate(93 29) rotate(100) scale(.8)" />
+      <SprigBloom transform="translate(101 19.5) rotate(10)" />
+    </svg>
   );
 }

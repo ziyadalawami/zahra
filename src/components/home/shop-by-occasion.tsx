@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { getTwinLocale } from "@/i18n/twin-translations";
 import { ArchWindow } from "@/components/arch-window";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
@@ -28,8 +27,6 @@ const HOME_OCCASION_COUNT = 4;
  */
 export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
   const t = await getTranslations("home.occasions");
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "home.occasions" });
   const format = await getFormatter();
   const shown = occasions.slice(0, HOME_OCCASION_COUNT);
 
@@ -41,7 +38,6 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
     >
       <SectionHeading
         id="home-occasions-title"
-        twin={{ text: tTwin("twin"), locale: twinLocale }}
         title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
         action={
           <p className="max-w-sm text-lg leading-relaxed text-muted-foreground sm:text-end">
@@ -126,7 +122,7 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
         </ul>
       </OccasionIndex>
       <div className="mt-14 flex justify-center sm:mt-16">
-        <Button asChild variant="outline" size="lg">
+        <Button asChild variant="outline">
           <Link href="/occasions" className="group/all relative">
             {t("viewAll")}
             <ArrowRightIcon

@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { PAGE_TITLE_CLASSES } from "@/components/page-intro";
 import { cn } from "@/lib/utils";
 
 type PageSectionProps = {
@@ -18,7 +17,7 @@ type PageSectionProps = {
 /**
  * Simple text page in the garden style (specs/003-design-system FR-010): soft blush and leaf
  * light behind a display heading. Used by placeholder, 404, and error pages. The eyebrow and the
- * heading size match the other pages' openings (`PAGE_TITLE_CLASSES`, redesign 2026-11-25),
+ * heading size match the other pages' openings (`type-h1`, 024 contracts/pieces.md "Type"),
  * centred here, so the eyebrow has a rule on both sides.
  */
 export function PageSection({ title, eyebrow, body, children, role, className }: PageSectionProps) {
@@ -32,7 +31,7 @@ export function PageSection({ title, eyebrow, body, children, role, className }:
         {eyebrow ? (
           <div className="label-text mb-5 text-primary">{eyebrow}</div>
         ) : null}
-        <h1 className={PAGE_TITLE_CLASSES}>{title}</h1>
+        <h1 className="type-h1 break-words text-foreground">{title}</h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground break-words">
           {body}
         </p>

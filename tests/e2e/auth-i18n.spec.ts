@@ -128,7 +128,8 @@ test.describe("auth pages in both languages (SC-005, SC-008)", () => {
       await logIn(page, { email });
       await page.goto("/ar");
       const button = page.getByRole("banner").getByRole("button", { name: `قائمة حساب ${name}` });
-      await expect(button).toContainText(name);
+      // The button is an icon (024), so the name is its label; the open menu shows it as text.
+      await expect(button).toHaveAccessibleName(`قائمة حساب ${name}`);
       await button.click();
       await expect(page.getByRole("menu")).toContainText(name);
     });

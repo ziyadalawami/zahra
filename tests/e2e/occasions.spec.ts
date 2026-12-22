@@ -28,8 +28,8 @@ test.describe("occasions (US1)", () => {
     page,
   }) => {
     await page.goto("/en");
+    // The logo leads home; the nav has no "Home" link since 024 (header, contracts/pieces.md).
     await expect(mainNav(page).getByRole("link")).toHaveText([
-      "Home",
       "Shop",
       "Occasions",
       "About",
