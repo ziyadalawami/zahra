@@ -339,7 +339,8 @@
 
 /*
  * Z3, the decided link style (specs/024-brand-foundation research R8, FR-012), copied from
- * contracts/board-css/links-z3.css with its numbers unchanged. Header, footer and single links
+ * contracts/board-css/links-z3.css; only the leaf and blossom start sooner, as the line reaches them
+ * (the board's 0.4 s felt like a wait, owner 2026-12-22). Header, footer and single links
  * (`NavLink`, `TextLink kind="single"`) get a stem that grows from the start side on hover, then a
  * leaf and a blossom open at its tip. The current page keeps it shown: gold on a dark ground, rose
  * on a light one. Hover motion only where the pointer can hover; a press shows it too. In the
@@ -469,15 +470,15 @@
     transform: none;
     opacity: 1;
     transition:
-      transform 260ms var(--ease-out) 400ms,
-      opacity 200ms ease 400ms;
+      transform 260ms var(--ease-out) 100ms,
+      opacity 160ms ease 100ms;
   }
   .link-z3:hover .link-stem-tip {
     transform: none;
     opacity: 1;
     transition:
-      transform 300ms var(--ease-out) 380ms,
-      opacity 200ms ease 380ms;
+      transform 300ms var(--ease-out) 120ms,
+      opacity 160ms ease 120ms;
   }
 }
 .link-z3:active .link-stem {
@@ -809,11 +810,12 @@
 }
 
 /*
- * Shop window (home-hero.tsx, 025 research R3, board `Final`). Below 1024 px the section fills the
+ * Shop window (home-hero.tsx, 025 research R3, board `HeroSill`). Below 1024 px the section fills the
  * screen under the header and the window takes what the words leave: 520 px at most, 200 px at
  * least, so the button is on the first screen in both languages. A screen under 640 px (a phone on
  * its side) gets a 240 px window and scrolls; one of 920 px or more has room for the full window.
- * On desktop the window is 804 px, shorter on low screens. The bars are drawn as shadows round the
+ * On desktop the window is 560 px (wider screens: the same shape) and gives way on low screens, so
+ * the sill and the words under it (`--words`) stay on the first screen. The bars are drawn as shadows round the
  * panes, with a fine lit edge and a soft inner shade, as real glass set in wood.
  */
 @media (width < 64rem) {
@@ -844,8 +846,18 @@
   }
 }
 @media (width >= 64rem) {
+  .home-hero {
+    --words: 244px;
+    &:lang(ar) {
+      --words: 278px;
+    }
+  }
   .home-hero-window {
-    height: clamp(560px, calc(100svh - var(--header-h) - var(--offline-notice-height, 0px)), 804px);
+    height: clamp(
+      320px,
+      calc(100svh - var(--header-h) - var(--offline-notice-height, 0px) - var(--words)),
+      max(560px, 38.9vw)
+    );
   }
 }
 .window-panes > * {
@@ -858,14 +870,6 @@
   text-shadow:
     0 1px 0 color-mix(in srgb, var(--studio-dark) 55%, transparent),
     0 0 18px color-mix(in srgb, var(--gold) 25%, transparent);
-}
-.window-foot {
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--pomegranate) 62%, transparent) 42%,
-    var(--pomegranate) 92%
-  );
 }
 .window-sill {
   box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--studio-dark) 70%, transparent);
@@ -980,13 +984,24 @@ html[data-wait-photo] .hero-photo-enter {
  * Gift envelope (note-band.tsx, 025 research R8, board `Final` .e2). At rest it is open: the string
  * gone, the flap folded back behind the card, the card standing out of it. The flap is two sheets
  * turning together: the outside faces you while it is closed, the inside once it is open, so the
- * card passes in front of it. Where scroll-driven animations work and motion is welcome, the
- * envelope's own trip up the screen plays it: closed until most of it is on screen, open by the
- * time it reaches the middle. Scrolling back closes it again.
+ * card passes in front of it. Where scroll-driven animations work, motion is welcome and the screen
+ * is tall enough, the section grows to a little over two screens and its stage holds still while
+ * the scroll plays it, both ways: the string slips off, the envelope settles as its flap folds back,
+ * and the card rises. Only transform and opacity move: drawing the string out, or a glow behind the
+ * envelope, made the browser repaint on every frame (measured 2026-12-22). While held, the envelope takes the
+ * size the heading and button leave it (`--env-rest`).
  */
+.gift-note {
+  --env-w: min(350px, 100%);
+  @media (width >= 64rem) {
+    --env-w: 480px;
+  }
+}
 .envelope {
   container-type: inline-size;
   perspective: 1400px;
+  width: var(--env-w);
+  margin-top: calc(var(--env-w) * 0.41);
 }
 .envelope-flap {
   transform-origin: 50% 0;
@@ -1005,8 +1020,6 @@ html[data-wait-photo] .hero-photo-enter {
   box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ink) 35%, transparent);
 }
 .envelope-string {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
   opacity: 0;
 }
 .envelope-knob {
@@ -1024,60 +1037,90 @@ html[data-wait-photo] .hero-photo-enter {
 .envelope-knob-top {
   opacity: 0;
 }
+@keyframes envelope-settle {
+  0%,
+  24% {
+    transform: translateY(-30%);
+  }
+  52%,
+  100% {
+    transform: none;
+  }
+}
 @keyframes envelope-untie {
   0%,
   6% {
-    stroke-dashoffset: 0;
+    transform: none;
     opacity: 1;
   }
-  31%,
+  26%,
   100% {
-    stroke-dashoffset: 1;
+    transform: translateY(16%);
     opacity: 0;
   }
 }
 @keyframes envelope-knob {
   0%,
-  6% {
+  24% {
     opacity: 1;
   }
-  31%,
+  30%,
   100% {
     opacity: 0;
   }
 }
 @keyframes envelope-unfold {
   0%,
-  32% {
+  30% {
     transform: rotateX(0deg);
   }
-  61%,
+  58%,
   100% {
     transform: rotateX(180deg);
   }
 }
 @keyframes envelope-rise {
   0%,
-  60% {
+  56% {
     transform: none;
   }
-  89%,
+  90%,
   100% {
     transform: translateY(-62%);
   }
 }
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (height >= 600px) {
   @supports (animation-timeline: view()) {
-    .envelope {
-      view-timeline: --envelope block;
+    .gift-note {
+      --stage-h: calc(100svh - var(--header-h) - var(--offline-notice-height, 0px));
+      --env-rest: 262px;
+      --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), min(350px, 100%));
+      view-timeline: --gift block;
+      height: 230svh;
+      @media (width >= 64rem) {
+        --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), 480px);
+      }
     }
+    .gift-stage {
+      position: sticky;
+      top: calc(var(--header-h) + var(--offline-notice-height, 0px));
+      min-height: var(--stage-h);
+      justify-content: center;
+      padding-block: 24px;
+    }
+    .envelope,
     .envelope-string,
     .envelope-knob-top,
     .envelope-flap,
     .envelope-card {
-      animation: linear both;
-      animation-timeline: --envelope;
-      animation-range: entry 70% cover 50%;
+      /* Written out: the build's minifier turns `animation: linear both`, without a name, into `none`. */
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --gift;
+      animation-range: contain 0% contain 100%;
+    }
+    .envelope {
+      animation-name: envelope-settle;
     }
     .envelope-string {
       animation-name: envelope-untie;
@@ -1092,7 +1135,8 @@ html[data-wait-photo] .hero-photo-enter {
       animation-name: envelope-rise;
     }
     /* A keyboard visitor on the section's button always sees the open envelope. */
-    .gift-note:focus-within :is(.envelope-string, .envelope-knob-top, .envelope-flap, .envelope-card) {
+    .gift-note:focus-within
+      :is(.envelope, .envelope-string, .envelope-knob-top, .envelope-flap, .envelope-card) {
       animation: none;
     }
   }

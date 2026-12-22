@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { slideFromScroll } from "@/lib/home/strip-position";
 
 type PickPhotosProps = {
@@ -19,10 +19,16 @@ export function PickPhotos({ children, count }: PickPhotosProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
 
-  function followScroll() {
+  const followScroll = useCallback(() => {
     const row = ref.current;
     if (row) setCurrent(slideFromScroll(row.scrollLeft, row.scrollWidth - row.clientWidth, count));
-  }
+  }, [count]);
+
+  // The photos may have been swiped before this script arrived.
+  useEffect(() => {
+    const frame = requestAnimationFrame(followScroll);
+    return () => cancelAnimationFrame(frame);
+  }, [followScroll]);
 
   return (
     <>

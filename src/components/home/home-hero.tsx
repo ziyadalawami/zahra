@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ArchWindowPan } from "@/components/arch-window-pan";
 import { ButtonLink } from "@/components/layout/button-link";
 import { getDirection, getOtherLocale } from "@/i18n/locale-config";
 import { HOME_HERO } from "@/lib/home-hero";
@@ -8,11 +9,12 @@ import { HOME_HERO } from "@/lib/home-hero";
 const PHONE_MEDIA = "(max-width: 767px) and (max-aspect-ratio: 4/5)";
 
 /**
- * The shop window (specs/025-home-and-story FR-010, FR-011, research R3; board `Final`): the studio
- * photo behind window bars. On desktop the whole first screen is the window, with the shop's two
- * names on its top middle pane and the words over the photo's foot. On phones the window sits on a
- * sill with the words under it, and it is the part that gets shorter so the button stays on the
- * first screen. Heights and bars are in globals.css under "Shop window". It needs no JavaScript.
+ * The shop window (specs/025-home-and-story FR-010, FR-011, research R3; board `HeroSill`): the
+ * studio photo behind window bars, standing on a sill, with the words under it on the pomegranate
+ * that runs on into the gallery's doorway. On desktop the shop's two names are on the top middle
+ * pane. The window is the part that gets shorter, so the button stays on the first screen. Heights
+ * and bars are in globals.css under "Shop window". A mouse over the hero shifts the room a little
+ * the other way, as when you lean at a window; without JavaScript it is simply still.
  */
 export async function HomeHero() {
   const locale = await getLocale();
@@ -43,9 +45,8 @@ export async function HomeHero() {
   const { props: wide } = getImageProps({
     ...common,
     src: HOME_HERO.image,
-    // The photo is enlarged by 14%. Under 1280 px the desktop window is taller than the photo's
-    // shape, so object-cover shows a middle slice of a wider photo.
-    sizes: "(min-width: 1024px) and (max-width: 1279px) 160vw, 120vw",
+    // The photo is enlarged by 14%.
+    sizes: "120vw",
   });
 
   return (
@@ -56,7 +57,7 @@ export async function HomeHero() {
       className="home-hero relative bg-pomegranate"
     >
       <div className="home-hero-window relative isolate overflow-hidden border-x-[9px] border-pomegranate bg-studio-dark lg:border-x-[14px]">
-        <div className="absolute inset-0 scale-[1.14]">
+        <ArchWindowPan panX={0.8} panY={1.25} className="absolute inset-0 scale-[1.14]">
           <picture>
             <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes={phone.sizes} />
             <img
@@ -65,7 +66,7 @@ export async function HomeHero() {
               className="hero-photo-enter object-cover object-[50%_60%] lg:object-center"
             />
           </picture>
-        </div>
+        </ArchWindowPan>
         {/* The panes: three small ones over one large one on phones, 22/56/22 twice on desktop. */}
         <div
           aria-hidden="true"
@@ -88,20 +89,19 @@ export async function HomeHero() {
             {tTwin("logoWord")}
           </span>
         </p>
-        <div aria-hidden="true" className="window-foot absolute inset-x-0 bottom-0 hidden h-[430px] lg:block" />
       </div>
       <div
         aria-hidden="true"
-        className="window-sill h-[10px] shrink-0 border-t border-gold/[.34] bg-pomegranate-hover lg:hidden"
+        className="window-sill h-[10px] shrink-0 border-t border-gold/[.34] bg-pomegranate-hover lg:h-[14px]"
       />
-      <div className="hero-enter page-wrap flex w-full shrink-0 flex-col gap-3 pt-7 lg:absolute lg:inset-x-0 lg:bottom-[72px] lg:flex-row lg:items-end lg:justify-between lg:gap-16 lg:pt-0">
+      <div className="hero-enter page-wrap flex w-full shrink-0 flex-col gap-3 pt-7 lg:flex-row lg:items-end lg:justify-between lg:gap-[clamp(32px,4.4vw,64px)] lg:pt-[63px] lg:pb-6">
         <h1
           id="hero-heading"
-          className="text-[40px] leading-[1.1] text-paper lg:max-w-[720px] lg:text-[68px] lg:leading-[1.05] [&:lang(ar)]:leading-[1.3]"
+          className="text-[40px] leading-[1.1] text-paper lg:max-w-[820px] lg:text-[clamp(48px,4.72vw,68px)] lg:leading-[1.05] [&:lang(ar)]:leading-[1.3]"
         >
           {t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
         </h1>
-        <div className="flex flex-col items-start lg:max-w-[360px] lg:pb-[6px]">
+        <div className="flex flex-col items-start lg:max-w-[clamp(280px,25vw,360px)] lg:shrink-0 lg:pb-[6px]">
           <p className="text-[15px] leading-normal text-paper/[.82] lg:text-[18px] lg:leading-[1.55] lg:text-paper/[.86]">
             {t("body")}
           </p>

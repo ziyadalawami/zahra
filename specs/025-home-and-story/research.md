@@ -87,23 +87,16 @@ outline and sill, which the boards don't draw, and keeps its pan.
 
 ## R8. The gift envelope
 
-**Decision**: rebuild it with the board's kraft layers, string and knobs. It opens with CSS scroll
-timelines, as today: the string unties, the flap folds back, the card rises. Timing follows the
-board's order. The timeline is the envelope's own trip up the screen, and the section has its natural
-height; today's section holds the page still for 230% of the screen.
-- **Why not hold the page**: heading, envelope and button need about 840px. A 900px-tall laptop shows
-  about 750px, so the held section would cut off the button.
-- **Timing**: it starts once most of the envelope is on screen and is fully open by the time the
-  envelope reaches the middle, so the card can be read before it scrolls away. Scrolling back closes it.
-- **Chosen by the owner** (2026-12-22): it opens as it scrolls past.
-- **Existing motion, not new** (FR-003): the string untying replaces today's wax seal lifting.
-- It stays open while the keyboard is on its button, as today.
-- Rest state is open: with reduced motion, without JavaScript, and in browsers without scroll timelines.
-- The envelope is `min(350px, 100%)` wide on phones and 480px on desktop, and its text and string scale
-  with it.
-- The sample card is `aria-hidden`.
-
-**Alternative**: keep the hold and shrink the envelope to about 320px on laptops.
+**Decision** (owner, 2026-12-22, after trying it without the hold): rebuild it with the board's kraft
+layers, string and knobs, and hold the section still while the scroll opens it, as the previous design
+did. CSS scroll timelines, both ways: the string slips off, the envelope settles as its flap folds back,
+the card rises. Only transform and opacity move, so it stays as light as the rest of the page. Scrolling back closes it.
+- **Fitting laptops**: heading, envelope and button need about 840px at full size, so while held the
+  envelope takes the size the heading and button leave it.
+- It stays open while the keyboard is on its button.
+- Rest state is open: with reduced motion, on screens under 600px tall, and in browsers without scroll
+  timelines.
+- The sample card is `aria-hidden`, and its text and string scale with the envelope.
 
 ## R9. How a bouquet is made
 

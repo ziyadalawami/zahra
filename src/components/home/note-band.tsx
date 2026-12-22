@@ -10,9 +10,9 @@ const STRING_PATH =
 /**
  * The page's last section (specs/025-home-and-story FR-018, research R8, board `Final`): the gift
  * message customers can add at checkout (specs/007-checkout), shown as a card in a kraft envelope.
- * As the envelope scrolls up the screen its string unties, the flap folds back and the card rises.
- * It is driven by the scroll with CSS only (globals.css, "Gift envelope"), so nothing waits for
- * JavaScript, and it simply rests open with reduced motion, in browsers without scroll-driven
+ * The section holds still while the scroll opens it: the string slips off, the flap folds back and the
+ * card rises; scrolling back closes it. CSS only (globals.css, "Gift envelope"), so nothing waits
+ * for JavaScript, and it simply rests open with reduced motion, in browsers without scroll-driven
  * animations, and while the keyboard is on the button.
  *
  * The envelope and its sample card are decoration, hidden from assistive tech.
@@ -26,7 +26,7 @@ export async function NoteBand() {
       aria-labelledby="home-note-title"
       className="gift-note skip-offscreen [--section-height:675px] overflow-x-clip bg-pomegranate text-paper"
     >
-      <div className="page-wrap flex flex-col items-center py-16 lg:py-[72px]">
+      <div className="gift-stage page-wrap flex flex-col items-center py-16 lg:py-[72px]">
         <SectionHeading
           id="home-note-title"
           title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
@@ -34,23 +34,19 @@ export async function NoteBand() {
           bodyClassName="lg:max-w-[520px]"
           align="center"
         />
-        <div
-          aria-hidden="true"
-          data-slot="gift-envelope"
-          className="envelope relative mt-[140px] aspect-[350/224] w-[min(350px,100%)] lg:mt-[205px] lg:w-[480px]"
-        >
+        <div aria-hidden="true" data-slot="gift-envelope" className="envelope relative aspect-[350/224] shrink-0">
           <div className="absolute inset-0 rounded-[4px] bg-kraft-back" />
           <div className="envelope-flap absolute inset-x-0 top-px z-1 h-[56%]">
             <div className="envelope-flap-inside size-full bg-kraft-back [clip-path:polygon(0_100%,100%_100%,50%_0)]" />
           </div>
           <div className="envelope-card absolute inset-x-[6%] top-[10%] bottom-[8%] z-2 flex flex-col items-center rounded-[4px] bg-card p-[min(18px,5.1cqw)] text-center font-display font-light text-foreground">
             <ArchMark height={24} className="text-primary" />
-            <p className="mt-2 text-[min(19px,5.4cqw)] leading-[1.35] lg:text-[25px]">
+            <p className="mt-2 text-[min(19px,5.4cqw)] leading-[1.35] lg:text-[min(25px,5.2cqw)]">
               {t("sampleLine1")}
               <br />
               {t("sampleLine2")}
             </p>
-            <p className="mt-2 text-[min(15px,4.3cqw)] leading-[1.4] text-muted-foreground lg:text-[18px]">
+            <p className="mt-2 text-[min(15px,4.3cqw)] leading-[1.4] text-muted-foreground lg:text-[min(18px,3.75cqw)]">
               {t("sampleSign")}
             </p>
           </div>
@@ -62,14 +58,13 @@ export async function NoteBand() {
           <svg
             viewBox="0 0 580 371.2"
             focusable="false"
-            className="pointer-events-none absolute inset-0 z-5 size-full overflow-visible"
+            className="envelope-string pointer-events-none absolute inset-0 z-5 size-full overflow-visible"
           >
             <path
               d={STRING_PATH}
-              pathLength={1}
               fill="none"
               strokeLinecap="round"
-              className="envelope-string stroke-pomegranate stroke-[2.65] lg:stroke-[1.93]"
+              className="stroke-pomegranate stroke-[2.65] lg:stroke-[1.93]"
             />
           </svg>
           <span className="envelope-knob envelope-knob-top top-[56%]" />

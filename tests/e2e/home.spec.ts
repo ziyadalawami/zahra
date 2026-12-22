@@ -143,6 +143,38 @@ test.describe("home page (US4)", () => {
     await expect(page).toHaveURL(/\/en\/shop$/);
   });
 
+  test("the gift card holds still while the scroll opens it, and closes again on the way back", async ({ browser }) => {
+    const context = await browser.newContext({
+      reducedMotion: "no-preference",
+      viewport: { width: 1440, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto("/en");
+    const note = page.locator('[data-slot="home-note"]');
+    // How far through the held section the page is: 0 at its start, 1 at its end.
+    const scrollTo = (part: number) =>
+      note.evaluate((section, at) => {
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top + (section.getBoundingClientRect().height - window.innerHeight) * at, behavior: "instant" });
+      }, part);
+    const cardLift = () =>
+      note.locator(".envelope-card").evaluate((card) => new DOMMatrix(getComputedStyle(card).transform).f);
+    const buttonTop = async () => (await note.getByRole("link").boundingBox())!.y;
+
+    // Still closed before it is reached, too.
+    await scrollTo(-0.5);
+    await expect.poll(cardLift).toBe(0);
+    await scrollTo(0);
+    await expect.poll(cardLift).toBe(0);
+    const held = await buttonTop();
+    await scrollTo(1);
+    await expect.poll(cardLift).toBeLessThan(-100);
+    expect(Math.abs((await buttonTop()) - held)).toBeLessThanOrEqual(1);
+    await scrollTo(0);
+    await expect.poll(cardLift).toBe(0);
+    await context.close();
+  });
+
   test("the hero never mentions birthdays (constitution VII)", async ({ page }) => {
     for (const locale of ["en", "ar"]) {
       await page.goto(`/${locale}`);

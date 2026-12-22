@@ -126,9 +126,10 @@ These go in the final report (FR-002), with anything else found while building.
 
 | What | Why |
 |------|-----|
-| The gift envelope opens as it scrolls past. Today the page holds still while it opens. | R8: heading, envelope and button together are taller than many laptop screens |
+| The page holds still while the gift envelope opens | R8: the owner asked for the hold after trying it without |
 | On phones the shop window is shorter than 520px when the screen needs it | Clarified in the spec (FR-011) |
-| The desktop window is shorter than 804px on low screens | So the heading and button stay on the first screen |
+| The hero follows board `HeroSill` (window on a sill, words under it), not `Final` | The owner found it leads into the gallery better |
+| The desktop window is shorter than 560px on low screens | So the heading and button stay on the first screen |
 | The occasion dots change without animation | FR-003: it waits for the animation round |
 | Position dots follow the swipe; on the boards the picks' dots don't move | They would be wrong otherwise |
 | Hovering a pick uses today's bloom, not the board's fade | Existing motion carries over (FR-003) |
