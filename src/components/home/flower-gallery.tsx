@@ -14,114 +14,69 @@ type GalleryPhoto = {
   /** Also the message key: `home.gallery.photos.<id>`. */
   id: GalleryPhotoId;
   image: StaticImageData;
-  /** Where the tile sits in the mosaic, on phones and from `lg` up, and its shape. */
-  tile: string;
+  /** The photo's named place in the grid below. */
+  area: string;
   /** Which part of the photo stays in view when the tile crops it. */
   focus: string;
   sizes: string;
 };
 
-// Every tile crops its photo (object-cover), the tall ones deeply, so each asks for a source
-// wider than the tile itself to stay sharp once cropped. Below 1024px the wide tiles are wider in
-// shape than their photos (about 2:1 against 3:2), so the photo fits the tile's width and only its
-// top and bottom are cropped: the screen's width is enough (150vw fetched 1920 px photos on
-// phones, mobile-perf 2026-11-30). The small tiles are half the width of a phone's screen and
-// cover-crop a 3:2 (or tall 2:3) photo to their height, which needs about two-thirds of the
-// screen's width (SEO and performance round 2026-12-02).
-const SMALL = "(min-width: 1024px) 34rem, 65vw";
-const WIDE = "(min-width: 1024px) 50rem, 100vw";
+// The tiles keep their heights (200 px, then 280 px) and crop their photos (object-cover), so the
+// sizes are the photo's width inside its tile. The middle photo is cropped deeply: on phones it is
+// drawn 731 px wide, and 400 px keeps a 3x phone on the 1200 px file, sharp enough at that size.
+const SMALL = "(min-width: 1024px) 336px, 262px";
+const TALL = "(min-width: 1024px) 1032px, 400px";
 
 /*
- * The mosaic, four columns by two rows from `lg` up:
- *   [ tall ][ small ][ small ][ tall ]
- *   [ tall ][     wide       ][ tall ]
- * Below `lg`, two columns: one wide photo on top, the tall one beside two small ones, and the
- * other wide photo at the foot.
+ * The board's grid: one tall photo in the middle, two on each side. In Arabic it is mirrored.
+ *   [ n ][ w ][ k ]
+ *   [ b ][ w ][ p ]
  */
 const PHOTOS: readonly GalleryPhoto[] = [
-  {
-    id: "bicycle",
-    image: bicycle,
-    tile: "row-span-2",
-    focus: "object-[85%_62%]",
-    sizes: SMALL,
-  },
-  {
-    id: "gardenBench",
-    image: gardenBench,
-    tile: "",
-    focus: "object-[50%_45%]",
-    sizes: SMALL,
-  },
-  {
-    id: "kitchen",
-    image: kitchen,
-    tile: "",
-    focus: "object-[45%_60%]",
-    sizes: SMALL,
-  },
-  {
-    id: "windowSeat",
-    image: windowSeat,
-    tile: "order-first col-span-2 lg:order-none lg:col-start-2 lg:row-start-2",
-    focus: "object-[55%_45%]",
-    sizes: WIDE,
-  },
-  {
-    id: "picnic",
-    image: picnic,
-    tile: "col-span-2 lg:col-span-1 lg:col-start-4 lg:row-span-2 lg:row-start-1",
-    focus: "object-[35%_55%]",
-    sizes: WIDE,
-  },
+  { id: "windowSeat", image: windowSeat, area: "[grid-area:w]", focus: "object-[62%_50%]", sizes: TALL },
+  { id: "bicycle", image: bicycle, area: "[grid-area:b]", focus: "object-[80%_60%]", sizes: SMALL },
+  { id: "gardenBench", image: gardenBench, area: "[grid-area:n]", focus: "object-[50%_45%]", sizes: SMALL },
+  { id: "kitchen", image: kitchen, area: "[grid-area:k]", focus: "object-[45%_55%]", sizes: SMALL },
+  { id: "picnic", image: picnic, area: "[grid-area:p]", focus: "object-[45%_55%]", sizes: SMALL },
 ];
 
 /**
- * The first thing under the hero (design polish 2026-11-19; redesign 2026-11-25; new photos
- * 2026-12-02, golden light 2026-12-04): a heading and a mosaic of warm everyday scenes with flowers, on colourful streets
- * and at home, so the page opens with the moments the flowers are for before the products. Every
- * photo has soft corners, and the heading and its line of text share one row, so the mosaic sits
- * close under them. Sources are in src/assets/images/CREDITS.md; the photos show no people
- * (constitution VII). Each one drifts a little closer on hover.
+ * The gallery, seen through an arched doorway (specs/025-home-and-story FR-012, board `Final`): a
+ * sage door in the pomegranate wall, with a centred heading and five everyday scenes with flowers.
+ * Sources are in src/assets/images/CREDITS.md; the photos show no people (constitution VII). Each
+ * one drifts a little closer on hover (`photo-zoom`).
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
   return (
-    <section
-      data-slot="home-gallery"
-      aria-labelledby="home-gallery-title"
-      className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-28"
-    >
-      <SectionHeading
-        id="home-gallery-title"
-        title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
-        action={
-          <p className="max-w-sm text-lg leading-relaxed text-muted-foreground sm:text-end">
-            {t("body")}
-          </p>
-        }
-      />
-      <ul className="mt-12 grid auto-rows-[11rem] grid-cols-2 gap-3 sm:mt-16 sm:auto-rows-[15rem] sm:gap-4 lg:grid-cols-4 lg:grid-rows-[16rem_16rem] lg:gap-4">
-        {PHOTOS.map((photo) => (
-          <li
-            key={photo.id}
-            className={cn("group relative isolate overflow-hidden rounded-md bg-muted", photo.tile)}
-          >
-            <Image
-              src={photo.image}
-              alt={t(`photos.${photo.id}`)}
-              fill
-              sizes={photo.sizes}
-              placeholder={"blur"}
-              className={cn(
-                // The site's photo zoom, with its browser fixes (globals.css).
-                "object-cover photo-zoom",
-                photo.focus,
-              )}
-            />
-          </li>
-        ))}
-      </ul>
+    <section data-slot="home-gallery" aria-labelledby="home-gallery-title" className="skip-offscreen bg-pomegranate pt-12 [--section-height:750px]">
+      <div className="arch-door bg-accent pt-[104px] pb-12 lg:pt-[136px] lg:pb-[88px]">
+        <div className="page-wrap">
+          <SectionHeading
+            id="home-gallery-title"
+            title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
+            body={t("body")}
+            align="center"
+          />
+          <ul className="mt-8 grid grid-cols-[1fr_1.7fr_1fr] grid-rows-[200px_200px] gap-2 [grid-template-areas:'n_w_k'_'b_w_p'] lg:mt-14 lg:grid-cols-[1fr_1.9fr_1fr] lg:grid-rows-[280px_280px] lg:gap-4">
+            {PHOTOS.map((photo) => (
+              <li
+                key={photo.id}
+                className={cn("group relative isolate overflow-hidden rounded-lg bg-photo-ground", photo.area)}
+              >
+                <Image
+                  src={photo.image}
+                  alt={t(`photos.${photo.id}`)}
+                  fill
+                  sizes={photo.sizes}
+                  placeholder={"blur"}
+                  className={cn("object-cover photo-zoom", photo.focus)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </section>
   );
 }

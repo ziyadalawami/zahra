@@ -30,6 +30,12 @@ const REMOVED_COMPONENTS: { name: string; removed: boolean; task: string }[] = [
   { name: "AnimatedBloomMark", removed: true, task: "T033" },
   { name: "BloomShape", removed: true, task: "T033" },
   { name: "bloom-geometry", removed: true, task: "T033" },
+  // specs/025-home-and-story T029: the old steps drawings and their scroll and hover helpers.
+  { name: "InViewStage", removed: true, task: "025 T029" },
+  { name: "StepsHover", removed: true, task: "025 T029" },
+  { name: "step-illustrations", removed: true, task: "025 T029" },
+  { name: "flower-drawings", removed: true, task: "025 T029" },
+  { name: "arch-window-reveal", removed: true, task: "025 T029" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

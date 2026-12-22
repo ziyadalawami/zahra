@@ -16,67 +16,61 @@ const STEPS: readonly { id: StepId; image: StaticImageData }[] = [
   { id: "deliver", image: journeyDeliver },
 ];
 
+/** The dotted thread that passes behind the four photos on desktop. */
+const THREAD = "M -64 20 C 160 -10, 300 50, 492 20 S 820 -10, 984 20 S 1250 50, 1376 18";
+
 /**
- * "From the market to their door" on the About page (redesign 2026-11-25): the four steps as a
- * numbered list that stays in view from `lg` up, beside their four studio photos in two columns,
- * the second set lower so the pairs fall in a gentle rhythm. Each photo drifts a little closer
- * on hover.
+ * "From the market to their door" on the About page (specs/025-home-and-story FR-021, board
+ * `StoryAbout`): the four steps, each with its photo, number, title and text together. One step a
+ * row on phones, two once the column has 600 px, four on desktop with the dotted rose thread
+ * running behind the photos. Each photo drifts a little closer on hover.
  */
 export async function AboutJourney() {
   const t = await getTranslations("about.journey");
   const format = await getFormatter();
   return (
-    <section
-      data-slot="about-journey"
-      aria-labelledby="about-journey-title"
-      className="mx-auto grid w-full max-w-6xl gap-14 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-12 lg:gap-16"
-    >
-      <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+    <section data-slot="about-journey" aria-labelledby="about-journey-title" className="overflow-x-clip">
+      <div className="page-wrap pt-[88px] pb-24">
         <SectionHeading
           id="about-journey-title"
+          size="story"
           title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
+          body={t("body")}
         />
-        <ol className="mt-10 border-t border-border">
-          {STEPS.map(({ id }, index) => (
-            <li key={id} className="flex gap-5 border-b border-border py-5">
-              <span
-                aria-hidden="true"
-                className="w-7 shrink-0 pt-1 font-display text-lg text-primary tabular-nums"
-              >
-                {formatCount(format, index + 1).padStart(2, "0")}
-              </span>
-              <div className="flex flex-col gap-1.5">
-                <h3 className="text-2xl leading-tight text-foreground sm:text-[1.75rem] [&:lang(ar)]:text-2xl">
-                  {t(`steps.${id}.title`)}
-                </h3>
-                <p className="text-base leading-relaxed text-muted-foreground">{t(`steps.${id}.body`)}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <ul className="grid grid-cols-2 gap-3 pb-12 sm:gap-5 sm:pb-20 lg:col-span-7">
-        {STEPS.map(({ id, image }, index) => (
-          <li
-            key={id}
-            className={
-              index % 2 === 1
-                ? "group relative isolate aspect-[4/5] translate-y-12 overflow-hidden rounded-md bg-muted sm:translate-y-20"
-                : "group relative isolate aspect-[4/5] overflow-hidden rounded-md bg-muted"
-            }
+        <div className="relative mt-10 lg:mt-16">
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 1312 40"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-x-0 top-[30px] hidden h-10 w-full overflow-visible lg:block rtl:-scale-x-100"
           >
-            <Image
-              src={image}
-              alt={t(`steps.${id}.alt`)}
-              fill
-              sizes="(min-width: 1024px) 22rem, 50vw"
-              placeholder={"blur"}
-              className="object-cover photo-zoom"
-            />
-          </li>
-        ))}
-      </ul>
+            <path d={THREAD} vectorEffect="non-scaling-stroke" className="dotted-thread" />
+          </svg>
+          <ol className="grid grid-cols-[repeat(auto-fill,minmax(clamp(47%,(600px-100%)*999,100%),1fr))] gap-x-4 gap-y-12 pt-12 lg:grid-cols-4 lg:gap-6">
+            {STEPS.map(({ id, image }, index) => (
+              <li key={id} className="group relative flex min-w-0 flex-col gap-[6px]">
+                <div className="relative isolate mb-3 aspect-[4/5] overflow-hidden rounded-lg bg-photo-ground">
+                  <Image
+                    src={image}
+                    alt={t(`steps.${id}.alt`)}
+                    fill
+                    sizes="(min-width: 1024px) 25vw, (min-width: 632px) 50vw, 100vw"
+                    placeholder={"blur"}
+                    className="object-cover photo-zoom"
+                  />
+                </div>
+                {/* The list already numbers the steps for assistive tech. */}
+                <p aria-hidden="true" className="font-display text-base font-light text-primary [&:lang(en)]:tracking-[-0.025em]">
+                  {formatCount(format, index + 1).padStart(2, "0")}
+                </p>
+                <h3 className="type-h3">{t(`steps.${id}.title`)}</h3>
+                <p className="text-base text-muted-foreground">{t(`steps.${id}.body`)}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
     </section>
   );
 }

@@ -62,15 +62,18 @@
     "featured": {
       "title": "Our picks <em>this week</em>",
       "viewAll": "See all products",
-      "body": "Our favourites this week, tied by hand and delivered on the day you choose."
+      "body": "Our favourites from the studio right now."
     },
     "occasions": {
       "title": "Shop by <em>occasion</em>",
       "body": "From the happiest day to a quiet thank-you, find flowers that say it for you.",
-      "viewAll": "See all occasions"
+      "viewAll": "See all occasions",
+      "shopThese": "Shop these flowers",
+      "namesLabel": "Occasions"
     },
     "steps": {
       "title": "How a bouquet <em>is made</em>",
+      "body": "Every bouquet follows the same four steps in our studio.",
       "items": {
         "pick": {
           "title": "Chosen fresh",
@@ -92,9 +95,12 @@
       "cta": "Read our story"
     },
     "note": {
-      "title": "Your words, on a card",
-      "body": "Add a gift message at checkout and we will tuck it in on a card. Send to anyone, on the day you choose.",
-      "cta": "Choose a bouquet"
+      "title": "Your words, <em>on a card</em>",
+      "body": "Add a gift message at checkout and we will tuck it in on a card.",
+      "cta": "Choose a bouquet",
+      "sampleLine1": "Welcome to your new home.",
+      "sampleLine2": "Fill it with flowers.",
+      "sampleSign": "Love, Omar"
     }
   },
   "shop": {
@@ -244,10 +250,11 @@
     "title": "About us",
     "description": "Zahra is a flower studio that chooses stems fresh, ties every bouquet by hand and delivers on the day you choose.",
     "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
-    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
+    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick, with your words on a card.",
     "heroAlt": "Peach garden roses, butter-yellow ranunculus and eucalyptus laid along a wooden table, with a spool of ribbon and scissors",
     "journey": {
       "title": "From the market <em>to their door</em>",
+      "body": "Four steps, the same for every order, from a single stem to a full basket.",
       "steps": {
         "source": {
           "title": "Chosen at the market",
@@ -279,7 +286,7 @@
         "arrives": "Arrives",
         "orderBy": "Order today by"
       },
-      "ahead": "Book any day up to {days, number, latn} days ahead, until {date}."
+      "body": "Book any day up to {days, plural, one {{days, number, latn} day} other {{days, number, latn} days}} ahead. Same-day orders close {hours, plural, one {one hour} other {{hours, number, latn} hours}} before each slot starts."
     },
     "close": {
       "title": "Find flowers <em>for someone</em>",
@@ -293,6 +300,7 @@
     "description": "Email the Zahra flower studio about an order, a delivery or flowers for an occasion.",
     "heading": "Questions about an order? <em>Write to us</em>",
     "body": "Send a note about an order, a delivery, or flowers for an occasion, and the studio will reply by email.",
+    "waysLabel": "Ways to reach us",
     "emailLabel": "Email",
     "emailButton": "Email the studio",
     "phoneLabel": "Phone",
@@ -336,6 +344,7 @@
     "heading": "Your details, <em>handled with care</em>",
     "body": "What we collect when you shop with us, why we need it, and who helps us look after it.",
     "updated": "Last updated {date}",
+    "contentsLabel": "On this page",
     "sections": {
       "demo": {
         "title": "A demonstration store",
@@ -823,6 +832,11 @@
       "paper": "Paper",
       "gold": "Gold",
       "kraft": "Kraft",
+      "studioDark": "Studio dark",
+      "kraftBack": "Kraft, inside",
+      "kraftFold": "Kraft, folded",
+      "drawingLeaf": "Leaf in drawings",
+      "drawingPetal": "Petal in drawings",
       "primary": "Rose",
       "primaryForeground": "On rose",
       "input": "Field edge",

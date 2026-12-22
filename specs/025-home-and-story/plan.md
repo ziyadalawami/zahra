@@ -134,6 +134,10 @@ These go in the final report (FR-002), with anything else found while building.
 | Hovering a pick uses today's bloom, not the board's fade | Existing motion carries over (FR-003) |
 | The phone number shows, and facts keep the site's wording | FR-031, FR-005 |
 | The envelope shrinks below 382px wide screens | No sideways scrolling from 320px |
+| "2 hours" on About, not the board's "two" | The number comes from the store's own rule |
+| An info icon on the Privacy notice, not the board's leaf | It marks a notice; the leaf says nothing there |
+| Arabic first headings on About, Contact and Privacy have more line height | The dots under the letters touched the line below |
+| On phones and tablets the home sections and the footer are laid out as they come near | SC-007: laying all of it out first made the page slower |
 
 ## Complexity Tracking
 

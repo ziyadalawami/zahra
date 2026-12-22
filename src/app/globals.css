@@ -43,6 +43,12 @@
   --photo-ground: #EADFD3;
   --email-page: #F3ECE8;
   --email-foot: #F7EEEB;
+  /* 025: behind the hero photo, the gift envelope's inside and flap, and the step drawings. */
+  --studio-dark: #1C1012;
+  --kraft-back: #CDAE80;
+  --kraft-fold: #D3B585;
+  --drawing-leaf: #D3DBC8;
+  --drawing-petal: #E8B9B6;
 
   /* The page frame (kit .wrap): 1440 px wide at most, 16 px sides, 64 px from 1024 px. */
   --wrap-max: 1440px;
@@ -120,6 +126,11 @@
   --color-photo-ground: var(--photo-ground);
   --color-email-page: var(--email-page);
   --color-email-foot: var(--email-foot);
+  --color-studio-dark: var(--studio-dark);
+  --color-kraft-back: var(--kraft-back);
+  --color-kraft-fold: var(--kraft-fold);
+  --color-drawing-leaf: var(--drawing-leaf);
+  --color-drawing-petal: var(--drawing-petal);
 
   /* One corner, 8 px, on every frame (024 FR-010, SC-003): pages not yet rebuilt that still ask
      for a smaller or larger step get the same corner. */
@@ -311,6 +322,18 @@
   padding-inline: 16px;
   @media (width >= 64rem) {
     padding-inline: 64px;
+  }
+}
+
+/*
+ * A section's button below 1024 px (025 research "Buttons on phones and tablets", the boards'
+ * `.fit`): as wide as its column while the column is under 600 px, its own width above that. The
+ * clamp turns the 600 px step into 0 or 100% without a second layout switch.
+ */
+@utility fit-button {
+  min-width: clamp(0px, (600px - 100%) * 999, 100%);
+  @media (width >= 64rem) {
+    min-width: 0;
   }
 }
 
@@ -786,37 +809,96 @@
 }
 
 /*
- * Home hero (redesign 2026-11-25; one shorter photo since 2026-12-02). The shade rises
- * from the foot so the words read on the photo, and a lighter one falls from the top. On load the first photo settles from a slight zoom and the words rise in one after
- * another, once; nothing is hidden before it runs, and reduced motion ends it at once.
+ * Shop window (home-hero.tsx, 025 research R3, board `Final`). Below 1024 px the section fills the
+ * screen under the header and the window takes what the words leave: 520 px at most, 200 px at
+ * least, so the button is on the first screen in both languages. A screen under 640 px (a phone on
+ * its side) gets a 240 px window and scrolls; one of 920 px or more has room for the full window.
+ * On desktop the window is 804 px, shorter on low screens. The bars are drawn as shadows round the
+ * panes, with a fine lit edge and a soft inner shade, as real glass set in wood.
  */
-.hero-shade {
-  background: linear-gradient(
-    to top,
-    rgb(30 18 20 / 0.75) 0%,
-    rgb(30 18 20 / 0.3) 40%,
-    transparent 65%
-  );
-}
-/* On a phone the words fill most of the frame's height, so the shade is deeper and reaches higher. */
-@media (max-width: 639px) {
-  .hero-shade {
-    background: linear-gradient(
-      to top,
-      rgb(30 18 20 / 0.78) 0%,
-      rgb(30 18 20 / 0.55) 45%,
-      rgb(30 18 20 / 0.18) 75%,
-      rgb(30 18 20 / 0.05) 100%
-    );
+@media (width < 64rem) {
+  .home-hero {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 40px;
+  }
+  .home-hero-window {
+    flex: 0 0 240px;
+  }
+  @media (height >= 640px) {
+    .home-hero {
+      min-height: calc(100svh - var(--header-h) - var(--offline-notice-height, 0px));
+    }
+    .home-hero-window {
+      flex: 1 0 200px;
+      max-height: 520px;
+    }
+  }
+  @media (height >= 920px) {
+    .home-hero {
+      min-height: 0;
+    }
+    .home-hero-window {
+      flex: 0 0 520px;
+    }
   }
 }
-/* A light shade from the top as well, which settles the photo under the header (kept when the twin word went, 024 FR-029; 025 redoes the hero). */
-.hero-shade-top::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgb(30 18 20 / 0.45), transparent 30%);
+@media (width >= 64rem) {
+  .home-hero-window {
+    height: clamp(560px, calc(100svh - var(--header-h) - var(--offline-notice-height, 0px)), 804px);
+  }
 }
+.window-panes > * {
+  box-shadow:
+    0 0 0 7px var(--pomegranate),
+    inset 0 0 0 1px color-mix(in srgb, var(--gold) 34%, transparent),
+    inset 0 0 70px color-mix(in srgb, var(--studio-dark) 50%, transparent);
+}
+.window-names {
+  text-shadow:
+    0 1px 0 color-mix(in srgb, var(--studio-dark) 55%, transparent),
+    0 0 18px color-mix(in srgb, var(--gold) 25%, transparent);
+}
+.window-foot {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--pomegranate) 62%, transparent) 42%,
+    var(--pomegranate) 92%
+  );
+}
+.window-sill {
+  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--studio-dark) 70%, transparent);
+}
+
+/*
+ * The home sections under the hero, and the footer (025 SC-007). Laying them out before the first
+ * paint cost a phone about 0.3 s, so below 1024 px the browser skips a section until it comes
+ * near the screen. Each section gives its own usual height (--section-height), so the page keeps
+ * its length and scrolling doesn't jump.
+ */
+@media (width < 64rem) {
+  .skip-offscreen {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--section-height);
+  }
+}
+
+/* The gallery's arched doorway (flower-gallery.tsx, board `Final` .door). */
+.arch-door {
+  border-start-start-radius: 50% 150px;
+  border-start-end-radius: 50% 150px;
+  @media (width >= 64rem) {
+    border-start-start-radius: 50% 240px;
+    border-start-end-radius: 50% 240px;
+  }
+}
+
+/*
+ * Page openings (redesign 2026-11-25). On load the opening photo settles from a slight zoom and the
+ * words rise in one after another, once; nothing is hidden before it runs, and reduced motion ends
+ * it at once.
+ */
 @keyframes hero-photo-settle {
   from {
     transform: scale(1.08);
@@ -860,280 +942,157 @@ html[data-wait-photo] .hero-photo-enter {
   }
 }
 
+/* The dotted rose thread behind the steps of Home and About (025, kit .thread). */
+.dotted-thread {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 2.4;
+  stroke-dasharray: 0.1 8;
+  stroke-linecap: round;
+}
+
 /*
- * "How your bouquet comes together" (studio-steps.tsx, redesign 2026-11-25). InViewStage marks
- * the list `waiting` below the fold and `shown` once it comes on screen; only then does it move.
- * Step by step (`--step`, 0 to 3): the outline traces round the arch, the drawing rises into the
- * window, the number opens and the thread to the next step draws on. On hover the drawing's
- * parts move on their own (below).
+ * Occasion strip (occasion-strip.tsx, 025 research R4 and R5): only the current occasion's text
+ * shows. Without JavaScript nothing could switch it, so every text shows with its occasion's name,
+ * and the name buttons and the shared link, which would do nothing or lead to one occasion, go.
  */
-.steps-arch-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
+.occasion-strip-text:not([data-current]),
+.occasion-strip-name {
+  display: none;
 }
-.steps-stage[data-stage="waiting"] .steps-arch-line {
-  stroke-dashoffset: 1;
-}
-.steps-stage[data-stage="waiting"] :is(.steps-drawing, .steps-number) {
-  opacity: 0;
-}
-.steps-stage[data-stage="waiting"] .steps-thread {
-  transform: scaleX(0);
-}
-@keyframes steps-trace {
-  from {
-    stroke-dashoffset: 1;
+@media (scripting: none) {
+  .occasion-strip-names,
+  .occasion-strip-shop {
+    display: none;
   }
-}
-@keyframes steps-bloom {
-  from {
-    opacity: 0;
-    transform: translateY(1.5rem) scale(0.94);
+  .occasion-strip-text:not([data-current]) {
+    display: block;
   }
-}
-@keyframes steps-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
+  .occasion-strip-text + .occasion-strip-text {
+    margin-top: 12px;
   }
-}
-@keyframes steps-thread {
-  from {
-    transform: scaleX(0);
-  }
-}
-.steps-stage[data-stage="shown"] .steps-arch-line {
-  animation: steps-trace 1.4s cubic-bezier(0.65, 0, 0.35, 1) both;
-  animation-delay: calc(var(--step) * 0.22s);
-}
-.steps-stage[data-stage="shown"] .steps-drawing {
-  animation: steps-bloom 1s var(--ease-out) both;
-  animation-delay: calc(var(--step) * 0.22s + 0.35s);
-}
-.steps-stage[data-stage="shown"] .steps-number {
-  animation: steps-pop 0.6s var(--ease-out) both;
-  animation-delay: calc(var(--step) * 0.22s + 0.6s);
-}
-.steps-stage[data-stage="shown"] .steps-thread {
-  animation: steps-thread 0.7s var(--ease-out) both;
-  animation-delay: calc(var(--step) * 0.22s + 0.8s);
-}
-/*
- * On hover the drawing comes alive part by part (design-motion 2026-11-29, "both", checked against
- * the animate skill; the parts are the `Pivot` groups in step-illustrations.tsx). Each flower sways
- * from the foot of its stem and each leaf flutters, every one at its own pace (`--i`) so they never
- * move together, for as long as the pointer stays. The things move once each time it arrives: the
- * scissors snip twice, the gift tag swings on its string and the wreath on its nail, then rest.
- * `StepsHover` sets `data-hover` and, when the pointer leaves, eases every part back to rest.
- * Decoration on an occasional page, so the loops are slow. Only where a pointer can truly hover,
- * and not at all with reduced motion.
- */
-@keyframes steps-breeze {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-  30% {
-    rotate: -2.4deg;
-  }
-  70% {
-    rotate: 2deg;
-  }
-}
-@keyframes steps-flutter {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-  50% {
-    rotate: 5deg;
-  }
-}
-@keyframes steps-nod {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-  50% {
-    rotate: 3deg;
-  }
-}
-@keyframes steps-snip-a {
-  0%,
-  40%,
-  80%,
-  100% {
-    rotate: 0deg;
-  }
-  20%,
-  60% {
-    rotate: -9deg;
-  }
-}
-@keyframes steps-snip-b {
-  0%,
-  40%,
-  80%,
-  100% {
-    rotate: 0deg;
-  }
-  20%,
-  60% {
-    rotate: 9deg;
-  }
-}
-@keyframes steps-swing {
-  0% {
-    rotate: 0deg;
-  }
-  15% {
-    rotate: 9deg;
-  }
-  38% {
-    rotate: -6deg;
-  }
-  60% {
-    rotate: 3.5deg;
-  }
-  80% {
-    rotate: -1.4deg;
-  }
-  100% {
-    rotate: 0deg;
-  }
-}
-.steps-drawing [data-part] {
-  transform-origin: 0 0;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  /* Positive, staggered delays: every part starts from rest (0deg) and the breeze reaches them one
-     after another. A negative delay started each loop mid-swing, so the parts jumped on hover
-     (2026-12-05). The 0.15s lead also leaves room for StepsHover's catch-up on a quick return. */
-  [data-hover] .steps-drawing [data-part="sway"] {
-    animation: steps-breeze calc(2.6s + var(--i) * 0.35s) ease-in-out calc(0.15s + var(--i) * 0.12s) infinite;
-  }
-  [data-hover] .steps-drawing [data-part="leaf"] {
-    animation: steps-flutter calc(2.2s + var(--i) * 0.3s) ease-in-out calc(0.15s + var(--i) * 0.12s) infinite;
-  }
-  [data-hover] .steps-drawing [data-part="nod"] {
-    animation: steps-nod calc(2.4s + var(--i) * 0.3s) ease-in-out calc(0.15s + var(--i) * 0.12s) infinite;
-  }
-  [data-hover] .steps-drawing [data-part="snip-a"] {
-    animation: steps-snip-a 0.9s ease-in-out 0.15s both;
-  }
-  [data-hover] .steps-drawing [data-part="snip-b"] {
-    animation: steps-snip-b 0.9s ease-in-out 0.15s both;
-  }
-  [data-hover] .steps-drawing [data-part="swing"] {
-    animation: steps-swing 1.6s ease-out 0.15s both;
+  .occasion-strip-name {
+    display: block;
   }
 }
 
 /*
- * The home page's closing envelope (note-band.tsx). At rest it is open: the flap folded back,
- * the seal gone and the card standing out of it. Where scroll-driven animations work and motion
- * is welcome, the section grows to a little over two screens, its stage stays on screen, and the
- * scroll plays it from sealed to open: the seal lifts, the flap folds back (passing behind the
- * card half way), then the card slides out. The card starts below the front's V opening, so
- * the front hides it, and the pocket clips it at the envelope's bottom edge.
+ * Gift envelope (note-band.tsx, 025 research R8, board `Final` .e2). At rest it is open: the string
+ * gone, the flap folded back behind the card, the card standing out of it. The flap is two sheets
+ * turning together: the outside faces you while it is closed, the inside once it is open, so the
+ * card passes in front of it. Where scroll-driven animations work and motion is welcome, the
+ * envelope's own trip up the screen plays it: closed until most of it is on screen, open by the
+ * time it reaches the middle. Scrolling back closes it again.
  */
-.note-envelope {
-  --env-h: calc(min(30rem, 100vw - 2rem) * 0.62);
-  perspective: 1600px;
+.envelope {
+  container-type: inline-size;
+  perspective: 1400px;
 }
-.note-flap {
-  transform-origin: top;
+.envelope-flap {
+  transform-origin: 50% 0;
+  transform: rotateX(180deg);
+  transform-style: preserve-3d;
+}
+.envelope-flap-outside,
+.envelope-flap-inside {
+  backface-visibility: hidden;
+}
+.envelope-flap-inside {
   transform: rotateX(180deg);
 }
-.note-seal {
-  opacity: 0;
-  transform: translateY(-1.5rem) scale(0.6);
+.envelope-card {
+  transform: translateY(-62%);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ink) 35%, transparent);
 }
-@keyframes note-seal {
+.envelope-string {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.envelope-knob {
+  position: absolute;
+  z-index: 6;
+  inset-inline-start: 50%;
+  width: 3.65%;
+  aspect-ratio: 1;
+  margin-inline-start: -1.825%;
+  translate: 0 -50%;
+  border-radius: 50%;
+  background: var(--mullion);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--studio-dark) 25%, transparent);
+}
+.envelope-knob-top {
+  opacity: 0;
+}
+@keyframes envelope-untie {
+  0%,
+  6% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  31%,
+  100% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+}
+@keyframes envelope-knob {
   0%,
   6% {
     opacity: 1;
-    transform: none;
   }
-  18%,
+  31%,
   100% {
     opacity: 0;
-    transform: translateY(-1.5rem) scale(0.6);
   }
 }
-@keyframes note-flap {
+@keyframes envelope-unfold {
   0%,
-  14% {
+  32% {
     transform: rotateX(0deg);
-    z-index: 5;
   }
-  29% {
-    z-index: 5;
-  }
-  30% {
-    z-index: 2;
-  }
-  44%,
+  61%,
   100% {
     transform: rotateX(180deg);
-    z-index: 2;
   }
 }
-@keyframes note-card {
+@keyframes envelope-rise {
   0%,
-  40% {
-    transform: translateY(calc(100% - var(--env-h) * 0.3));
-  }
-  86%,
-  100% {
+  60% {
     transform: none;
   }
-}
-/* The sealed envelope starts near the middle of the screen and settles as the card comes out. */
-@keyframes note-envelope {
-  0%,
-  40% {
-    transform: translateY(-18svh);
-  }
-  86%,
+  89%,
   100% {
-    transform: none;
+    transform: translateY(-62%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .note-scroll {
-      view-timeline: --note block;
-      height: 230svh;
+    .envelope {
+      view-timeline: --envelope block;
     }
-    .note-stage {
-      position: sticky;
-      top: calc(var(--header-h) + var(--offline-notice-height, 0px));
-      height: calc(100svh - var(--header-h) - var(--offline-notice-height, 0px));
+    .envelope-string,
+    .envelope-knob-top,
+    .envelope-flap,
+    .envelope-card {
+      animation: linear both;
+      animation-timeline: --envelope;
+      animation-range: entry 70% cover 50%;
     }
-    .note-envelope,
-    .note-seal,
-    .note-flap,
-    .note-card {
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --note;
-      animation-range: contain 0% contain 100%;
+    .envelope-string {
+      animation-name: envelope-untie;
     }
-    .note-seal {
-      animation-name: note-seal;
+    .envelope-knob-top {
+      animation-name: envelope-knob;
     }
-    .note-flap {
-      animation-name: note-flap;
+    .envelope-flap {
+      animation-name: envelope-unfold;
     }
-    .note-card {
-      animation-name: note-card;
+    .envelope-card {
+      animation-name: envelope-rise;
     }
-    .note-envelope {
-      animation-name: note-envelope;
-    }
-    /* A keyboard visitor on the card's link always sees the card. */
-    .note-scroll:focus-within :is(.note-envelope, .note-seal, .note-flap, .note-card) {
+    /* A keyboard visitor on the section's button always sees the open envelope. */
+    .gift-note:focus-within :is(.envelope-string, .envelope-knob-top, .envelope-flap, .envelope-card) {
       animation: none;
     }
   }
@@ -1855,11 +1814,12 @@ html[data-menu-open] {
 }
 /* Keyboard focus always opens it; the pointer only where it can truly hover, so a tap on a phone
    doesn't flash it just before the page changes (animate skill, design-motion 2026-11-29). */
-[data-slot="product-card-link"]:focus-visible [data-slot="product-card-main-photo"] {
+/* The home picks' two photos are two links (pick-card.tsx), so there their row takes the hover. */
+:is([data-slot="product-card-link"]:focus-visible, [data-slot="pick-photos"]:has(:focus-visible)) [data-slot="product-card-main-photo"] {
   transform: scale(1.04);
   transition-duration: 1400ms;
 }
-[data-slot="product-card-link"]:focus-visible [data-slot="product-card-hover-photo"] {
+:is([data-slot="product-card-link"]:focus-visible, [data-slot="pick-photos"]:has(:focus-visible)) [data-slot="product-card-hover-photo"] {
   opacity: 1;
   clip-path: circle(75% at 50% 50%);
   transform: scale(1);
@@ -1867,11 +1827,11 @@ html[data-menu-open] {
   transition-timing-function: ease-out, cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (hover: hover) and (pointer: fine) {
-  [data-slot="product-card-link"]:hover [data-slot="product-card-main-photo"] {
+  :is([data-slot="product-card-link"], [data-slot="pick-photos"]):hover [data-slot="product-card-main-photo"] {
     transform: scale(1.04);
     transition-duration: 1400ms;
   }
-  [data-slot="product-card-link"]:hover [data-slot="product-card-hover-photo"] {
+  :is([data-slot="product-card-link"], [data-slot="pick-photos"]):hover [data-slot="product-card-hover-photo"] {
     opacity: 1;
     clip-path: circle(75% at 50% 50%);
     transform: scale(1);
@@ -1881,9 +1841,17 @@ html[data-menu-open] {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="product-card-main-photo"],
-  [data-slot="product-card-link"] [data-slot="product-card-hover-photo"] {
+  :is([data-slot="product-card-link"], [data-slot="pick-photos"]) [data-slot="product-card-hover-photo"] {
     transition: none;
     transform: none;
+  }
+}
+/* Below 1024 px the picks' photos sit side by side and are swiped, so both are simply there. */
+@media (width < 64rem) {
+  [data-slot="pick-photos"] :is([data-slot="product-card-main-photo"], [data-slot="product-card-hover-photo"]) {
+    opacity: 1 !important;
+    clip-path: none !important;
+    transform: none !important;
   }
 }
 
@@ -1909,6 +1877,15 @@ html[data-menu-open] {
   top: calc(50% - 3px);
   width: 6px;
   height: 6px;
+}
+/* Small below 1024 px, the normal dot from there. */
+@media (width < 64rem) {
+  [data-slot="kraft-tag"][data-size="growing"]::before {
+    inset-inline-start: 7px;
+    top: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+  }
 }
 [data-slot="kraft-tag"][data-sold-out]::before {
   background: var(--gold);
@@ -1957,21 +1934,15 @@ html[data-menu-open] {
 }
 
 /*
- * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25). The row marked
+ * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25, the board's rows since 025). The row marked
  * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has
- * its name in the brand colour and its arrow filled; its photo fades into the arched window while
+ * its name underlined in rose and its arrow filled and turned; its photo fades into the arched window while
  * settling from a slight zoom. Hovering any row slides its words a little toward the arrow.
  */
-/* The arch window (ArchWindow, home occasion index and Contact): the pane is enlarged so the pan
+/* The arch window (ArchWindow, home occasions and Contact): the pane is enlarged so the pan
    (at most 3% by 1.8%, eased in script) never shows an edge. */
 .arch-window-pan {
   scale: 1.08;
-}
-.arch-window-reveal {
-  box-shadow:
-    inset 0 0 0 1px rgb(51 40 42 / 0.08),
-    inset 0 18px 40px -12px rgb(30 18 20 / 0.35),
-    inset 0 0 60px -20px rgb(30 18 20 / 0.3);
 }
 /* The occasion photos inside the window: the next one settles in from a little larger. */
 .occasion-index-photo {
@@ -1985,12 +1956,15 @@ html[data-menu-open] {
   opacity: 1;
   scale: 1;
 }
-.occasion-index-text,
-.occasion-index-number,
+.occasion-index-text {
+  transition: translate 300ms var(--ease-out);
+}
 .occasion-index-text h3 {
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 10px;
   transition:
-    translate 300ms var(--ease-out),
-    color 200ms ease-out;
+    color 200ms ease-out,
+    text-decoration-color 200ms ease-out;
 }
 .occasion-index-arrow {
   transition:
@@ -1999,47 +1973,37 @@ html[data-menu-open] {
     color 200ms ease-out,
     rotate 300ms var(--ease-out);
 }
+.occasion-index-row[data-current] h3 {
+  color: var(--primary);
+  text-decoration-color: var(--primary);
+}
+.occasion-index-row[data-current] .occasion-index-arrow {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  rotate: 45deg;
+}
+:dir(rtl) .occasion-index-row[data-current] .occasion-index-arrow {
+  rotate: -45deg;
+}
 /* Focus always; the pointer only where it can truly hover (animate skill, design-motion 2026-11-29). */
 .occasion-index-row:focus-visible .occasion-index-text {
   translate: 0.5rem 0;
 }
-.occasion-index-row:focus-visible .occasion-index-arrow {
-  rotate: 45deg;
-}
 :dir(rtl) .occasion-index-row:focus-visible .occasion-index-text {
   translate: -0.5rem 0;
-}
-:dir(rtl) .occasion-index-row:focus-visible .occasion-index-arrow {
-  rotate: -45deg;
 }
 @media (hover: hover) and (pointer: fine) {
   .occasion-index-row:hover .occasion-index-text {
     translate: 0.5rem 0;
   }
-  .occasion-index-row:hover .occasion-index-arrow {
-    rotate: 45deg;
-  }
   :dir(rtl) .occasion-index-row:hover .occasion-index-text {
     translate: -0.5rem 0;
   }
-  :dir(rtl) .occasion-index-row:hover .occasion-index-arrow {
-    rotate: -45deg;
-  }
 }
 .occasion-index-row:focus-visible {
-  outline: 2px solid var(--ring);
   outline-offset: 4px;
   border-radius: var(--radius-md);
-}
-@media (min-width: 1024px) {
-  .occasion-index-row[data-current] :is(.occasion-index-number, h3) {
-    color: var(--primary);
-  }
-  .occasion-index-row[data-current] .occasion-index-arrow {
-    background-color: var(--primary);
-    border-color: var(--primary);
-    color: var(--primary-foreground);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .occasion-index-photo {
