@@ -112,7 +112,25 @@
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
     "backToAll": "See all products",
-    "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose."
+    "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose.",
+    "heading": "Shop <em>flowers and plants</em>",
+    "categoryHeadings": {
+      "bouquets": "{category}, <em>tied by hand</em>",
+      "singleFlowers": "{category}, <em>stem by stem</em>",
+      "plants": "{category}, <em>potted and ready</em>",
+      "giftBoxes": "{category}, <em>ready to give</em>"
+    },
+    "tabCount": ", {count, plural, one {{count, number, latn} product} other {{count, number, latn} products}}",
+    "fewMatches": {
+      "title": "{count, plural, one {One product left with these filters} other {{count, number, latn} products left with these filters}}",
+      "body": "Remove a filter to see more.",
+      "clear": "Clear all filters"
+    },
+    "sameDay": {
+      "label": "Same-day delivery",
+      "title": "{hours, plural, one {Order one hour before a slot} other {Order {hours, number, latn} hours before a slot}}, <em>it arrives today</em>",
+      "link": "See delivery times"
+    }
   },
   "occasions": {
     "title": "Occasions",
@@ -133,6 +151,21 @@
       "thankYou": "A wrapped bouquet of peach and coral roses with eucalyptus on a kitchen table beside a blank folded card",
       "sympathy": "White lilies and white roses in a simple vase on a quiet side table by a window",
       "justBecause": "A loose bunch of peach, pink and yellow garden flowers in a pitcher on a sunny windowsill, a few petals fallen beside it"
+    },
+    "headings": {
+      "wedding": "Flowers for <em>a wedding</em>",
+      "newHome": "Flowers for <em>a new home</em>",
+      "graduation": "Flowers for <em>graduation</em>",
+      "newBaby": "Flowers for <em>a new baby</em>",
+      "getWellSoon": "Flowers to say <em>get well soon</em>",
+      "thankYou": "Flowers to say <em>thank you</em>",
+      "sympathy": "Flowers for <em>sympathy</em>",
+      "justBecause": "Flowers <em>just because</em>"
+    },
+    "others": "Other <em>occasions</em>",
+    "close": {
+      "title": "No reason <em>at all?</em>",
+      "body": "Browse everything in the studio, from a single stem to a full basket."
     }
   },
   "search": {
@@ -141,7 +174,16 @@
     "submit": "Search",
     "open": "Search",
     "chip": "Search: {query}",
-    "noResults": "No products match “{query}”. Try another word or clear the search."
+    "noResults": "No products match “{query}”. Try another word or clear the search.",
+    "close": "Close search",
+    "resultCount": "{count, plural, one {{count, number, latn} product} other {{count, number, latn} products}}",
+    "searching": "Searching…",
+    "noMatch": "Nothing matches “{query}”. Try another word, or start from an occasion.",
+    "failed": "We can't show results here right now. Press Enter to search the shop.",
+    "seeAll": "See all results",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
+    "byOccasion": "Shop by occasion"
   },
   "filters": {
     "open": "Filters",
@@ -150,7 +192,7 @@
     "apply": "Apply filters",
     "showCount": "{count, plural, =0 {No products to show} one {Show {count, number, latn} product} other {Show {count, number, latn} products}}",
     "occasion": "Occasion",
-    "color": "Color",
+    "color": "Colour",
     "price": "Price",
     "priceMin": "Lowest",
     "priceMax": "Highest",
@@ -202,12 +244,10 @@
     "soldOut": "Sold out"
   },
   "product": {
-    "backToCategory": "Back to {category}",
-    "descriptionHeading": "About this product",
     "deliveryLabel": "Delivery and payment",
     "delivery": {
       "slots": "Delivered in the morning, afternoon or evening slot you choose",
-      "sameDay": "Same-day delivery when you order {hours, number, latn} hours before a slot starts",
+      "sameDay": "Same-day delivery when you order {hours, plural, one {one hour} other {{hours, number, latn} hours}} before a slot starts",
       "payment": "Pay by card, or in cash when it arrives"
     },
     "gallery": {
@@ -217,10 +257,15 @@
       "previous": "Previous photo",
       "next": "Next photo",
       "strip": "Product photos, swipe or use the arrow keys"
+    },
+    "occasions": "For",
+    "related": {
+      "title": "You may <em>also like</em>",
+      "seeAll": "See all in {category}"
     }
   },
   "flowerInfo": {
-    "title": "Flower info",
+    "title": "Flower <em>info</em>",
     "scentLabel": "Scent",
     "scent": {
       "none": "No scent",
@@ -228,8 +273,8 @@
       "medium": "Medium",
       "strong": "Strong"
     },
-    "meaningLabel": "Meaning",
-    "careLabel": "Care tips",
+    "meaningLabel": "What it says",
+    "careLabel": "Caring for them",
     "lifespanLabel": "How long it lasts",
     "lifespan": {
       "single": {
@@ -368,7 +413,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "We use only the cookies the store needs: one keeps you logged in, one keeps a guest's cart, one remembers the language you chose, and a short-lived one finishes a Google login. None of them track you."
+        "body": "We use only the cookies the store needs: one keeps you logged in, one keeps a guest's cart, one remembers the language you chose, and a short-lived one finishes a Google login. None of them track you. Your recent searches are kept on your own device, not with us, and you can clear them in the search panel."
       },
       "keep": {
         "title": "Keeping and removing your details",
@@ -381,6 +426,7 @@
     "description": "Your shopping cart.",
     "headerLabel": "Cart, {count, plural, one {{count, number, latn} item} other {{count, number, latn} items}}",
     "add": "Add to cart",
+    "addNamed": "Add {name} to cart",
     "adding": "Adding…",
     "toast": {
       "added": "{name} added to your cart",
@@ -393,7 +439,6 @@
       "stockCapped": "Only {available, number, latn} of {name} available. Your cart now has {available, number, latn}."
     },
     "quantity": {
-      "visibleLabel": "Quantity",
       "label": "Quantity of {name}",
       "decrease": "Decrease quantity of {name}",
       "increase": "Increase quantity of {name}"
@@ -454,9 +499,7 @@
     "listLabel": "Saved products",
     "heart": {
       "save": "Save {name} to wishlist",
-      "remove": "Remove {name} from wishlist",
-      "saveLabel": "Save to wishlist",
-      "savedLabel": "Saved to wishlist"
+      "remove": "Remove {name} from wishlist"
     },
     "status": {
       "saved": "{name} was saved to your wishlist.",
@@ -2167,9 +2210,9 @@
     },
     "section": {
       "heading": "Reviews",
-      "empty": "No reviews yet.",
+      "empty": "No reviews yet",
       "seeAll": "{count, plural, one {See {count, number, latn} review} other {See all {count, number, latn} reviews}}",
-      "allHeading": "Reviews of {product}",
+      "allHeading": "Reviews of <em>{product}</em>",
       "backToProduct": "Back to {product}"
     },
     "prompt": {
@@ -2264,6 +2307,15 @@
       "confirm": "Delete review",
       "keep": "Keep it",
       "pending": "Deleting…"
-    }
+    },
+    "spread": {
+      "label": "Rating summary",
+      "outOf": "out of 5",
+      "stars": "{stars, plural, one {{stars, number, latn} star} other {{stars, number, latn} stars}}",
+      "row": "{stars}: {count}",
+      "count": "{count, plural, one {{count, number, latn} review} other {{count, number, latn} reviews}}"
+    },
+    "newestFirst": "Newest first",
+    "crumb": "Reviews"
   }
 }

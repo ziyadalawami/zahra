@@ -1,16 +1,15 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, useTransition, type ChangeEvent, type FormEvent, type KeyboardEvent } from "react";
-import { ColorSwatch } from "@/components/catalog/color-swatch";
-import { useShopTransition } from "@/components/catalog/shop-results-shell";
+import { useFormatter, useTranslations } from "next-intl";
+import { useState, type ChangeEvent, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "@/i18n/navigation";
+import { ChipCheckbox } from "@/components/ui/chip";
 import { COLOR_KEYS, type ColorKey } from "@/lib/catalog/colors";
 import type { OccasionSlug } from "@/lib/catalog/occasions";
 import { PRICE_INPUT_MAX_LENGTH } from "@/lib/catalog/price-input";
-import { parseShopQuery, toQueryString, type ShopQuery } from "@/lib/catalog/shop-query";
+import { parseShopQuery, toQueryString, type OccasionCounts, type ShopQuery } from "@/lib/catalog/shop-query";
 import { DEFAULT_SORT } from "@/lib/catalog/shop-sort";
+import { formatCount } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 
 export type FilterOccasion = { slug: OccasionSlug; name: string };
@@ -18,21 +17,19 @@ export type FilterOccasion = { slug: OccasionSlug; name: string };
 type ShopFiltersProps = {
   query: ShopQuery;
   occasions: readonly FilterOccasion[];
+  /** How many products each occasion would bring, with the choices of this form. */
+  occasionCounts: OccasionCounts;
   currency: string;
   /** `/shop` or `/shop/{category}`: the form's action. */
   basePath: string;
-  /**
-   * `instant`: each change updates the results (desktop). `draft`: changes are only reported
-   * through `onDraftChange`, and submitting calls `onApply` (the phone sheet).
-   */
-  mode: "instant" | "draft";
   /** Prefix for element ids, unique per rendered form. */
   idPrefix: string;
+  /** The sheet hears each change here; the page behind doesn't change. */
   onDraftChange?: (draft: ShopQuery) => void;
+  /** The sheet applies the choices. Without it the form posts itself, with its own button. */
   onApply?: (draft: ShopQuery) => void;
   /** Id of the form, so a button outside it (the sheet footer) can submit it. */
   formId?: string;
-  className?: string;
 };
 
 type FormState = { occasions: OccasionSlug[]; colors: ColorKey[]; min: string; max: string };
@@ -65,40 +62,32 @@ function toggle<T>(list: readonly T[], value: T, on: boolean): T[] {
   return on ? [...list.filter((item) => item !== value), value] : list.filter((item) => item !== value);
 }
 
-const subscribeNothing = () => () => {};
-
-const FIELDSET_CLASSES = "flex flex-col gap-1 pt-4 first:pt-0";
-const LEGEND_CLASSES = "label-text mb-2 text-foreground";
-const OPTION_CLASSES =
-  "flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-1 text-base text-foreground transition-colors duration-150 hover:text-primary";
-const CHECKBOX_CLASSES = "size-5 shrink-0 cursor-pointer accent-primary";
+const LEGEND_CLASSES =
+  "mb-[14px] font-display text-xl leading-[1.3] font-normal [&:lang(en)]:tracking-[-0.025em]";
+const RULE = <hr className="border-t border-border" />;
 
 /**
  * The shop's occasion, color and price filters (specs/005-shop-discovery FR-016 to FR-028,
  * research R5–R7, contracts/ui-discovery.md `ShopFilters`). A real GET form with native
- * controls, so it works before JavaScript: the "Apply" button submits it. After hydration, in
- * `instant` mode each change navigates straight away (price fields on Enter or when leaving
- * the field) and "Apply" is hidden.
+ * controls, so it works before JavaScript (026, board `ShopFilters`: occasions as checkboxes with
+ * their numbers, colours as chips): the "Apply" button submits it. In the sheet it only reports the
+ * choices, and the sheet's own button applies them.
  */
 export function ShopFilters({
   query,
   occasions,
+  occasionCounts,
   currency,
   basePath,
-  mode,
   idPrefix,
   onDraftChange,
   onApply,
   formId,
-  className,
 }: ShopFiltersProps) {
   const t = useTranslations("filters");
   const tColors = useTranslations("catalog.colors");
-  const router = useRouter();
-  const shared = useShopTransition();
-  const [, startLocalTransition] = useTransition();
-  const startTransition = shared?.startShopTransition ?? startLocalTransition;
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const tSearch = useTranslations("search");
+  const format = useFormatter();
 
   // Follow the address: when the query changes (a chip removed, Back pressed), reset the form.
   const queryKey = `${toQueryString(query)}|${query.invalidInput.min}|${query.invalidInput.max}`;
@@ -109,51 +98,21 @@ export function ShopFilters({
     setState(stateFrom(query));
   }
 
-  function navigate(next: FormState) {
-    const nextQuery = queryFrom(next, query);
-    startTransition(() => {
-      router.push(`${basePath}${toQueryString(nextQuery)}`, { scroll: false });
-    });
-  }
-
-  function update(next: FormState, commit: boolean) {
+  function update(next: FormState) {
     setState(next);
-    if (mode === "draft") {
-      onDraftChange?.(queryFrom(next, query));
-    } else if (commit && hydrated) {
-      navigate(next);
-    }
+    onDraftChange?.(queryFrom(next, query));
   }
 
   function handlePriceChange(end: "min" | "max") {
     return (event: ChangeEvent<HTMLInputElement>) => {
-      update({ ...state, [end]: event.target.value }, false);
+      update({ ...state, [end]: event.target.value });
     };
   }
 
-  function commitPrice() {
-    if (mode !== "instant") return;
-    const current = stateFrom(query);
-    if (current.min !== state.min || current.max !== state.max) {
-      navigate(state);
-    }
-  }
-
-  function handlePriceKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Enter" && mode === "instant") {
-      event.preventDefault();
-      commitPrice();
-    }
-  }
-
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    // Without JavaScript the browser submits the form itself; this runs only after hydration.
+    if (!onApply) return;
     event.preventDefault();
-    if (mode === "draft") {
-      onApply?.(queryFrom(state, query));
-    } else {
-      navigate(state);
-    }
+    onApply(queryFrom(state, query));
   }
 
   const minInvalid = query.problems.min && state.min === query.invalidInput.min;
@@ -168,61 +127,71 @@ export function ShopFilters({
       method="get"
       onSubmit={handleSubmit}
       data-slot="shop-filters"
-      className={cn("flex flex-col gap-5", className)}
+      className="flex flex-col gap-8"
     >
       {query.qDisplay ? <input type="hidden" name="q" value={query.qDisplay} /> : null}
       {query.sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={query.sort} /> : null}
 
-      <fieldset className={FIELDSET_CLASSES}>
+      <fieldset>
         <legend className={LEGEND_CLASSES}>{t("occasion")}</legend>
-        {occasions.map((occasion) => {
-          const id = `${idPrefix}-occasion-${occasion.slug}`;
-          return (
-            <label key={occasion.slug} htmlFor={id} className={OPTION_CLASSES}>
-              <input
-                id={id}
-                type="checkbox"
-                name="occasion"
-                value={occasion.slug}
-                checked={state.occasions.includes(occasion.slug)}
-                onChange={(event) =>
-                  update({ ...state, occasions: toggle(state.occasions, occasion.slug, event.target.checked) }, true)
-                }
-                className={CHECKBOX_CLASSES}
-              />
-              <span>{occasion.name}</span>
-            </label>
-          );
-        })}
+        {/* 44 px rows, closed up so the boxes stand as far apart as on the board. */}
+        <div className="-my-[9px] flex flex-col">
+          {occasions.map((occasion) => {
+            const id = `${idPrefix}-occasion-${occasion.slug}`;
+            const count = occasionCounts[occasion.slug];
+            return (
+              <label
+                key={occasion.slug}
+                htmlFor={id}
+                data-empty={count === 0 || undefined}
+                className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] leading-[1.45] text-ink transition-colors duration-150 hover:text-primary data-empty:text-muted-foreground"
+              >
+                <input
+                  id={id}
+                  type="checkbox"
+                  name="occasion"
+                  value={occasion.slug}
+                  checked={state.occasions.includes(occasion.slug)}
+                  onChange={(event) =>
+                    update({ ...state, occasions: toggle(state.occasions, occasion.slug, event.target.checked) })
+                  }
+                  className="size-5 shrink-0 cursor-pointer accent-primary"
+                />
+                <span>{occasion.name}</span>
+                <span aria-hidden="true" data-slot="occasion-count" className="label-text ms-auto text-muted-foreground tabular-nums">
+                  {formatCount(format, count)}
+                </span>
+                <span className="sr-only">{tSearch("resultCount", { count })}</span>
+              </label>
+            );
+          })}
+        </div>
       </fieldset>
-
-      <fieldset className={FIELDSET_CLASSES}>
+      {RULE}
+      <fieldset>
         <legend className={LEGEND_CLASSES}>{t("color")}</legend>
-        {COLOR_KEYS.map((color) => {
-          const id = `${idPrefix}-color-${color}`;
-          return (
-            <label key={color} htmlFor={id} className={OPTION_CLASSES}>
-              <input
-                id={id}
-                type="checkbox"
-                name="color"
-                value={color}
-                checked={state.colors.includes(color)}
-                onChange={(event) =>
-                  update({ ...state, colors: toggle(state.colors, color, event.target.checked) }, true)
-                }
-                className={CHECKBOX_CLASSES}
-              />
-              <ColorSwatch color={color} />
-              <span>{tColors(color)}</span>
-            </label>
-          );
-        })}
+        <div className="flex flex-wrap gap-2">
+          {COLOR_KEYS.map((color) => (
+            <ChipCheckbox
+              key={color}
+              id={`${idPrefix}-color-${color}`}
+              name="color"
+              value={color}
+              color={color}
+              checked={state.colors.includes(color)}
+              onChange={(event) =>
+                update({ ...state, colors: toggle(state.colors, color, event.target.checked) })
+              }
+            >
+              {tColors(color)}
+            </ChipCheckbox>
+          ))}
+        </div>
       </fieldset>
-
-      <fieldset className={FIELDSET_CLASSES} aria-describedby={hintId}>
-        <legend className={LEGEND_CLASSES}>{t("price")}</legend>
-        <p id={hintId} className="mb-2 text-sm text-muted-foreground">
+      {RULE}
+      <fieldset aria-describedby={hintId}>
+        <legend className={cn(LEGEND_CLASSES, "mb-[6px]")}>{t("price")}</legend>
+        <p id={hintId} className="mb-[14px] text-[13px] leading-[1.45] text-muted-foreground">
           {t("priceHint", { currency })}
         </p>
         <div className="grid grid-cols-2 gap-3">
@@ -230,8 +199,8 @@ export function ShopFilters({
             const id = `${idPrefix}-price-${end}`;
             const invalid = end === "min" ? minInvalid : maxInvalid;
             return (
-              <div key={end} className="flex min-w-0 flex-col gap-1">
-                <label htmlFor={id} className="text-sm text-foreground">
+              <div key={end} className="flex min-w-0 flex-col gap-[6px]">
+                <label htmlFor={id} className="text-sm font-medium">
                   {end === "min" ? t("priceMin") : t("priceMax")}
                 </label>
                 <input
@@ -243,31 +212,26 @@ export function ShopFilters({
                   maxLength={PRICE_INPUT_MAX_LENGTH}
                   value={state[end]}
                   onChange={handlePriceChange(end)}
-                  onBlur={commitPrice}
-                  onKeyDown={handlePriceKeyDown}
                   aria-invalid={invalid || undefined}
                   aria-describedby={invalid ? `${hintId} ${errorId}` : hintId}
-                  className="min-h-11 w-full min-w-0 rounded-sm border border-input bg-card px-3 text-base text-foreground tabular-nums transition-[border-color,box-shadow] duration-150 focus-visible:border-primary aria-invalid:border-destructive"
+                  className="h-[52px] w-full min-w-0 rounded-md border border-input bg-card px-[14px] text-base tabular-nums transition-[border-color,box-shadow] duration-150 hover:border-ink focus-visible:border-primary aria-invalid:border-destructive"
                 />
               </div>
             );
           })}
         </div>
         {minInvalid || maxInvalid ? (
-          <p id={errorId} className="mt-1 text-sm text-destructive" data-slot="price-error">
+          <p id={errorId} className="mt-[6px] text-[13px] text-destructive" data-slot="price-error">
             {t("priceInvalid")}
           </p>
         ) : null}
       </fieldset>
 
-      <Button
-        type="submit"
-        variant="outline"
-        data-slot="filters-apply"
-        className={cn(mode === "instant" && hydrated && "hidden", mode === "draft" && "hidden")}
-      >
-        {t("apply")}
-      </Button>
+      {onApply ? null : (
+        <Button type="submit" variant="outline" data-slot="filters-apply">
+          {t("apply")}
+        </Button>
+      )}
     </form>
   );
 }

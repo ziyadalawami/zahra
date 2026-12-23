@@ -10,10 +10,10 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import type { ImageView } from "@/lib/catalog/localize";
 import { cn } from "@/lib/utils";
 
@@ -23,26 +23,15 @@ type ProductGalleryProps = {
   productSlug: string;
 };
 
-const subscribeNothing = () => () => {};
-
-const PHOTO_BOX = "relative aspect-[4/5] overflow-hidden rounded-md bg-muted";
+const PHOTO_BOX = "relative aspect-[4/5] overflow-hidden bg-photo-ground lg:rounded-lg";
 const PHOTO_SIZES = PRODUCT_PHOTO_SIZES;
 const NAV_BUTTON =
-  "press-icon absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-card/80 backdrop-blur-sm text-foreground shadow-sm transition-[opacity,color] duration-150 hover:text-primary disabled:pointer-events-none disabled:opacity-0";
+  "press-icon absolute top-1/2 hidden size-11 pointer-fine:inline-flex -translate-y-1/2 items-center justify-center rounded-full bg-card/80 backdrop-blur-sm text-foreground shadow-sm transition-[opacity,color] duration-150 hover:text-primary disabled:pointer-events-none disabled:opacity-0";
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/**
- * Product photos (specs/010-product-extras US3, FR-015 to FR-019, research R4/R5). The large
- * photo area is a native scroll-snap strip: swiping, stopping at both ends, vertical page
- * scrolling, the arrow keys (once focused) and the Arabic (RTL) order all come from the browser.
- * Thumbnails are links to `#photo-n`, so they work before JavaScript. After hydration an
- * IntersectionObserver tracks the current photo, thumbnails scroll only the strip, previous/next
- * buttons appear, and changes made by the visitor are announced. Photos only: zoom, video and
- * 360° views are out of scope.
- */
 /** The first photo's box, named for the morph from the product's card. */
 function MorphTarget({ slug, children }: { slug: string; children: ReactNode }) {
   return (
@@ -52,9 +41,19 @@ function MorphTarget({ slug, children }: { slug: string; children: ReactNode }) 
   );
 }
 
+/**
+ * Product photos (specs/010-product-extras US3, FR-015 to FR-019, research R4/R5; laid out as the
+ * boards' gallery since 026, research R13). The large photo area is a native scroll-snap strip: swiping, stopping at both ends, vertical page
+ * scrolling, the arrow keys (once focused) and the Arabic (RTL) order all come from the browser.
+ * On phones it fills the width with bars under it; from `lg` a column of small photos stands
+ * beside it, links to `#photo-n` that work before JavaScript. After hydration an IntersectionObserver
+ * tracks the current photo, the small photos scroll only the strip, and changes made by the visitor
+ * are announced. Photos only: zoom, video and
+ * 360° views are out of scope.
+ */
 export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
   const t = useTranslations("product.gallery");
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const stripRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(0);
   // Announce only after the visitor changes the photo, not on first render.
@@ -111,7 +110,7 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
   if (total === 1) {
     const [only] = images;
     return (
-      <div role="group" aria-label={t("label")} data-slot="product-gallery" className="flex flex-col gap-3">
+      <div role="group" aria-label={t("label")} data-slot="product-gallery">
         <MorphTarget slug={productSlug}>
           <figure id="photo-1" className={PHOTO_BOX} style={firstPhotoStyle}>
             <Image
@@ -131,7 +130,31 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
   }
 
   return (
-    <div role="group" aria-label={t("label")} data-slot="product-gallery" className="flex flex-col gap-3">
+    <div
+      role="group"
+      aria-label={t("label")}
+      data-slot="product-gallery"
+      className="lg:grid lg:grid-cols-[88px_minmax(0,1fr)] lg:gap-4"
+    >
+      {/* The small photos never make the row taller than the large one: past it they scroll. */}
+      <div className="relative hidden lg:block">
+        <ul className="scrollbar-none absolute inset-0 flex flex-col gap-3 overflow-y-auto">
+          {images.map((image, index) => (
+            <li key={image.path} className="shrink-0">
+              <a
+                href={`#photo-${index + 1}`}
+                aria-label={t("showPhoto", { number: String(index + 1), total: String(total) })}
+                aria-current={index === selected ? "true" : undefined}
+                onClick={hydrated ? (event) => handleThumbnailClick(event, index) : undefined}
+                data-slot="product-gallery-thumbnail"
+                className="relative block h-[110px] w-[88px] overflow-hidden rounded-lg border border-transparent bg-photo-ground transition-colors duration-150 hover:border-ink/40 focus-visible:-outline-offset-2 aria-[current=true]:border-ink"
+              >
+                <Image src={image.path} alt={""} fill sizes="88px" className="object-cover" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div className="relative">
         <div
           ref={stripRef}
@@ -139,7 +162,7 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
           aria-label={t("strip")}
           tabIndex={0}
           data-slot="product-gallery-strip"
-          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-md [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-safe:scroll-smooth [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:-outline-offset-2 motion-safe:scroll-smooth lg:rounded-lg"
         >
           {images.map((image, index) => {
             const photo = (
@@ -169,7 +192,8 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
           })}
         </div>
         {hydrated ? (
-          <>
+          // A mouse can't swipe, so narrow windows with one get arrows; wide ones have the small photos.
+          <div className="lg:hidden">
             <button
               type="button"
               aria-label={t("previous")}
@@ -190,28 +214,19 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
             >
               <ChevronRight aria-hidden="true" strokeWidth={1.25} className="size-5 rtl:-scale-x-100" />
             </button>
-          </>
+          </div>
         ) : null}
       </div>
-      <ul className="flex gap-2 overflow-x-auto pb-1">
+      {/* Phones: where the swipe is (board `.dots-ph`). */}
+      <div aria-hidden="true" data-slot="product-gallery-dots" className="mt-3 flex justify-center gap-[6px] lg:hidden">
         {images.map((image, index) => (
-          <li key={image.path} className="shrink-0">
-            <a
-              href={`#photo-${index + 1}`}
-              aria-label={t("showPhoto", { number: String(index + 1), total: String(total) })}
-              aria-current={index === selected ? "true" : undefined}
-              onClick={hydrated ? (event) => handleThumbnailClick(event, index) : undefined}
-              data-slot="product-gallery-thumbnail"
-              className={cn(
-                "relative block size-16 overflow-hidden rounded-sm border-2 border-transparent bg-muted opacity-70 transition-[opacity,border-color] duration-150 hover:opacity-100 sm:size-20",
-                "aria-[current=true]:border-primary aria-[current=true]:opacity-100",
-              )}
-            >
-              <Image src={image.path} alt={""} fill sizes="80px" className="object-cover" />
-            </a>
-          </li>
+          <span
+            key={image.path}
+            data-current={index === selected || undefined}
+            className="h-1 w-[6px] rounded-[2px] bg-ink/30 data-current:w-[18px] data-current:bg-primary"
+          />
         ))}
-      </ul>
+      </div>
       <p role="status" className="sr-only">
         {announce ? t("position", { current: String(selected + 1), total: String(total) }) : null}
       </p>

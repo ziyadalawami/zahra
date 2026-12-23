@@ -2,34 +2,36 @@
 
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
-import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons/close-icon";
 import { MenuIcon } from "@/components/icons/menu-icon";
 import { usePathname } from "@/i18n/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { MenuPrefetchContext } from "./menu-prefetch";
 import { NavLink } from "./nav-link";
+import { DESKTOP_QUERY, usePageBehind } from "./use-page-behind";
 
 const PANEL_ID = "mobile-menu-panel";
-const DESKTOP_QUERY = "(min-width: 1024px)";
 /** How long the panel takes to slide out (globals.css, "Phone menu"). */
 const CLOSE_MS = 200;
 /** How long the panel takes to slide in (globals.css, "Phone menu"). */
 const OPEN_MS = 300;
 
 type MobileMenuProps = {
-  /** Extra controls shown in the panel (language switch, login link). */
+  /** Under the main pages: the account links, then the foot. */
   children: ReactNode;
   className?: string;
 };
 
 /**
- * Disclosure menu for screens narrower than 1024px (FR-018, contracts/ui-shell.md).
- * The panel opens from the inline-end side, so it mirrors automatically in RTL. It slides in from
- * that edge over a fading shade and back out the same way; from the keyboard it opens and closes
- * at once (globals.css, "Phone menu"; design-motion 2026-11-29). On closing, the panel and shade
- * stay shown (`data-state="closed"`) while they slide and fade out, then become `hidden`, so the
- * way out plays in every browser, not only where `display` can be animated.
+ * Disclosure menu for screens narrower than 1024px (FR-018, contracts/ui-shell.md; rebuilt from
+ * the board `ShopMenu`, specs/026-shop-and-product FR-034, research R18). The panel fills the screen
+ * under the header bar, which keeps the basket and this button, now a cross; it scrolls when it is
+ * taller than the screen. It slides in from the inline-end side, so it mirrors in RTL, and back out
+ * the same way; from the keyboard it opens and closes at once (globals.css, "Phone menu";
+ * design-motion 2026-11-29). On closing, the panel stays shown (`data-state="closed"`) while it
+ * slides out, then becomes `hidden`, so the way out plays in every browser, not only where
+ * `display` can be animated.
  */
 export function MobileMenu({ children, className }: MobileMenuProps) {
   const t = useTranslations("nav");
@@ -66,13 +68,8 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     return () => window.clearTimeout(timer);
   }, [isOpen, isShown]);
 
-  // While open the page behind stays put, like the filter sheet (behaviour review 2026-12-01).
-  useEffect(() => {
-    if (!isOpen) return;
-    const root = document.documentElement;
-    root.setAttribute("data-menu-open", "");
-    return () => root.removeAttribute("data-menu-open");
-  }, [isOpen]);
+  // While open the page behind stays put and out of reach.
+  usePageBehind(isOpen);
 
   // Move focus into the panel when it opens.
   useEffect(() => {
@@ -81,14 +78,19 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     }
   }, [isOpen]);
 
+  /** Closes the panel with no slide: the keyboard asked, or something else takes the screen. */
+  const closeAtOnce = useCallback(() => {
+    buttonRef.current?.setAttribute("data-instant", "");
+    setIsOpen(false);
+  }, []);
+
   // Escape closes and returns focus; reaching desktop width closes.
   useEffect(() => {
     if (!isOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        buttonRef.current?.setAttribute("data-instant", "");
-        setIsOpen(false);
+        closeAtOnce();
         buttonRef.current?.focus({ preventScroll: true });
       }
     }
@@ -97,12 +99,10 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       if (event.matches) setIsOpen(false);
     }
 
-    // Opening the phone search row hands the space under the header to it: the menu goes at once
-    // (header-search-toggle.tsx closes itself the same way when the menu opens).
+    // The phone search covers the whole screen, this menu included: the menu goes at once.
     function handleClick(event: MouseEvent) {
       if (event.target instanceof Element && event.target.closest('[data-slot="search-toggle"] > summary')) {
-        buttonRef.current?.setAttribute("data-instant", "");
-        setIsOpen(false);
+        closeAtOnce();
       }
     }
 
@@ -114,21 +114,20 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       document.removeEventListener("click", handleClick, { capture: true });
       desktop.removeEventListener("change", handleViewportChange);
     };
-  }, [isOpen]);
+  }, [isOpen, closeAtOnce]);
 
-  function close() {
-    setIsOpen(false);
+  // Choosing anything in the panel closes it.
+  function handlePanelClick(event: ReactMouseEvent<HTMLDivElement>) {
+    if (event.target instanceof Element && event.target.closest("a, button")) setIsOpen(false);
   }
 
-  // Tab past the last item (or Shift+Tab before the button) closes the menu at once, like the
-  // account menu, so focus never moves to the page behind the shade (UX audit 2026-11-30).
-  // A click on a blank part of the panel moves focus nowhere (`relatedTarget` is null) and keeps
-  // it open; the shade has its own click.
+  // Shift+Tab before the button closes the menu at once, like the account menu (UX audit
+  // 2026-11-30). A click on a blank part of the panel moves focus nowhere (`relatedTarget` is null)
+  // and keeps it open.
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
     const next = event.relatedTarget;
     if (!isOpen || !(next instanceof Node) || event.currentTarget.contains(next)) return;
-    buttonRef.current?.setAttribute("data-instant", "");
-    setIsOpen(false);
+    closeAtOnce();
   }
 
   return (
@@ -156,16 +155,6 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       </IconButton>
 
       <div
-        aria-hidden="true"
-        hidden={!isShown}
-        data-state={isOpen ? "open" : "closed"}
-        onClick={close}
-        data-slot="mobile-menu-shade"
-        // No blur: fading a blurred layer re-blurs the page every frame (animation review 2026-12-01).
-        className="fixed inset-x-0 top-[calc(var(--header-h)+var(--offline-notice-height,0px))] bottom-0 z-30 bg-foreground/30"
-      />
-
-      <div
         ref={panelRef}
         id={PANEL_ID}
         hidden={!isShown}
@@ -173,23 +162,22 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
         // Closed but still sliding out: out of reach for keyboard and screen readers.
         inert={!isOpen}
         data-slot="mobile-menu-panel"
-        // A light panel under the dark header, so it takes the light-ground colours (globals.css).
-        data-ground="light"
-        className="fixed end-0 top-[calc(var(--header-h)+var(--offline-notice-height,0px))] bottom-0 z-40 w-80 max-w-[85vw] overflow-y-auto overscroll-contain rounded-s-lg border-s border-border bg-background p-5 shadow-soft"
+        className="fixed inset-x-0 top-[calc(var(--header-h)+var(--offline-notice-height,0px))] bottom-0 z-40 overflow-y-auto overscroll-contain bg-pomegranate"
       >
         <MenuPrefetchContext value={isSettled ? undefined : false}>
-          <nav aria-label={t("mainNavigation")}>
-            <ul className="flex flex-col gap-1">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <NavLink href={item.href} onClick={close} tone="menu" className="w-full text-2xl">
-                    {t(item.labelKey)}
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="mt-4 flex flex-col gap-1 border-t border-border pt-4" onClick={close}>
+          <div className="flex min-h-full flex-col" onClick={handlePanelClick}>
+            <nav aria-label={t("mainNavigation")} className="px-4 pt-6">
+              <ul>
+                {/* The logo above leads home, as on desktop. */}
+                {NAV_ITEMS.filter((item) => item.href !== "/").map((item) => (
+                  <li key={item.href}>
+                    <NavLink href={item.href} tone="menu">
+                      {t(item.labelKey)}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
             {children}
           </div>
         </MenuPrefetchContext>

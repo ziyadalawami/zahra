@@ -27,7 +27,8 @@ export async function AboutDelivery() {
   const format = await getFormatter();
 
   return (
-    <section data-slot="about-delivery" aria-labelledby="about-delivery-title" className="bg-accent">
+    // The shop's same-day tile leads to this id (026).
+    <section id="delivery-times" data-slot="about-delivery" aria-labelledby="about-delivery-title" className="bg-accent">
       <div className="page-wrap grid gap-7 pt-[72px] pb-[88px] lg:grid-cols-[5fr_7fr] lg:items-start lg:gap-[72px]">
         <SectionHeading
           id="about-delivery-title"

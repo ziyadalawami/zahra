@@ -8,8 +8,11 @@ import { cn } from "@/lib/utils";
 type ButtonLinkProps = {
   href: ComponentProps<typeof Link>["href"];
   variant?: ComponentProps<typeof Button>["variant"];
+  size?: ComponentProps<typeof Button>["size"];
   /** The arrow after the words (boards: 18 px, 1.5 stroke). It nudges toward the end on hover. */
   arrow?: boolean;
+  /** `data-slot`, for tests. */
+  slot?: string;
   className?: string;
   children: ReactNode;
 };
@@ -18,10 +21,10 @@ type ButtonLinkProps = {
  * A link that looks like a button, with the boards' arrow and the pending bar while its page
  * loads: the main and "see all" links of the home and story pages (specs/025-home-and-story).
  */
-export function ButtonLink({ href, variant, arrow = true, className, children }: ButtonLinkProps) {
+export function ButtonLink({ href, variant, size, arrow = true, slot, className, children }: ButtonLinkProps) {
   return (
-    <Button asChild variant={variant} className={cn("group/button-link relative", className)}>
-      <Link href={href}>
+    <Button asChild variant={variant} size={size} className={cn("group/button-link relative", className)}>
+      <Link href={href} data-slot={slot}>
         {children}
         {arrow ? (
           <ArrowRightIcon

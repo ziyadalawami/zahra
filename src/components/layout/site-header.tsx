@@ -6,7 +6,9 @@ import { HeaderAccount } from "./header-account";
 import { HeaderSearchToggle } from "./header-search-toggle";
 import { LanguageSwitch } from "./language-switch";
 import { MainNav } from "./main-nav";
+import { MenuFoot } from "./menu-foot";
 import { MobileMenu } from "./mobile-menu";
+import { SearchOccasions } from "./search-occasions";
 
 /**
  * The shared header (FR-002; specs/024-brand-foundation research R7, contracts/pieces.md
@@ -14,7 +16,7 @@ import { MobileMenu } from "./mobile-menu";
  * while scrolling (D-05). Phones: the logo, then search, basket and the menu button. From 1024px:
  * a three-column grid with the logo, the four main links in the middle and, at the end, the
  * language link, search, account and basket. The whole row mirrors in RTL through logical
- * utilities. The search row, the account menu and the phone menu open under it as light panels.
+ * utilities. The search panel, the account menu and the phone menu open from it.
  */
 export async function SiteHeader() {
   return (
@@ -30,14 +32,16 @@ export async function SiteHeader() {
 
         <div className="flex items-center justify-end">
           <LanguageSwitch className="me-3 hidden lg:inline-flex" />
-          <HeaderSearchToggle />
+          <HeaderSearchToggle>
+            <SearchOccasions />
+          </HeaderSearchToggle>
           <div className="hidden lg:flex">
             <HeaderAccount variant="inline" />
           </div>
           <HeaderCartLink />
           <MobileMenu className="lg:hidden">
-            <LanguageSwitch tone="menu" />
             <HeaderAccount variant="panel" />
+            <MenuFoot />
           </MobileMenu>
         </div>
       </div>

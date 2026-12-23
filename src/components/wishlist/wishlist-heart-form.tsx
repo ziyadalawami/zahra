@@ -2,10 +2,10 @@
 
 import { HeartIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { toggleWishlistAction } from "@/app/[locale]/wishlist/actions";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { useCart } from "@/components/cart/cart-provider";
-import { Button } from "@/components/ui/button";
 import { Link, usePathname } from "@/i18n/navigation";
 import { INITIAL_WISHLIST_ACTION_STATE, type WishlistActionState } from "@/lib/wishlist/action-state";
 import { cn } from "@/lib/utils";
@@ -14,12 +14,9 @@ import { useWishlist } from "./wishlist-provider";
 type WishlistHeartFormProps = {
   productSlug: string;
   productName: string;
-  /** `card`: a round icon button over the photo. `page`: an outline button with visible text. */
+  /** `card`: a round icon button over the photo. `page`: a framed square one in the buying row. */
   variant: "card" | "page";
-  className?: string;
 };
-
-const subscribeNothing = () => () => {};
 
 /**
  * The heart (specs/016-wishlist US1, FR-001–FR-007, research R3/R4, contracts/ui-wishlist.md).
@@ -34,7 +31,7 @@ const subscribeNothing = () => () => {};
  * static page doesn't know the visitor) and shows the result after a post (FR-006). Guests post
  * like anyone else; the action sends them to log in (FR-007).
  */
-export function WishlistHeartForm({ productSlug, productName, variant, className }: WishlistHeartFormProps) {
+export function WishlistHeartForm({ productSlug, productName, variant }: WishlistHeartFormProps) {
   const t = useTranslations("wishlist");
   const locale = useLocale();
   const pathname = usePathname();
@@ -44,7 +41,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
     toggleWishlistAction,
     INITIAL_WISHLIST_ACTION_STATE,
   );
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const handledNonce = useRef<string | undefined>(undefined);
   /** The state before the press being sent, to put back if it fails. */
   const savedBeforePress = useRef<boolean | undefined>(undefined);
@@ -82,9 +79,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
       aria-hidden="true"
       className={cn(
         "relative size-5 shrink-0 transition-colors duration-150",
-        // On the page the heart takes the button's own colour; on a card it sits on a pale disc
-        // and keeps its own colours.
-        variant === "card" && (saved ? "text-primary" : "text-ink"),
+        saved ? "text-primary" : "text-ink",
       )}
     >
       <HeartIcon strokeWidth={1.25} className="size-5 fill-transparent" />
@@ -110,7 +105,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
         // sent, so a guest comes back to exactly this view after logging in (research R5).
         if (returnToRef.current) returnToRef.current.value = `${pathname}${window.location.search}`;
       }}
-      className={cn(variant === "page" ? "flex flex-col gap-2" : "contents", className)}
+      className="contents"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
@@ -138,31 +133,26 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
           </button>
         </div>
       ) : (
-        <Button
+        // The boards' framed 52 px heart at the end of the buying row (026 research R14).
+        <button
           type="submit"
-          variant="outline"
-          // No aria-label: the visible text is the name (axe label-content-name-mismatch), and
-          // the product's name is the page heading right above.
+          aria-label={label}
           aria-pressed={saved}
           aria-busy={isPending || undefined}
           disabled={isPending}
           data-slot="wishlist-heart-button"
-          // A soft hover: the frame turns fully rose over a blush tint and the words stay rose, so
-          // this button never looks like "Add to cart" beside it (design-motion 2026-11-29).
-          className="min-w-48 flex-1 hover:border-primary hover:bg-secondary hover:text-primary sm:flex-none"
+          className="press-icon grid size-[52px] shrink-0 place-items-center rounded-md border border-pomegranate/[.22] transition-colors duration-150 hover:border-ink disabled:cursor-wait"
         >
           {icon}
-          {t(saved ? "heart.savedLabel" : "heart.saveLabel")}
-        </Button>
+        </button>
       )}
       {!hydrated && state.status !== "idle" ? (
         <p
           role="status"
           data-slot="wishlist-heart-status"
           className={cn(
-            "reveal",
-            "text-sm leading-6",
-            variant === "card" && "order-last",
+            "reveal order-last text-sm leading-6",
+            variant === "page" && "basis-full",
             state.status === "error" ? "text-destructive" : "text-muted-foreground",
           )}
         >

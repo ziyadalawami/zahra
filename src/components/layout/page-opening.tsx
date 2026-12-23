@@ -1,21 +1,23 @@
-import { getTranslations } from "next-intl/server";
-import { Fragment, type ReactNode } from "react";
-import { Link } from "@/i18n/navigation";
+import type { ReactNode } from "react";
+import { PageCrumbs, type PageCrumb } from "@/components/layout/page-crumbs";
 import { cn } from "@/lib/utils";
 
-/** One step of the path above the title. The last one is the current page and has no `href`. */
-export type PageCrumb = { href?: string; label: string };
+export type { PageCrumb };
 
 type PageOpeningProps = {
   /** Id of the `<h1>`, which names the section. */
   id: string;
   /** The page's one heading; an `<em>` in it is the accent word (gold on this ground). */
   title: ReactNode;
+  /** The title's own size, where the board gives one. */
+  titleClassName?: string;
+  /** A small photo at the start of the title and what follows it (the reviews page). */
+  beside?: ReactNode;
   /** One line of text under the title. */
   lead?: ReactNode;
   /** The path of links above the title (a category page: Shop / Bouquets). */
   crumbs?: readonly PageCrumb[];
-  /** Under the lead, inside the band: a count, the privacy page's date. */
+  /** Under the lead, inside the band: the category tabs, a count, the privacy page's date. */
   children?: ReactNode;
   /** `data-slot` of the section. */
   slot?: string;
@@ -23,6 +25,8 @@ type PageOpeningProps = {
   leadSlot?: string;
   /** Beside the words on desktop and under them on phones: Contact's arched photo (025 R11). */
   media?: ReactNode;
+  /** Where the words sit beside the media on desktop: `end` lines them up with its foot. */
+  mediaAlign?: "center" | "end";
   /** No room at the foot, for a page whose first photo starts inside the band (About, 025 R11). */
   flush?: boolean;
 };
@@ -32,38 +36,13 @@ type PageOpeningProps = {
  * foundation contracts/pieces.md "Page opening", kit `.op`, research R10): a pomegranate band
  * under the header with an optional path of links, the page's heading in paper with its accent
  * word in gold, and an optional lead. The words rise in once on load (`hero-enter`, the old opening's entrance; motion waits for the round after the redesign).
- * Rows that the boards draw inside the band (category tabs, checkout steps, account tabs) stay
- * under it until their own redesign (differences D-06).
+ * The shop's category tabs sit inside the band as `children` (026); the checkout steps and account
+ * tabs stay under it until their own redesign (differences D-06).
  */
-export async function PageOpening({ id, title, lead, crumbs, children, slot, leadSlot, media, flush = false }: PageOpeningProps) {
-  const t = await getTranslations("nav");
-  const words = (
+export function PageOpening({ id, title, titleClassName, beside, lead, crumbs, children, slot, leadSlot, media, mediaAlign = "center", flush = false }: PageOpeningProps) {
+  const titled = (
     <>
-      {crumbs && crumbs.length > 0 ? (
-        <nav aria-label={t("breadcrumb")} data-slot="page-crumbs" className="mb-[18px]">
-          <ol className="flex flex-wrap items-center gap-2 text-[13px] text-paper/70">
-            {crumbs.map((crumb, index) => (
-              <Fragment key={`${crumb.label}-${index}`}>
-                {/* The "/" between steps is drawn by CSS, so it is never read out. */}
-                {index > 0 ? <li aria-hidden="true" role="presentation" className="before:content-['/']" /> : null}
-                <li>
-                  {crumb.href ? (
-                    <Link
-                      href={crumb.href}
-                      className="relative no-underline transition-colors duration-150 after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:text-paper"
-                    >
-                      {crumb.label}
-                    </Link>
-                  ) : (
-                    <span aria-current="page">{crumb.label}</span>
-                  )}
-                </li>
-              </Fragment>
-            ))}
-          </ol>
-        </nav>
-      ) : null}
-      <h1 id={id} className="type-h1 break-words text-paper">
+      <h1 id={id} className={cn("type-h1 break-words text-paper [&:lang(ar)]:leading-[1.3]", titleClassName)}>
         {title}
       </h1>
       {lead ? (
@@ -74,13 +53,30 @@ export async function PageOpening({ id, title, lead, crumbs, children, slot, lea
       {children}
     </>
   );
+  const words = (
+    <>
+      {crumbs && crumbs.length > 0 ? <PageCrumbs crumbs={crumbs} className="mb-[18px]" /> : null}
+      {beside ? (
+        <div className="flex items-center gap-5">
+          {beside}
+          <div className="min-w-0">{titled}</div>
+        </div>
+      ) : (
+        titled
+      )}
+    </>
+  );
   const frame = cn("page-wrap pt-7 lg:pt-10", flush ? "pb-0" : "pb-10 lg:pb-16");
   return (
     <section data-slot={slot} data-ground="dark" aria-labelledby={id} className="bg-pomegranate text-paper">
       {media ? (
         <div
           data-slot="page-opening"
-          className={cn(frame, "flex flex-col gap-8 lg:grid lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-[72px]")}
+          className={cn(
+            frame,
+            "flex flex-col gap-8 lg:grid lg:grid-cols-[7fr_5fr] lg:gap-[72px]",
+            mediaAlign === "end" ? "lg:items-end" : "lg:items-center",
+          )}
         >
           <div className="hero-enter">{words}</div>
           {media}

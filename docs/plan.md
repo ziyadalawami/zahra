@@ -33,7 +33,7 @@ word, the basket icon.
       waits for the motion round after the redesign. New pieces with no old motion use the board's.
 - [x] **025 home-and-story.** Home, About, Contact, Privacy. Boards: `home/`, `story/`,
       `arabic/ArHome*`.
-- [ ] **026 shop-and-product.** Shop, category, occasions and one occasion, product page, all
+- [x] **026 shop-and-product.** Shop, category, occasions and one occasion, product page, all
       reviews, search, filters, the phone menu. Boards: `shop/`, `arabic/ArShop*`,
       `arabic/ArProduct*`.
 - [ ] **027 cart-and-checkout.** Cart, empty cart, checkout details, review and pay, order
@@ -56,8 +56,6 @@ word, the basket icon.
 
 - Arabic: write spacing and corners as start/end, never left/right (the price tag's dot and the
   sort box's arrow broke in Arabic until fixed). Phone number fields stay left to right.
-- The live "same-day delivery" message says "قبل 2 ساعة"; it needs Arabic plural forms
-  ("ساعتين"). Fix it in 026.
 - Small links get a 44px tap area without changing their look.
 
 ## Later

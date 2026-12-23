@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  HeartIcon,
+  LayoutDashboardIcon,
+  LogOutIcon,
+  PackageIcon,
+  StarIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { UserIcon } from "@/components/icons/user-icon";
@@ -10,11 +18,16 @@ import { PendingLinkIndicator } from "./pending-link-indicator";
 import { useSession } from "@/lib/auth/auth-client";
 import { isAdminUser } from "@/lib/auth/public-session";
 import { isAuthPath } from "@/lib/auth/safe-return-path";
+import { cn } from "@/lib/utils";
 import { AccountMenu } from "./account-menu";
 import { useLogOut } from "./use-log-out";
 
-const CONTROL_CLASSES =
-  "label-text inline-flex min-h-11 whitespace-nowrap items-center gap-2 rounded-sm px-3 text-foreground transition-colors duration-150 hover:text-primary";
+/** A row of the phone menu (board `ShopMenu`): 48 px, the icon, then the words. */
+const ROW_CLASSES =
+  "relative flex min-h-12 w-full items-center gap-3 text-base text-paper/86 no-underline transition-colors duration-150 hover:text-paper";
+const ROW_ICON = { "aria-hidden": true, strokeWidth: 1.25, className: "size-5 shrink-0" } as const;
+/** The rows' own margins, inside the menu. */
+const PANEL_CLASSES = "px-4 pt-7";
 
 type HeaderAccountProps = {
   /** `inline`: desktop header; `panel`: inside the mobile menu. */
@@ -47,10 +60,9 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
     return variant === "inline" ? (
       <span aria-hidden="true" className="invisible inline-block size-11 shrink-0" />
     ) : (
-      <span aria-hidden="true" className={`${CONTROL_CLASSES} invisible`}>
-        <UserIcon className="size-6 shrink-0" />
-        <span>{t("login")}</span>
-      </span>
+      <div aria-hidden="true" className={cn(PANEL_CLASSES, "invisible")}>
+        <span className={ROW_CLASSES}>{t("login")}</span>
+      </div>
     );
   }
 
@@ -68,10 +80,13 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
         </Link>
       </IconButton>
     ) : (
-      <Link href={href} prefetch={prefetch} className={CONTROL_CLASSES}>
-        <UserIcon className="size-6 shrink-0" />
-        <span>{t("login")}</span>
-      </Link>
+      <div className={PANEL_CLASSES}>
+        <Link href={href} prefetch={prefetch} className={ROW_CLASSES}>
+          <UserRoundIcon {...ROW_ICON} />
+          {t("login")}
+          <PendingLinkIndicator />
+        </Link>
+      </div>
     );
   }
 
@@ -82,76 +97,61 @@ export function HeaderAccount({ variant }: HeaderAccountProps) {
   return <AccountPanel name={data.user.name} email={data.user.email} isAdmin={isAdmin} />;
 }
 
+const ACCOUNT_LINKS = [
+  { href: "/account", labelKey: "account", icon: UserRoundIcon },
+  { href: "/orders", labelKey: "orders", icon: PackageIcon },
+  { href: "/wishlist", labelKey: "wishlist", icon: HeartIcon },
+  { href: "/reviews", labelKey: "reviews", icon: StarIcon },
+] as const;
+
 /**
- * Mobile menu version: plain text, "My account" (specs/009-user-profile FR-001), "My orders" and "My wishlist" (specs/016-wishlist FR-010) and "My reviews" (specs/017-product-reviews) links, an "Admin panel" link for admins
- * (specs/008-admin-panel FR-004) and a "Log out" button, not a nested menu.
+ * In the phone menu (board `ShopMenu`; specs/026-shop-and-product FR-034, FR-035): the four account
+ * links, and what the board doesn't draw: who is logged in, the admin panel for staff, and "Log out".
  */
 function AccountPanel({ name, email, isAdmin }: { name: string; email: string; isAdmin: boolean }) {
   const t = useTranslations("accountMenu");
   const prefetch = useMenuPrefetch();
   const tErrors = useTranslations("auth.errors");
   const { status, logOut } = useLogOut();
+  const links = isAdmin
+    ? [...ACCOUNT_LINKS, { href: "/admin", labelKey: "admin", icon: LayoutDashboardIcon } as const]
+    : ACCOUNT_LINKS;
 
   return (
-    <section className="flex flex-col gap-1 rounded-lg bg-secondary/60 p-4">
-      <span className="text-sm text-muted-foreground">{t("signedInAs")}</span>
-      <span className="font-medium text-foreground break-words">{name}</span>
-      <span dir="ltr" className="text-start text-sm text-muted-foreground break-all">
-        {email}
-      </span>
-      <Link
-        prefetch={prefetch}
-        href="/account"
-        className="text-link mt-2"
-      >
-        {t("account")}
-        <PendingLinkIndicator />
-      </Link>
-      <Link
-        prefetch={prefetch}
-        href="/orders"
-        className="text-link"
-      >
-        {t("orders")}
-        <PendingLinkIndicator />
-      </Link>
-      <Link
-        prefetch={prefetch}
-        href="/wishlist"
-        className="text-link"
-      >
-        {t("wishlist")}
-        <PendingLinkIndicator />
-      </Link>
-      <Link
-        prefetch={prefetch}
-        href="/reviews"
-        className="text-link"
-      >
-        {t("reviews")}
-        <PendingLinkIndicator />
-      </Link>
-      {isAdmin ? (
-        <Link
-          prefetch={prefetch}
-          href="/admin"
-          className="text-link"
-        >
-          {t("admin")}
-          <PendingLinkIndicator />
-        </Link>
-      ) : null}
-      <button
-        type="button"
-        disabled={status === "pending"}
-        aria-busy={status === "pending"}
-        onClick={() => void logOut()}
-        className="mt-2 inline-flex min-h-11 items-center justify-center rounded-sm border border-primary/40 px-5 font-medium text-primary transition-colors hover:border-primary hover:bg-secondary disabled:opacity-60"
-      >
-        {status === "pending" ? t("loggingOut") : t("logOut")}
-      </button>
+    <section className={PANEL_CLASSES}>
+      <p className="mb-2 text-sm leading-[1.6] text-paper/70">
+        {t("signedInAs")} <bdi className="font-medium break-words text-paper">{name}</bdi>
+        <span className="block">
+          <bdi dir="ltr" className="break-all">
+            {email}
+          </bdi>
+        </span>
+      </p>
+      <ul>
+        {links.map(({ href, labelKey, icon: Icon }) => (
+          <li key={href}>
+            <Link prefetch={prefetch} href={href} className={ROW_CLASSES}>
+              <Icon {...ROW_ICON} />
+              {t(labelKey)}
+              <PendingLinkIndicator />
+            </Link>
+          </li>
+        ))}
+        <li>
+          <button
+            type="button"
+            disabled={status === "pending"}
+            aria-busy={status === "pending"}
+            onClick={() => void logOut()}
+            className={cn(ROW_CLASSES, "cursor-pointer disabled:opacity-60")}
+          >
+            <LogOutIcon {...ROW_ICON} className="size-5 shrink-0 rtl:-scale-x-100" />
+            {status === "pending" ? t("loggingOut") : t("logOut")}
+          </button>
+        </li>
+      </ul>
       {status === "error" ? (
-        <p role="alert" className="text-sm font-medium text-destructive">
+        <p role="alert" className="text-sm font-medium text-gold">
           {tErrors("unexpected")}
         </p>
       ) : null}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { OccasionGrid } from "@/components/occasions/occasion-grid";
+import { OccasionsClose } from "@/components/occasions/occasions-close";
 import { PageOpening } from "@/components/layout/page-opening";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion } from "@/lib/catalog/localize";
@@ -23,9 +24,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * Every occasion (specs/005-shop-discovery US1, FR-005 as amended 2026-11-25): the shared page
- * opening, then the eight occasions, each with its own studio photo (constitution VII: real
- * flowers lead) and its number of products.
+ * Every occasion (specs/005-shop-discovery US1, FR-005; specs/026-shop-and-product FR-019, board
+ * `ShopOccasions`): the page opening, the eight occasions, each with its own studio photo
+ * (constitution VII: real flowers lead) and its number of products, then the way to the whole shop.
  */
 export default async function OccasionsPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
@@ -44,9 +45,12 @@ export default async function OccasionsPage({ params }: PageProps) {
         title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
         lead={t("intro")}
       />
-      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-24 sm:px-6 sm:pb-32 lg:pt-12">
-        <OccasionGrid occasions={occasions} label={t("listLabel")} countLabels={countLabels} />
+      <div className="bg-accent">
+        <div className="page-wrap pt-14 pb-24">
+          <OccasionGrid occasions={occasions} label={t("listLabel")} countLabels={countLabels} />
+        </div>
       </div>
+      <OccasionsClose />
     </>
   );
 }

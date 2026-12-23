@@ -28,7 +28,7 @@ export async function MyReviewsList({ items }: { items: readonly MyReviewItem[] 
           <h3 className="mb-3 font-display text-xl text-foreground">
             <Link href={`/products/${product.slug}`} className="relative hover:text-primary hover:underline">
               {product.name}
-              <PendingLinkIndicator />
+              <PendingLinkIndicator under />
             </Link>
           </h3>
           <ReviewCard

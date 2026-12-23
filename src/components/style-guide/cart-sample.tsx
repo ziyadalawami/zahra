@@ -24,7 +24,6 @@ export function CartSample({ productName, toastLabel, errorLabel }: CartSamplePr
         productName={productName}
         inputId="style-guide-quantity"
         submitOnChange={false}
-        showLabel
       />
       <div className="flex flex-wrap gap-3">
         <Button variant="outline" onClick={() => showNotice({ kind: "added", productName })}>

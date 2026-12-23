@@ -123,6 +123,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "ring", background: "background", minRatio: NON_TEXT_CONTRAST },
   { foreground: "ring", background: "card", minRatio: NON_TEXT_CONTRAST },
   { foreground: "gold", background: "pomegranate", minRatio: NON_TEXT_CONTRAST },
+  { foreground: "primary", background: "kraft-light", minRatio: NON_TEXT_CONTRAST },
 ];
 
 /** The kit's type styles (contracts/pieces.md "Type"), largest first. `key` names the label. */

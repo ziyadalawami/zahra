@@ -48,7 +48,7 @@ test.describe("the heart (US1)", () => {
     await page.goto(`/en/products/${ROSE}`);
     await waitForHearts(page);
     await expect(pageHeart(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(pageHeart(page)).toContainText("Saved to wishlist");
+    await expect(pageHeart(page)).toHaveAccessibleName(`Remove ${nameOf(ROSE)} from wishlist`);
     await page.goto("/ar/shop");
     await waitForHearts(page);
     await expect(cardHeart(page, ROSE)).toHaveAttribute("aria-pressed", "true");
@@ -71,7 +71,7 @@ test.describe("the heart (US1)", () => {
     await page.goto(`/ar/products/${ROSE}`);
     await waitForHearts(page);
     const heart = pageHeart(page);
-    await expect(heart).toContainText("احفظ في قائمة الأمنيات");
+    await expect(heart).toHaveAccessibleName(`احفظ ${nameOf(ROSE, "ar")} في قائمة الأمنيات`);
     await heart.click();
     await expect(heart).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator(TOAST)).toContainText(`حُفظ ${nameOf(ROSE, "ar")} في قائمة أمنياتك.`);

@@ -12,7 +12,7 @@ function card(page: Page, slug: string) {
   return page.locator(`[data-slot="product-card"][data-product-slug="${slug}"]`);
 }
 
-/** The product page's "Add to cart" (cards have none since 024, clarification 1). */
+/** The product page's "Add to cart". */
 function addButton(page: Page, name: string | RegExp = "Add to cart") {
   return page.getByRole("main").getByRole("button", { name });
 }
@@ -149,7 +149,7 @@ test.describe("adding to the cart (US1)", () => {
     await expect(toast).toHaveCount(0, { timeout: 9_000 });
   });
 
-  test("every product grid's cards show a price tag and lead to the product page to add (024 clarification 1)", async ({
+  test("every product grid's cards show a price tag, a basket and a link to the product page", async ({
     page,
   }) => {
     for (const path of ["/en/shop/plants", "/en/occasions/sympathy", "/en/shop?q=rose", "/en"]) {
@@ -158,12 +158,39 @@ test.describe("adding to the cart (US1)", () => {
       const count = await cards.count();
       expect(count, path).toBeGreaterThan(0);
       await expect(page.locator('[data-slot="product-card"] [data-slot="kraft-tag"]')).toHaveCount(count);
-      await expect(page.locator('[data-slot="product-card"] [data-slot="add-to-cart-button"]')).toHaveCount(0);
+      // The home page's picks have no basket.
+      await expect(page.locator('[data-slot="product-card"] [data-slot="card-add-button"]')).toHaveCount(
+        path === "/en" ? 0 : count,
+      );
       const first = cards.first();
       const slug = await first.getAttribute("data-product-slug");
       await expect(first.locator('[data-slot="product-card-link"]')).toHaveAttribute("href", `/en/products/${slug}`);
     }
   });
+
+  for (const [locale, label] of [
+    ["en", "Add Tulip Carnival to cart"],
+    ["ar", `أضف ${nameOf("tulip-carnival", "ar")} إلى السلة`],
+  ] as const) {
+    test(`the basket on a card adds one and stays on the page (${locale})`, async ({ page }) => {
+      await page.goto(`/${locale}/shop`);
+      await waitForHydration(page);
+      const add = card(page, "tulip-carnival").getByRole("button", { name: label });
+      const box = (await add.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+      // The basket lies on the end of the price tag, and doesn't cover the price.
+      const tag = (await card(page, "tulip-carnival").locator('[data-slot="kraft-tag"]').boundingBox())!;
+      const ends = locale === "en" ? [box.x + box.width, tag.x + tag.width] : [box.x, tag.x];
+      expect(Math.abs(ends[0] - ends[1])).toBeLessThan(1);
+      await add.click();
+      await expect(page.locator(TOAST)).toContainText(nameOf("tulip-carnival", locale));
+      await expect(page).toHaveURL(new RegExp(`/${locale}/shop$`));
+      expect(await cartCount(page)).toBe(1);
+      // Beside the basket, the photo still opens the product.
+      await card(page, "tulip-carnival").locator('[data-slot="kraft-tag"] [data-slot="price"]').click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/products/tulip-carnival$`));
+    });
+  }
 
   test("works in Arabic", async ({ page }) => {
     await page.goto("/ar/products/blush-rose-posy");
@@ -222,6 +249,16 @@ test.describe("adding without JavaScript (FR-006)", () => {
     const status = page.locator('[data-slot="add-to-cart-status"]');
     await expect(status).toContainText("Tulip Carnival added to your cart");
     await expect(status.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/en/cart");
+    expect(await cartCount(page)).toBe(1);
+  });
+
+  test("a card's basket adds one and says so under the card", async ({ page }) => {
+    await page.goto("/en/shop");
+    await card(page, "tulip-carnival").getByRole("button", { name: "Add Tulip Carnival to cart" }).click();
+    await expect(page).toHaveURL(/\/en\/shop$/);
+    await expect(card(page, "tulip-carnival").locator('[data-slot="add-to-cart-status"]')).toContainText(
+      "Tulip Carnival added to your cart",
+    );
     expect(await cartCount(page)).toBe(1);
   });
 

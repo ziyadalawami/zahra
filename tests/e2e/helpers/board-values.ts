@@ -215,7 +215,8 @@ const GROUP_3: BoardValue[] = [
   { piece: "sold-out tag", page: SG, selector: s("kraft-sold-out") + ' [data-slot="kraft-tag"]', property: "color", value: PAPER },
   { piece: "small tag", page: SHOP, selector: SMALL_TAG, property: "padding-top", value: "5px" },
   { piece: "small tag", page: SHOP, selector: SMALL_TAG, property: "padding-inline-start", value: "20px" },
-  { piece: "small tag", page: SHOP, selector: SMALL_TAG, property: "padding-inline-end", value: "10px" },
+  // The board's 10px, and 44px for the basket on the tag's end (026 FR-012a, the owner's choice).
+  { piece: "small tag", page: SHOP, selector: SMALL_TAG, property: "padding-inline-end", value: "54px" },
   { piece: "small tag", page: SHOP, selector: SMALL_TAG, property: "font-size", value: "13px" },
   { piece: "small tag", page: SHOP, selector: SMALL_TAG, property: "font-weight", value: "500" },
   { piece: "small tag", page: SHOP, selector: SMALL_TAG, property: "inset-inline-start", phone: "8px", desktop: "12px" },

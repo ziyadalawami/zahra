@@ -29,7 +29,7 @@ export function RatingSummary({ rating, variant, href = "#reviews", className }:
 
   const content = (
     <>
-      <StarRating stars={rating.stars} average={rating.average} size={variant === "card" ? "sm" : "md"} decorative />
+      <StarRating stars={rating.stars} average={rating.average} size="sm" decorative />
       <span aria-hidden="true" className="tabular-nums">
         {variant === "card" ? t("cardText", { average, count }) : t("pageText", { average, count: rating.count })}
       </span>
@@ -52,7 +52,7 @@ export function RatingSummary({ rating, variant, href = "#reviews", className }:
       href={href}
       data-slot="rating-summary"
       className={cn(
-        "inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-foreground underline-offset-4 transition-colors duration-150 hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+        "label-text inline-flex min-h-11 w-fit items-center gap-2 rounded-sm text-ink underline-offset-4 transition-colors duration-150 in-data-[ground=dark]:text-paper hover:text-primary in-data-[ground=dark]:hover:text-gold hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
         className,
       )}
     >

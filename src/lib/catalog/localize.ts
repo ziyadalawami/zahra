@@ -63,6 +63,8 @@ type BilingualProductDetail = BilingualProductCard &
     descriptionEn: string;
     descriptionAr: string;
     category: BilingualCategory;
+    /** In the occasions' own order. */
+    occasions: readonly { occasion: Pick<BilingualOccasion, "slug" | "nameEn" | "nameAr"> }[];
   };
 
 export type CategoryView = { slug: string; name: string };
@@ -105,6 +107,8 @@ export type ProductDetailView = {
   /** False when the product is out of stock (specs/011-product-inventory FR-006, FR-009). */
   inStock: boolean;
   category: CategoryView;
+  /** The occasions it suits, in their fixed order (026 FR-024). */
+  occasions: { slug: string; name: string }[];
   images: ImageView[];
   flowerInfo: FlowerInfoView;
   /** Published reviews only; null when there are none (specs/017-product-reviews FR-020). */
@@ -235,6 +239,7 @@ export function localizeProductDetail(
     priceMinor: product.priceMinor,
     inStock: !isOutOfStock(product.stock),
     category: localizeCategory(product.category, locale),
+    occasions: product.occasions.map(({ occasion }) => ({ slug: occasion.slug, name: localizeName(occasion, locale) })),
     images: product.images.map((image) => localizeImage(image, locale)),
     flowerInfo: localizeFlowerInfo(product, locale),
     rating: ratingSummary(product.ratingSum, product.ratingCount),

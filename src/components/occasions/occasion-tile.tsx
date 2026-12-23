@@ -1,60 +1,57 @@
+import { useFormatter } from "next-intl";
 import Image from "next/image";
-import { ArrowRightIcon } from "lucide-react";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
+import { formatStepNumber } from "@/lib/locale-format";
 import { OCCASION_PHOTOS } from "./occasion-photos";
 
 type OccasionTileProps = {
   occasion: OccasionView;
-  /** How many products it has, already worded ("6 products"). */
+  /** Its place in the list; the first shows "01". */
+  index: number;
+  /** How many products it has, already worded ("6 products", or "Coming soon"). */
   countLabel: string;
-  /** `sizes` for the photo, which depends on the layout around the tile. */
-  sizes: string;
 };
 
 /**
- * One occasion on the overview: its studio photo with the name and description below, linking
- * to its page (specs/005-shop-discovery FR-005; constitution VII as amended 2026-11-18). Drawn
- * like a product card (redesign 2026-11-25, consistency pass): the same frame and radius,
- * start-aligned text, the photo zooming slightly on hover or focus. Under the description, the
- * number of products and an arrow, whose underline draws in and arrow steps on hover. The photo
- * is decorative.
+ * One occasion on the overview (specs/026-shop-and-product FR-019, board `ShopOccasions`; 005
+ * FR-005): its studio photo, then its name with its number at the end side, the description on
+ * desktop, and how many products it has. The whole tile is one link; the photo is decorative and
+ * zooms a little on hover or focus.
  */
-export function OccasionTile({ occasion, countLabel, sizes }: OccasionTileProps) {
+export function OccasionTile({ occasion, index, countLabel }: OccasionTileProps) {
+  const format = useFormatter();
   return (
     <Link
       href={`/occasions/${occasion.slug}`}
       data-slot="occasion-tile"
-      className="group relative flex h-full flex-col gap-3 rounded-xl"
+      className="group relative block rounded-md no-underline"
     >
-      <span className="relative block isolate aspect-[4/5] overflow-hidden rounded-xl bg-muted">
+      <span className="relative isolate block aspect-[4/5] overflow-hidden rounded-md bg-photo-ground">
         <Image
           src={OCCASION_PHOTOS[occasion.slug]}
           alt={""}
           fill
-          sizes={sizes}
+          sizes="(min-width: 1440px) 310px, (min-width: 1024px) 22vw, 46vw"
           placeholder={"blur"}
-          className="object-cover photo-zoom"
+          className="photo-zoom object-cover"
         />
       </span>
-      <span className="flex flex-col gap-1.5">
-        <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-150 group-hover:text-primary sm:text-2xl">
+      <span className="mt-[14px] flex items-baseline justify-between gap-2">
+        <h2 className="min-w-0 text-xl leading-[1.2] break-words text-ink underline decoration-transparent decoration-1 underline-offset-8 transition-[color,text-decoration-color] duration-200 group-hover:text-primary group-hover:decoration-primary lg:text-[28px] [&:lang(ar)]:leading-[1.4]">
           {occasion.name}
         </h2>
-        <span className="text-base leading-relaxed text-muted-foreground">{occasion.description}</span>
-      </span>
-      <span className="label-text mt-auto inline-flex w-fit items-center gap-2 pt-1 text-primary">
-        <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-200 group-hover:bg-[length:100%_1px] group-focus-visible:bg-[length:100%_1px] rtl:bg-right-bottom">
-          {countLabel}
+        {/* The list's own order, which assistive tech already reads. */}
+        <span aria-hidden="true" className="font-display text-sm font-light text-primary tabular-nums">
+          {formatStepNumber(format, index)}
         </span>
-        <ArrowRightIcon
-          aria-hidden="true"
-          strokeWidth={1.25}
-          className="size-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
-        />
       </span>
-      <PendingLinkIndicator />
+      <span className="mt-2 hidden text-[15px] leading-normal text-muted-foreground lg:block">
+        {occasion.description}
+      </span>
+      <span className="label-text mt-[6px] block">{countLabel}</span>
+      <PendingLinkIndicator className="inset-x-0 -bottom-2" />
     </Link>
   );
 }

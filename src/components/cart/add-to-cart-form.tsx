@@ -2,14 +2,10 @@
 
 import { LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
-import { addToCartAction } from "@/app/[locale]/cart/actions";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
-import { INITIAL_CART_ACTION_STATE, type CartActionState } from "@/lib/cart/action-state";
-import { cn } from "@/lib/utils";
-import { useCart } from "./cart-provider";
+import { AddToCartStatus } from "./add-to-cart-status";
 import { QuantityStepper } from "./quantity-stepper";
+import { useAddToCart } from "./use-add-to-cart";
 
 type AddToCartFormProps = {
   productSlug: string;
@@ -19,45 +15,20 @@ type AddToCartFormProps = {
    * the button keeps its size but is disabled and says so, and there is no quantity control. The form stays, so the layout doesn't jump; the server refuses a post anyway.
    */
   available: boolean;
-  className?: string;
 };
-
-const subscribeNothing = () => () => {};
 
 /**
  * "Add to cart" (specs/006-shopping-cart US1, FR-001–FR-006, contracts/ui-cart.md
- * "AddToCartForm"), on the product page: a quantity control and the button. Product cards have
- * no button since 024 (clarification 1). A form bound to `addToCartAction`, so it works before hydration and without
+ * "AddToCartForm"), on the product page: a quantity control and the button. Product cards
+ * have a small basket of their own (`CardAddForm`). A form bound to `addToCartAction`, so it works before hydration and without
  * JavaScript; then the answer is shown inline under the button. Once hydrated, the answer updates
  * the header count and shows a notice instead.
  */
-export function AddToCartForm({ productSlug, productName, available, className }: AddToCartFormProps) {
+export function AddToCartForm({ productSlug, productName, available }: AddToCartFormProps) {
   const t = useTranslations("cart");
   const tCatalog = useTranslations("catalog");
   const locale = useLocale();
-  const { setTotalQuantity, showNotice } = useCart();
-  const [state, formAction, isPending] = useActionState<CartActionState, FormData>(
-    addToCartAction,
-    INITIAL_CART_ACTION_STATE,
-  );
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
-  const handledNonce = useRef<string | undefined>(undefined);
-
-  useEffect(() => {
-    if (!hydrated || state.status === "idle" || handledNonce.current === state.nonce) return;
-    handledNonce.current = state.nonce;
-    if (state.status === "success") {
-      setTotalQuantity(state.totalQuantity);
-      if (state.notice === "stockCapped" && state.productName) {
-        showNotice({ kind: "stockCapped", productName: state.productName, available: state.available ?? 0 });
-      } else if (state.notice && state.productName) {
-        showNotice({ kind: state.notice === "addedCapped" ? "addedCapped" : "added", productName: state.productName });
-      }
-    } else {
-      if (state.totalQuantity !== null) setTotalQuantity(state.totalQuantity);
-      showNotice({ kind: "error", error: state.error });
-    }
-  }, [hydrated, state, setTotalQuantity, showNotice]);
+  const { state, formAction, isPending, hydrated } = useAddToCart();
 
   const inputId = `quantity-${productSlug}`;
 
@@ -65,57 +36,35 @@ export function AddToCartForm({ productSlug, productName, available, className }
     <form
       action={formAction}
       data-slot="add-to-cart"
-      className={cn("flex flex-col gap-3", className)}
+      className="flex min-w-0 flex-1 flex-col gap-3"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
-      <div className="flex flex-wrap items-end gap-3">
+      {/* On the narrowest phones the button drops under the quantity. */}
+      <div className="flex flex-wrap items-center gap-[10px]">
         {available ? (
           <QuantityStepper
             defaultValue={1}
             productName={productName}
             inputId={inputId}
             submitOnChange={false}
-            showLabel
           />
         ) : null}
         <Button
           type="submit"
-          variant="default"
-          size="default"
           disabled={isPending || !available}
           aria-disabled={!available || undefined}
           aria-busy={isPending || undefined}
           data-slot="add-to-cart-button"
-          data-available={available}
-          className="min-w-48 flex-1 sm:flex-none"
+          className="min-w-28 flex-1 px-3"
         >
           {isPending ? (
             <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />
           ) : null}
-          {!available ? tCatalog("outOfStock") : isPending ? t("adding") : t("add")}
+          {!available ? tCatalog("soldOut") : isPending ? t("adding") : t("add")}
         </Button>
       </div>
-      {!hydrated && state.status !== "idle" ? (
-        <p
-          role="status"
-          data-slot="add-to-cart-status"
-          className={cn("reveal text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
-        >
-          {state.status === "error"
-            ? t(`errors.${state.error}`)
-            : state.notice === "stockCapped"
-              ? t("toast.stockCapped", { name: state.productName ?? productName, available: state.available ?? 0 })
-              : t(state.notice === "addedCapped" ? "toast.addedCapped" : "toast.added", {
-                  name: state.productName ?? productName,
-                })}{" "}
-          {state.status === "success" ? (
-            <Link href="/cart" className="text-link-inline">
-              {t("toast.viewCart")}
-            </Link>
-          ) : null}
-        </p>
-      ) : null}
+      {!hydrated ? <AddToCartStatus state={state} productName={productName} /> : null}
     </form>
   );
 }

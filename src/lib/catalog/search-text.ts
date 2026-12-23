@@ -24,3 +24,33 @@ export function normalizeSearchText(text: string): string {
     .replace(WHITESPACE, " ")
     .trim();
 }
+
+/** Where a match sits in a name as written: `name.slice(start, end)`. */
+export type TextMatch = { start: number; end: number };
+
+/** A letter with the marks written on it. */
+const LETTERS = /\P{M}\p{M}*|\p{M}+/gu;
+
+/**
+ * Finds a search in a name as it is written, so the panel can mark it (specs/026-shop-and-product
+ * research R9). The name is normalized letter by letter, remembering where each piece came from,
+ * so marks and letter forms the search ignores are still marked with their word. `null` when the
+ * name doesn't hold the search, for example when it matched the product's other language.
+ */
+export function findMatch(name: string, query: string): TextMatch | null {
+  const wanted = normalizeSearchText(query);
+  if (!wanted) return null;
+  let text = "";
+  /** For each character of `text`: the letter it came from. */
+  const sources: TextMatch[] = [];
+  for (const { 0: letter, index } of name.matchAll(LETTERS)) {
+    const isSpace = letter.trim() === "";
+    const piece = isSpace ? " " : normalizeSearchText(letter);
+    if (isSpace && (text === "" || text.endsWith(" "))) continue;
+    text += piece;
+    for (let i = 0; i < piece.length; i += 1) sources.push({ start: index, end: index + letter.length });
+  }
+  const at = text.indexOf(wanted);
+  if (at === -1) return null;
+  return { start: sources[at].start, end: sources[at + wanted.length - 1].end };
+}

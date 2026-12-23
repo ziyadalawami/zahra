@@ -4,8 +4,8 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Link } from "@/i18n/navigation";
 import { pageItems, type PageWindow } from "@/lib/catalog/pagination";
 import { toSearchParams, type ShopQuery } from "@/lib/catalog/shop-query";
-import { cn } from "@/lib/utils";
 import { formatCount } from "@/lib/locale-format";
+import { cn } from "@/lib/utils";
 
 type ListingPaginationProps = {
   /** The listing path without the locale: `/shop`, `/shop/{category}` or `/occasions/{slug}`. */
@@ -14,12 +14,15 @@ type ListingPaginationProps = {
   window: PageWindow;
 };
 
-const LINK_CLASSES =
-  "relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-sm border border-border bg-card px-3 text-base text-foreground transition-colors duration-150 hover:border-primary hover:text-primary";
+const SQUARE =
+  "relative grid size-11 place-items-center rounded-md border border-pomegranate/[.22] font-medium text-ink no-underline tabular-nums transition-colors duration-150 hover:border-ink";
+const CURRENT = "border-pomegranate bg-pomegranate text-paper hover:border-pomegranate";
+const ARROW = "size-[18px] rtl:-scale-x-100";
 
 /**
- * Page links under a listing (specs/010-product-extras FR-009 to FR-012, research R9): previous,
- * the first and last page, the pages around the current one, and next. Plain links, so they work
+ * Page links under a listing (specs/010-product-extras FR-009 to FR-012, research R9; the boards'
+ * `.pager` since 026): 44 px squares for previous, the first and last page, the pages around the
+ * current one, and next. On the first and last page the arrow with nowhere to go is only drawn, faint. Plain links, so they work
  * without JavaScript; each keeps the search, filters and sort and ends in `#results`, so the view
  * starts at the top of the list. Renders nothing when everything fits on one page.
  */
@@ -44,44 +47,38 @@ export async function ListingPagination({ basePath, query, window }: ListingPagi
     hash: "results",
   });
 
+  const previousArrow = <ChevronLeft aria-hidden="true" strokeWidth={1.25} className={ARROW} />;
+  const nextArrow = <ChevronRight aria-hidden="true" strokeWidth={1.25} className={ARROW} />;
+
   return (
-    <nav aria-label={t("label")} data-slot="listing-pagination" className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-      <div className="flex w-full justify-between gap-3 sm:contents">
+    <nav aria-label={t("label")} data-slot="listing-pagination" className="mt-14">
+      <ul className="flex flex-wrap items-center justify-center gap-2">
         {page > 1 ? (
-          <Link href={href(page - 1)} rel="prev" className={cn(LINK_CLASSES, "label-text sm:order-first")}>
-            <ChevronLeft aria-hidden="true" strokeWidth={1.25} className="size-4 rtl:-scale-x-100" />
-            {t("previous")}
-            <PendingLinkIndicator />
-          </Link>
+          <li>
+            <Link href={href(page - 1)} rel="prev" aria-label={t("previous")} className={SQUARE}>
+              {previousArrow}
+              <PendingLinkIndicator />
+            </Link>
+          </li>
         ) : (
-          <span aria-hidden="true" className="sm:hidden" />
+          <li aria-hidden="true" className={cn(SQUARE, "pointer-events-none opacity-35")}>
+            {previousArrow}
+          </li>
         )}
-        {page < pageCount ? (
-          <Link href={href(page + 1)} rel="next" className={cn(LINK_CLASSES, "label-text sm:order-last")}>
-            {t("next")}
-            <ChevronRight aria-hidden="true" strokeWidth={1.25} className="size-4 rtl:-scale-x-100" />
-            <PendingLinkIndicator />
-          </Link>
-        ) : null}
-      </div>
-      <ol className="flex flex-wrap items-center justify-center gap-2">
         {pageItems(page, pageCount).map((item) =>
           item.kind === "gap" ? (
-            <li key={item.key} aria-hidden="true" className="flex min-h-11 items-end px-1 pb-2 text-muted-foreground">
+            <li key={item.key} aria-hidden="true" className="grid h-11 place-items-center text-muted-foreground">
               <EllipsisIcon strokeWidth={1.25} className="size-4" />
             </li>
           ) : (
             <li key={item.page}>
               {item.page === page ? (
-                <span
-                  aria-current="page"
-                  className={cn(LINK_CLASSES, "border-primary bg-primary text-primary-foreground hover:text-primary-foreground")}
-                >
+                <span aria-current="page" className={cn(SQUARE, CURRENT)}>
                   <span className="sr-only">{t("current", { page: number(item.page) })}</span>
                   <span aria-hidden="true">{number(item.page)}</span>
                 </span>
               ) : (
-                <Link href={href(item.page)} aria-label={t("page", { page: number(item.page) })} className={LINK_CLASSES}>
+                <Link href={href(item.page)} aria-label={t("page", { page: number(item.page) })} className={SQUARE}>
                   {number(item.page)}
                   <PendingLinkIndicator />
                 </Link>
@@ -89,7 +86,19 @@ export async function ListingPagination({ basePath, query, window }: ListingPagi
             </li>
           ),
         )}
-      </ol>
+        {page < pageCount ? (
+          <li>
+            <Link href={href(page + 1)} rel="next" aria-label={t("next")} className={SQUARE}>
+              {nextArrow}
+              <PendingLinkIndicator />
+            </Link>
+          </li>
+        ) : (
+          <li aria-hidden="true" className={cn(SQUARE, "pointer-events-none opacity-35")}>
+            {nextArrow}
+          </li>
+        )}
+      </ul>
     </nav>
   );
 }

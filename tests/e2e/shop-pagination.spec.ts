@@ -9,7 +9,7 @@ import {
   refreshCatalogCache,
   type TempListingProduct,
 } from "./helpers/listing";
-import { ALL_SLUGS, cardSlugs } from "./helpers/shop";
+import { ALL_SLUGS, cardSlugs, openFilters, showProducts } from "./helpers/shop";
 import { randomIp, sql } from "./helpers/users";
 
 // specs/010-product-extras US2 (pagination), FR-008 to FR-014, and "Most popular" (US1-5, FR-004).
@@ -97,7 +97,8 @@ test("a filter, sort or category change returns to page 1; paging keeps them (US
   await expect(page).toHaveURL(/\/en\/shop\?sort=price-asc$/);
 
   await page.goto("/en/shop?sort=price-desc&page=2");
-  await page.getByRole("complementary", { name: "Filters" }).getByLabel("Pink").check();
+  await (await openFilters(page)).getByLabel("Pink").check();
+  await showProducts(page);
   await expect(page).toHaveURL(/\/en\/shop\?color=pink&sort=price-desc$/);
   // Every temporary product is pink, so there are still two pages; paging keeps the filter and sort.
   await pagination(page).getByRole("link", { name: "Next page" }).click();
@@ -156,6 +157,25 @@ test("an occasion page paginates too", async ({ page }) => {
   await page.goto("/en/occasions/wedding?page=2");
   await expect(page.locator(CARDS)).toHaveCount(Number(count) - 24);
   await expect(page.locator('[data-slot="result-count"]')).toHaveText(`Showing 25–${count} of ${count}`);
+});
+
+test("an occasion without products says so and still shows the other seven (026 FR-020)", async ({ page }) => {
+  const rows = await sql<{ product_id: string; occasion_id: string }>(
+    "delete from product_occasions po using occasions o where o.id = po.occasion_id and o.slug = 'sympathy' returning po.product_id, po.occasion_id",
+  );
+  try {
+    await refreshCatalogCache(admin.page);
+    await page.goto("/en/occasions/sympathy");
+    await expect(page.locator('[data-slot="occasion-empty"]')).toContainText("Nothing is available for this occasion yet");
+    await expect(page.locator('[data-slot="occasion-count"]')).toHaveText("Coming soon");
+    await expect(page.locator('[data-slot="other-occasions"]').getByRole("link")).toHaveCount(7);
+    await expectNoSeriousA11yIssues(page);
+  } finally {
+    for (const row of rows) {
+      await sql("insert into product_occasions (product_id, occasion_id) values ($1, $2)", [row.product_id, row.occasion_id]);
+    }
+    await refreshCatalogCache(admin.page);
+  }
 });
 
 test("most popular ranks by units in non-cancelled orders of the last 90 days (US1-5, FR-004)", async ({ page }) => {

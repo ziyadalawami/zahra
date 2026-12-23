@@ -10,23 +10,19 @@ type OccasionGridProps = {
 };
 
 /**
- * The eight occasions on the overview page, spaced like the product grid: two columns on phones,
- * four from `lg`, every row level.
+ * The eight occasions on the overview page (specs/026-shop-and-product FR-019, board
+ * `ShopOccasions`): two columns on phones, four from `lg`.
  */
 export function OccasionGrid({ occasions, label, countLabels }: OccasionGridProps) {
   return (
     <ul
       data-slot="occasion-grid"
       aria-label={label}
-      className="grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 sm:gap-y-12 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-16"
     >
-      {occasions.map((occasion) => (
+      {occasions.map((occasion, index) => (
         <li key={occasion.slug} className="min-w-0">
-          <OccasionTile
-            occasion={occasion}
-            countLabel={countLabels.get(occasion.slug) ?? ""}
-            sizes="(min-width: 1024px) 18rem, 50vw"
-          />
+          <OccasionTile occasion={occasion} index={index} countLabel={countLabels.get(occasion.slug) ?? ""} />
         </li>
       ))}
     </ul>

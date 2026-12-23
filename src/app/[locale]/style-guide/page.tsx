@@ -10,9 +10,11 @@ import { ListingPagination } from "@/components/catalog/listing-pagination";
 import { ListingSort } from "@/components/catalog/listing-sort";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { ColorSwatch as ProductColorSwatch } from "@/components/catalog/color-swatch";
+import { CategoryNav } from "@/components/catalog/category-nav";
 import { KraftTag } from "@/components/catalog/kraft-tag";
 import { Price } from "@/components/catalog/price";
 import { ProductCard } from "@/components/catalog/product-card";
+import { SameDayTile } from "@/components/catalog/same-day-tile";
 import { ArchMark } from "@/components/brand/arch-mark";
 import { SiteLogo } from "@/components/brand/site-logo";
 import { LinkStem } from "@/components/brand/link-stem";
@@ -33,6 +35,7 @@ import { DashboardSample } from "@/components/style-guide/dashboard-sample";
 import { DialogSample } from "@/components/style-guide/dialog-sample";
 import { GoogleLoginSample } from "@/components/style-guide/google-login-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
+import { ChipCheckbox, ChipLink } from "@/components/ui/chip";
 import { ToastProvider, ToastViewport } from "@/components/ui/toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -54,7 +57,7 @@ import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { COLOR_KEYS } from "@/lib/catalog/colors";
 import { OCCASION_SLUGS } from "@/lib/catalog/occasions";
-import { localizeFlowerInfo, localizeProductCard } from "@/lib/catalog/localize";
+import { localizeFlowerInfo, localizeName, localizeProductCard } from "@/lib/catalog/localize";
 import { paginate } from "@/lib/catalog/pagination";
 import { EMPTY_QUERY } from "@/lib/catalog/shop-query";
 import {
@@ -525,6 +528,28 @@ export default async function StyleGuidePage({ params }: PageProps) {
 
       <StyleGuideSection id="listing" title={t("sections.listing")}>
         <div className="flex flex-col gap-8">
+          {/* The tabs sit on the dark opening (026). */}
+          <div data-ground="dark" className="overflow-hidden rounded-md bg-pomegranate px-4 pt-2 text-paper lg:px-10">
+            <CategoryNav
+              label={t("sections.listing")}
+              listId="style-guide-tabs"
+              currentSlug={CATEGORY_SEEDS[0].slug}
+              categories={CATEGORY_SEEDS.map((category, index) => ({
+                slug: category.slug,
+                name: localizeName(category, locale),
+                count: { value: formatCount(format, index + 3), heard: formatCount(format, index + 3) },
+              }))}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <ChipLink href="/shop">{tShop("title")}</ChipLink>
+            <ChipCheckbox id="style-guide-chip" color="pink" defaultChecked>
+              {tColors("pink")}
+            </ChipCheckbox>
+          </div>
+          <div className="lg:max-w-[620px]">
+            <SameDayTile />
+          </div>
           <ListingSort query={LISTING_QUERY} basePath="/shop" idPrefix="style-guide" />
           <ListingPagination basePath="/shop" query={LISTING_QUERY} window={LISTING_WINDOW} />
           <div className="max-w-md">
