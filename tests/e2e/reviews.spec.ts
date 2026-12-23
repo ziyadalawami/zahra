@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { makePhoto, signUpAdminAndLogIn } from "./helpers/admin";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
-import { waitForHydration } from "./helpers/checkout";
+import { expectFitsEveryWidth, waitForHydration } from "./helpers/checkout";
 import {
   cleanUpReviewProducts,
   insertReview,
@@ -86,6 +86,8 @@ test.describe("write", () => {
     await expect(page).toHaveURL(new RegExp(`/en/reviews/${product.slug}$`));
     await waitForHydration(page);
     await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
+    await expect(page.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/en/reviews");
 
     await chooseRating(page, 4);
     await page.getByLabel("Your review", { exact: true }).fill(BODY);
@@ -98,6 +100,8 @@ test.describe("write", () => {
     const item = page.locator('[data-slot="my-reviews-list"] li').first();
     await expect(item.locator('[data-slot="review-status"]')).toHaveText("Awaiting approval");
     await expect(item).toContainText(BODY);
+    await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
 
     const reviewId = await reviewIdFor(account.email, product.id);
     const [photo] = await sql<{ id: string }>("select id from review_photos where review_id = $1 order by position", [reviewId]);
@@ -126,6 +130,8 @@ test.describe("write", () => {
     await page.getByLabel("رأيك", { exact: true }).fill("باقة رائعة جدًا وصلت في الموعد.");
     await page.getByRole("button", { name: "أرسل التقييم" }).click();
     await expect(page).toHaveURL(/\/ar\/reviews\?notice=submitted/);
+    await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
     await expect(page.locator('[data-slot="review-status"]').first()).toHaveText("بانتظار الموافقة");
   });
 
@@ -147,7 +153,7 @@ test.describe("write", () => {
     await chooseRating(page, 3);
     await page.getByLabel("Your review", { exact: true }).fill("a".repeat(2001));
     await page.getByRole("button", { name: "Send review" }).click();
-    await expect(page.getByText("Keep your review to 2000 characters or fewer.")).toBeVisible();
+    await expect(page.getByText("Keep your review to 2,000 characters or fewer.")).toBeVisible();
 
     // A GIF is refused in the browser; a fifth photo doesn't fit.
     await page.getByLabel("Photos (optional)").setInputFiles({

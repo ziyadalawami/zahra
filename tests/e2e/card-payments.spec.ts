@@ -143,6 +143,13 @@ test.describe("US2 when a payment doesn't go through", () => {
     await expect(section.locator('[data-slot="payment-decline-reason"]')).toHaveText("Your card was declined.");
     await expect(section.locator('[data-slot="payment-line"]')).toContainText("Pay within");
 
+    // My orders says so too, with a way to pay (028 FR-017).
+    await page.goto("/en/orders");
+    const second = page.locator('[data-slot="order-card-payment"]');
+    await expect(second.locator('[data-slot="payment-status"]')).toHaveText("Payment failed");
+    await second.locator('[data-slot="order-pay-now"]').click();
+    await expect(page).toHaveURL(new RegExp(`/en/orders/${orderNumber}$`));
+
     await section.locator('[data-slot="retry-payment-form"] button').click();
     await expect(page).toHaveURL(/\/payments\/test-gateway\/fake_cs_/);
     expect(page.url()).not.toContain(sessionId);

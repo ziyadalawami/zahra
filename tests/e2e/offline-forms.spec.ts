@@ -129,6 +129,8 @@ test.describe("a lost answer never makes a second order or charge (US2)", () => 
     await expect(page.getByRole("heading", { name: "We couldn't reach the store" })).toBeVisible();
     await expect(page.getByText("we can't confirm whether your last action went through")).toBeVisible();
     await expect(page.getByRole("link", { name: "My orders" })).toHaveAttribute("href", "/en/orders");
+    // Looking before trying again comes first (028 FR-033).
+    await expect(page.locator('[data-slot="error-scene"]').locator("a, button")).toHaveText(["My orders", "Try again"]);
     await restore();
     await expect.poll(async () => (await findOrders(account.email)).length).toBe(1);
 

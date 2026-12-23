@@ -177,43 +177,6 @@ export function localizeProductCard(
   };
 }
 
-/** One saved product on the wishlist page (specs/016-wishlist data-model.md). */
-export type WishlistItemView = {
-  slug: string;
-  name: string;
-  priceMinor: number;
-  /** Never the count (specs/011-product-inventory FR-009). */
-  inStock: boolean;
-  /** The main photo; null only if a product somehow has none. */
-  mainImage: ImageView | null;
-  /** Published reviews only (specs/017-product-reviews FR-019). */
-  rating: RatingSummaryView | null;
-};
-
-type BilingualWishlistProduct = {
-  slug: string;
-  nameEn: string;
-  nameAr: string;
-  priceMinor: number;
-  stock: number;
-  ratingCount: number;
-  ratingSum: number;
-  /** The main photo only (position 1). */
-  images: readonly BilingualImage[];
-};
-
-export function localizeWishlistItem(product: BilingualWishlistProduct, locale: AppLocale): WishlistItemView {
-  const [main] = product.images;
-  return {
-    slug: product.slug,
-    name: pick(locale, product.nameEn, product.nameAr),
-    priceMinor: product.priceMinor,
-    inStock: !isOutOfStock(product.stock),
-    mainImage: main ? localizeImage(main, locale) : null,
-    rating: ratingSummary(product.ratingSum, product.ratingCount),
-  };
-}
-
 export function localizeFlowerInfo(product: BilingualFlowerInfo, locale: AppLocale): FlowerInfoView {
   return {
     scentLevel: product.scentLevel,

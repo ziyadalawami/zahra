@@ -71,7 +71,7 @@ test("moving and removing on the wishlist page work through form posts", async (
   expect(await savedSlugs(email)).toEqual(["tulip-carnival"]);
   expect(await cartCount(page)).toBe(1);
 
-  await page.locator('[data-slot="wishlist-item"]').getByRole("button", { name: /^Remove .+ from wishlist$/ }).click();
+  await page.locator('[data-slot="wishlist-remove-button"]').click();
   await expect(page.locator('[data-slot="wishlist-page-notice"]')).toContainText("was removed from your wishlist.");
   await expect(page.locator('[data-slot="wishlist-empty"]')).toBeVisible();
   expect(await savedSlugs(email)).toEqual([]);

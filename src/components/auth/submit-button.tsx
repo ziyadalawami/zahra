@@ -26,10 +26,11 @@ export function SubmitButton({ label, pendingLabel, disabled = false, variant = 
   return (
     <Button
       type="submit"
+      full
       variant={VARIANTS[variant]}
       disabled={pending || disabled}
       aria-busy={pending}
-      className="w-full whitespace-normal disabled:cursor-not-allowed"
+      className="whitespace-normal"
     >
       {pending ? <Spinner /> : null}
       <span>{pending ? pendingLabel : label}</span>

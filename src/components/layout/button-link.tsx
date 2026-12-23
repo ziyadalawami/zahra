@@ -13,6 +13,8 @@ type ButtonLinkProps = {
   arrow?: boolean;
   /** `data-slot`, for tests. */
   slot?: string;
+  /** A fuller name for screen readers ("Edit your review of Tulip Carnival"). */
+  label?: string;
   className?: string;
   children: ReactNode;
 };
@@ -21,10 +23,10 @@ type ButtonLinkProps = {
  * A link that looks like a button, with the boards' arrow and the pending bar while its page
  * loads: the main and "see all" links of the home and story pages (specs/025-home-and-story).
  */
-export function ButtonLink({ href, variant, size, arrow = true, slot, className, children }: ButtonLinkProps) {
+export function ButtonLink({ href, variant, size, arrow = true, slot, label, className, children }: ButtonLinkProps) {
   return (
     <Button asChild variant={variant} size={size} className={cn("group/button-link relative", className)}>
-      <Link href={href} data-slot={slot}>
+      <Link href={href} data-slot={slot} aria-label={label}>
         {children}
         {arrow ? (
           <ArrowRightIcon

@@ -88,7 +88,11 @@ test("a cash order keeps the discount on its page, in My orders and in the email
   await expect(page.locator('[data-slot="order-total"]')).toHaveText(formatPrice(SUBTOTAL - discount));
 
   await page.goto("/en/orders");
-  await expect(page.locator('[data-slot="order-coupon-line"]').first()).toContainText(coupon.code);
+  // The code is on the order's own page only (028 FR-017).
+  await expect(page.locator('[data-slot="order-card"]')).toHaveCount(1);
+  await expect(page.locator('[data-slot="order-list"]')).not.toContainText(coupon.code);
+  await page.goto(`/en/orders/${orderNumber}`);
+  await expect(page.locator('[data-slot="charges-discount-row"]')).toContainText(coupon.code);
 
   const email = await waitForEmail(account.email, "orderConfirmation", { after: started, orderNumber });
   expect(email.text).toContain(coupon.code);

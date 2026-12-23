@@ -7,7 +7,7 @@ const LOCALES = [
   { locale: "en", dir: "ltr" },
   { locale: "ar", dir: "rtl" },
 ] as const;
-const WIDTHS = [320, 768, 1280];
+const WIDTHS = [320, 820, 1024, 1280];
 const ENGLISH_UI_WORDS = ["Log in", "Password", "Email", "Create account"];
 
 /** Requests a reset link for `email` and returns its token. */

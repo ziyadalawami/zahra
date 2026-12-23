@@ -12,6 +12,10 @@ type ProductCardProps = {
   product: ProductCardView;
   /** Load the main photo right away (the first cards on a page). */
   eager?: boolean;
+  /** Off on My wishlist: the basket would add the product without taking it off the list (028 R8). */
+  quickAdd?: boolean;
+  /** On My wishlist: the heart starts filled and takes its card off the page (028 R8). */
+  onWishlist?: boolean;
 };
 
 /**
@@ -35,7 +39,7 @@ const CARD_SIZES = "(min-width: 1440px) 310px, (min-width: 1024px) 22vw, calc(50
  * link (a button can't sit inside one). Opening the product carries the photo onto the product
  * page (`product-morph.ts`).
  */
-export function ProductCard({ product, eager = false }: ProductCardProps) {
+export function ProductCard({ product, eager = false, quickAdd = true, onWishlist = false }: ProductCardProps) {
   return (
     <article data-slot="product-card" data-product-slug={product.slug} className="relative">
       <Link
@@ -76,7 +80,7 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
           <KraftTag
             size="small"
             soldOut={!product.inStock}
-            stub={product.inStock}
+            stub={product.inStock && quickAdd}
             className="absolute start-2 bottom-2 lg:start-3 lg:bottom-3"
           >
             <Price amountMinor={product.priceMinor} />
@@ -92,8 +96,13 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
           {product.categoryName}
         </span>
       </Link>
-      <WishlistHeartForm variant="card" productSlug={product.slug} productName={product.name} />
-      {product.inStock ? (
+      <WishlistHeartForm
+        variant="card"
+        productSlug={product.slug}
+        productName={product.name}
+        onWishlist={onWishlist}
+      />
+      {product.inStock && quickAdd ? (
         <CardAddForm
           productSlug={product.slug}
           productName={product.name}

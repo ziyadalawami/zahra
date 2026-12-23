@@ -38,7 +38,7 @@ word, the basket icon.
       `arabic/ArProduct*`.
 - [x] **027 cart-and-checkout.** Cart, empty cart, checkout details, review and pay, order
       placed. Boards: `checkout/`, `arabic/ArCart*`, `arabic/ArDetails*`.
-- [ ] **028 account-auth-errors.** My account, orders, wishlist, reviews, write a review, their
+- [x] **028 account-auth-errors.** My account, orders, wishlist, reviews, write a review, their
       empty pages, log in, sign up, password pages, 404, the connection error. Boards:
       `account/`, `auth/`, `errors/`, `arabic/ArOrders*`.
 - [ ] **029 admin.** All admin pages. Boards: `admin/`.

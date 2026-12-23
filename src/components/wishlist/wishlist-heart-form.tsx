@@ -6,9 +6,10 @@ import { useActionState, useEffect, useRef } from "react";
 import { toggleWishlistAction } from "@/app/[locale]/wishlist/actions";
 import { useHydrated } from "@/components/admin/use-hydrated";
 import { useCart } from "@/components/cart/cart-provider";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { INITIAL_WISHLIST_ACTION_STATE, type WishlistActionState } from "@/lib/wishlist/action-state";
 import { cn } from "@/lib/utils";
+import { useHideRow } from "./wishlist-item-row";
 import { useWishlist } from "./wishlist-provider";
 
 type WishlistHeartFormProps = {
@@ -16,6 +17,8 @@ type WishlistHeartFormProps = {
   productName: string;
   /** `card`: a round icon button over the photo. `page`: a framed square one in the buying row. */
   variant: "card" | "page";
+  /** On My wishlist (028 R8): it starts filled, and a press removes the product and its card. */
+  onWishlist?: boolean;
 };
 
 /**
@@ -30,13 +33,19 @@ type WishlistHeartFormProps = {
  * error notice (FR-004). Before hydration, or without JavaScript, the server-rendered heart is an outline (the
  * static page doesn't know the visitor) and shows the result after a post (FR-006). Guests post
  * like anyone else; the action sends them to log in (FR-007).
+ *
+ * On My wishlist every product is saved, so the heart is filled from the start. A press hides its
+ * card at once, like "Remove"; a failure brings the card back, and the page is read again after
+ * either answer.
  */
-export function WishlistHeartForm({ productSlug, productName, variant }: WishlistHeartFormProps) {
+export function WishlistHeartForm({ productSlug, productName, variant, onWishlist = false }: WishlistHeartFormProps) {
   const t = useTranslations("wishlist");
   const locale = useLocale();
   const pathname = usePathname();
   const { isSaved, markSaved, markRemoved } = useWishlist();
   const { showNotice } = useCart();
+  const router = useRouter();
+  const hideRow = useHideRow();
   const [state, formAction, isPending] = useActionState<WishlistActionState, FormData>(
     toggleWishlistAction,
     INITIAL_WISHLIST_ACTION_STATE,
@@ -66,9 +75,14 @@ export function WishlistHeartForm({ productSlug, productName, variant }: Wishlis
     } else {
       showNotice({ kind: "wishlistError", error: state.error });
     }
-  }, [hydrated, state, productSlug, productName, markSaved, markRemoved, showNotice]);
+    if (onWishlist) {
+      if (state.status === "error") hideRow(false);
+      router.refresh();
+    }
+  }, [hydrated, state, productSlug, productName, onWishlist, markSaved, markRemoved, showNotice, hideRow, router]);
 
-  const saved = hydrated ? isSaved(productSlug) : state.status === "success" ? state.saved : false;
+  const answered = state.status === "success" ? state.saved : onWishlist;
+  const saved = hydrated && !onWishlist ? isSaved(productSlug) : answered;
   const label = t(saved ? "heart.remove" : "heart.save", { name: productName });
 
   // Two hearts on top of each other: the line, and the colour inside it. Saving, the colour rises
@@ -100,6 +114,7 @@ export function WishlistHeartForm({ productSlug, productName, variant }: Wishlis
           savedBeforePress.current = saved;
           if (saved) markRemoved(productSlug);
           else markSaved(productSlug);
+          if (onWishlist) hideRow(true);
         }
         // The static render can't know the query (filters, sort, page): add it as the form is
         // sent, so a guest comes back to exactly this view after logging in (research R5).

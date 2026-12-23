@@ -4,6 +4,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useState } from "react";
 import { saveReviewAction } from "@/app/[locale]/reviews/actions";
 import { AccountFormError, AccountSubmitButton } from "@/components/account/account-form-parts";
+import { FieldError } from "@/components/checkout/field-parts";
+import { ButtonLink } from "@/components/layout/button-link";
 import { Textarea } from "@/components/ui/textarea";
 import {
   INITIAL_REVIEW_ACTION_STATE,
@@ -13,6 +15,7 @@ import {
 import type { ReviewPhotoView } from "@/lib/reviews/localize-review";
 import { MAX_REVIEW_PHOTO_MB, MAX_REVIEW_PHOTOS, MIN_REVIEW_PHOTO_SHORT_SIDE } from "@/lib/reviews/review-photo-rules";
 import { MAX_REVIEW_BODY, MIN_REVIEW_BODY, reviewBodyLength } from "@/lib/reviews/review-rules";
+import { cn } from "@/lib/utils";
 import { RatingInput } from "./rating-input";
 import { ReviewPhotoPicker } from "./review-photo-picker";
 
@@ -72,7 +75,7 @@ export function ReviewForm({ productSlug, displayName, existing }: ReviewFormPro
       noValidate
       encType="multipart/form-data"
       data-slot="review-form"
-      className="flex flex-col gap-6"
+      className="panel mt-5 flex flex-col gap-7 p-7"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
@@ -95,9 +98,18 @@ export function ReviewForm({ productSlug, displayName, existing }: ReviewFormPro
         photoErrors={photoErrors}
       />
 
-      {existing ? <p className="text-sm text-muted-foreground">{t("form.editNote")}</p> : null}
+      {existing ? <p className="text-[15px] text-muted-foreground">{t("form.editNote")}</p> : null}
 
-      <AccountSubmitButton label={existing ? t("form.submitEdit") : t("form.submit")} pendingLabel={t("form.pending")} />
+      <div className="flex flex-wrap gap-[10px]">
+        <AccountSubmitButton
+          label={existing ? t("form.submitEdit") : t("form.submit")}
+          pendingLabel={t("form.pending")}
+          arrow={!existing}
+        />
+        <ButtonLink href="/reviews" variant="outline" arrow={false}>
+          {t("form.cancel")}
+        </ButtonLink>
+      </div>
     </form>
   );
 }
@@ -109,13 +121,10 @@ function BodyField({ defaultValue, error }: { defaultValue: string; error: strin
   const hintId = `${BODY_ID}-hint`;
   const errorId = `${BODY_ID}-error`;
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={BODY_ID} className="text-sm font-medium text-foreground">
+    <div className="flex min-w-0 flex-col gap-[6px]">
+      <label htmlFor={BODY_ID} className="self-start font-display text-[22px] leading-[1.55]">
         {t("bodyLabel")}
       </label>
-      <p id={hintId} className="text-sm text-muted-foreground">
-        {t("bodyHint", { min: MIN_REVIEW_BODY, max: MAX_REVIEW_BODY })}
-      </p>
       <Textarea
         id={BODY_ID}
         name="body"
@@ -126,14 +135,15 @@ function BodyField({ defaultValue, error }: { defaultValue: string; error: strin
         aria-describedby={[hintId, error ? errorId : null].filter(Boolean).join(" ")}
         onChange={(event) => setLength(reviewBodyLength(event.target.value))}
       />
-      <p className={`self-end text-sm tabular-nums ${length > MAX_REVIEW_BODY ? "text-destructive" : "text-muted-foreground"}`}>
-        <bdi dir="ltr">{t("count", { count: length, max: MAX_REVIEW_BODY })}</bdi>
-      </p>
-      {error ? (
-        <p id={errorId} className="text-sm text-destructive">
-          {error}
+      <div className="flex justify-between gap-4 text-[13px] leading-[1.45] text-muted-foreground">
+        <p id={hintId} className="min-w-0">
+          {t("bodyHint", { min: MIN_REVIEW_BODY, max: MAX_REVIEW_BODY })}
         </p>
-      ) : null}
+        <p className={cn("tabular-nums whitespace-nowrap", length > MAX_REVIEW_BODY && "text-destructive")}>
+          <bdi dir="ltr">{t("count", { count: length, max: MAX_REVIEW_BODY })}</bdi>
+        </p>
+      </div>
+      <FieldError id={errorId} error={error} />
     </div>
   );
 }

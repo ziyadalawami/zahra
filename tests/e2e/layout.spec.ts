@@ -64,7 +64,7 @@ test.describe("shared layout (US1)", () => {
 
     await page.getByRole("banner").getByRole("link", { name: "Log in" }).click();
     await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fcart$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Log in");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back");
   });
 
   test("header is fully keyboard operable (SC-008, FR-019)", async ({ page }) => {

@@ -57,7 +57,8 @@ async function userId(email: string): Promise<string> {
 
 /**
  * Inserts an order for the customer with one line of the product, in the given status (Delivered
- * by default, which makes the customer eligible to review it). Returns the order number.
+ * by default, which makes the customer eligible to review it). A delivered order also gets the
+ * recorded change to Delivered, made now. Returns the order number.
  */
 export async function orderFor(
   email: string,
@@ -91,6 +92,13 @@ export async function orderFor(
      select gen_random_uuid()::text, $1, p.id, p.name_en, p.name_ar, 2500, 1, 1 from products p where p.id = $2`,
     [id, productId],
   );
+  if (status === "DELIVERED") {
+    await sql(
+      `insert into order_status_changes (id, order_id, from_status, to_status, changed_at, actor)
+       values (gen_random_uuid()::text, $1, 'OUT_FOR_DELIVERY', 'DELIVERED', now(), 'STAFF')`,
+      [id],
+    );
+  }
   return orderNumber;
 }
 

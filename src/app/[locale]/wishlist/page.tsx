@@ -5,7 +5,7 @@ import { WishlistItem } from "@/components/wishlist/wishlist-item";
 import { WishlistPageNotice } from "@/components/wishlist/wishlist-page-notice";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeProductName } from "@/lib/cart/localize-cart";
-import { localizeWishlistItem } from "@/lib/catalog/localize";
+import { localizeProductCard } from "@/lib/catalog/localize";
 import { getProductBySlug } from "@/lib/catalog/queries";
 import { requireCustomer } from "@/lib/checkout/access";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -14,6 +14,9 @@ import { wishlistPageNoticeSchema } from "@/lib/wishlist/page-notice";
 import { pendingWishlistProductSchema } from "@/lib/wishlist/schemas";
 import { readWishlist } from "@/lib/wishlist/wishlist-store";
 import { AccountShell } from "@/components/account/account-shell";
+
+/** The cards a first screen can show; their photos load with the page. */
+const FIRST_SCREEN_CARDS = 4;
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -38,7 +41,7 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
   // The page shows stock: release lapsed card-order holds first (specs/015-card-payments research R9).
   await sweepOverduePayments("render");
   const t = await getTranslations({ locale, namespace: "wishlist" });
-  const items = (await readWishlist(session.user.id)).map((row) => localizeWishlistItem(row.product, locale));
+  const products = (await readWishlist(session.user.id)).map((row) => localizeProductCard(row.product, locale));
 
   // A plain form post's result (FR-016): `?notice=` and the product it was about.
   const query = await searchParams;
@@ -46,33 +49,43 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
   const noticeSlug = notice ? pendingWishlistProductSchema.parse(query.product) : undefined;
   const noticeProduct = noticeSlug ? await getProductBySlug(noticeSlug) : null;
 
+  const noticeLine = notice ? (
+    <WishlistPageNotice
+      notice={notice}
+      productName={noticeProduct ? localizeProductName(noticeProduct, locale) : null}
+    />
+  ) : null;
+
   return (
     <AccountShell
       current="wishlist"
       id="wishlist-title"
-      title={t("title")}
-      // Every account page has one line under its heading, so the tabs stay put when switching.
+      title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
       // An empty list says it is empty once, in its own message, so this line says what it holds.
-      body={items.length > 0 ? t("count", { count: items.length }) : t("meta.description")}
+      body={products.length > 0 ? t("count", { count: products.length }) : t("meta.description")}
       bodySlot="wishlist-count"
+      frame={products.length === 0 ? null : undefined}
     >
-      <div className="flex flex-col gap-8">
-        {notice ? (
-          <WishlistPageNotice
-            notice={notice}
-            productName={noticeProduct ? localizeProductName(noticeProduct, locale) : null}
-          />
-        ) : null}
-        {items.length === 0 ? (
+      {products.length === 0 ? (
+        <>
+          {noticeLine ? <div className="page-wrap pt-10">{noticeLine}</div> : null}
           <WishlistEmpty />
-        ) : (
-          <ul aria-label={t("listLabel")} data-slot="wishlist-list" className="grid gap-4 md:grid-cols-2">
-            {items.map((item) => (
-              <WishlistItem key={item.slug} item={item} />
+        </>
+      ) : (
+        <div className="flex flex-col gap-8">
+          {noticeLine}
+          {/* The shop's grid without its entrance (`ProductGridList`). */}
+          <ul
+            aria-label={t("listLabel")}
+            data-slot="wishlist-list"
+            className="grid grid-cols-2 gap-x-3 gap-y-7 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
+          >
+            {products.map((product, index) => (
+              <WishlistItem key={product.slug} product={product} eager={index < FIRST_SCREEN_CARDS} />
             ))}
           </ul>
-        )}
-      </div>
+        </div>
+      )}
     </AccountShell>
   );
 }

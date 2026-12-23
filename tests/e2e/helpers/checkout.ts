@@ -114,6 +114,16 @@ export function sidewaysScroll(page: Page): Promise<number> {
   return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
+/** No sideways scrolling on the page that is open, from a small phone to a laptop (028 "page checks"). */
+export async function expectFitsEveryWidth(page: Page): Promise<void> {
+  const before = page.viewportSize();
+  for (const width of [320, 820, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await sidewaysScroll(page), `${page.url()} at ${width}px`).toBeLessThanOrEqual(0);
+  }
+  if (before) await page.setViewportSize(before);
+}
+
 /** Presses "Continue to summary" and waits for the review page. */
 export async function continueToReview(page: Page, locale: "en" | "ar" = "en"): Promise<void> {
   await page.locator(CONTINUE).click();

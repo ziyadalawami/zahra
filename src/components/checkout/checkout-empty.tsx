@@ -8,7 +8,6 @@ export async function CheckoutEmpty() {
   return (
     <EmptyState
       slot="checkout-empty"
-      look="ring"
       icon={ShoppingBasketIcon}
       title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
       body={t("message")}

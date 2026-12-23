@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useState } from "react";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "./form-field";
 
@@ -39,21 +40,21 @@ export function PasswordField({ id, label, error, hint, ...inputProps }: Passwor
         // The eye sits inside the field at the page's end (brand round 2026-11-28). The field
         // itself is always left to right, so its room for the eye flips on Arabic pages.
         <div className="relative">
-          <Input {...props} type={visible ? "text" : "password"} className="pe-12 rtl:ps-12 rtl:pe-4" />
-          <button
+          <Input {...props} type={visible ? "text" : "password"} className="pe-[52px] rtl:ps-[52px] rtl:pe-[14px]" />
+          <IconButton
             type="button"
             aria-label={visible ? t("hidePassword") : t("showPassword")}
             aria-pressed={visible}
             aria-controls={id}
             onClick={() => setVisible((value) => !value)}
-            className="press-icon absolute inset-y-0 end-0 grid w-11 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
+            className="absolute end-1 top-1"
           >
             {visible ? (
               <EyeOffIcon aria-hidden="true" strokeWidth={1.25} className="size-5" />
             ) : (
               <EyeIcon aria-hidden="true" strokeWidth={1.25} className="size-5" />
             )}
-          </button>
+          </IconButton>
         </div>
       )}
     />

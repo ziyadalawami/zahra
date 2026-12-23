@@ -16,7 +16,7 @@ import { POPULARITY_WINDOW_DAYS, type Popularity } from "./shop-sort";
  * The photos a product card needs: the main photo (position 1) and the hover photo
  * (specs/010-product-extras research R1).
  */
-const CARD_IMAGES = { OR: [{ position: 1 }, { isHover: true }] };
+export const CARD_IMAGES = { OR: [{ position: 1 }, { isHover: true }] };
 
 /** One product with its category and every photo, or `null` if the slug is unknown. */
 export const getProductBySlug = cache(async (slug: string) =>

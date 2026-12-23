@@ -77,6 +77,7 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
         ) : null}
         <div className="flex flex-col gap-2 lg:flex-row">
           <AccountSubmitButton
+            full
             label={t("confirm")}
             pendingLabel={t("pending")}
             name="intent"
@@ -84,7 +85,7 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
             variant="destructive"
             size="default"
           />
-          <AccountSubmitButton label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
+          <AccountSubmitButton full label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
         </div>
       </form>
     );
@@ -96,7 +97,7 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
       <p className="text-[15px] text-muted-foreground">{t(props.paid ? "introPaid" : "intro")}</p>
       {state.status === "error" ? <AccountFormError focusKey={state.nonce}>{t("error")}</AccountFormError> : null}
       {/* The first step only asks, so its pending state keeps the label (with the spinner). */}
-      <AccountSubmitButton label={t("button")} pendingLabel={t("button")} name="intent" value="review" variant="outline" size="sm" />
+      <AccountSubmitButton full label={t("button")} pendingLabel={t("button")} name="intent" value="review" variant="outline" size="sm" />
     </form>
   );
 }

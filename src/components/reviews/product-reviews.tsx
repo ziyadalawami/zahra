@@ -40,7 +40,7 @@ export async function ProductReviews({ productSlug, rating, reviews, total }: Pr
           <div className="flex min-w-0 flex-col items-start gap-6">
             <div id="reviews-list" data-slot="reviews-list" className="flex w-full scroll-mt-24 flex-col gap-4">
               {reviews.map((review) => (
-                <ReviewCard key={review.id} review={review} look="panel" />
+                <ReviewCard key={review.id} review={review} />
               ))}
             </div>
             {total > reviews.length ? (

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
 import { cartCount, nameOf } from "./helpers/cart";
+import { expectFitsEveryWidth } from "./helpers/checkout";
 import { PASSWORD, expect, logIn, signUpAndVerify, test } from "./helpers/users";
 import { TOAST, cardHeart, insertSaved, pageHeart, savedSlugs, waitForHearts } from "./helpers/wishlist";
 
@@ -201,7 +202,7 @@ test.describe("the wishlist page (US3)", () => {
 
     // Remove (FR-015), then the empty state (FR-017).
     for (const slug of [FIRST, THIRD]) {
-      await row(page, slug).getByRole("button", { name: `Remove ${nameOf(slug)} from wishlist` }).click();
+      await row(page, slug).locator('[data-slot="wishlist-remove-button"]').click();
       await expect(page.locator(TOAST)).toContainText(`${nameOf(slug)} was removed from your wishlist.`);
       await expect(row(page, slug)).toHaveCount(0);
     }
@@ -209,6 +210,21 @@ test.describe("the wishlist page (US3)", () => {
     await expect(empty).toBeVisible();
     await expect(empty.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/en/shop");
     await expect.poll(() => savedSlugs(account.email)).toEqual([]);
+  });
+
+  test("the heart on a card of the wishlist page removes the product (028)", async ({ page }) => {
+    const account = await signUpAndVerify(page);
+    await logIn(page, { email: account.email });
+    await insertSaved(account.email, [FIRST, SECOND]);
+    await page.goto("/en/wishlist");
+    await waitForHearts(page);
+    const heart = row(page, FIRST).locator('[data-slot="wishlist-heart-button"]');
+    await expect(heart).toHaveAttribute("aria-pressed", "true");
+    await heart.click();
+    await expect(page.locator(TOAST)).toContainText(`${nameOf(FIRST)} was removed from your wishlist.`);
+    await expect(page.locator('[data-slot="wishlist-item"]')).toHaveCount(1);
+    await expect(page.locator('[data-slot="wishlist-count"]')).toHaveText("1 product saved");
+    await expect.poll(() => savedSlugs(account.email)).toEqual([SECOND]);
   });
 
   test("guests opening the page log in and come back to it", async ({ page, context }) => {
@@ -235,6 +251,7 @@ test.describe("the wishlist page (US3)", () => {
       await page.goto(`/${locale}/wishlist`);
       await expect(page.locator('[data-slot="wishlist-item"]')).toHaveCount(2);
       await expectNoSeriousA11yIssues(page);
+      await expectFitsEveryWidth(page);
     }
   });
 });

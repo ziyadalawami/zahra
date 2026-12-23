@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { PageOpening } from "@/components/layout/page-opening";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { TextLink } from "@/components/layout/text-link";
 import { DeleteReviewForm } from "@/components/reviews/delete-review-form";
 import { ReviewForm } from "@/components/reviews/review-form";
 import { ReviewStatusBadge } from "@/components/reviews/review-status-badge";
-import { Link } from "@/i18n/navigation";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeProductName } from "@/lib/cart/localize-cart";
 import { localizeReviewProduct } from "@/lib/catalog/localize";
@@ -49,71 +52,74 @@ export default async function WriteReviewPage({ params }: PageProps) {
   const t = await getTranslations({ locale, namespace: "reviews" });
   const product = localizeReviewProduct(context.product, locale);
   const review = context.review ? toOwnReviewView(context.review) : null;
-  const productLink = (
-    <Link
-      href={`/products/${product.slug}`}
-      className="text-link-inline w-fit"
-    >
-      {t("form.backToProduct", { product: product.name })}
-      <PendingLinkIndicator under />
-    </Link>
-  );
+  const em = (chunks: ReactNode) => <em>{chunks}</em>;
+  const reasonText =
+    review?.status === "REJECTED" && review.rejectReason
+      ? t("reason.label", { reason: t(`reason.${rejectReasonKey(review.rejectReason)}`) })
+      : null;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <div className="flex items-center gap-4">
-        {product.image ? (
-          <Image
-            src={product.image.path}
-            alt={product.image.alt}
-            width={80}
-            height={100}
-            className="h-25 w-20 shrink-0 rounded-sm border border-border object-cover"
-          />
-        ) : null}
-        <h1 className="text-3xl leading-tight text-foreground sm:text-4xl">
-          {context.state === "ineligible"
+    <>
+      <PageOpening
+        id="write-review-title"
+        title={
+          context.state === "ineligible"
             ? t("form.ineligibleTitle")
-            : review
-              ? t("form.editTitle", { product: product.name })
-              : t("form.title", { product: product.name })}
-        </h1>
-      </div>
-
-      {context.state === "ineligible" ? (
-        <div className="flex flex-col gap-4">
-          <p className="text-foreground">{t("form.ineligibleBody", { product: product.name })}</p>
-          {productLink}
-        </div>
-      ) : (
-        <>
-          {review ? (
-            <div data-slot="review-current-status" className="flex flex-col gap-2">
-              <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                {t("form.statusLabel")} <ReviewStatusBadge status={review.status} />
-              </p>
-              {review.status === "REJECTED" && review.rejectReason ? (
-                <p className="text-sm text-foreground">
-                  {t("reason.label", { reason: t(`reason.${rejectReasonKey(review.rejectReason)}`) })}
+            : t.rich(review ? "form.editTitle" : "form.title", { product: product.name, em })
+        }
+        titleClassName="text-4xl leading-[1.1]"
+        crumbs={[{ href: "/reviews", label: t("mine.title") }, { label: t(review ? "form.crumbEdit" : "form.crumbWrite") }]}
+        besideCrumbs
+        beside={
+          product.image ? (
+            <span className="relative h-[110px] w-[88px] shrink-0 overflow-hidden rounded-lg bg-photo-ground">
+              <Image src={product.image.path} alt={product.image.alt} fill sizes="88px" loading="eager" className="object-cover" />
+            </span>
+          ) : null
+        }
+      />
+      <div className="page-wrap max-w-[840px] pt-10 pb-24">
+        {context.state === "ineligible" ? (
+          <div className="flex flex-col items-start gap-4">
+            <p>{t("form.ineligibleBody", { product: product.name })}</p>
+            <TextLink kind="single" href={`/products/${product.slug}`}>
+              {t("form.backToProduct", { product: product.name })}
+              <PendingLinkIndicator under />
+            </TextLink>
+          </div>
+        ) : (
+          <>
+            {review ? (
+              <div data-slot="review-current-status" className="flex flex-col gap-3">
+                <p className="flex flex-wrap items-center gap-2 text-muted-foreground">
+                  {t("form.statusLabel")} <ReviewStatusBadge status={review.status} />
                 </p>
-              ) : null}
-            </div>
-          ) : (
-            <p className="text-muted-foreground">{t("form.intro")}</p>
-          )}
-          <ReviewForm
-            productSlug={product.slug}
-            displayName={review?.displayName ?? ""}
-            existing={
-              review
-                ? { rating: review.rating, body: review.body, submittedAt: review.submittedAt, photos: review.photos }
-                : null
-            }
-          />
-          {review ? <DeleteReviewForm reviewId={review.id} /> : null}
-          {productLink}
-        </>
-      )}
-    </div>
+                {reasonText ? (
+                  <Alert variant="warning">
+                    <AlertDescription>{reasonText}</AlertDescription>
+                  </Alert>
+                ) : null}
+              </div>
+            ) : (
+              <p className="text-muted-foreground">{t("form.intro")}</p>
+            )}
+            <ReviewForm
+              productSlug={product.slug}
+              displayName={review?.displayName ?? ""}
+              existing={
+                review
+                  ? { rating: review.rating, body: review.body, submittedAt: review.submittedAt, photos: review.photos }
+                  : null
+              }
+            />
+            {review ? (
+              <div className="mt-5">
+                <DeleteReviewForm reviewId={review.id} />
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+    </>
   );
 }

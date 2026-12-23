@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { FieldError } from "@/components/checkout/field-parts";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -33,21 +34,15 @@ export function FormField({ id, label, error, hint, renderInput, ...inputProps }
   };
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="text-base">
-        {label}
-      </Label>
+    <div className="flex min-w-0 flex-col gap-[6px]">
+      <Label htmlFor={id}>{label}</Label>
       {renderInput ? renderInput(props) : <Input {...props} />}
       {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="text-[13px] leading-[1.45] text-muted-foreground">
           {hint}
         </p>
       ) : null}
-      {error ? (
-        <p id={errorId} className="text-sm font-medium text-destructive">
-          {error}
-        </p>
-      ) : null}
+      <FieldError id={`${id}-error`} error={error ?? null} />
     </div>
   );
 }

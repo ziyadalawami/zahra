@@ -38,7 +38,8 @@ export function DeleteReviewForm({ reviewId }: { reviewId: string }) {
         name="intent"
         value="review"
         variant="ghost"
-        size="default"
+        size="sm"
+        className="text-muted-foreground"
       />
     </form>
   );
@@ -70,16 +71,16 @@ function ConfirmStep({
       <p role="alert" className="text-sm text-muted-foreground">
         {t("confirmBody")}
       </p>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-wrap gap-2">
         <AccountSubmitButton
           label={t("confirm")}
           pendingLabel={t("pending")}
           name="intent"
           value="confirm"
           variant="destructive"
-          size="default"
+          size="sm"
         />
-        <AccountSubmitButton label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
+        <AccountSubmitButton label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="sm" />
       </div>
     </form>
   );

@@ -8,7 +8,6 @@ export async function CartEmpty() {
   return (
     <EmptyState
       slot="cart-empty"
-      look="ring"
       icon={ShoppingBasketIcon}
       title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
       body={t("body")}

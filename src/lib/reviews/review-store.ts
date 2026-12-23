@@ -147,25 +147,46 @@ export async function readMyReviews(userId: string): Promise<MyReviewRow[]> {
   });
 }
 
-/** Existing products from the customer's Delivered orders that have no review yet (FR-025). */
-export async function readReadyToReview(userId: string): Promise<BilingualReviewProduct[]> {
+export type ReadyToReviewRow = {
+  product: BilingualReviewProduct;
+  /** When its order was last marked delivered; null without a record (028 research R10). */
+  deliveredAt: Date | null;
+};
+
+/**
+ * Existing products from the customer's Delivered orders that have no review yet (FR-025). A
+ * product in several orders comes once, with the newest order's date.
+ */
+export async function readReadyToReview(userId: string): Promise<ReadyToReviewRow[]> {
   const lines = await prisma.orderItem.findMany({
     where: {
       order: { userId, status: "DELIVERED" },
       product: { is: { reviews: { none: { userId } } } },
     },
     orderBy: [{ order: { placedAt: "desc" } }, { position: "asc" }],
-    select: { product: { select: REVIEW_PRODUCT_SELECT } },
+    select: {
+      product: { select: REVIEW_PRODUCT_SELECT },
+      order: {
+        select: {
+          statusChanges: {
+            where: { toStatus: "DELIVERED" },
+            orderBy: { changedAt: "desc" },
+            take: 1,
+            select: { changedAt: true },
+          },
+        },
+      },
+    },
   });
   const seen = new Set<string>();
-  const products: BilingualReviewProduct[] = [];
-  for (const { product } of lines) {
+  const rows: ReadyToReviewRow[] = [];
+  for (const { product, order } of lines) {
     if (product && !seen.has(product.id)) {
       seen.add(product.id);
-      products.push(product);
+      rows.push({ product, deliveredAt: order.statusChanges[0]?.changedAt ?? null });
     }
   }
-  return products;
+  return rows;
 }
 
 /** The customer's review status per product, for the order page's review links (research R14). */

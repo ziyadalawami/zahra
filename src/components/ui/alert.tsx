@@ -1,5 +1,5 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { CircleAlertIcon, CircleCheckIcon, InfoIcon } from "lucide-react";
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon, type LucideIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
@@ -37,12 +37,18 @@ const ICONS = {
   warning: CircleAlertIcon,
 } as const;
 
-function Alert({ className, variant, children, ...props }: ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  const Icon = ICONS[variant ?? "default"];
+type AlertProps = ComponentProps<"div"> &
+  VariantProps<typeof alertVariants> & {
+    /** Instead of the kind's own icon (the login page's lock); `null` for a plain tip. */
+    icon?: LucideIcon | null;
+  };
+
+function Alert({ className, variant, icon, children, ...props }: AlertProps) {
+  const Icon = icon === undefined ? ICONS[variant ?? "default"] : icon;
   return (
     <div data-slot="alert-reveal" className="reveal">
       <div data-slot="alert" className={cn(alertVariants({ variant }), className)} {...props}>
-        <Icon strokeWidth={1.25} aria-hidden="true" />
+        {Icon ? <Icon strokeWidth={1.25} aria-hidden="true" /> : null}
         <div className="flex min-w-0 flex-1 flex-col gap-1">{children}</div>
       </div>
     </div>

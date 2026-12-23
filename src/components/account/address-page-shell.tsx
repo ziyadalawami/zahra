@@ -1,34 +1,30 @@
-import { ArrowLeftIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
+import type { ReactNode } from "react";
+import { PageOpening } from "@/components/layout/page-opening";
 
-/** The add and edit address pages' frame: a link back, the heading and a short description. */
-export async function AddressPageShell({
-  title,
-  description,
-  children,
-}: {
-  title: string;
+type AddressPageShellProps = {
+  /** The heading with its accent word, and the plain words for the last step of the path. */
+  title: ReactNode;
+  crumb: string;
   description: string;
-  children: React.ReactNode;
-}) {
-  const t = await getTranslations("account.addressForm");
+  children: ReactNode;
+};
+
+/**
+ * The add and edit address pages' frame (specs/028-account-auth-errors research R6, board
+ * `AccountAddress`): the dark opening with the path back to My account, then the form's panel.
+ */
+export async function AddressPageShell({ title, crumb, description, children }: AddressPageShellProps) {
+  const t = await getTranslations("accountMenu");
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      <Link
-        href="/account#addresses"
-        className="text-link gap-2 self-start"
-      >
-        <ArrowLeftIcon strokeWidth={1.25} className="size-5 rtl:-scale-x-100" aria-hidden="true" />
-        {t("back")}
-        <PendingLinkIndicator />
-      </Link>
-      <div className="flex flex-col gap-3">
-        <h1 className="text-4xl leading-tight text-foreground sm:text-5xl">{title}</h1>
-        <p className="text-muted-foreground">{description}</p>
-      </div>
-      {children}
-    </div>
+    <>
+      <PageOpening
+        id="address-title"
+        title={title}
+        lead={description}
+        crumbs={[{ href: "/account#addresses", label: t("account") }, { label: crumb }]}
+      />
+      <div className="page-wrap max-w-[840px] pt-10 pb-24">{children}</div>
+    </>
   );
 }

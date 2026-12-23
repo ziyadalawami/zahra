@@ -13,6 +13,8 @@ type PageOpeningProps = {
   titleClassName?: string;
   /** A small photo at the start of the title and what follows it (the reviews page). */
   beside?: ReactNode;
+  /** The path of links stands beside that photo too, over the title (writing a review, 028 R11). */
+  besideCrumbs?: boolean;
   /** One line of text under the title. */
   lead?: ReactNode;
   /** The path of links above the title (a category page: Shop / Bouquets). */
@@ -42,11 +44,13 @@ type PageOpeningProps = {
  * under the header with an optional path of links, the page's heading in paper with its accent
  * word in gold, and an optional lead. The words rise in once on load (`hero-enter`, the old opening's entrance; motion waits for the round after the redesign).
  * The shop's category tabs sit inside the band as `children` (026), and so do the checkout
- * steps (027); the account tabs stay under it until their own redesign (differences D-06).
+ * steps (027) and the links between the account pages (028).
  */
-export function PageOpening({ id, title, titleClassName, beside, lead, crumbs, above, children, slot, leadSlot, media, mediaAlign = "center", flush = false }: PageOpeningProps) {
+export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = false, lead, crumbs, above, children, slot, leadSlot, media, mediaAlign = "center", flush = false }: PageOpeningProps) {
+  const path = crumbs && crumbs.length > 0 ? <PageCrumbs crumbs={crumbs} className={besideCrumbs ? "mb-[10px]" : "mb-[18px]"} /> : null;
   const titled = (
     <>
+      {besideCrumbs ? path : null}
       <h1 id={id} className={cn("type-h1 break-words text-paper [&:lang(ar)]:leading-[1.3]", titleClassName)}>
         {title}
       </h1>
@@ -60,7 +64,7 @@ export function PageOpening({ id, title, titleClassName, beside, lead, crumbs, a
   );
   const words = (
     <>
-      {crumbs && crumbs.length > 0 ? <PageCrumbs crumbs={crumbs} className="mb-[18px]" /> : null}
+      {besideCrumbs ? null : path}
       {above}
       {beside ? (
         <div className="flex items-center gap-5">

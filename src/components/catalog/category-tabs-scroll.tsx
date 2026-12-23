@@ -56,15 +56,20 @@ export function CategoryTabsScroll({ listId, previousLabel, nextLabel }: Categor
     };
 
     const current = list.querySelector<HTMLElement>('[aria-current="page"]');
-    if (current && list.scrollWidth - list.clientWidth > EDGE_TOLERANCE_PX) {
+    // The first link already stands at the row's start; even a tiny scroll would snap to the next one.
+    if (
+      current &&
+      current.closest("li") !== list.firstElementChild &&
+      list.scrollWidth - list.clientWidth > EDGE_TOLERANCE_PX
+    ) {
       const rtl = getComputedStyle(list).direction === "rtl";
       const listBox = list.getBoundingClientRect();
       const tabBox = current.getBoundingClientRect();
       // Line the tab's start up beside the back arrow, as an arrow click does, so it shows whole;
-      // centring it left it cut by the edges on phones. The first link stays at the very start.
+      // centring it left it cut by the edges on phones.
       const padding = Number.parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0;
       const offset = rtl ? listBox.right - tabBox.right : tabBox.left - listBox.left;
-      const move = current.closest("li") === list.firstElementChild ? offset : offset - padding;
+      const move = offset - padding;
       list.scrollBy({ left: rtl ? -move : move, behavior: "instant" });
     }
     update();

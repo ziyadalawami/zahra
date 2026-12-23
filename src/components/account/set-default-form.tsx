@@ -24,8 +24,9 @@ export function SetDefaultForm({ addressId, name }: { addressId: string; name: s
         label={t("addresses.setDefault")}
         pendingLabel={t("addresses.setting")}
         ariaLabel={t("addresses.setDefaultLabel", { name })}
-        variant="outline"
-        size="default"
+        variant="ghost"
+        size="sm"
+        className="px-0 underline underline-offset-4"
       />
       {state.status === "error" ? <AccountFormError focusKey={state.nonce}>{t("errors.unexpected")}</AccountFormError> : null}
     </form>

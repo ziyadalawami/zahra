@@ -37,7 +37,7 @@ export function RetryPaymentForm({ orderNumber }: { orderNumber: string }) {
     <form key={state.nonce} action={formAction} data-slot="retry-payment-form" className="flex flex-col items-start gap-3">
       <Hidden orderNumber={orderNumber} />
       {state.status === "error" ? <AccountFormError focusKey={state.nonce}>{t("actionError")}</AccountFormError> : null}
-      <AccountSubmitButton label={t("retry")} pendingLabel={t("retrying")} size="default" />
+      <AccountSubmitButton full label={t("retry")} pendingLabel={t("retrying")} size="default" />
     </form>
   );
 }
@@ -72,8 +72,8 @@ export function SwitchToCashForm({ orderNumber, cashNote }: { orderNumber: strin
         </h3>
         <p className="text-foreground">{cashNote}</p>
         <div className="flex flex-col gap-2 lg:flex-row">
-          <AccountSubmitButton label={t("confirm")} pendingLabel={t("pending")} name="intent" value="confirm" size="default" />
-          <AccountSubmitButton label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
+          <AccountSubmitButton full label={t("confirm")} pendingLabel={t("pending")} name="intent" value="confirm" size="default" />
+          <AccountSubmitButton full label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
         </div>
       </form>
     );
@@ -83,7 +83,7 @@ export function SwitchToCashForm({ orderNumber, cashNote }: { orderNumber: strin
     <form key={state.nonce} action={formAction} data-slot="switch-to-cash-form" className="flex flex-col items-start gap-3">
       <Hidden orderNumber={orderNumber} />
       {state.status === "error" ? <AccountFormError focusKey={state.nonce}>{t("error")}</AccountFormError> : null}
-      <AccountSubmitButton label={t("button")} pendingLabel={t("button")} name="intent" value="review" variant="outline" size="default" />
+      <AccountSubmitButton full label={t("button")} pendingLabel={t("button")} name="intent" value="review" variant="outline" size="default" />
     </form>
   );
 }

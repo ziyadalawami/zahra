@@ -111,7 +111,9 @@ test("the chosen slot reaches the review, the order page, My orders and the admi
   expect(order.slot_end_minute).toBe(960);
 
   await page.goto("/en/orders");
-  await expect(page.locator('[data-slot="order-card"]').first()).toContainText("Afternoon");
+  // My orders names the day; the time is on the order's own page (028 FR-017).
+  await expect(page.locator('[data-slot="order-card"]').first()).toContainText("Delivery");
+  await expect(page.locator('[data-slot="order-card"]').first()).not.toContainText("Afternoon");
 
   const admin = await adminPage(browser, baseURL);
   await admin.goto(`/en/admin/orders/${orderNumber}`);
