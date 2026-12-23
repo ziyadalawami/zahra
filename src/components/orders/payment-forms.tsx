@@ -64,14 +64,14 @@ export function SwitchToCashForm({ orderNumber, cashNote }: { orderNumber: strin
         role="group"
         aria-labelledby="switch-to-cash-title"
         data-slot="switch-to-cash-confirm"
-        className="flex flex-col gap-4 rounded-sm border border-border bg-card p-4 sm:p-6"
+        className="flex flex-col gap-4 rounded-md border border-border bg-paper p-4 lg:p-6"
       >
         <Hidden orderNumber={orderNumber} />
         <h3 id="switch-to-cash-title" ref={titleRef} tabIndex={-1} className="font-display text-xl text-foreground">
           {t("confirmTitle")}
         </h3>
         <p className="text-foreground">{cashNote}</p>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 lg:flex-row">
           <AccountSubmitButton label={t("confirm")} pendingLabel={t("pending")} name="intent" value="confirm" size="default" />
           <AccountSubmitButton label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
         </div>

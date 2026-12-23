@@ -8,7 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { PendingLinkIndicator } from "./pending-link-indicator";
 import { useLogOut } from "./use-log-out";
 
-/** How long the menu takes to shrink away (globals.css, "Account menu and popovers"). */
+/** How long the menu takes to shrink away (globals.css, "Account menu"). */
 const CLOSE_MS = 100;
 
 type AccountMenuProps = {
@@ -24,7 +24,7 @@ type AccountMenuProps = {
  * FR-001), "My orders" (specs/007-checkout FR-024a), "My wishlist" (specs/016-wishlist FR-010), "My reviews" (specs/017-product-reviews FR-025) and "Log out". It opens with Enter, Space or ArrowDown and focuses the first item; the
  * arrow keys, Home and End move between items. It closes with Escape, Tab, an outside click or a
  * route change. It grows from the button's corner and shrinks back; from the keyboard it opens
- * and closes at once (globals.css, "Account menu and popovers"; design-motion 2026-11-29). On
+ * and closes at once (globals.css, "Account menu"; design-motion 2026-11-29). On
  * closing it stays shown (`data-state="closed"`) while it shrinks away, then becomes `hidden`, so
  * the way out plays in every browser.
  */

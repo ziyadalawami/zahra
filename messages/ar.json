@@ -446,12 +446,12 @@
     "line": {
       "remove": "إزالة {name}",
       "removeShort": "إزالة",
-      "unitPrice": "السعر",
       "lineTotal": "المجموع",
       "listLabel": "المنتجات في سلتك",
       "onlyAvailable": "المتوفر {available, number, latn} فقط",
       "fitToStock": "غيّر الكمية إلى {available, number, latn}",
-      "outOfStock": "نفد من المخزون. أزله لإتمام الطلب."
+      "outOfStock": "نفد من المخزون. أزله لإتمام الطلب.",
+      "meta": "{category} · <price>price</price> للقطعة"
     },
     "summary": {
       "title": "الملخص",
@@ -464,12 +464,14 @@
       "deliveryFee": "رسوم التوصيل",
       "freeDelivery": "توصيل مجاني",
       "discount": "الخصم (<code>code</code>)",
-      "discountAmount": "−<amount>amount</amount>"
+      "discountAmount": "−<amount>amount</amount>",
+      "waysToPay": "ادفع بالبطاقة أو نقدًا عند الاستلام"
     },
     "empty": {
-      "title": "سلتك فارغة",
+      "title": "سلتك <em>فارغة</em>",
       "body": "تصفّح المتجر وأضف الزهور التي تحبها.",
-      "shop": "اذهب إلى المتجر"
+      "shop": "اذهب إلى المتجر",
+      "occasions": "تسوّق حسب المناسبة"
     },
     "notices": {
       "title": "بخصوص سلتك",
@@ -487,7 +489,10 @@
       "tooManyCarts": "بدأت سلال جديدة كثيرة من هذا الاتصال. يُرجى المحاولة مجددًا بعد ساعة.",
       "unexpected": "حدث خطأ ولم تتغير سلتك. يُرجى المحاولة مجددًا.",
       "outOfStock": "نفد هذا المنتج من المخزون، لذلك لا يمكن إضافته الآن."
-    }
+    },
+    "heading": "سلة <em>التسوق</em>",
+    "giftBand": "أضف رسالة إهداء عند إتمام الطلب، ونكتبها على بطاقة ترافق الأزهار.",
+    "continueShopping": "متابعة التسوق"
   },
   "wishlist": {
     "meta": {
@@ -989,7 +994,7 @@
       "lineNote": "سطر في السلة: الصورة والاسم والسعر والكمية ومجموع السطر والإزالة."
     },
     "checkoutSample": {
-      "openCalendar": "افتح التقويم",
+      "progressNote": "مراحل الطلب",
       "statusNote": "حالة الطلب وتنبيه الحد",
       "summaryNote": "ملخص الطلب بتفاصيل تجريبية",
       "recipientName": "ليلى حداد",
@@ -1038,7 +1043,8 @@
     "steps": {
       "label": "خطوات إتمام الطلب",
       "details": "التفاصيل",
-      "review": "المراجعة"
+      "review": "المراجعة",
+      "done": "مكتملة"
     },
     "recipient": {
       "heading": "من سيستلم الزهور",
@@ -1058,7 +1064,6 @@
     "date": {
       "heading": "الموعد",
       "label": "تاريخ التوصيل",
-      "choose": "اختر تاريخًا",
       "hintClosed": "انتهى التوصيل في اليوم نفسه لهذا اليوم. أقرب تاريخ هو الغد.",
       "calendarLabel": "تقويم تاريخ التوصيل",
       "previousMonth": "الشهر السابق",
@@ -1072,7 +1077,8 @@
       "heading": "بطاقة الإهداء",
       "label": "رسالة الإهداء (اختياري)",
       "hint": "سنكتبها على بطاقة ترافق الزهور.",
-      "remaining": "{count, plural, zero {لم يتبقَّ أي حرف} one {تبقّى حرف واحد} two {تبقّى حرفان} few {تبقّت {count, number, latn} أحرف} many {تبقّى {count, number, latn} حرفًا} other {تبقّى {count, number, latn} حرف}}"
+      "remaining": "{count, plural, zero {لم يتبقَّ أي حرف} one {تبقّى حرف واحد} two {تبقّى حرفان} few {تبقّت {count, number, latn} أحرف} many {تبقّى {count, number, latn} حرفًا} other {تبقّى {count, number, latn} حرف}}",
+      "placeholder": "اكتب رسالتك"
     },
     "submit": "متابعة إلى الملخص",
     "submitting": "جارٍ الحفظ…",
@@ -1082,21 +1088,18 @@
       "total": "الإجمالي"
     },
     "summary": {
-      "heading": "ملخص الطلب",
-      "products": "المنتجات",
       "deliverTo": "التوصيل إلى",
       "deliveryDate": "تاريخ التوصيل",
       "giftMessage": "رسالة الإهداء",
       "noGiftMessage": "لا توجد رسالة إهداء",
-      "payment": "الدفع",
-      "cashOnDelivery": "الدفع عند الاستلام",
-      "editDetails": "تعديل التفاصيل"
+      "editDetails": "تعديل التفاصيل",
+      "delivery": "التوصيل"
     },
     "payment": {
       "recipientPays": "يدفع المستلم {total} نقدًا للمندوب عند وصول الزهور.",
       "buyerPays": "تدفع {total} نقدًا للمندوب عند وصول الزهور.",
       "testModeNotice": "وضع الاختبار: لا تُؤخذ أي أموال حقيقية. استخدم بطاقة اختبار.",
-      "methodLegend": "كيف تودّ الدفع؟",
+      "methodLegend": "كيف تودّ <em>الدفع؟</em>",
       "card": "ادفع الآن بالبطاقة",
       "cashOption": "الدفع عند الاستلام",
       "cardNote": "ستدفع {total} الآن في صفحة دفع آمنة.",
@@ -1114,9 +1117,10 @@
     "placeOrder": "تأكيد الطلب",
     "placing": "جارٍ تأكيد طلبك…",
     "empty": {
-      "title": "سلتك فارغة",
+      "title": "سلتك <em>فارغة</em>",
       "message": "أضف بعض الزهور إلى سلتك قبل إتمام الطلب.",
-      "shopLink": "اذهب إلى المتجر"
+      "shopLink": "اذهب إلى المتجر",
+      "occasions": "تسوّق حسب المناسبة"
     },
     "limits": {
       "title": "لا يمكنك تقديم طلب آخر الآن",
@@ -1196,7 +1200,6 @@
     },
     "placeOrderAndPay": "أكمل الطلب وادفع",
     "coupon": {
-      "heading": "رمز القسيمة",
       "label": "رمز القسيمة",
       "apply": "تطبيق",
       "applying": "جارٍ التحقق…",
@@ -1226,8 +1229,11 @@
         "usedUp": "نفد استخدامه.",
         "alreadyUsed": "لقد استخدمته من قبل.",
         "belowMinimum": "يتطلب طلبًا بقيمة {minimum} على الأقل. أضف {shortfall} لاستخدامه."
-      }
-    }
+      },
+      "notAdded": "حفظنا بياناتك، لكن لم يُضَف هذا الرمز. تابع بدونه أو جرّب رمزًا آخر."
+    },
+    "detailsHeading": "إلى أين نرسل <em>الزهور؟</em>",
+    "reviewHeading": "مراجعة <em>طلبك</em>"
   },
   "delivery": {
     "slots": {
@@ -1282,7 +1288,9 @@
       "error": "حدث خطأ ولم يُلغَ طلبك. يُرجى المحاولة مرة أخرى.",
       "tooLatePreparing": "بدأنا تحضير هذا الطلب، لذا لم يعد بالإمكان إلغاؤه عبر الموقع.",
       "tooLateOnTheWay": "هذا الطلب في الطريق إليك، لذا لم يعد بالإمكان إلغاؤه عبر الموقع.",
-      "contactLink": "تواصل معنا"
+      "contactLink": "تواصل معنا",
+      "intro": "يمكنك إلغاء طلبك ما دام قيد الانتظار.",
+      "introPaid": "يمكنك إلغاء طلبك ما دام قيد الانتظار، وسنعيد إليك مبلغ الدفع بالبطاقة."
     },
     "notice": {
       "cancelled": "تم إلغاء طلبك.",
@@ -1290,11 +1298,10 @@
       "notCancellable": "لم يعد بالإمكان إلغاء هذا الطلب عبر الموقع، فحالته الآن: {status}. يُرجى التواصل معنا."
     },
     "confirmation": {
-      "placedTitle": "شكرًا لك، تم تقديم طلبك",
+      "placedTitle": "شكرًا لك، <em>تم تقديم طلبك</em>",
       "title": "الطلب {number}",
       "description": "تفاصيل طلبك.",
       "number": "رقم الطلب",
-      "numberHint": "احتفظ بهذا الرقم، فقد يطلبه المندوب.",
       "status": "الحالة",
       "deliveryDate": "تاريخ التوصيل",
       "deliverTo": "التوصيل إلى",
@@ -1304,7 +1311,10 @@
       "total": "الإجمالي",
       "payment": "الدفع",
       "backToShop": "متابعة التسوق",
-      "myOrders": "طلباتي"
+      "myOrders": "طلباتي",
+      "placedLead": "سنراسلك بالبريد الإلكتروني عند كل مرحلة. احتفظ بهذا الرقم، فقد يطلبه المندوب.",
+      "heading": "الطلب <em>{number}</em>",
+      "delivery": "التوصيل"
     },
     "line": {
       "quantity": "الكمية: {count}"
@@ -1874,7 +1884,7 @@
       "description": "رموز الخصم التي يدخلها العملاء عند إتمام الطلب.",
       "new": "قسيمة جديدة",
       "newTitle": "قسيمة جديدة",
-      "newDescription": "يدخل العملاء الرمز في ملخص الطلب.",
+      "newDescription": "يدخل العملاء الرمز عند إتمام الطلب.",
       "editTitle": "القسيمة {code}",
       "editDescription": "تسري التغييرات على الطلبات الجديدة فقط. تحتفظ الطلبات السابقة بخصمها.",
       "back": "كل القسائم",

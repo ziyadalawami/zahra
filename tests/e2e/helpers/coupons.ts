@@ -160,25 +160,23 @@ export async function insertCouponOrder(
   return orderNumber;
 }
 
-// --- Page helpers for the checkout summary (contracts/ui-coupons.md) ---
+// --- Page helpers for the coupon in the kraft tag, on both steps (contracts/ui-coupons.md) ---
 
 export function couponInput(page: Page) {
-  return page.locator('[data-slot="coupon-form"] input[name="code"]');
+  return page.locator('[data-slot="coupon-fields"] input[name="code"]');
 }
 
 /** Types a code and presses Apply; waits for the request to finish. */
 export async function applyCode(page: Page, code: string): Promise<void> {
   await couponInput(page).fill(code);
-  await page.locator('[data-slot="coupon-form"] button[name="intent"][value="apply"]').click();
-  await expect(page.locator('[data-slot="coupon-form"] button[name="intent"][value="apply"]')).not.toHaveAttribute(
-    "aria-busy",
-    "true",
-  );
+  await page.locator('[data-slot="coupon-apply"]').click();
+  // On the review step the field gives way to the applied code.
+  await expect(page.locator('[data-slot="coupon-apply"][aria-busy="true"]')).toHaveCount(0);
 }
 
 export async function removeCode(page: Page): Promise<void> {
-  await page.locator('[data-slot="coupon-form"] button[name="intent"][value="remove"]').click();
-  await expect(page).toHaveURL(/coupon=removed/);
+  await page.locator('[data-slot="coupon-remove"]').click();
+  await expect(page.locator('[data-slot="coupon-applied"]')).toHaveCount(0);
 }
 
 export function couponError(page: Page) {

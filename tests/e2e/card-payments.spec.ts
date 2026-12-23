@@ -1,5 +1,6 @@
 import { expectedTotalMinor, formatPrice } from "./helpers/cart";
-import { waitForHydration } from "./helpers/checkout";
+import { PLACE_ORDER, waitForHydration } from "./helpers/checkout";
+import { tabTo } from "./helpers/keyboard";
 import { statusChanges } from "./helpers/orders";
 import { countEmails, waitForEmail } from "./helpers/outbox";
 import {
@@ -30,8 +31,11 @@ test.describe("US1 paying by card", () => {
     const form = page.locator('[data-slot="place-order"]');
     await expect(form.locator('input[name="paymentMethod"][value="CASH_ON_DELIVERY"]')).toBeChecked();
     await expect(form.locator('[data-slot="cod-confirm"]')).toBeVisible();
-    await expect(form.locator('[data-slot="payment-card-note"]')).toBeHidden();
-    await expect(form.getByRole("button", { name: "Place order", exact: true })).toBeVisible();
+    // Both ways to pay say what they mean; the button and the line under it follow the choice (027).
+    await expect(form.locator('[data-slot="payment-card-note"]')).toBeVisible();
+    const button = page.locator(PLACE_ORDER);
+    await expect(button).toHaveAccessibleName("Place order");
+    await expect(page.locator('[data-slot="place-order-note"]')).toContainText(CASH_EN);
 
     await chooseCard(page);
     await expect(form.locator('[data-slot="payment-card-note"]')).toBeVisible();
@@ -40,7 +44,8 @@ test.describe("US1 paying by card", () => {
     // A gift: the recipient pays nothing (FR-010).
     await expect(form.locator('[data-slot="payment-card-note"]')).toContainText("The recipient pays nothing on delivery");
     await expect(form.locator('[data-slot="cod-confirm"]')).toBeHidden();
-    await expect(form.getByRole("button", { name: "Place order and pay" })).toBeVisible();
+    await expect(button).toHaveAccessibleName("Place order and pay");
+    await expect(page.locator('[data-slot="place-order-note"]')).not.toHaveText(CASH_EN, { useInnerText: true });
 
     const context = await browser.newContext({
       javaScriptEnabled: false,
@@ -53,7 +58,7 @@ test.describe("US1 paying by card", () => {
     await expect(plain.locator('[data-slot="cod-confirm"]')).toBeVisible();
     await plain.locator('input[name="paymentMethod"][value="CARD"]').check();
     await expect(plain.locator('[data-slot="cod-confirm"]')).toBeHidden();
-    await expect(plain.getByRole("button", { name: "Place order and pay" })).toBeVisible();
+    await expect(noJs.locator(PLACE_ORDER)).toHaveAccessibleName("Place order and pay");
     await context.close();
   });
 
@@ -295,7 +300,7 @@ test.describe("US4 what the recipient pays", () => {
   test("US4 cash orders keep the cash sentence for the buyer", async ({ page }) => {
     await customerOnReview(page, { recipientIsBuyer: true });
     await page.locator('input[name="codConfirmed"]').check();
-    await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await page.locator(PLACE_ORDER).click();
     await expect(page).toHaveURL(/\?placed=1$/);
     const section = page.locator('[data-slot="order-payment"]');
     await expect(section.locator('[data-slot="payment-method"]')).toHaveText("Cash on delivery");
@@ -310,4 +315,27 @@ test.describe("US4 what the recipient pays", () => {
     await expect(page).toHaveURL(new RegExp(`/orders/${orderNumber}`));
     await expect(page.locator('[data-slot="order-confirmation"]')).not.toContainText("The recipient pays");
   });
+});
+
+test("with the keyboard alone: an order by card is placed, paid and cancelled (specs/027 SC-005)", async ({ page }) => {
+  await customerOnReview(page);
+  await waitForHydration(page);
+  await tabTo(page, page.locator('input[name="paymentMethod"]:checked'));
+  await page.keyboard.press("ArrowUp");
+  await expect(page.locator('input[name="paymentMethod"][value="CARD"]')).toBeChecked();
+  await tabTo(page, page.locator(PLACE_ORDER));
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/payments\/test-gateway\//);
+  await waitForHydration(page);
+  await tabTo(page, page.locator('[data-slot="test-gateway-form"] button[value="pay"]'));
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/en\/orders\//);
+  await expect(page.locator('[data-slot="order-payment"] [data-slot="payment-status"]')).toHaveText("Paid");
+  await waitForHydration(page);
+  await tabTo(page, page.locator('[data-slot="cancel-order-form"] button'));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Cancel this order?" })).toBeFocused();
+  await tabTo(page, page.locator('button[value="confirm"]'));
+  await page.keyboard.press("Enter");
+  await expect(page.locator('[data-slot="order-status"]')).toHaveText("Cancelled");
 });

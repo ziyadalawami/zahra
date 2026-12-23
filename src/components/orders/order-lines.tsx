@@ -1,21 +1,13 @@
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
 import { Price } from "@/components/catalog/price";
-import type { OrderLineView, OrderView } from "@/lib/checkout/localize-order";
-
-type OrderLinesProps = {
-  order: Pick<OrderView, "lines" | "currency">;
-  /** Anything shown under a line's name, such as the customer's review link. */
-  lineExtra?: (line: OrderLineView) => ReactNode;
-};
+import type { OrderView } from "@/lib/checkout/localize-order";
 
 /**
- * An order's products: photo, name, quantity and unit price, and the line total. Shared by the
- * customer's order page and the admin order page (cleanup 2026-12-09), so the two stay alike;
- * long names wrap on both.
+ * An order's products on the admin order page: photo, name, quantity and unit price, and the line
+ * total. The customer's order page draws its own (specs/027-cart-and-checkout research R13).
  */
-export async function OrderLines({ order, lineExtra }: OrderLinesProps) {
+export async function OrderLines({ order }: { order: Pick<OrderView, "lines" | "currency"> }) {
   const tLine = await getTranslations("orders.line");
   return (
     <ul className="flex flex-col divide-y divide-border">
@@ -32,7 +24,6 @@ export async function OrderLines({ order, lineExtra }: OrderLinesProps) {
               <span>{tLine("quantity", { count: line.quantity })}</span>
               <Price amountMinor={line.unitPriceMinor} currency={order.currency} />
             </span>
-            {lineExtra?.(line)}
           </div>
           <Price amountMinor={line.lineTotalMinor} currency={order.currency} className="text-foreground" />
         </li>

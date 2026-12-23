@@ -32,6 +32,7 @@ export async function CouponListFilters({ query }: { query: CouponListQuery }) {
             {t("filters.search")}
           </label>
           <Input
+            size="sm"
             id="coupon-search"
             type="search"
             name="q"

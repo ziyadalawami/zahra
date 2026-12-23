@@ -1,6 +1,7 @@
 import { getFormatter, getTranslations } from "next-intl/server";
+import { PANEL } from "@/components/checkout/panel";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/layout/text-link";
 import type { PaymentNotice } from "@/app/[locale]/orders/[orderNumber]/actions";
 import { formatDateTime, formatTime } from "@/lib/locale-format";
 import type { OrderPaymentView } from "@/lib/checkout/localize-order";
@@ -9,6 +10,7 @@ import { env } from "@/lib/env";
 import { formatStorePrice } from "@/lib/money";
 import { canRetryPayment, minutesLeftToPay } from "@/lib/payments/payment-rules";
 import { declineReasonKey } from "@/lib/payments/payment-signal";
+import { cn } from "@/lib/utils";
 import { PaymentStatusBadge } from "./payment-status-badge";
 import { RetryPaymentForm, SwitchToCashForm } from "./payment-forms";
 
@@ -77,40 +79,37 @@ export async function OrderPayment({
   }
 
   return (
-    <section aria-labelledby="order-payment" data-slot="order-payment" className="flex flex-col gap-3">
-      <h2 id="order-payment" className="font-display text-2xl text-foreground">
-        {t("title")}
-      </h2>
-      <div className="flex flex-wrap items-center gap-3">
-        <p data-slot="payment-method" className="font-medium text-foreground">
-          {isCard ? t("method.card") : t("method.cashOnDelivery")}
-        </p>
+    <section aria-labelledby="order-payment" data-slot="order-payment" className={cn(PANEL, "p-6 text-[15px]")}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="order-payment" className="text-2xl leading-[1.2] text-foreground">
+          {t("title")}
+        </h2>
         <PaymentStatusBadge method={payment.method} status={payment.status} />
       </div>
+      <p data-slot="payment-method" className="mt-[10px] text-foreground">
+        {isCard ? t("method.card") : t("method.cashOnDelivery")}
+      </p>
       {line ? (
         <p data-slot="payment-line" className="text-muted-foreground">
           {line}
         </p>
       ) : null}
       {isCard && payment.status === "FAILED" && !confirming ? (
-        <p data-slot="payment-decline-reason" className="text-foreground">
+        <p data-slot="payment-decline-reason" className="mt-2 text-foreground">
           {t(`declineReason.${declineReasonKey(payment.failureCode)}`)}
         </p>
       ) : null}
       {confirming ? (
-        <p data-slot="payment-confirming" className="flex flex-wrap gap-x-3 gap-y-1 text-foreground">
+        <p data-slot="payment-confirming" className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-foreground">
           <span>{t("confirming")}</span>
-          <Link
-            href={{ pathname: `/orders/${orderNumber}`, query: { payment: "returned" } }}
-            className="text-link"
-          >
+          <TextLink kind="single" href={{ pathname: `/orders/${orderNumber}`, query: { payment: "returned" } }}>
             {t("checkAgain")}
             <PendingLinkIndicator />
-          </Link>
+          </TextLink>
         </p>
       ) : null}
       {payable ? (
-        <div data-slot="payment-actions" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+        <div data-slot="payment-actions" className="mt-5 flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-start">
           <RetryPaymentForm orderNumber={orderNumber} />
           <SwitchToCashForm orderNumber={orderNumber} cashNote={cashNote} />
         </div>

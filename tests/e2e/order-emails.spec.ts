@@ -9,6 +9,7 @@ import {
   placeOrder,
   submitPlaceOrder,
   waitForHydration,
+  PLACE_ORDER,
 } from "./helpers/checkout";
 import { cancelAsCustomer, setOrderStatus } from "./helpers/orders";
 import { countEmails, expectNoEmail, linkPath, waitForEmail } from "./helpers/outbox";
@@ -90,7 +91,7 @@ test.describe("order confirmation (US1)", () => {
     await checkout(page, "en");
     await page.locator('input[name="codConfirmed"]').check();
     const started = Date.now();
-    await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await page.locator(PLACE_ORDER).click();
     await expect(page).toHaveURL(/\/orders\/[0-9A-Z]{8}\?placed=1$/);
     // The failing send is never awaited; the precise comparison is quickstart scenario 12.
     expect(Date.now() - started).toBeLessThan(5000);

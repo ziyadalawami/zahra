@@ -1,8 +1,42 @@
 import type { CheckoutErrorKey, CheckoutField } from "./checkout-schema";
+import type { AppliedCoupon, CouponPageNotice, CouponRefusal, RefusedCoupon } from "@/lib/coupons/action-state";
+import type { OrderTotals } from "./order-pricing";
 import type { CouponChange } from "./order-rules";
 
-/** Form values echoed after an error: the details fields plus two saved-address controls. */
-export type CheckoutFormValueKey = CheckoutField | "addressSource" | "saveAddress";
+/** Form values echoed on every answer: the details, "Save to my addresses", the typed coupon code. */
+export type CheckoutFormValueKey = CheckoutField | "saveAddress" | "code";
+
+/** What the first step's tag shows about the coupon (specs/027-cart-and-checkout data-model.md). */
+export type CheckoutCouponState = {
+  /** The coupon that applies, with the discount it gives on this cart. */
+  applied: AppliedCoupon | null;
+  /** No draft exists yet, so the applied code travels in the form (research R8). */
+  carried: boolean;
+  /** A draft coupon that no longer applies: the tag says why, and it can still be removed. */
+  refused: RefusedCoupon | null;
+  totals: OrderTotals;
+  notice: CouponPageNotice | null;
+  refusal: CouponRefusal | null;
+  /** "Continue" saved the details, but the carried code was refused and dropped. */
+  detailsSaved?: boolean;
+};
+
+/** The coupon state with its defaults; the totals always include exactly the applied discount. */
+export function checkoutCouponState(
+  totals: (discountMinor: number) => OrderTotals,
+  applied: AppliedCoupon | null,
+  rest: Partial<Pick<CheckoutCouponState, "carried" | "refused" | "notice" | "refusal">> = {},
+): CheckoutCouponState {
+  return {
+    carried: false,
+    refused: null,
+    notice: null,
+    refusal: null,
+    ...rest,
+    applied,
+    totals: totals(applied?.amountMinor ?? 0),
+  };
+}
 
 /** Form-level errors, translation keys under `checkout.errors` (contracts/routes.md). */
 export type CheckoutFormError =
@@ -40,7 +74,8 @@ export function parseSlotNotice(value: unknown): SlotNotice | null {
 
 /**
  * Result of the checkout Server Actions (specs/007-checkout contracts/routes.md). Success is a
- * redirect, so only errors come back. Serializable; never contains a price the server trusts.
+ * redirect; errors and the first step's coupon answers (specs/027-cart-and-checkout R7) come back
+ * as state. Serializable; never contains a price the server trusts.
  */
 export type CheckoutActionState =
   | { status: "idle"; nonce?: undefined }
@@ -51,11 +86,20 @@ export type CheckoutActionState =
       formError?: CheckoutFormError;
       fieldErrors?: Partial<Record<CheckoutField, CheckoutErrorKey>>;
       /**
-       * Everything typed, echoed back so nothing is lost (FR-009), including the saved-address
-       * source and "Save to my addresses" (specs/009-user-profile research R6).
+       * Everything typed, echoed back so nothing is lost (FR-009), including "Save to my
+       * addresses" (specs/009-user-profile research R6).
        */
       values?: Partial<Record<CheckoutFormValueKey, string>>;
       changes?: CheckoutChanges;
+      /** Absent: the tag stays as the page loaded it. */
+      coupon?: CheckoutCouponState;
+    }
+  | {
+      /** A coupon button was answered, or "Continue" couldn't add the carried code. */
+      status: "coupon";
+      nonce: string;
+      values: Partial<Record<CheckoutFormValueKey, string>>;
+      coupon: CheckoutCouponState;
     };
 
 export const INITIAL_CHECKOUT_ACTION_STATE: CheckoutActionState = { status: "idle" };

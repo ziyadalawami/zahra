@@ -86,7 +86,7 @@ export async function AdminOrderDetail({ orderId, order, attempts, customer, his
       <div className="grid gap-6 lg:grid-cols-2">
         <Section id="admin-order-products" title={tOrder("products")}>
           <OrderLines order={order} />
-          <DeliveryCharges totals={order} discount={order.discount} currency={order.currency} totalSlot="order-total" />
+          <DeliveryCharges totals={order} discount={order.discount} currency={order.currency} totalSlot="order-total" className="border-t border-border pt-2" />
         </Section>
 
         <div className="flex flex-col gap-6">

@@ -124,6 +124,13 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "ring", background: "card", minRatio: NON_TEXT_CONTRAST },
   { foreground: "gold", background: "pomegranate", minRatio: NON_TEXT_CONTRAST },
   { foreground: "primary", background: "kraft-light", minRatio: NON_TEXT_CONTRAST },
+  // 027: the summary tag, the notices' grounds and the gift card's border on its envelope.
+  { foreground: "destructive", background: "kraft-light", minRatio: TEXT_CONTRAST },
+  { foreground: "success", background: "kraft-light", minRatio: TEXT_CONTRAST },
+  { foreground: "destructive", background: "secondary", minRatio: NON_TEXT_CONTRAST },
+  { foreground: "warning", background: "secondary", minRatio: NON_TEXT_CONTRAST },
+  { foreground: "warning", background: "kraft-light", minRatio: NON_TEXT_CONTRAST },
+  { foreground: "muted-foreground", background: "kraft", minRatio: NON_TEXT_CONTRAST },
 ];
 
 /** The kit's type styles (contracts/pieces.md "Type"), largest first. `key` names the label. */

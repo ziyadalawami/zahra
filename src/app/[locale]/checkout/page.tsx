@@ -1,4 +1,3 @@
-import { CircleAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CheckoutCartList } from "@/components/checkout/checkout-cart-list";
@@ -7,7 +6,7 @@ import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { PageOpening } from "@/components/layout/page-opening";
 import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
-import { SavedAddressPicker, type PickerAddress } from "@/components/checkout/saved-address-picker";
+import type { PickerAddress } from "@/components/checkout/saved-address-picker";
 import type { DeliveryDateOptions } from "@/components/checkout/delivery-date-field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { redirect } from "@/i18n/navigation";
@@ -19,7 +18,7 @@ import { readCartRows } from "@/lib/cart/cart-store";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import { requireCustomer } from "@/lib/checkout/access";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
-import { parseSlotNotice } from "@/lib/checkout/action-state";
+import { checkoutCouponState, parseSlotNotice } from "@/lib/checkout/action-state";
 import { parseCheckoutAddressParam, type CheckoutField } from "@/lib/checkout/checkout-schema";
 import type { IsoDate } from "@/lib/checkout/delivery-date";
 import { dayStatus, isTooLate, slotLastOrderMinute, slotParam, type DayStatus } from "@/lib/checkout/delivery-slots";
@@ -29,6 +28,8 @@ import { orderTotals } from "@/lib/checkout/order-pricing";
 import { orderLimitError } from "@/lib/checkout/order-rules";
 import { chooseCheckoutAddress } from "@/lib/checkout/saved-address-choice";
 import { readDraft, readOrderLimits } from "@/lib/checkout/order-store";
+import { readDraftCoupon } from "@/lib/coupons/coupon-store";
+import { env } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = {
@@ -39,6 +40,9 @@ type PageProps = {
 // One customer's checkout: read on every request, never cached or indexed
 // (specs/007-checkout contracts/routes.md "/checkout"). No loading.tsx (research R11).
 export const dynamic = "force-dynamic";
+
+/** The page while it can only say why checkout is closed. */
+const NOTICE_ONLY = "page-wrap max-w-3xl pt-8 pb-24 lg:pt-12";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -75,14 +79,19 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
   } else {
     const limit = orderLimitError(await readOrderLimits(userId, window.today));
     if (limit) {
-      content = <OrderLimitNotice kind={limit} />;
+      content = (
+        <div className={NOTICE_ONLY}>
+          <OrderLimitNotice kind={limit} />
+        </div>
+      );
     } else if (!anyDateAvailable) {
       // Every slot is off or full on every date (spec Edge Cases).
       content = (
-        <Alert role="status" data-slot="delivery-unavailable">
-          <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
-          <AlertDescription>{t("slot.unavailableEverywhere")}</AlertDescription>
-        </Alert>
+        <div className={NOTICE_ONLY}>
+          <Alert role="status" data-slot="delivery-unavailable">
+            <AlertDescription>{t("slot.unavailableEverywhere")}</AlertDescription>
+          </Alert>
+        </div>
       );
     } else {
       const [draft, addresses, profile] = await Promise.all([
@@ -138,60 +147,59 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
               ),
             })
           : t("date.hintClosed");
-      const dateOptions: DeliveryDateOptions = { min: window.earliest, max: window.latest, unavailableDays, hint };
+      const dateOptions: DeliveryDateOptions = {
+        today: window.today,
+        min: window.earliest,
+        max: window.latest,
+        unavailableDays,
+        hint,
+      };
+      // A coupon saved on the draft, checked again on every render (specs/027-cart-and-checkout R8).
+      const { applied, refused } = await readDraftCoupon({
+        couponId: draft?.couponId ?? null,
+        userId,
+        subtotalMinor: cart.totalMinor,
+        now: new Date(),
+      });
       content = (
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
-          <div className="min-w-0 flex-1">
-            {slotNotice ? (
-              <Alert role="alert" variant="destructive" data-slot="slot-notice" className="mb-10">
-                <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
+        <CheckoutDetailsForm
+          defaults={choice.defaults}
+          accountName={session.user.name}
+          accountPhone={profile.phone}
+          addresses={pickerAddresses}
+          selectedAddress={choice.selected}
+          dateRange={{
+            earliest: formatDeliveryDate(format, window.earliest),
+            latest: formatDeliveryDate(format, window.latest),
+          }}
+          date={dateOptions}
+          slots={delivery.config.slots.map(({ key, startMinute, endMinute, enabled }) => ({ key, startMinute, endMinute, enabled }))}
+          availability={delivery.availability}
+          currency={env.STORE_CURRENCY}
+          coupon={checkoutCouponState(
+            (discountMinor) => orderTotals({ lines: cart.lines, deliveryFeeMinor: delivery.config.feeMinor, discountMinor }),
+            applied,
+            { refused },
+          )}
+          products={<CheckoutCartList cart={cart} />}
+          notice={
+            slotNotice ? (
+              <Alert role="alert" variant="destructive" data-slot="slot-notice" className="mb-8">
                 <AlertDescription>{t(`slot.notice.${slotNotice}`)}</AlertDescription>
               </Alert>
-            ) : null}
-            {pickerAddresses.length > 0 ? (
-              <div className="mb-10">
-                <SavedAddressPicker addresses={pickerAddresses} selected={choice.selected} />
-              </div>
-            ) : null}
-            <CheckoutDetailsForm
-              defaults={choice.defaults}
-              accountName={session.user.name}
-              accountPhone={profile.phone}
-              addressSource={choice.addressSource}
-              dateRange={{
-                earliest: formatDeliveryDate(format, window.earliest),
-                latest: formatDeliveryDate(format, window.latest),
-              }}
-              date={dateOptions}
-              slots={delivery.config.slots.map(({ key, startMinute, endMinute, enabled }) => ({ key, startMinute, endMinute, enabled }))}
-              availability={delivery.availability}
-            />
-          </div>
-          <div className="w-full rounded-md border border-border bg-card p-6 lg:sticky lg:top-24 lg:w-96">
-            <CheckoutCartList
-              cart={cart}
-              heading={t("cart.heading")}
-              headingId="checkout-cart-heading"
-              totals={orderTotals({ lines: cart.lines, deliveryFeeMinor: delivery.config.feeMinor })}
-            />
-          </div>
-        </div>
+            ) : null
+          }
+        />
       );
     }
   }
 
   return (
     <>
-      <PageOpening id="checkout-title" title={t("title")} />
-      {/* The steps stay under the band until checkout's own redesign (024 differences D-06). */}
-      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24">
-        {cart.lines.length > 0 ? (
-          <div className="mb-8">
-            <CheckoutSteps current="details" />
-          </div>
-        ) : null}
-        {content}
-      </div>
+      <PageOpening id="checkout-title" title={t.rich("detailsHeading", { em: (chunks) => <em>{chunks}</em> })}>
+        {cart.lines.length > 0 ? <CheckoutSteps current="details" /> : null}
+      </PageOpening>
+      {content}
     </>
   );
 }

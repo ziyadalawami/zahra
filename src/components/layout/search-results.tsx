@@ -2,8 +2,8 @@
 
 import { ChevronRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { useEffect, useState } from "react";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { Link } from "@/i18n/navigation";
 import { normalizeSearchText, type TextMatch } from "@/lib/catalog/search-text";
 import { SEARCH_MIN_LENGTH } from "@/lib/catalog/shop-query";
@@ -91,9 +91,7 @@ export function SearchResults({ text, onChoose }: SearchResultsProps) {
                   href={`/products/${product.slug}`}
                   className="group/result relative flex min-h-[72px] items-center gap-[14px] border-b border-pomegranate/10 py-2 no-underline"
                 >
-                  <span className="relative h-[55px] w-11 shrink-0 overflow-hidden rounded-[6px] bg-photo-ground">
-                    <Image src={product.image.path} alt={""} fill sizes="44px" className="object-cover" />
-                  </span>
+                  <ProductThumb image={{ path: product.image.path, alt: "" }} />
                   <span className="min-w-0 flex-1">
                     <span className="block font-display text-[17px] leading-snug font-light text-ink transition-colors duration-150 group-hover/result:text-primary">
                       <MarkedName name={product.name} match={product.match} />

@@ -66,7 +66,7 @@ test.describe("header cart count (US3)", () => {
     await expect(page.locator(BADGE)).toHaveText("99+");
     await expect(page.locator(LINK)).toHaveAccessibleName("Cart, 100 items");
     await page.goto("/en/cart");
-    await expect(page.locator('[data-slot="cart-summary"]')).toContainText("100 items");
+    await expect(page.locator('[data-slot="cart-opening-count"]')).toHaveText("100 items");
   });
 
   test("another tab's change shows when this tab becomes visible again", async ({ page, context }) => {

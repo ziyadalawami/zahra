@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 import { signFakeEvent, FAKE_SIGNATURE_HEADER } from "../../../src/lib/payments/fake-signature";
-import { continueToReview, customerWithCart, fillCheckoutDetails, waitForHydration } from "./checkout";
+import { PLACE_ORDER, continueToReview, customerWithCart, fillCheckoutDetails, waitForHydration } from "./checkout";
 import { E2E_CRON_SECRET, E2E_PAYMENT_WEBHOOK_SECRET } from "./payment-secrets";
 import { expect, sql } from "./users";
 
@@ -33,7 +33,7 @@ export async function chooseCard(page: Page): Promise<void> {
  */
 export async function placeCardOrder(page: Page, locale: "en" | "ar" = "en"): Promise<{ sessionId: string; orderNumber: string }> {
   await chooseCard(page);
-  await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+  await page.locator(PLACE_ORDER).click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/payments/test-gateway/fake_cs_[^/?]+$`));
   const sessionId = new URL(page.url()).pathname.split("/").pop() ?? "";
   const shown = (await page.locator('[data-slot="test-gateway-order"]').textContent()) ?? "";

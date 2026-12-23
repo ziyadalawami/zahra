@@ -64,7 +64,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
           <label htmlFor="order-date" className="text-sm font-medium text-foreground">
             {t("filters.date")}
           </label>
-          <Input id="order-date" type="date" name="date" defaultValue={date ?? ""} />
+          <Input size="sm" id="order-date" type="date" name="date" defaultValue={date ?? ""} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="order-slot" className="text-sm font-medium text-foreground">
@@ -106,6 +106,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
             {t("filters.coupon")}
           </label>
           <Input
+            size="sm"
             id="order-coupon"
             name="coupon"
             dir="ltr"
@@ -123,6 +124,7 @@ export function OrderListFilters({ status, q, date, slot, payment, coupon, inval
         </label>
         <div className="flex flex-col gap-3 sm:flex-row">
           <Input
+            size="sm"
             id="order-search"
             name="q"
             dir="ltr"

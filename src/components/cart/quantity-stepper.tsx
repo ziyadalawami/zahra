@@ -144,7 +144,7 @@ export function QuantityStepper({
           aria-invalid={invalid || undefined}
           aria-label={t("label", { name: productName })}
           data-slot="quantity-input"
-          className="w-12 border-x border-input bg-transparent text-center text-base text-foreground tabular-nums aria-invalid:text-destructive"
+          className="w-9 bg-transparent text-center text-base font-medium text-foreground tabular-nums aria-invalid:text-destructive"
         />
         <button
           type={submitOnChange ? "submit" : "button"}

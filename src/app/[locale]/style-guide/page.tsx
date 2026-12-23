@@ -1,4 +1,4 @@
-import { InfoIcon, CircleAlertIcon, CircleCheckIcon, SearchIcon, ShoppingBasketIcon } from "lucide-react";
+import { SearchIcon, ShoppingBasketIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -24,9 +24,12 @@ import {
   StyleGuideSection,
   StyleGuideSubheading,
 } from "@/components/style-guide/style-guide-section";
+import { CheckoutCartList } from "@/components/checkout/checkout-cart-list";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
 import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
+import { SummaryTag } from "@/components/checkout/summary-tag";
+import { OrderTimeline } from "@/components/orders/order-timeline";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { CartSample } from "@/components/style-guide/cart-sample";
@@ -66,10 +69,12 @@ import {
   RADIUS_SCALE,
   TYPE_SCALE,
 } from "@/lib/design-tokens";
+import type { OrderTimeline as OrderTimelineView } from "@/lib/checkout/order-status";
+import { env } from "@/lib/env";
 import { HOME_HERO } from "@/lib/home-hero";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { formatBadgeCount } from "@/lib/cart/badge-count";
-import { formatCount } from "@/lib/locale-format";
+import { formatCount, formatDeliveryDate } from "@/lib/locale-format";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { cn } from "@/lib/utils";
 import { CATEGORY_SEEDS } from "../../../../prisma/seed-data/categories";
@@ -95,6 +100,16 @@ const FIELD_STATES = ["default", "focused", "error", "disabled"] as const;
 /** A static listing state for the sort and page links: page 5 of 10, sorted by price. */
 const LISTING_QUERY = { ...EMPTY_QUERY, sort: "price-asc" as const };
 const LISTING_WINDOW = paginate(240, 5);
+/** An order being prepared (specs/027-cart-and-checkout FR-034). */
+const SAMPLE_TIMELINE: OrderTimelineView = {
+  steps: [
+    { status: "PENDING", state: "done", at: new Date("2026-12-21T09:12:00Z") },
+    { status: "PREPARING", state: "current", at: new Date("2026-12-22T06:30:00Z") },
+    { status: "OUT_FOR_DELIVERY", state: "upcoming", at: null },
+    { status: "DELIVERED", state: "upcoming", at: null },
+  ],
+  cancelled: null,
+};
 /** The focus ring drawn statically, as the global `:focus-visible` rule draws it (024 FR-015). */
 const FOCUS_RING_DEMO = "outline-2 outline-offset-2 outline-ring";
 /** Looks like the real `:focus-visible` ring, so the focused state can be shown statically. */
@@ -125,6 +140,8 @@ export default async function StyleGuidePage({ params }: PageProps) {
   const tOccasions = await getTranslations({ locale, namespace: "occasions" });
   const tColors = await getTranslations({ locale, namespace: "catalog.colors" });
   const tHero = await getTranslations({ locale, namespace: "home.hero" });
+  const tPay = await getTranslations({ locale, namespace: "checkout.payment" });
+  const tCheckoutCart = await getTranslations({ locale, namespace: "checkout.cart" });
   const tDate = await getTranslations({ locale, namespace: "checkout.date" });
   const tNav = await getTranslations({ locale, namespace: "nav" });
   const tShop = await getTranslations({ locale, namespace: "shop" });
@@ -411,17 +428,14 @@ export default async function StyleGuidePage({ params }: PageProps) {
       <StyleGuideSection id="alerts" title={t("sections.alerts")}>
         <div className="grid gap-4 md:grid-cols-3">
           <Alert>
-            <InfoIcon aria-hidden="true" />
             <AlertTitle>{t("alertSamples.defaultTitle")}</AlertTitle>
             <AlertDescription className="text-muted-foreground">{t("alertSamples.defaultBody")}</AlertDescription>
           </Alert>
           <Alert variant="destructive">
-            <CircleAlertIcon aria-hidden="true" />
             <AlertTitle>{t("alertSamples.destructiveTitle")}</AlertTitle>
             <AlertDescription>{t("alertSamples.destructiveBody")}</AlertDescription>
           </Alert>
           <Alert variant="success">
-            <CircleCheckIcon aria-hidden="true" />
             <AlertTitle>{t("alertSamples.successTitle")}</AlertTitle>
             <AlertDescription>{t("alertSamples.successBody")}</AlertDescription>
           </Alert>
@@ -661,16 +675,18 @@ export default async function StyleGuidePage({ params }: PageProps) {
       </StyleGuideSection>
 
       <StyleGuideSection id="checkout" title={t("sections.checkout")}>
-        <CheckoutSteps current="review" />
+        <div data-ground="dark" className="rounded-md bg-pomegranate px-6 pt-2 pb-6 text-paper">
+          <CheckoutSteps current="review" />
+        </div>
         <CheckoutSample
-          openCalendarLabel={t("checkoutSample.openCalendar")}
-          calendarLabels={{
-            grid: tDate("calendarLabel"),
-            previousMonth: tDate("previousMonth"),
-            nextMonth: tDate("nextMonth"),
-          }}
+          dateHint={tDate("hintClosed")}
+          choice={{ name: tPay("cashOption"), note: tPay("nothingDue") }}
           giftMessage={t("checkoutSample.giftMessage")}
         />
+        <StyleGuideSubheading>{t("checkoutSample.progressNote")}</StyleGuideSubheading>
+        <div className="rounded-md border border-pomegranate/10 bg-card px-6 py-7">
+          <OrderTimeline timeline={SAMPLE_TIMELINE} expected={{ date: formatDeliveryDate(format, "2026-12-24"), slot: null }} />
+        </div>
         <StyleGuideSubheading>{t("checkoutSample.statusNote")}</StyleGuideSubheading>
         <div className="flex flex-wrap gap-3">
           <OrderStatusBadge status="PENDING" />
@@ -683,43 +699,47 @@ export default async function StyleGuidePage({ params }: PageProps) {
           <OrderLimitNotice kind="pendingLimit" />
         </div>
         {/* A zero fee reads "Free delivery" (specs/012-delivery-slots-fee FR-012). */}
-        <div className="max-w-sm">
-          <DeliveryCharges
-            totals={{ subtotalMinor: CART_SAMPLE.priceMinor, discountMinor: 0, deliveryFeeMinor: 0, totalMinor: CART_SAMPLE.priceMinor }}
-            totalSlot="style-guide-total"
-          />
+        <div className="max-w-md">
+          <SummaryTag heading={tCheckoutCart("heading")} headingId="style-guide-tag">
+            <CheckoutCartList
+              cart={{
+                lines: [
+                  {
+                    slug: CART_SAMPLE.slug,
+                    name: t("cartSample.productName"),
+                    categoryName: localizeName(CATEGORY_SEEDS[0], locale),
+                    mainImage: {
+                      path: CART_SAMPLE.images[0].path,
+                      alt: locale === "ar" ? CART_SAMPLE.images[0].altAr : CART_SAMPLE.images[0].altEn,
+                    },
+                    unitPriceMinor: CART_SAMPLE.priceMinor,
+                    quantity: 2,
+                    lineTotalMinor: CART_SAMPLE.priceMinor * 2,
+                    availability: { kind: "ok" },
+                  },
+                ],
+              }}
+            />
+            <DeliveryCharges
+              totals={{
+                subtotalMinor: CART_SAMPLE.priceMinor * 2,
+                discountMinor: 0,
+                deliveryFeeMinor: 0,
+                totalMinor: CART_SAMPLE.priceMinor * 2,
+              }}
+              currency={env.STORE_CURRENCY}
+              totalSlot="style-guide-total"
+              className="mt-[14px]"
+            />
+          </SummaryTag>
         </div>
         <StyleGuideSubheading>{t("checkoutSample.summaryNote")}</StyleGuideSubheading>
-        {/* Sample props only: the real summary reads the customer's draft and cart. */}
+        {/* Sample props only: the real panel reads the customer's draft. */}
         <div className="max-w-3xl">
           <OrderSummary
-            cart={{
-              lines: [
-                {
-                  slug: CART_SAMPLE.slug,
-                  name: t("cartSample.productName"),
-                  mainImage: {
-                    path: CART_SAMPLE.images[0].path,
-                    alt: locale === "ar" ? CART_SAMPLE.images[0].altAr : CART_SAMPLE.images[0].altEn,
-                  },
-                  unitPriceMinor: CART_SAMPLE.priceMinor,
-                  quantity: 2,
-                  lineTotalMinor: CART_SAMPLE.priceMinor * 2,
-                  availability: { kind: "ok" },
-                },
-              ],
-              totalMinor: CART_SAMPLE.priceMinor * 2,
-            }}
-            totals={{
-              subtotalMinor: CART_SAMPLE.priceMinor * 2,
-              discountMinor: 0,
-              deliveryFeeMinor: 1500,
-              totalMinor: CART_SAMPLE.priceMinor * 2 + 1500,
-            }}
             details={{
               recipientName: t("checkoutSample.recipientName"),
               recipientPhone: "+966501234567",
-              recipientIsBuyer: false,
               addressStreet: t("checkoutSample.street"),
               addressArea: t("checkoutSample.area"),
               addressCity: t("checkoutSample.city"),

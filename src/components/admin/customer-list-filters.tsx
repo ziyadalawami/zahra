@@ -42,6 +42,7 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
         </label>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Input
+            size="sm"
             id="customer-search"
             type="search"
             name="q"

@@ -1,20 +1,28 @@
 "use client";
 
-import { CircleAlertIcon, LoaderCircleIcon } from "lucide-react";
+import { ArrowRightIcon, LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { saveCheckoutDetailsAction } from "@/app/[locale]/checkout/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "./address-fields";
+import { CouponFields } from "./coupon-fields";
+import { CouponNotice } from "./coupon-notice";
+import { DeliveryCharges } from "./delivery-charges";
 import { DeliveryDateField, type DeliveryDateOptions } from "./delivery-date-field";
 import { DeliverySlotField, type SlotOption } from "./delivery-slot-field";
 import { useCheckoutFormErrorText, type FieldState } from "./field-parts";
+import { FormSection } from "./form-section";
 import { GiftMessageField } from "./gift-message-field";
+import { SavedAddressPicker, type PickerAddress } from "./saved-address-picker";
+import { SummaryTag } from "./summary-tag";
+import { TWO_COLUMNS } from "./two-columns";
 import {
   INITIAL_CHECKOUT_ACTION_STATE,
   type CheckoutActionState,
+  type CheckoutCouponState,
   type CheckoutFormValueKey,
 } from "@/lib/checkout/action-state";
 import {
@@ -25,7 +33,12 @@ import {
   GIFT_MESSAGE_MAX,
   RECIPIENT_NAME_MAX,
 } from "@/lib/checkout/field-limits";
-import type { CheckoutErrorKey, CheckoutField } from "@/lib/checkout/checkout-schema";
+import {
+  DELIVERY_ADDRESS_FIELDS,
+  type CheckoutErrorKey,
+  type CheckoutField,
+} from "@/lib/checkout/checkout-schema";
+import { cn } from "@/lib/utils";
 import type { AvailabilityMap } from "@/lib/checkout/delivery-slots";
 
 const MAX_LENGTH: Partial<Record<CheckoutField, number>> = {
@@ -50,13 +63,12 @@ const FIELD_ORDER: CheckoutField[] = [
   "giftMessage",
 ];
 
-export function checkoutFieldId(field: CheckoutField): string {
+function checkoutFieldId(field: CheckoutField): string {
   return `checkout-${field}`;
 }
 
-/** Ids the saved address picker updates with JavaScript (specs/009-user-profile research R6). */
-export const ADDRESS_SOURCE_INPUT_ID = "checkout-addressSource";
-export const SAVE_ADDRESS_ROW_ID = "checkout-saveAddress-row";
+/** The empty GET form the saved addresses belong to (forms can't be nested, 027 research R7). */
+const ADDRESS_FORM_ID = "checkout-saved-address";
 
 type CheckoutDetailsFormProps = {
   /** The saved draft, as form text; `recipientIsBuyer` is "on" when ticked. */
@@ -64,11 +76,10 @@ type CheckoutDetailsFormProps = {
   accountName: string;
   /** The profile phone, filled in with the name by "I'm the recipient" (specs/009-user-profile FR-008). */
   accountPhone: string | null;
-  /**
-   * Whether the recipient and address came from a saved address or are new; only a new address
-   * can be saved with "Save to my addresses" (specs/009-user-profile FR-017, research R6).
-   */
-  addressSource: "saved" | "new";
+  /** The customer's saved addresses, empty for none. */
+  addresses: PickerAddress[];
+  /** The saved address the page starts with, or "new" (`chooseCheckoutAddress`). */
+  selectedAddress: string;
   /** Formatted first and last allowed dates, for the range error. */
   dateRange: { earliest: string; latest: string };
   /** The allowed dates and the same-day hint, computed on the server from the store's clock. */
@@ -76,24 +87,36 @@ type CheckoutDetailsFormProps = {
   /** The three slots and every slot's status on every allowed date (specs/012-delivery-slots-fee R8). */
   slots: SlotOption[];
   availability: AvailabilityMap;
+  currency: string;
+  /** The coupon and totals as the page loaded them. */
+  coupon: CheckoutCouponState;
+  /** The product list, for the tag. */
+  products: ReactNode;
+  /** Shown above the first section: why "Place order" sent the customer back. */
+  notice?: ReactNode;
 };
 
 /**
- * Step 1 of checkout (specs/007-checkout US1, FR-005–FR-009, contracts/ui-checkout.md
- * "CheckoutDetailsForm"). The action is passed straight to `useActionState` with the locale in a
- * hidden field, so the form works before hydration and without JavaScript. After an error every
- * value comes back as the default, so nothing typed is lost, and focus moves to the first invalid
- * field.
+ * Step 1 of checkout (specs/007-checkout US1, FR-005–FR-009; specs/027-cart-and-checkout research
+ * R7–R9): one form round both columns, so the coupon and "Continue to summary" in the tag belong to
+ * it. The action is passed straight to `useActionState` with the locale in a hidden field, so the
+ * form works before hydration and without JavaScript. After every answer the typed values come back
+ * as the defaults, so nothing is lost. Focus moves to the first invalid field, or to the coupon.
  */
 export function CheckoutDetailsForm({
   defaults,
   accountName,
   accountPhone,
-  addressSource,
+  addresses,
+  selectedAddress,
   dateRange,
   date,
   slots,
   availability,
+  currency,
+  coupon: loadedCoupon,
+  products,
+  notice,
 }: CheckoutDetailsFormProps) {
   const t = useTranslations("checkout");
   const locale = useLocale();
@@ -102,16 +125,27 @@ export function CheckoutDetailsForm({
     INITIAL_CHECKOUT_ACTION_STATE,
   );
   const formErrorText = useCheckoutFormErrorText();
-  const nameRef = useRef<HTMLInputElement>(null);
-  const phoneRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const formErrorRef = useRef<HTMLDivElement>(null);
+  const couponInputRef = useRef<HTMLInputElement>(null);
+  const couponAppliedRef = useRef<HTMLParagraphElement>(null);
+  // Above the remounting form, so the choice survives an answer.
+  const [address, setAddress] = useState(selectedAddress);
 
-  const values = state.status === "error" && state.values ? { ...defaults, ...state.values } : defaults;
+  const values = state.status === "idle" || !state.values ? defaults : { ...defaults, ...state.values };
   const fieldErrors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
   const formError = state.status === "error" ? state.formError : undefined;
+  const coupon = (state.status === "idle" ? undefined : state.coupon) ?? loadedCoupon;
+  // A saved address hides its fields, which are still sent; a mistake in one shows them again.
+  const showAddress = address === "new" || DELIVERY_ADDRESS_FIELDS.some((name) => name.startsWith("address") && fieldErrors[name]);
 
   useEffect(() => {
-    if (state.status !== "error") return;
+    if (state.status === "idle") return;
+    if (state.status === "coupon") {
+      const applied = state.coupon.applied && !state.coupon.refusal;
+      (applied ? couponAppliedRef.current : couponInputRef.current)?.focus();
+      return;
+    }
     const first = FIELD_ORDER.find((field) => fieldErrors[field]);
     if (first) {
       document.getElementById(checkoutFieldId(first))?.focus();
@@ -144,93 +178,176 @@ export function CheckoutDetailsForm({
     };
   }
 
+  function control(name: CheckoutField): HTMLInputElement | HTMLTextAreaElement | null {
+    const element = formRef.current?.elements.namedItem(name);
+    return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ? element : null;
+  }
+
+  /** Fills the recipient and address from a saved address, or clears them for a new one (009 R6). */
+  function chooseAddress(value: string) {
+    const chosen = addresses.find((item) => item.id === value);
+    for (const name of DELIVERY_ADDRESS_FIELDS) {
+      const input = control(name);
+      if (input) input.value = chosen ? chosen.values[name] : "";
+    }
+    setAddress(value);
+  }
+
+  /** "I'm the recipient" fills the name and phone while they are empty (007 FR-006). */
+  function fillFromAccount() {
+    const name = control("recipientName");
+    if (name && name.value.trim() === "") name.value = accountName;
+    const phone = control("recipientPhone");
+    if (accountPhone && phone && phone.value.trim() === "") phone.value = accountPhone;
+  }
+
   // A remount on every answer re-applies `defaultValue`s after React resets the form.
-  const formKey = state.status === "error" ? state.nonce : "initial";
+  const formKey = state.nonce ?? "initial";
 
   return (
-    <form key={formKey} action={formAction} noValidate data-slot="checkout-details" className="flex flex-col gap-10">
-      <input type="hidden" name="locale" value={locale} />
+    <>
+      <form id={ADDRESS_FORM_ID} method="get" action={`/${locale}/checkout`} />
+      <form
+        key={formKey}
+        ref={formRef}
+        action={formAction}
+        noValidate
+        data-slot="checkout-details"
+        className={TWO_COLUMNS}
+      >
+        <ContinueOnEnter />
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="addressSource" value={address === "new" ? "new" : "saved"} />
+        {coupon.carried && coupon.applied ? <input type="hidden" name="carriedCode" value={coupon.applied.code} /> : null}
 
-      {formError ? (
-        <Alert ref={formErrorRef} tabIndex={-1} role="alert" variant="destructive">
-          <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
-          <AlertDescription>{formErrorText(formError)}</AlertDescription>
-        </Alert>
-      ) : null}
+        <div className="min-w-0">
+          {notice}
+          {formError ? (
+            <Alert ref={formErrorRef} tabIndex={-1} role="alert" variant="destructive" className="mb-8">
+              <AlertDescription>{formErrorText(formError)}</AlertDescription>
+            </Alert>
+          ) : null}
 
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-5 font-display text-2xl text-foreground">{t("recipient.heading")}</legend>
-        <label className="flex min-h-11 items-center gap-3 text-foreground">
-          <input
-            type="checkbox"
-            name="recipientIsBuyer"
-            defaultChecked={values.recipientIsBuyer === "on"}
-            onChange={(event) => {
-              const input = nameRef.current;
-              if (event.target.checked && input && input.value.trim() === "") input.value = accountName;
-              const phone = phoneRef.current;
-              if (event.target.checked && accountPhone && phone && phone.value.trim() === "") phone.value = accountPhone;
-            }}
-            className="size-5 shrink-0 accent-primary"
+          <div className="relative">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute start-[21px] top-6 bottom-[260px] hidden border-s-2 border-dotted border-primary/60 lg:block"
+            />
+            <FormSection number={1} headingId="checkout-who" heading={t("recipient.heading")}>
+              <label className="mb-[18px] flex min-h-11 items-center gap-3 text-[15px] text-foreground">
+                <input
+                  type="checkbox"
+                  name="recipientIsBuyer"
+                  defaultChecked={values.recipientIsBuyer === "on"}
+                  onChange={(event) => {
+                    if (event.target.checked) fillFromAccount();
+                  }}
+                  className="size-5 shrink-0 accent-primary"
+                />
+                {t("recipient.isBuyer")}
+              </label>
+              <div className="grid gap-4 lg:grid-cols-2">
+                <TextField label={t("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" />
+                <TextField
+                  label={t("recipient.phone")}
+                  name="recipientPhone"
+                  field={field("recipientPhone")}
+                  hint={t("recipient.phoneHint")}
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  dir="ltr"
+                />
+              </div>
+            </FormSection>
+
+            <FormSection number={2} headingId="checkout-address" heading={t("address.heading")}>
+              {addresses.length > 0 ? (
+                <SavedAddressPicker addresses={addresses} selected={address} onChoose={chooseAddress} formId={ADDRESS_FORM_ID} />
+              ) : null}
+              <div
+                data-slot="address-fields"
+                className={cn(
+                  "gap-4 lg:grid-cols-2",
+                  addresses.length > 0 && "mt-5",
+                  showAddress ? "grid" : "hidden noscript:grid",
+                )}
+              >
+                <div className="lg:col-span-2">
+                  <TextField label={t("address.street")} name="addressStreet" field={field("addressStreet")} autoComplete="address-line1" />
+                </div>
+                <TextField label={t("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" />
+                <TextField label={t("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" />
+                <div className="lg:col-span-2">
+                  <TextAreaField label={t("address.notes")} name="addressNotes" field={field("addressNotes")} hint={t("address.notesHint")} />
+                </div>
+              </div>
+              <label
+                hidden={address !== "new"}
+                data-slot="save-address"
+                className="mt-2 flex min-h-11 items-center gap-3 text-[15px] text-foreground [&[hidden]]:hidden"
+              >
+                <input
+                  type="checkbox"
+                  name="saveAddress"
+                  defaultChecked={values.saveAddress === "on"}
+                  className="size-5 shrink-0 accent-primary"
+                />
+                {t("saveAddress")}
+              </label>
+            </FormSection>
+
+            <FormSection number={3} headingId="checkout-when" heading={t("date.heading")}>
+              <DeliveryFields
+                dateField={field("deliveryDate")}
+                slotField={field("deliverySlot")}
+                options={date}
+                slots={slots}
+                availability={availability}
+              />
+            </FormSection>
+
+            <FormSection number={4} headingId="checkout-gift" heading={t("gift.heading")}>
+              <GiftMessageField field={field("giftMessage")} />
+            </FormSection>
+          </div>
+        </div>
+
+        <SummaryTag heading={t("cart.heading")} headingId="checkout-cart-heading">
+          {products}
+          {coupon.refused ? (
+            <div className="mt-4">
+              <CouponNotice refused={coupon.refused} currency={currency} />
+            </div>
+          ) : null}
+          <CouponFields
+            currency={currency}
+            applied={coupon.applied}
+            removable={coupon.refused?.code}
+            notice={coupon.notice}
+            refusal={coupon.refusal}
+            detailsSaved={coupon.detailsSaved}
+            typed={values.code}
+            inputRef={couponInputRef}
+            appliedRef={couponAppliedRef}
           />
-          {t("recipient.isBuyer")}
-        </label>
-        <TextField label={t("recipient.name")} name="recipientName" field={field("recipientName")} inputRef={nameRef} autoComplete="name" />
-        <TextField
-          label={t("recipient.phone")}
-          name="recipientPhone"
-          field={field("recipientPhone")}
-          inputRef={phoneRef}
-          hint={t("recipient.phoneHint")}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          dir="ltr"
-        />
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-5 font-display text-2xl text-foreground">{t("address.heading")}</legend>
-        <TextField label={t("address.street")} name="addressStreet" field={field("addressStreet")} autoComplete="address-line1" />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TextField label={t("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" />
-          <TextField label={t("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" />
-        </div>
-        <TextAreaField label={t("address.notes")} name="addressNotes" field={field("addressNotes")} hint={t("address.notesHint")} />
-        <input type="hidden" id={ADDRESS_SOURCE_INPUT_ID} name="addressSource" defaultValue={values.addressSource ?? addressSource} />
-        <div id={SAVE_ADDRESS_ROW_ID} hidden={(values.addressSource ?? addressSource) !== "new"}>
-          <label className="flex min-h-11 items-center gap-3 text-foreground">
-            <input type="checkbox" name="saveAddress" defaultChecked={values.saveAddress === "on"} className="size-5 shrink-0 accent-primary" />
-            {t("saveAddress")}
-          </label>
-        </div>
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-5 font-display text-2xl text-foreground">{t("date.heading")}</legend>
-        <DeliveryFields
-          dateField={field("deliveryDate")}
-          slotField={field("deliverySlot")}
-          options={date}
-          slots={slots}
-          availability={availability}
-        />
-      </fieldset>
-
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-5 font-display text-2xl text-foreground">{t("gift.heading")}</legend>
-        <GiftMessageField field={field("giftMessage")} />
-      </fieldset>
-
-      <SubmitButton label={t("submit")} pendingLabel={t("submitting")} />
-    </form>
+          <DeliveryCharges
+            totals={coupon.totals}
+            currency={currency}
+            discount={coupon.applied}
+            totalSlot="checkout-total"
+            className="mt-[14px]"
+          />
+          <ContinueButton label={t("submit")} pendingLabel={t("submitting")} />
+        </SummaryTag>
+      </form>
+    </>
   );
 }
 
 /**
  * The date and slot fields with the chosen date as their own state, so choosing a date re-renders
- * only these two. A re-render of the whole form would re-apply `defaultValue`s, resetting the
- * hidden `addressSource` that the saved address picker sets in the DOM.
+ * only these two.
  */
 function DeliveryFields({
   dateField,
@@ -245,22 +362,44 @@ function DeliveryFields({
   slots: SlotOption[];
   availability: AvailabilityMap;
 }) {
-  // The date the slot field shows availability for; follows the picker once hydrated.
+  // The date the slot field shows availability for; follows the calendar once hydrated.
   const [chosenDate, setChosenDate] = useState(dateField.defaultValue);
   return (
-    <>
+    <div className="delivery-when">
       <DeliveryDateField field={dateField} options={options} onChange={setChosenDate} />
       <DeliverySlotField field={slotField} slots={slots} availability={availability} date={chosenDate} />
-    </>
+    </div>
   );
 }
 
-function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
+/**
+ * The browser answers Enter in a field with the form's first submit button. This one is first, so
+ * Enter continues and never applies a coupon (027 research R7).
+ */
+function ContinueOnEnter() {
   const { pending } = useFormStatus();
+  return <button type="submit" name="intent" value="continue" hidden disabled={pending} tabIndex={-1} aria-hidden="true" />;
+}
+
+function ContinueButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
+  const { pending, data } = useFormStatus();
+  const mine = pending && data?.get("intent") === "continue";
   return (
-    <Button type="submit" disabled={pending} aria-busy={pending} className="w-full sm:w-auto sm:self-start">
-      {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
-      {pending ? pendingLabel : label}
+    <Button
+      type="submit"
+      name="intent"
+      value="continue"
+      full
+      disabled={pending}
+      aria-busy={mine}
+      data-slot="checkout-continue"
+      className="mt-5"
+    >
+      {mine ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
+      {mine ? pendingLabel : label}
+      {mine ? null : (
+        <ArrowRightIcon strokeWidth={1.5} className="size-[18px] rtl:-scale-x-100" aria-hidden="true" />
+      )}
     </Button>
   );
 }

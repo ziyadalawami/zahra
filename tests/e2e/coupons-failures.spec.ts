@@ -79,6 +79,9 @@ test("each refusal has its own message, keeps the typed code and keeps the appli
 
   await applyCode(page, good.code);
   await expect(discountRow(page)).toContainText(good.code);
+  // With a code applied, the field is on the first step only (specs/027-cart-and-checkout FR-027).
+  await page.goto("/en/checkout");
+  await waitForHydration(page);
 
   await expectRefused(page, "NOPE-NOT-A-CODE", "isn't valid");
   await expectRefused(page, disabled.code, "isn't valid");
@@ -122,8 +125,11 @@ test("a coupon that stops applying is explained and leaves the total alone, then
   await expect(discountRow(page)).toContainText(minimum.code);
 
   // Used up by someone else after it was applied.
+  await page.goto("/en/checkout");
+  await waitForHydration(page);
   await applyCode(page, exhausted.code);
   await expect(discountRow(page)).toContainText(exhausted.code);
+  await continueToReview(page);
   await insertCouponOrder(await otherCustomer(page), exhausted);
   await page.reload();
   await expect(page.locator('[data-slot="coupon-no-longer-applies"]')).toContainText("used up");

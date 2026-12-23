@@ -12,6 +12,7 @@ import {
   type CouponForEvaluation,
   type CouponKindValue,
 } from "./coupon-rules";
+import type { AppliedCoupon, RefusedCoupon } from "./action-state";
 
 /**
  * Coupon reads shared by the checkout review page, `applyCouponAction` and `placeOrder`
@@ -143,6 +144,27 @@ export async function evaluateCouponById({
 }): Promise<EvaluatedCoupon> {
   const coupon = await findCouponById(couponId, db);
   return evaluateCouponRecord({ coupon, userId, subtotalMinor, now, db });
+}
+
+/**
+ * What the draft's coupon gives now, for both checkout steps: it applies, it is refused with a
+ * reason, or (none saved, or since deleted) neither. Nothing is written.
+ */
+export async function readDraftCoupon({
+  couponId,
+  ...input
+}: {
+  couponId: string | null;
+  userId: string;
+  subtotalMinor: number;
+  now: Date;
+}): Promise<{ applied: AppliedCoupon | null; refused: RefusedCoupon | null }> {
+  if (!couponId) return { applied: null, refused: null };
+  const { coupon, evaluation } = await evaluateCouponById({ couponId, ...input });
+  if (!coupon) return { applied: null, refused: null };
+  if (evaluation.ok) return { applied: { code: coupon.code, amountMinor: evaluation.discountMinor }, refused: null };
+  const { reason, minimumMinor, shortfallMinor } = evaluation;
+  return { applied: null, refused: { code: coupon.code, reason, minimumMinor, shortfallMinor } };
 }
 
 /** Sets or clears the coupon on this customer's current draft (research R5). */

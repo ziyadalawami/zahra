@@ -58,24 +58,22 @@ export function field(page: Page, name: keyof CheckoutDetailsInput) {
 }
 
 /**
- * Sets the delivery date: through the native input when it is shown (no JavaScript), otherwise
- * through the calendar picker.
+ * Sets the delivery date: through the native input when it is shown (no JavaScript), otherwise in
+ * the calendar, which stands open on the page.
  */
 export async function setDeliveryDate(page: Page, date: IsoDate): Promise<void> {
   const native = page.locator('input[type="date"][name="deliveryDate"]');
-  if (await native.count()) {
+  if (await native.isVisible()) {
     await native.fill(date);
     return;
   }
-  await page.locator('[data-slot="delivery-date-trigger"]').click();
-  const calendar = page.locator('[data-slot="calendar"]');
-  await expect(calendar).toBeVisible();
+  const calendar = page.locator('[data-slot="delivery-calendar"]');
   const day = calendar.locator(`[data-day="${date}"]:not([data-outside]) button`);
   for (let step = 0; step < 4 && !(await day.count()); step += 1) {
     await calendar.getByRole("button", { name: /^(Next month|الشهر التالي)$/ }).click();
   }
   await day.click();
-  await expect(calendar).toBeHidden();
+  await expect(page.locator('input[type="hidden"][name="deliveryDate"]')).toHaveValue(date);
 }
 
 /** Waits until client components are interactive (the cart provider's toast region only exists then). */
@@ -107,16 +105,25 @@ export async function chooseSlot(page: Page, slot: CheckoutDetailsInput["deliver
   await page.locator(`input[name="deliverySlot"][value="${slot}"]`).check();
 }
 
+/** "Continue to summary" and "Place order", both in the kraft tag (specs/027-cart-and-checkout). */
+export const CONTINUE = '[data-slot="checkout-continue"]';
+export const PLACE_ORDER = '[data-slot="place-order-button"]';
+
+/** How far the page scrolls sideways, in pixels; 0 is right. */
+export function sidewaysScroll(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+}
+
 /** Presses "Continue to summary" and waits for the review page. */
 export async function continueToReview(page: Page, locale: "en" | "ar" = "en"): Promise<void> {
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page).toHaveURL(new RegExp(`/${locale}/checkout/review$`));
 }
 
 /** Ticks the cash-on-delivery box and places the order; returns the order number from the URL. */
 export async function placeOrder(page: Page): Promise<string> {
   await page.locator('input[name="codConfirmed"]').check();
-  await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+  await page.locator(PLACE_ORDER).click();
   await expect(page).toHaveURL(/\/orders\/[0-9A-Z]{8}\?placed=1$/);
   return new URL(page.url()).pathname.split("/").pop() ?? "";
 }

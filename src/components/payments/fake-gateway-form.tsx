@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleAlertIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
@@ -39,7 +38,6 @@ export function FakeGatewayForm({ sessionId }: { sessionId: string }) {
           data-slot="test-gateway-notice"
           data-status={state.status}
         >
-          <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
           <AlertTitle>{message}</AlertTitle>
         </Alert>
       ) : null}

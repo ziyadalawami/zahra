@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { addDays } from "../../src/lib/checkout/delivery-date";
 import { makeAdmin } from "./helpers/admin";
-import { continueToReview, currentWindow, customerWithCart, fillCheckoutDetails } from "./helpers/checkout";
+import { PLACE_ORDER, continueToReview, currentWindow, customerWithCart, fillCheckoutDetails } from "./helpers/checkout";
 import { couponError, couponInput, couponOrders, createCoupon, discountRow, uniqueCode } from "./helpers/coupons";
 import { expect, randomIp, sql, test } from "./helpers/users";
 
@@ -22,7 +22,7 @@ async function arrange(browser: Browser, baseURL: string | undefined, admin = fa
 }
 
 async function press(page: Page, intent: "apply" | "remove") {
-  await page.locator(`[data-slot="coupon-form"] button[name="intent"][value="${intent}"]`).click();
+  await page.locator(`[data-slot="coupon-${intent}"]`).click();
 }
 
 test("customers apply, replace and remove a code and place an order without JavaScript", async ({ browser, baseURL }) => {
@@ -44,9 +44,12 @@ test("customers apply, replace and remove a code and place an order without Java
   await expect(page).toHaveURL(/coupon=applied/);
   await expect(discountRow(page)).toContainText(first.code);
 
+  // The field stays on the first step, so a code is replaced there (specs/027-cart-and-checkout).
+  await page.goto("/en/checkout");
   await couponInput(page).fill(second.code);
   await press(page, "apply");
-  await expect(page).toHaveURL(/coupon=replaced/);
+  await expect(discountRow(page)).toContainText(second.code);
+  await continueToReview(page);
   await expect(discountRow(page)).toContainText(second.code);
 
   await press(page, "remove");
@@ -56,7 +59,7 @@ test("customers apply, replace and remove a code and place an order without Java
   await couponInput(page).fill(first.code);
   await press(page, "apply");
   await page.locator('input[name="codConfirmed"]').check();
-  await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+  await page.locator(PLACE_ORDER).click();
   await expect(page).toHaveURL(/\/orders\/[0-9A-Z]{8}\?placed=1$/);
   expect(await couponOrders(first.code)).toHaveLength(1);
   await context.close();
