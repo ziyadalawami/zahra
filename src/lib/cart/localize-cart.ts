@@ -1,4 +1,5 @@
 import type { AppLocale } from "@/i18n/routing";
+import { localizeName } from "@/lib/catalog/localize";
 import { cartTotalMinor, lineTotalMinor, totalQuantity } from "./cart-rules";
 
 /**
@@ -86,7 +87,7 @@ export function localizeCart(rows: CartRowsInput | null, locale: AppLocale): Car
     return {
       slug: line.product.slug,
       name: localizeProductName(line.product, locale),
-      categoryName: localizeProductName(line.product.category, locale),
+      categoryName: localizeName(line.product.category, locale),
       mainImage: image ? { path: image.path, alt: locale === "ar" ? image.altAr : image.altEn } : null,
       unitPriceMinor: line.product.priceMinor,
       quantity: line.quantity,

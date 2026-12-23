@@ -58,7 +58,6 @@ export function DeliverySlotField({
     }
   }, [statusKey, t]);
 
-
   return (
     <fieldset
       ref={fieldsetRef}

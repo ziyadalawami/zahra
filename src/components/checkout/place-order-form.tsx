@@ -239,7 +239,7 @@ export function PlaceOrderForm({
 }
 
 /** One payment choice: its name with an icon, then what is paid, when and by whom (FR-025). */
-function PaymentOption({
+export function PaymentOption({
   value,
   label,
   icon: Icon,

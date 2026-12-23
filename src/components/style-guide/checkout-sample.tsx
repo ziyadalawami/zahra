@@ -5,7 +5,7 @@ import { useState } from "react";
 import { DeliveryDateField, type DeliveryDateOptions } from "@/components/checkout/delivery-date-field";
 import { DeliverySlotField, type SlotOption } from "@/components/checkout/delivery-slot-field";
 import { GiftMessageField } from "@/components/checkout/gift-message-field";
-import { ChoiceCard } from "@/components/ui/choice-card";
+import { PaymentOption } from "@/components/checkout/place-order-form";
 import type { AvailabilityMap } from "@/lib/checkout/delivery-slots";
 
 /** One fixed month, so the prerendered page never depends on today: a full day, and one day chosen. */
@@ -54,13 +54,9 @@ export function CheckoutSample({ dateHint, choice, giftMessage }: CheckoutSample
           date={date}
         />
       </div>
-      <ChoiceCard name="style-guide-choice" value="cash" defaultChecked>
-        <span className="flex items-center gap-[10px] font-display text-[19px] leading-snug font-light">
-          <BanknoteIcon strokeWidth={1.25} className="size-[22px] shrink-0" aria-hidden="true" />
-          {choice.name}
-        </span>
-        <span className="mt-1 text-[15px] text-muted-foreground">{choice.note}</span>
-      </ChoiceCard>
+      <PaymentOption value="CASH_ON_DELIVERY" label={choice.name} icon={BanknoteIcon} slot="payment-cash-note" defaultChecked>
+        {choice.note}
+      </PaymentOption>
       <GiftMessageField
         field={{ id: "style-guide-gift", errorId: "style-guide-gift-error", error: null, defaultValue: giftMessage }}
       />

@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { TextAreaField, TextField } from "./address-fields";
 import { CouponFields } from "./coupon-fields";
+import { CouponNotice } from "./coupon-notice";
 import { DeliveryCharges } from "./delivery-charges";
 import { DeliveryDateField, type DeliveryDateOptions } from "./delivery-date-field";
 import { DeliverySlotField, type SlotOption } from "./delivery-slot-field";
@@ -36,7 +37,6 @@ import {
   DELIVERY_ADDRESS_FIELDS,
   type CheckoutErrorKey,
   type CheckoutField,
-  type CheckoutIntent,
 } from "@/lib/checkout/checkout-schema";
 import { cn } from "@/lib/utils";
 import type { AvailabilityMap } from "@/lib/checkout/delivery-slots";
@@ -63,14 +63,12 @@ const FIELD_ORDER: CheckoutField[] = [
   "giftMessage",
 ];
 
-export function checkoutFieldId(field: CheckoutField): string {
+function checkoutFieldId(field: CheckoutField): string {
   return `checkout-${field}`;
 }
 
 /** The empty GET form the saved addresses belong to (forms can't be nested, 027 research R7). */
 const ADDRESS_FORM_ID = "checkout-saved-address";
-
-const COUPON_INTENTS = { apply: "applyCoupon", remove: "removeCoupon" } satisfies Record<string, CheckoutIntent>;
 
 type CheckoutDetailsFormProps = {
   /** The saved draft, as form text; `recipientIsBuyer` is "on" when ticked. */
@@ -92,8 +90,6 @@ type CheckoutDetailsFormProps = {
   currency: string;
   /** The coupon and totals as the page loaded them. */
   coupon: CheckoutCouponState;
-  /** Why a saved coupon no longer applies, for the tag. */
-  couponNotice?: ReactNode;
   /** The product list, for the tag. */
   products: ReactNode;
   /** Shown above the first section: why "Place order" sent the customer back. */
@@ -119,7 +115,6 @@ export function CheckoutDetailsForm({
   availability,
   currency,
   coupon: loadedCoupon,
-  couponNotice,
   products,
   notice,
 }: CheckoutDetailsFormProps) {
@@ -320,12 +315,15 @@ export function CheckoutDetailsForm({
 
         <SummaryTag heading={t("cart.heading")} headingId="checkout-cart-heading">
           {products}
-          {coupon.removable && couponNotice ? <div className="mt-4">{couponNotice}</div> : null}
+          {coupon.refused ? (
+            <div className="mt-4">
+              <CouponNotice refused={coupon.refused} currency={currency} />
+            </div>
+          ) : null}
           <CouponFields
             currency={currency}
-            intents={COUPON_INTENTS}
             applied={coupon.applied}
-            removable={coupon.removable}
+            removable={coupon.refused?.code}
             notice={coupon.notice}
             refusal={coupon.refusal}
             detailsSaved={coupon.detailsSaved}

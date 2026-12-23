@@ -19,7 +19,6 @@ export type CheckoutAddressChoice = {
   defaults: DraftValues;
   /** A saved address id, or "new". */
   selected: string;
-  addressSource: "saved" | "new";
 };
 
 export function chooseCheckoutAddress<T extends SavedAddressLike>({
@@ -37,10 +36,10 @@ export function chooseCheckoutAddress<T extends SavedAddressLike>({
 
   const explicit = param && param !== "new" ? addresses.find((address) => address.id === param) : undefined;
   if (explicit) {
-    return { defaults: { ...keepFromDraft, ...addressFormValues(explicit) }, selected: explicit.id, addressSource: "saved" };
+    return { defaults: { ...keepFromDraft, ...addressFormValues(explicit) }, selected: explicit.id };
   }
   if (param === "new") {
-    return { defaults: keepFromDraft, selected: "new", addressSource: "new" };
+    return { defaults: keepFromDraft, selected: "new" };
   }
 
   let defaults: DraftValues = {};
@@ -50,8 +49,5 @@ export function chooseCheckoutAddress<T extends SavedAddressLike>({
     const fallback = addresses.find((address) => address.isDefault);
     if (fallback) defaults = addressFormValues(fallback);
   }
-  const match = matchSavedAddress(defaults, addresses);
-  return match
-    ? { defaults, selected: match.id, addressSource: "saved" }
-    : { defaults, selected: "new", addressSource: "new" };
+  return { defaults, selected: matchSavedAddress(defaults, addresses)?.id ?? "new" };
 }

@@ -39,14 +39,13 @@ const DRAFT = {
 describe("chooseCheckoutAddress", () => {
   it("pre-selects and fills the default address on a first visit (US3-1)", () => {
     const choice = chooseCheckoutAddress({ param: undefined, draft: null, addresses: ADDRESSES });
-    expect(choice).toEqual({ defaults: addressFormValues(home), selected: "home", addressSource: "saved" });
+    expect(choice).toEqual({ defaults: addressFormValues(home), selected: "home" });
   });
 
   it("keeps the draft when returning from the summary (FR-018)", () => {
     const choice = chooseCheckoutAddress({ param: undefined, draft: DRAFT, addresses: ADDRESSES });
     expect(choice.defaults).toEqual(DRAFT);
     expect(choice.selected).toBe("new");
-    expect(choice.addressSource).toBe("new");
   });
 
   it("selects the saved address a draft matches exactly", () => {
@@ -58,7 +57,6 @@ describe("chooseCheckoutAddress", () => {
     const choice = chooseCheckoutAddress({ param: "office", draft: DRAFT, addresses: ADDRESSES });
     expect(choice.defaults).toEqual({ ...addressFormValues(office), deliveryDate: DRAFT.deliveryDate, giftMessage: DRAFT.giftMessage });
     expect(choice.selected).toBe("office");
-    expect(choice.addressSource).toBe("saved");
   });
 
   it("clears the recipient and address for a new address, keeping date and gift message", () => {
@@ -66,7 +64,6 @@ describe("chooseCheckoutAddress", () => {
     expect(choice).toEqual({
       defaults: { deliveryDate: DRAFT.deliveryDate, giftMessage: DRAFT.giftMessage },
       selected: "new",
-      addressSource: "new",
     });
   });
 
@@ -79,7 +76,6 @@ describe("chooseCheckoutAddress", () => {
     expect(chooseCheckoutAddress({ param: undefined, draft: null, addresses: [] })).toEqual({
       defaults: {},
       selected: "new",
-      addressSource: "new",
     });
   });
 });

@@ -1,28 +1,17 @@
-import { getFormatter, getTranslations } from "next-intl/server";
+import { useFormatter, useTranslations } from "next-intl";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import type { CouponRefusalReason } from "@/lib/coupons/coupon-rules";
+import type { RefusedCoupon } from "@/lib/coupons/action-state";
 import { formatStorePrice } from "@/lib/money";
 
 /**
- * Shown on the review page when the draft's coupon no longer applies (specs/018-discount-coupons
+ * Shown on both checkout steps when the draft's coupon no longer applies (specs/018-discount-coupons
  * FR-012, contracts/ui-coupons.md "CouponNotice"): the summary already leaves the discount out,
- * and the coupon field below offers "Remove". The reason wording matches the apply errors.
+ * and the coupon part below offers "Remove". The reason wording matches the apply errors.
  */
-export async function CouponNotice({
-  code,
-  reason,
-  minimumMinor,
-  shortfallMinor,
-  currency,
-}: {
-  code: string;
-  reason: CouponRefusalReason;
-  minimumMinor?: number;
-  shortfallMinor?: number;
-  currency: string;
-}) {
-  const t = await getTranslations("checkout.coupon");
-  const format = await getFormatter();
+export function CouponNotice({ refused, currency }: { refused: RefusedCoupon; currency: string }) {
+  const { code, reason, minimumMinor, shortfallMinor } = refused;
+  const t = useTranslations("checkout.coupon");
+  const format = useFormatter();
   const reasonText =
     reason === "belowMinimum"
       ? t("reasons.belowMinimum", {

@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import { useTallSticky } from "./use-tall-sticky";
 
 type SummaryTagProps = {
@@ -10,7 +9,6 @@ type SummaryTagProps = {
   headingId: string;
   /** `data-slot` of the tag (the cart keeps `cart-summary`). */
   slot?: string;
-  className?: string;
   children: ReactNode;
 };
 
@@ -20,14 +18,14 @@ type SummaryTagProps = {
  * whatever the page puts in it. From `lg` it stays in view while the page scrolls, a tall one from
  * the moment its foot shows (`useTallSticky`; globals.css, "Summary tag").
  */
-export function SummaryTag({ heading, headingId, slot = "summary-tag", className, children }: SummaryTagProps) {
+export function SummaryTag({ heading, headingId, slot = "summary-tag", children }: SummaryTagProps) {
   const ref = useTallSticky<HTMLElement>();
   return (
     <section
       ref={ref}
       data-slot={slot}
       aria-labelledby={headingId}
-      className={cn("summary-tag relative rounded-md bg-kraft-light px-[22px] pt-10 pb-6 lg:sticky", className)}
+      className="summary-tag relative rounded-md bg-kraft-light px-[22px] pt-10 pb-6 lg:sticky"
     >
       <h2 id={headingId} className="text-center text-2xl leading-[1.2] text-foreground">
         {heading}

@@ -10,15 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { retryAfterMinutes } from "@/lib/auth/throttle";
-import type { CouponPageNotice, CouponRefusal } from "@/lib/coupons/action-state";
+import type { AppliedCoupon, CouponPageNotice, CouponRefusal } from "@/lib/coupons/action-state";
 import { formatStorePrice } from "@/lib/money";
 
 type CouponFieldsProps = {
   currency: string;
-  /** What the two buttons send as `intent`: each step's action has its own words. */
-  intents: { apply: string; remove: string };
   /** The coupon that applies now, with the discount it gives on this cart. */
-  applied: { code: string; amountMinor: number } | null;
+  applied: AppliedCoupon | null;
   /** The code of a draft coupon that no longer applies, so it can still be removed (018 FR-012). */
   removable?: string | null;
   notice: CouponPageNotice | null;
@@ -40,7 +38,6 @@ type CouponFieldsProps = {
  */
 export function CouponFields({
   currency,
-  intents,
   applied,
   removable = null,
   notice,
@@ -95,13 +92,7 @@ export function CouponFields({
             className="border-muted-foreground"
           />
         </div>
-        <CouponSubmit
-          intent={intents.apply}
-          slot="coupon-apply"
-          label={t("apply")}
-          pendingLabel={t("applying")}
-          className="border-muted-foreground bg-card"
-        />
+        <ApplyCoupon label={t("apply")} pendingLabel={t("applying")} />
       </div>
       ) : null}
 
@@ -147,14 +138,14 @@ export function CouponFields({
               amount: price(applied.amountMinor),
             })}
           </p>
-          <RemoveCoupon intent={intents.remove} label={t("remove")} pendingLabel={t("removing")} />
+          <RemoveCoupon label={t("remove")} pendingLabel={t("removing")} />
         </div>
       ) : removable ? (
         <div data-slot="coupon-stale" className="mt-[14px] flex items-center justify-between gap-3 text-sm">
           <bdi dir="ltr" className="min-w-0 font-medium break-words text-muted-foreground line-through">
             {removable}
           </bdi>
-          <RemoveCoupon intent={intents.remove} label={t("remove")} pendingLabel={t("removing")} />
+          <RemoveCoupon label={t("remove")} pendingLabel={t("removing")} />
         </div>
       ) : null}
     </div>
@@ -162,32 +153,20 @@ export function CouponFields({
 }
 
 /** Off while any of the form's buttons is waiting; only the pressed one shows it. */
-function CouponSubmit({
-  intent,
-  slot,
-  label,
-  pendingLabel,
-  className,
-}: {
-  intent: string;
-  slot: string;
-  label: string;
-  pendingLabel: string;
-  className?: string;
-}) {
+function ApplyCoupon({ label, pendingLabel }: { label: string; pendingLabel: string }) {
   const { pending, data } = useFormStatus();
-  const mine = pending && data?.get("intent") === intent;
+  const mine = pending && data?.get("intent") === "applyCoupon";
   return (
     <Button
       type="submit"
       name="intent"
-      value={intent}
+      value="applyCoupon"
       variant="outline"
       size="sm"
       disabled={pending}
       aria-busy={mine}
-      data-slot={slot}
-      className={className}
+      data-slot="coupon-apply"
+      className="border-muted-foreground bg-card"
     >
       {mine ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
       {mine ? pendingLabel : label}
@@ -195,14 +174,14 @@ function CouponSubmit({
   );
 }
 
-function RemoveCoupon({ intent, label, pendingLabel }: { intent: string; label: string; pendingLabel: string }) {
+function RemoveCoupon({ label, pendingLabel }: { label: string; pendingLabel: string }) {
   const { pending, data } = useFormStatus();
-  const mine = pending && data?.get("intent") === intent;
+  const mine = pending && data?.get("intent") === "removeCoupon";
   return (
     <button
       type="submit"
       name="intent"
-      value={intent}
+      value="removeCoupon"
       disabled={pending}
       aria-busy={mine}
       data-slot="coupon-remove"

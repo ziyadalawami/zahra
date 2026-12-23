@@ -1,25 +1,42 @@
 import type { CheckoutErrorKey, CheckoutField } from "./checkout-schema";
-import type { CouponPageNotice, CouponRefusal } from "@/lib/coupons/action-state";
+import type { AppliedCoupon, CouponPageNotice, CouponRefusal, RefusedCoupon } from "@/lib/coupons/action-state";
 import type { OrderTotals } from "./order-pricing";
 import type { CouponChange } from "./order-rules";
 
-/** Form values echoed on every answer: the details, two saved-address controls, the typed coupon code. */
-export type CheckoutFormValueKey = CheckoutField | "addressSource" | "saveAddress" | "code";
+/** Form values echoed on every answer: the details, "Save to my addresses", the typed coupon code. */
+export type CheckoutFormValueKey = CheckoutField | "saveAddress" | "code";
 
 /** What the first step's tag shows about the coupon (specs/027-cart-and-checkout data-model.md). */
 export type CheckoutCouponState = {
   /** The coupon that applies, with the discount it gives on this cart. */
-  applied: { code: string; amountMinor: number } | null;
+  applied: AppliedCoupon | null;
   /** No draft exists yet, so the applied code travels in the form (research R8). */
   carried: boolean;
-  /** A draft coupon that no longer applies, so it can still be removed. */
-  removable: string | null;
+  /** A draft coupon that no longer applies: the tag says why, and it can still be removed. */
+  refused: RefusedCoupon | null;
   totals: OrderTotals;
   notice: CouponPageNotice | null;
   refusal: CouponRefusal | null;
   /** "Continue" saved the details, but the carried code was refused and dropped. */
   detailsSaved?: boolean;
 };
+
+/** The coupon state with its defaults; the totals always include exactly the applied discount. */
+export function checkoutCouponState(
+  totals: (discountMinor: number) => OrderTotals,
+  applied: AppliedCoupon | null,
+  rest: Partial<Pick<CheckoutCouponState, "carried" | "refused" | "notice" | "refusal">> = {},
+): CheckoutCouponState {
+  return {
+    carried: false,
+    refused: null,
+    notice: null,
+    refusal: null,
+    ...rest,
+    applied,
+    totals: totals(applied?.amountMinor ?? 0),
+  };
+}
 
 /** Form-level errors, translation keys under `checkout.errors` (contracts/routes.md). */
 export type CheckoutFormError =
@@ -69,8 +86,8 @@ export type CheckoutActionState =
       formError?: CheckoutFormError;
       fieldErrors?: Partial<Record<CheckoutField, CheckoutErrorKey>>;
       /**
-       * Everything typed, echoed back so nothing is lost (FR-009), including the saved-address
-       * source and "Save to my addresses" (specs/009-user-profile research R6).
+       * Everything typed, echoed back so nothing is lost (FR-009), including "Save to my
+       * addresses" (specs/009-user-profile research R6).
        */
       values?: Partial<Record<CheckoutFormValueKey, string>>;
       changes?: CheckoutChanges;

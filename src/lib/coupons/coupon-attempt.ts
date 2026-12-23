@@ -1,6 +1,6 @@
 import "server-only";
 import type { CouponRefusal } from "./action-state";
-import { decideCouponAttempt, normalizeCouponCode } from "./coupon-rules";
+import { decideCouponAttempt, normalizeCouponCode, type CouponEvaluation } from "./coupon-rules";
 import {
   evaluateCouponRecord,
   findCouponByCode,
@@ -46,17 +46,15 @@ export async function attemptCoupon({
   const coupon = await findCouponByCode(code);
   const { evaluation } = await evaluateCouponRecord({ coupon, userId, subtotalMinor, now });
   if (!coupon || !evaluation.ok) {
-    const reason = evaluation.ok ? "invalid" : evaluation.reason;
+    // An unknown code is always refused; the first case is only for the types.
+    const { reason, minimumMinor, shortfallMinor }: Extract<CouponEvaluation, { ok: false }> = evaluation.ok
+      ? { ok: false, reason: "invalid" }
+      : evaluation;
     await recordCouponFailure({ userId, deviceKey }, now);
     logCouponEvent("coupon refused", { userId, couponId: coupon?.id, code, reason });
     return {
       ok: false,
-      refusal: {
-        code: typed,
-        fieldError: reason,
-        minimumMinor: evaluation.ok ? undefined : evaluation.minimumMinor,
-        shortfallMinor: evaluation.ok ? undefined : evaluation.shortfallMinor,
-      },
+      refusal: { code: typed, fieldError: reason, minimumMinor, shortfallMinor },
     };
   }
   return { ok: true, coupon, discountMinor: evaluation.discountMinor };

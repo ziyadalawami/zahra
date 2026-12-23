@@ -1,4 +1,5 @@
 import { getFormatter, getTranslations } from "next-intl/server";
+import { PANEL } from "@/components/checkout/panel";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { TextLink } from "@/components/layout/text-link";
 import type { PaymentNotice } from "@/app/[locale]/orders/[orderNumber]/actions";
@@ -9,6 +10,7 @@ import { env } from "@/lib/env";
 import { formatStorePrice } from "@/lib/money";
 import { canRetryPayment, minutesLeftToPay } from "@/lib/payments/payment-rules";
 import { declineReasonKey } from "@/lib/payments/payment-signal";
+import { cn } from "@/lib/utils";
 import { PaymentStatusBadge } from "./payment-status-badge";
 import { RetryPaymentForm, SwitchToCashForm } from "./payment-forms";
 
@@ -77,7 +79,7 @@ export async function OrderPayment({
   }
 
   return (
-    <section aria-labelledby="order-payment" data-slot="order-payment" className="rounded-md border border-pomegranate/10 bg-card p-6 text-[15px]">
+    <section aria-labelledby="order-payment" data-slot="order-payment" className={cn(PANEL, "p-6 text-[15px]")}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="order-payment" className="text-2xl leading-[1.2] text-foreground">
           {t("title")}

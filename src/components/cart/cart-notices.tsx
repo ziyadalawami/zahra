@@ -1,7 +1,8 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { dismissCartNoticesAction } from "@/app/[locale]/cart/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,6 @@ import type { CartPageNotice } from "@/lib/cart/localize-cart";
  * every visit until dismissed. With JavaScript, "Dismiss" folds them away at once (globals.css,
  * "Folding away"), and they come back if dismissing fails.
  */
-const subscribeNothing = () => () => {};
-
 export function CartNotices({ notices }: { notices: readonly CartPageNotice[] }) {
   const t = useTranslations("cart");
   const locale = useLocale();
@@ -23,7 +22,7 @@ export function CartNotices({ notices }: { notices: readonly CartPageNotice[] })
     dismissCartNoticesAction,
     INITIAL_CART_ACTION_STATE,
   );
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const formRef = useRef<HTMLFormElement>(null);
 
   // Dismissing failed: unfold again so the error shows.

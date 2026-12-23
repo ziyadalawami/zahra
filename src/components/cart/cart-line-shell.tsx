@@ -2,7 +2,8 @@
 
 import { LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, type ReactNode } from "react";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { fitCartLineAction, removeCartItemAction, setCartQuantityAction } from "@/app/[locale]/cart/actions";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -28,8 +29,6 @@ type CartLineShellProps = {
   /** Short or out of stock (specs/011-product-inventory FR-011, contracts/ui-stock.md "Cart line"). */
   availability: LineAvailability;
 };
-
-const subscribeNothing = () => () => {};
 
 /** Applies an action's answer once: header count, and a toast when there is something to say. */
 function useHandleAnswer(
@@ -65,7 +64,7 @@ function useHandleAnswer(
 export function CartLineShell({ slug, name, category, quantity, photo, unitPrice, lineTotal, availability }: CartLineShellProps) {
   const t = useTranslations("cart");
   const locale = useLocale();
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const router = useRouter();
   const [setState, setFormAction, setPending] = useActionState<CartActionState, FormData>(
     setCartQuantityAction,

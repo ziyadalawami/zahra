@@ -20,6 +20,17 @@ export type CouponRefusal = {
   retryAfterSeconds?: number;
 };
 
+/** A coupon that applies, with the discount it gives on this cart. */
+export type AppliedCoupon = { code: string; amountMinor: number };
+
+/** A coupon saved on the draft that no longer applies, and why (018 FR-012). */
+export type RefusedCoupon = {
+  code: string;
+  reason: CouponRefusalReason;
+  minimumMinor?: number;
+  shortfallMinor?: number;
+};
+
 /** What the coupon buttons did, in words under the field. */
 export type CouponPageNotice = "applied" | "replaced" | "removed";
 

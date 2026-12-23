@@ -4,7 +4,6 @@ import { CheckoutCartList } from "@/components/checkout/checkout-cart-list";
 import { CheckoutDetailsForm } from "@/components/checkout/checkout-details-form";
 import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
-import { CouponNotice } from "@/components/checkout/coupon-notice";
 import { PageOpening } from "@/components/layout/page-opening";
 import { OrderLimitNotice } from "@/components/checkout/order-limit-notice";
 import type { PickerAddress } from "@/components/checkout/saved-address-picker";
@@ -19,7 +18,7 @@ import { readCartRows } from "@/lib/cart/cart-store";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import { requireCustomer } from "@/lib/checkout/access";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
-import { parseSlotNotice } from "@/lib/checkout/action-state";
+import { checkoutCouponState, parseSlotNotice } from "@/lib/checkout/action-state";
 import { parseCheckoutAddressParam, type CheckoutField } from "@/lib/checkout/checkout-schema";
 import type { IsoDate } from "@/lib/checkout/delivery-date";
 import { dayStatus, isTooLate, slotLastOrderMinute, slotParam, type DayStatus } from "@/lib/checkout/delivery-slots";
@@ -29,7 +28,7 @@ import { orderTotals } from "@/lib/checkout/order-pricing";
 import { orderLimitError } from "@/lib/checkout/order-rules";
 import { chooseCheckoutAddress } from "@/lib/checkout/saved-address-choice";
 import { readDraft, readOrderLimits } from "@/lib/checkout/order-store";
-import { evaluateCouponById } from "@/lib/coupons/coupon-store";
+import { readDraftCoupon } from "@/lib/coupons/coupon-store";
 import { env } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
@@ -156,13 +155,12 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
         hint,
       };
       // A coupon saved on the draft, checked again on every render (specs/027-cart-and-checkout R8).
-      const evaluated = draft?.couponId
-        ? await evaluateCouponById({ couponId: draft.couponId, userId, subtotalMinor: cart.totalMinor, now: new Date() })
-        : null;
-      const evaluation = evaluated?.evaluation ?? null;
-      const applied =
-        evaluated?.coupon && evaluation?.ok ? { code: evaluated.coupon.code, amountMinor: evaluation.discountMinor } : null;
-      const refused = evaluated?.coupon && evaluation && !evaluation.ok ? { code: evaluated.coupon.code, ...evaluation } : null;
+      const { applied, refused } = await readDraftCoupon({
+        couponId: draft?.couponId ?? null,
+        userId,
+        subtotalMinor: cart.totalMinor,
+        now: new Date(),
+      });
       content = (
         <CheckoutDetailsForm
           defaults={choice.defaults}
@@ -178,29 +176,11 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
           slots={delivery.config.slots.map(({ key, startMinute, endMinute, enabled }) => ({ key, startMinute, endMinute, enabled }))}
           availability={delivery.availability}
           currency={env.STORE_CURRENCY}
-          coupon={{
+          coupon={checkoutCouponState(
+            (discountMinor) => orderTotals({ lines: cart.lines, deliveryFeeMinor: delivery.config.feeMinor, discountMinor }),
             applied,
-            carried: false,
-            removable: refused?.code ?? null,
-            totals: orderTotals({
-              lines: cart.lines,
-              deliveryFeeMinor: delivery.config.feeMinor,
-              discountMinor: applied?.amountMinor ?? 0,
-            }),
-            notice: null,
-            refusal: null,
-          }}
-          couponNotice={
-            refused ? (
-              <CouponNotice
-                code={refused.code}
-                reason={refused.reason}
-                minimumMinor={refused.minimumMinor}
-                shortfallMinor={refused.shortfallMinor}
-                currency={env.STORE_CURRENCY}
-              />
-            ) : null
-          }
+            { refused },
+          )}
           products={<CheckoutCartList cart={cart} />}
           notice={
             slotNotice ? (

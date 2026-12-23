@@ -218,7 +218,7 @@ export function checkoutFormValues(formData: FormData): Record<CheckoutFormValue
     return typeof value === "string" ? value : "";
   };
   const values = { code: readCouponText(formData.get("code")) } as Record<CheckoutFormValueKey, string>;
-  for (const field of [...CHECKOUT_FIELDS, "addressSource", "saveAddress"] as const) values[field] = text(field);
+  for (const field of [...CHECKOUT_FIELDS, "saveAddress"] as const) values[field] = text(field);
   return values;
 }
 

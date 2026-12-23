@@ -24,7 +24,7 @@ import { orderTotals } from "@/lib/checkout/order-pricing";
 import type { ReviewedCart } from "@/lib/checkout/order-rules";
 import { readDraft } from "@/lib/checkout/order-store";
 import type { CouponPageNotice } from "@/lib/coupons/action-state";
-import { evaluateCouponById } from "@/lib/coupons/coupon-store";
+import { readDraftCoupon } from "@/lib/coupons/coupon-store";
 import { env } from "@/lib/env";
 import { CARD_MINIMUM_MINOR, cardPaymentAllowed } from "@/lib/payments/payment-rules";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
@@ -101,13 +101,12 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
   } else {
     const format = await getFormatter({ locale });
     // The draft's coupon, checked again on every render; nothing is written here (018 research R5).
-    const evaluated = draft.couponId
-      ? await evaluateCouponById({ couponId: draft.couponId, userId, subtotalMinor: cart.totalMinor, now: new Date() })
-      : null;
-    const evaluation = evaluated?.evaluation ?? null;
-    const discount =
-      evaluated?.coupon && evaluation?.ok ? { code: evaluated.coupon.code, amountMinor: evaluation.discountMinor } : null;
-    const refused = evaluated?.coupon && evaluation && !evaluation.ok ? { code: evaluated.coupon.code, evaluation } : null;
+    const { applied: discount, refused } = await readDraftCoupon({
+      couponId: draft.couponId,
+      userId,
+      subtotalMinor: cart.totalMinor,
+      now: new Date(),
+    });
     // The total includes the current fee and discount; "Place order" compares it with the live one
     // (012 R7, 018 R6).
     const totals = orderTotals({
@@ -153,22 +152,16 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
         summary={
           <>
             <CheckoutCartList cart={cart} />
-            {refused && !refused.evaluation.ok ? (
+            {refused ? (
               <div className="mt-4">
-                <CouponNotice
-                  code={refused.code}
-                  reason={refused.evaluation.reason}
-                  minimumMinor={refused.evaluation.minimumMinor}
-                  shortfallMinor={refused.evaluation.shortfallMinor}
-                  currency={env.STORE_CURRENCY}
-                />
+                <CouponNotice refused={refused} currency={env.STORE_CURRENCY} />
               </div>
             ) : null}
             <CouponForm
               checkoutKey={draft.checkoutKey}
               currency={env.STORE_CURRENCY}
               applied={discount}
-              removable={refused ? refused.code : null}
+              removable={refused?.code}
               notice={couponNotice}
             />
             <DeliveryCharges

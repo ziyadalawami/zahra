@@ -1,6 +1,6 @@
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
 import { formatPrice, priceOf } from "./helpers/cart";
-import { CONTINUE, PLACE_ORDER, continueToReview, customerWithCart, field, fillCheckoutDetails, placeOrder, waitForHydration } from "./helpers/checkout";
+import { CONTINUE, PLACE_ORDER, continueToReview, customerWithCart, field, fillCheckoutDetails, placeOrder, waitForHydration, sidewaysScroll } from "./helpers/checkout";
 import {
   applyCode,
   couponError,
@@ -146,8 +146,7 @@ test("the review page with a coupon fits a phone screen in both languages (T051)
   for (const locale of ["ar", "en"] as const) {
     await page.goto(`/${locale}/checkout/review`);
     await expect(discountRow(page)).toContainText(coupon.code);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, locale).toBeLessThanOrEqual(0);
+    expect(await sidewaysScroll(page), locale).toBeLessThanOrEqual(0);
   }
 });
 

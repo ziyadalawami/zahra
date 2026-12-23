@@ -225,7 +225,7 @@ describe("the first step's buttons and typed values", () => {
     expect(values.saveAddress).toBe("");
     expect(values.deliverySlot).toBe("");
     // Every key is there, so none falls back to the saved value.
-    expect(Object.keys(values).sort()).toEqual([...CHECKOUT_FIELDS, "addressSource", "code", "saveAddress"].sort());
+    expect(Object.keys(values).sort()).toEqual([...CHECKOUT_FIELDS, "code", "saveAddress"].sort());
   });
 
   it("keeps coupon text short and ignores anything that isn't text", () => {

@@ -1,9 +1,10 @@
-import Image from "next/image";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice } from "@/lib/money";
 import { KraftTag } from "@/components/catalog/kraft-tag";
 import { Price } from "@/components/catalog/price";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { DeliveryGift, DeliveryWhen, DeliveryWho } from "@/components/checkout/delivery-parts";
+import { PANEL } from "@/components/checkout/panel";
 import { SummaryTag } from "@/components/checkout/summary-tag";
 import { ButtonLink } from "@/components/layout/button-link";
 import { PageOpening } from "@/components/layout/page-opening";
@@ -24,7 +25,6 @@ import { OrderLineReviewLink } from "@/components/reviews/order-line-review-link
 import type { ReviewStatusValue } from "@/lib/reviews/review-status";
 import { cn } from "@/lib/utils";
 
-const PANEL = "rounded-md border border-pomegranate/10 bg-card";
 const VALUE = "mt-1 text-lg";
 
 /**
@@ -77,8 +77,9 @@ export async function OrderConfirmation({
 
   // `returned` speaks only once the payment is confirmed; until then OrderPayment says "confirming".
   const paidNow = order.payment.status === "PAID";
+  const paymentConfirmed = paymentNotice === "returned" && paidNow;
   const paymentNoticeText =
-    paymentNotice === null || (paymentNotice === "returned" && !paidNow)
+    paymentNotice === null || (paymentNotice === "returned" && !paymentConfirmed)
       ? null
       : paymentNotice === "returned"
         ? tPaymentNotice("returnedPaid")
@@ -86,13 +87,12 @@ export async function OrderConfirmation({
           ? tPaymentNotice("switchedToCash", { total })
           : tPaymentNotice(paymentNotice);
   const paymentNoticeVariant =
-    paymentNotice === "returned" || paymentNotice === "switchedToCash" || paymentNotice === "alreadyPaid"
+    paymentNotice === "switchedToCash" || paymentNotice === "alreadyPaid"
       ? "success"
       : paymentNotice === "expired"
         ? "default"
         : "warning";
 
-  const thanks = paymentNotice === "returned" && paidNow;
   const products = (
     <ul className="mt-[10px]">
       {order.lines.map((line, index) => (
@@ -101,11 +101,7 @@ export async function OrderConfirmation({
           data-slot="order-line"
           className="flex items-center gap-[14px] border-b border-pomegranate/10 py-3"
         >
-          <span className="relative h-[55px] w-11 shrink-0 overflow-hidden rounded-[6px] bg-photo-ground">
-            {line.mainImage ? (
-              <Image src={line.mainImage.path} alt={line.mainImage.alt} fill sizes="44px" className="object-cover" />
-            ) : null}
-          </span>
+          <ProductThumb image={line.mainImage} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="font-display text-[17px] leading-snug font-light break-words text-foreground">{line.name}</span>
             <span className="flex flex-wrap gap-x-3 text-[13px] text-muted-foreground">
@@ -145,7 +141,7 @@ export async function OrderConfirmation({
               })
         }
         above={
-          thanks ? (
+          paymentConfirmed ? (
             <div className="mb-5 w-fit max-w-full">
               <Alert
                 role="status"
@@ -200,7 +196,7 @@ export async function OrderConfirmation({
             </AlertDescription>
           </Alert>
         ) : null}
-        {paymentNoticeText && !thanks ? (
+        {paymentNoticeText && !paymentConfirmed ? (
           <Alert role="status" data-slot="payment-notice" data-notice={paymentNotice} variant={paymentNoticeVariant}>
             <AlertDescription>{paymentNoticeText}</AlertDescription>
           </Alert>

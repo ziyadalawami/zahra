@@ -3,7 +3,9 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { TextLink } from "@/components/layout/text-link";
 import type { IsoDate } from "@/lib/checkout/delivery-date";
 import type { OrderSlotView } from "@/lib/checkout/localize-order";
+import { cn } from "@/lib/utils";
 import { DeliveryGift, DeliveryWhen, DeliveryWho } from "./delivery-parts";
+import { PANEL } from "./panel";
 
 export type OrderSummaryDetails = {
   recipientName: string;
@@ -31,7 +33,7 @@ export async function OrderSummary({ details }: { details: OrderSummaryDetails }
     <section
       aria-labelledby="summary-delivery"
       data-slot="order-summary"
-      className="rounded-md border border-pomegranate/10 bg-card p-6"
+      className={cn(PANEL, "p-6")}
     >
       <div className="flex items-center justify-between gap-3">
         <h2 id="summary-delivery" className="text-[26px] leading-[1.15] text-foreground">

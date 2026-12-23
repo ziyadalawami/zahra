@@ -1,7 +1,8 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { ar, enUS } from "react-day-picker/locale";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -29,8 +30,6 @@ export type DeliveryDateOptions = {
   /** Today's last booking time per slot, or that same-day delivery has closed (FR-003b). */
   hint: string;
 };
-
-const subscribeNothing = () => () => {};
 
 /** A calendar date as a local midnight `Date`, the form react-day-picker works with. */
 function toLocalDate(date: string): Date {
@@ -63,7 +62,7 @@ export function DeliveryDateField({
   const t = useTranslations("checkout.date");
   const locale = useLocale() as AppLocale;
   const format = useFormatter();
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const [value, setValue] = useState(field.defaultValue);
 
   const labelId = `${field.id}-label`;

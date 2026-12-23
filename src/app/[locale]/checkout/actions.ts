@@ -14,11 +14,12 @@ import { getSession } from "@/lib/auth/session";
 import { deviceKey, getClientIp } from "@/lib/auth/throttle-store";
 import { readCartRows, readCartSummary } from "@/lib/cart/cart-store";
 import { loginHref } from "@/lib/checkout/access";
-import type {
-  CheckoutActionState,
-  CheckoutCouponState,
-  CheckoutFormError,
-  CheckoutFormValueKey,
+import {
+  checkoutCouponState,
+  type CheckoutActionState,
+  type CheckoutCouponState,
+  type CheckoutFormError,
+  type CheckoutFormValueKey,
 } from "@/lib/checkout/action-state";
 import { createSavedAddress } from "@/lib/account/address-store";
 import { logAccountEvent } from "@/lib/account/log";
@@ -50,7 +51,7 @@ import { localizeCart } from "@/lib/cart/localize-cart";
 import type { CouponActionState } from "@/lib/coupons/action-state";
 import { attemptCoupon } from "@/lib/coupons/coupon-attempt";
 import { applyCouponSchema } from "@/lib/coupons/coupon-schemas";
-import { evaluateCouponById, setDraftCoupon } from "@/lib/coupons/coupon-store";
+import { readDraftCoupon, setDraftCoupon } from "@/lib/coupons/coupon-store";
 import { logCouponEvent } from "@/lib/coupons/log";
 
 /**
@@ -62,13 +63,16 @@ import { logCouponEvent } from "@/lib/coupons/log";
 
 const checkoutKeySchema = z.uuid();
 
-function failure(state: Omit<Extract<CheckoutActionState, { status: "error" }>, "status" | "nonce">): CheckoutActionState {
+type CheckoutFailure = Omit<Extract<CheckoutActionState, { status: "error" }>, "status" | "nonce">;
+
+function failure(state: CheckoutFailure): CheckoutActionState {
   return { status: "error", nonce: randomUUID(), ...state };
 }
 
-function unexpected(action: string, error: unknown, userId?: string): CheckoutActionState {
+/** `kept`: what the page should still show, such as the typed values. */
+function unexpected(action: string, error: unknown, userId?: string, kept?: CheckoutFailure): CheckoutActionState {
   logCheckoutEvent("unexpected error", { userId, reason: `${action}:${describeError(error)}` });
-  return failure({ formError: "unexpected" });
+  return failure({ ...kept, formError: "unexpected" });
 }
 
 async function requireSessionFor(locale: AppLocale, returnPath: string) {
@@ -90,10 +94,8 @@ export async function saveCheckoutDetailsAction(
   previous: CheckoutActionState,
   formData: FormData,
 ): Promise<CheckoutActionState> {
-  const sentLocale = parseActionLocale(formData.get("locale"));
-  if (!sentLocale) return failure({ formError: "unexpected" });
-  // Narrowed for `stay` below too.
-  const locale: AppLocale = sentLocale;
+  const locale = parseActionLocale(formData.get("locale"));
+  if (!locale) return failure({ formError: "unexpected" });
 
   const session = await requireSessionFor(locale, "/checkout");
   if (!session) return failure({ formError: "unexpected" });
@@ -112,19 +114,6 @@ export async function saveCheckoutDetailsAction(
       logCouponEvent("unexpected error", { userId, reason: `${intent}:${describeError(error)}` });
       return failure({ formError: "unexpected", values, coupon: lastCoupon });
     }
-  }
-
-  /** An answer that stays on the page, with the coupon as it stands now. */
-  async function stay(state: Pick<Extract<CheckoutActionState, { status: "error" }>, "fieldErrors" | "formError">) {
-    let coupon = lastCoupon;
-    try {
-      const context = await couponContext(userId, locale);
-      coupon = await currentCoupon(context, carriedCode);
-    } catch (error) {
-      if (isRedirect(error)) throw error;
-      logCouponEvent("unexpected error", { userId, reason: `currentCoupon:${describeError(error)}` });
-    }
-    return failure({ ...state, values, coupon });
   }
 
   // "I'm the recipient" with an empty name uses the account name, so it works without JavaScript (FR-006).
@@ -150,12 +139,22 @@ export async function saveCheckoutDetailsAction(
     try {
       fieldErrors = await deliveryFieldErrors(parsed.data);
     } catch (error) {
-      logCheckoutEvent("unexpected error", { userId, reason: `deliveryAvailability:${describeError(error)}` });
-      return failure({ formError: "unexpected", values, coupon: lastCoupon });
+      return unexpected("deliveryAvailability", error, userId, { values, coupon: lastCoupon });
     }
   }
   if (!parsed.success || Object.keys(fieldErrors).length > 0) {
-    return stay({ fieldErrors });
+    let coupon = lastCoupon;
+    // The coupon as it stands now. With no code carried and no coupon button used before, the tag
+    // stays as the page loaded it.
+    if (carriedCode || lastCoupon) {
+      try {
+        coupon = await currentCoupon(await couponContext(userId, locale), carriedCode);
+      } catch (error) {
+        if (isRedirect(error)) throw error;
+        logCouponEvent("unexpected error", { userId, reason: `currentCoupon:${describeError(error)}` });
+      }
+    }
+    return failure({ fieldErrors, values, coupon });
   }
 
   try {
@@ -179,8 +178,7 @@ export async function saveCheckoutDetailsAction(
     }
   } catch (error) {
     if (isRedirect(error)) throw error;
-    logCheckoutEvent("unexpected error", { userId, reason: `saveDetails:${describeError(error)}` });
-    return failure({ formError: "unexpected", values, coupon: lastCoupon });
+    return unexpected("saveDetails", error, userId, { values, coupon: lastCoupon });
   }
 
   // "Save to my addresses" (specs/009-user-profile FR-017, research R6): only for a new address,
@@ -401,34 +399,15 @@ type CouponContext = Awaited<ReturnType<typeof couponContext>>;
  */
 async function currentCoupon(context: CouponContext, carriedCode: string): Promise<CheckoutCouponState> {
   const { draft, userId, subtotalMinor, now, totals } = context;
-  const none: CheckoutCouponState = {
-    applied: null,
-    carried: false,
-    removable: null,
-    totals: totals(0),
-    notice: null,
-    refusal: null,
-  };
   if (draft) {
-    if (!draft.couponId) return none;
-    const { coupon, evaluation } = await evaluateCouponById({ couponId: draft.couponId, userId, subtotalMinor, now });
-    if (!coupon) return none;
-    if (!evaluation.ok) return { ...none, removable: coupon.code };
-    return {
-      ...none,
-      applied: { code: coupon.code, amountMinor: evaluation.discountMinor },
-      totals: totals(evaluation.discountMinor),
-    };
+    const { applied, refused } = await readDraftCoupon({ couponId: draft.couponId, userId, subtotalMinor, now });
+    return checkoutCouponState(totals, applied, { refused });
   }
-  if (!carriedCode) return none;
+  if (!carriedCode) return checkoutCouponState(totals, null);
   const attempt = await context.attempt(carriedCode);
-  if (!attempt.ok) return { ...none, refusal: attempt.refusal };
-  return {
-    ...none,
-    applied: { code: attempt.coupon.code, amountMinor: attempt.discountMinor },
-    carried: true,
-    totals: totals(attempt.discountMinor),
-  };
+  return attempt.ok
+    ? checkoutCouponState(totals, { code: attempt.coupon.code, amountMinor: attempt.discountMinor }, { carried: true })
+    : checkoutCouponState(totals, null, { refusal: attempt.refusal });
 }
 
 /** "Apply" and "Remove" on the first step: the page stays, with everything typed. */
@@ -457,8 +436,7 @@ async function answerCoupon({
   if (intent === "removeCoupon") {
     if (draft) await setDraftCoupon({ userId, checkoutKey: draft.checkoutKey, couponId: null });
     logCouponEvent("coupon removed", { userId, couponId: draft?.couponId ?? undefined });
-    const cleared = draft ? { ...context, draft: { ...draft, couponId: null } } : context;
-    return answer({ ...(await currentCoupon(cleared, "")), notice: "removed" }, values.code);
+    return answer(checkoutCouponState(context.totals, null, { notice: "removed" }), values.code);
   }
 
   const attempt = await context.attempt(values.code);
@@ -476,14 +454,11 @@ async function answerCoupon({
     : carriedCode !== "" && carriedCode !== coupon.code;
   logCouponEvent("coupon applied", { userId, couponId: coupon.id, code: coupon.code });
   return answer(
-    {
-      applied: { code: coupon.code, amountMinor: discountMinor },
-      carried: saved === "draftMissing",
-      removable: null,
-      totals: context.totals(discountMinor),
-      notice: replaced ? "replaced" : "applied",
-      refusal: null,
-    },
+    checkoutCouponState(
+      context.totals,
+      { code: coupon.code, amountMinor: discountMinor },
+      { carried: saved === "draftMissing", notice: replaced ? "replaced" : "applied" },
+    ),
     "",
   );
 }
@@ -502,7 +477,7 @@ function couponFailure(
  * the typed code; success redirects to the summary, which is rendered fresh.
  */
 export async function applyCouponAction(_previous: CouponActionState, formData: FormData): Promise<CouponActionState> {
-  const typed = typeof formData.get("code") === "string" ? String(formData.get("code")).slice(0, 256) : "";
+  const typed = readCouponText(formData.get("code"));
   const locale = parseActionLocale(formData.get("locale"));
   if (!locale) return couponFailure({ code: typed, formError: "unexpected" });
 
@@ -527,7 +502,7 @@ export async function applyCouponAction(_previous: CouponActionState, formData: 
       return couponFailure({ code: typed, formError: "unexpected" });
     }
 
-    if (parsed.data.intent === "remove") {
+    if (parsed.data.intent === "removeCoupon") {
       const removed = await setDraftCoupon({ userId, checkoutKey: draft.checkoutKey, couponId: null });
       if (removed === "draftMissing") {
         redirect({ href: "/checkout", locale });

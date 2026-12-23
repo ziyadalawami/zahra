@@ -1,5 +1,6 @@
 import { expectedTotalMinor, formatPrice } from "./helpers/cart";
 import { PLACE_ORDER, waitForHydration } from "./helpers/checkout";
+import { tabTo } from "./helpers/keyboard";
 import { statusChanges } from "./helpers/orders";
 import { countEmails, waitForEmail } from "./helpers/outbox";
 import {
@@ -319,30 +320,22 @@ test.describe("US4 what the recipient pays", () => {
 test("with the keyboard alone: an order by card is placed, paid and cancelled (specs/027 SC-005)", async ({ page }) => {
   await customerOnReview(page);
   await waitForHydration(page);
-  /** Tabs until `selector` has the focus. */
-  const tabTo = async (selector: string) => {
-    for (let i = 0; i < 80; i += 1) {
-      await page.keyboard.press("Tab");
-      if (await page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector)) return;
-    }
-    throw new Error(`Tab never reached ${selector}`);
-  };
-  await tabTo('input[name="paymentMethod"]');
+  await tabTo(page, page.locator('input[name="paymentMethod"]:checked'));
   await page.keyboard.press("ArrowUp");
   await expect(page.locator('input[name="paymentMethod"][value="CARD"]')).toBeChecked();
-  await tabTo(PLACE_ORDER);
+  await tabTo(page, page.locator(PLACE_ORDER));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/payments\/test-gateway\//);
   await waitForHydration(page);
-  await tabTo('[data-slot="test-gateway-form"] button[value="pay"]');
+  await tabTo(page, page.locator('[data-slot="test-gateway-form"] button[value="pay"]'));
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/en\/orders\//);
   await expect(page.locator('[data-slot="order-payment"] [data-slot="payment-status"]')).toHaveText("Paid");
   await waitForHydration(page);
-  await tabTo('[data-slot="cancel-order-form"] button');
+  await tabTo(page, page.locator('[data-slot="cancel-order-form"] button'));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Cancel this order?" })).toBeFocused();
-  await tabTo('button[value="confirm"]');
+  await tabTo(page, page.locator('button[value="confirm"]'));
   await page.keyboard.press("Enter");
   await expect(page.locator('[data-slot="order-status"]')).toHaveText("Cancelled");
 });
