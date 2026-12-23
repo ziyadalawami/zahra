@@ -46,14 +46,6 @@ const LINK_CLASSES = {
     "label-text relative inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-foreground/75 transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:hover:bg-primary aria-[current=page]:hover:text-primary-foreground",
 } as const;
 
-/**
- * The category choices above a product grid (specs/004-product-catalog FR-005, FR-006), also the
- * My account and admin rows: "all" first when given, then the entries in
- * their fixed order. Each is a real link with its own address. The row stays on one line; when
- * it is wider than its box it scrolls inside itself, with ‹ › arrows that move one link per click
- * (`CategoryTabsScroll`), so the page itself never scrolls sideways (FR-008). Choosing a link
- * keeps the scroll position (`scroll={false}`), so the row stays put and only the content changes.
- */
 function TabName({ name, count }: { name: string; count?: TabCount }) {
   return (
     <>
@@ -70,6 +62,14 @@ function TabName({ name, count }: { name: string; count?: TabCount }) {
   );
 }
 
+/**
+ * The category choices above a product grid (specs/004-product-catalog FR-005, FR-006), also the
+ * My account and admin rows: "all" first when given, then the entries in
+ * their fixed order. Each is a real link with its own address. The row stays on one line; when
+ * it is wider than its box it scrolls inside itself, with ‹ › arrows that move one link per click
+ * (`CategoryTabsScroll`), so the page itself never scrolls sideways (FR-008). Choosing a link
+ * keeps the scroll position (`scroll={false}`), so the row stays put and only the content changes.
+ */
 export function CategoryNav({
   label,
   allLabel,

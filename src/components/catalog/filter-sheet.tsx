@@ -2,7 +2,8 @@
 
 import { ListFilterIcon } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState, useSyncExternalStore, useTransition } from "react";
+import { useState } from "react";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { ShopFilters, type FilterOccasion } from "@/components/catalog/shop-filters";
 import { useShopTransition } from "@/components/catalog/shop-results-shell";
 import { Button } from "@/components/ui/button";
@@ -31,8 +32,6 @@ type FilterSheetProps = {
 const FORM_ID = "filter-sheet-form";
 const TRIGGER_CLASSES =
   "inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-md border border-pomegranate/[.22] bg-card px-[14px] text-sm whitespace-nowrap text-ink transition-colors duration-150 hover:border-ink [&::-webkit-details-marker]:hidden";
-
-const subscribeNothing = () => () => {};
 
 function TriggerContent({ label, count }: { label: string; count: number }) {
   const format = useFormatter();
@@ -63,10 +62,8 @@ function TriggerContent({ label, count }: { label: string; count: number }) {
 export function FilterSheet({ query, facets, occasions, currency, basePath }: FilterSheetProps) {
   const t = useTranslations("filters");
   const router = useRouter();
-  const shared = useShopTransition();
-  const [, startLocalTransition] = useTransition();
-  const startTransition = shared?.startShopTransition ?? startLocalTransition;
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const startTransition = useShopTransition();
+  const hydrated = useHydrated();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<ShopQuery>(query);
   /** Goes up with each "Clear all", so the form starts again from the emptied draft. */

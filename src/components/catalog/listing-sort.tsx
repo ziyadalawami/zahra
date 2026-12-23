@@ -2,7 +2,7 @@
 
 import { ChevronDownIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef } from "react";
 import { useShopTransition } from "@/components/catalog/shop-results-shell";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -39,9 +39,7 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
   const t = useTranslations("listing.sort");
   const locale = useLocale();
   const router = useRouter();
-  const shared = useShopTransition();
-  const [, startLocalTransition] = useTransition();
-  const startTransition = shared?.startShopTransition ?? startLocalTransition;
+  const startTransition = useShopTransition();
   const selectRef = useRef<HTMLSelectElement>(null);
   const selectId = `${idPrefix}-sort`;
 

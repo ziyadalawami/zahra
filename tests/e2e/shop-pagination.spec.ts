@@ -9,7 +9,7 @@ import {
   refreshCatalogCache,
   type TempListingProduct,
 } from "./helpers/listing";
-import { ALL_SLUGS, cardSlugs } from "./helpers/shop";
+import { ALL_SLUGS, cardSlugs, openFilters, showProducts } from "./helpers/shop";
 import { randomIp, sql } from "./helpers/users";
 
 // specs/010-product-extras US2 (pagination), FR-008 to FR-014, and "Most popular" (US1-5, FR-004).
@@ -97,9 +97,8 @@ test("a filter, sort or category change returns to page 1; paging keeps them (US
   await expect(page).toHaveURL(/\/en\/shop\?sort=price-asc$/);
 
   await page.goto("/en/shop?sort=price-desc&page=2");
-  await page.getByRole("button", { name: "Filters" }).click();
-  await page.getByRole("dialog").getByLabel("Pink").check();
-  await page.locator('[data-slot="filters-show"]').click();
+  await (await openFilters(page)).getByLabel("Pink").check();
+  await showProducts(page);
   await expect(page).toHaveURL(/\/en\/shop\?color=pink&sort=price-desc$/);
   // Every temporary product is pink, so there are still two pages; paging keeps the filter and sort.
   await pagination(page).getByRole("link", { name: "Next page" }).click();

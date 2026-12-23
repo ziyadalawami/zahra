@@ -2,8 +2,9 @@
 
 import { HeartIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { toggleWishlistAction } from "@/app/[locale]/wishlist/actions";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { useCart } from "@/components/cart/cart-provider";
 import { Link, usePathname } from "@/i18n/navigation";
 import { INITIAL_WISHLIST_ACTION_STATE, type WishlistActionState } from "@/lib/wishlist/action-state";
@@ -15,10 +16,7 @@ type WishlistHeartFormProps = {
   productName: string;
   /** `card`: a round icon button over the photo. `page`: a framed square one in the buying row. */
   variant: "card" | "page";
-  className?: string;
 };
-
-const subscribeNothing = () => () => {};
 
 /**
  * The heart (specs/016-wishlist US1, FR-001–FR-007, research R3/R4, contracts/ui-wishlist.md).
@@ -33,7 +31,7 @@ const subscribeNothing = () => () => {};
  * static page doesn't know the visitor) and shows the result after a post (FR-006). Guests post
  * like anyone else; the action sends them to log in (FR-007).
  */
-export function WishlistHeartForm({ productSlug, productName, variant, className }: WishlistHeartFormProps) {
+export function WishlistHeartForm({ productSlug, productName, variant }: WishlistHeartFormProps) {
   const t = useTranslations("wishlist");
   const locale = useLocale();
   const pathname = usePathname();
@@ -43,7 +41,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
     toggleWishlistAction,
     INITIAL_WISHLIST_ACTION_STATE,
   );
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const handledNonce = useRef<string | undefined>(undefined);
   /** The state before the press being sent, to put back if it fails. */
   const savedBeforePress = useRef<boolean | undefined>(undefined);
@@ -107,7 +105,7 @@ export function WishlistHeartForm({ productSlug, productName, variant, className
         // sent, so a guest comes back to exactly this view after logging in (research R5).
         if (returnToRef.current) returnToRef.current.value = `${pathname}${window.location.search}`;
       }}
-      className={cn("contents", className)}
+      className="contents"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />

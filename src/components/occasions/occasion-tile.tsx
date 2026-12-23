@@ -1,13 +1,15 @@
+import { useFormatter } from "next-intl";
 import Image from "next/image";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
+import { formatStepNumber } from "@/lib/locale-format";
 import { OCCASION_PHOTOS } from "./occasion-photos";
 
 type OccasionTileProps = {
   occasion: OccasionView;
-  /** Its place in the list, shown as "01". */
-  number: number;
+  /** Its place in the list; the first shows "01". */
+  index: number;
   /** How many products it has, already worded ("6 products", or "Coming soon"). */
   countLabel: string;
 };
@@ -18,7 +20,8 @@ type OccasionTileProps = {
  * desktop, and how many products it has. The whole tile is one link; the photo is decorative and
  * zooms a little on hover or focus.
  */
-export function OccasionTile({ occasion, number, countLabel }: OccasionTileProps) {
+export function OccasionTile({ occasion, index, countLabel }: OccasionTileProps) {
+  const format = useFormatter();
   return (
     <Link
       href={`/occasions/${occasion.slug}`}
@@ -41,7 +44,7 @@ export function OccasionTile({ occasion, number, countLabel }: OccasionTileProps
         </h2>
         {/* The list's own order, which assistive tech already reads. */}
         <span aria-hidden="true" className="font-display text-sm font-light text-primary tabular-nums">
-          {String(number).padStart(2, "0")}
+          {formatStepNumber(format, index)}
         </span>
       </span>
       <span className="mt-2 hidden text-[15px] leading-normal text-muted-foreground lg:block">

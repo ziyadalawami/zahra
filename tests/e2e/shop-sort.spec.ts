@@ -7,6 +7,8 @@ import {
   expectedSlugs,
   expectedSortedSlugs,
   occasionSlugs,
+  openFilters,
+  showProducts,
 } from "./helpers/shop";
 
 // specs/010-product-extras US1 (sorting), FR-001 to FR-007, FR-014. Sample products only; "Most
@@ -84,9 +86,8 @@ test.describe("sorting (US1)", () => {
 
     await page.goto("/en/shop/bouquets?color=pink&sort=price-desc");
     await waitForHydration(page);
-    await page.getByRole("button", { name: "Filters" }).click();
-    await page.getByRole("dialog").getByLabel("Red").check();
-    await page.locator('[data-slot="filters-show"]').click();
+    await (await openFilters(page)).getByLabel("Red").check();
+    await showProducts(page);
     await expect(page).toHaveURL(/\/en\/shop\/bouquets\?color=pink&color=red&sort=price-desc$/);
     await expectOrder(page, expectedSortedSlugs("color=pink&color=red", "price-desc", "bouquets"));
     await expect(page.locator('[data-slot="filters-clear"]')).toHaveAttribute(

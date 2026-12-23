@@ -2,6 +2,7 @@ import { XIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice } from "@/lib/money";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { LINK_CHIP_CLASSES } from "@/components/ui/chip";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
 import {
@@ -15,6 +16,7 @@ import {
   type ShopQuery,
 } from "@/lib/catalog/shop-query";
 import { majorToMinor } from "@/lib/money";
+import { cn } from "@/lib/utils";
 
 type ActiveFiltersProps = {
   query: ShopQuery;
@@ -26,8 +28,7 @@ type ActiveFiltersProps = {
 
 type Chip = { key: string; label: string; href: string };
 
-const CHIP_CLASSES =
-  "relative inline-flex h-10 items-center gap-2 rounded-md border border-transparent bg-secondary px-[14px] text-sm text-ink no-underline transition-colors duration-150 after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] hover:border-primary";
+const CHIP_CLASSES = cn(LINK_CHIP_CLASSES, "border-transparent bg-secondary hover:border-primary");
 
 /**
  * The shop's active choices (specs/005-shop-discovery FR-014, FR-024): a removable chip for each,

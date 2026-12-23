@@ -3,6 +3,8 @@
 import { LoaderCircleIcon, ShoppingBasketIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { SMALL_TAG_CLASSES } from "@/components/catalog/kraft-tag";
+import { cn } from "@/lib/utils";
 import { AddToCartStatus } from "./add-to-cart-status";
 import { useAddToCart } from "./use-add-to-cart";
 
@@ -39,7 +41,7 @@ export function CardAddForm({ productSlug, productName, price }: CardAddFormProp
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
       <div className="pointer-events-none absolute inset-x-0 top-0 flex aspect-[4/5] items-end ps-2 pb-1 lg:ps-3 lg:pb-2">
-        <span aria-hidden="true" className="invisible shrink-0 ps-[20px] pe-[10px] text-[13px] font-medium">
+        <span aria-hidden="true" className={cn("invisible shrink-0", SMALL_TAG_CLASSES)}>
           {price}
         </span>
         <button

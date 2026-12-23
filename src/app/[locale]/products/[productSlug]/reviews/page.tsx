@@ -90,7 +90,7 @@ export default async function ProductReviewsPage({ params, searchParams }: PageP
       </PageOpening>
       <div className="page-wrap flex flex-col gap-8 pt-12 pb-24 lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:gap-16">
         {product.rating ? (
-          <RatingSpread rating={product.rating} spread={spread} total={window.total} productSlug={product.slug} />
+          <RatingSpread rating={product.rating} spread={spread} productSlug={product.slug} />
         ) : null}
         <section aria-label={t("crumb")} className="min-w-0">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

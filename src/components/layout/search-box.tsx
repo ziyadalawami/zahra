@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useTransition, type FormEvent, type RefObject } from "react";
 import { getPathname, usePathname, useRouter } from "@/i18n/navigation";
 import { SEARCH_MAX_LENGTH } from "@/lib/catalog/shop-query";
-import { cn } from "@/lib/utils";
 
 type SearchBoxProps = {
   /** Id of the input. */
@@ -17,7 +16,6 @@ type SearchBoxProps = {
   onSubmitted: (text: string) => void;
   /** Called once a search has finished loading its results (the panel closes then). */
   onSearched: () => void;
-  className?: string;
 };
 
 /**
@@ -48,7 +46,7 @@ function QuerySync({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> 
  * pending spinner while the shop renders (R18). A new search always covers all categories and
  * starts without filters (FR-011).
  */
-export function SearchBox({ inputId, onTextChange, onSubmitted, onSearched, className }: SearchBoxProps) {
+export function SearchBox({ inputId, onTextChange, onSubmitted, onSearched }: SearchBoxProps) {
   const t = useTranslations("search");
   const locale = useLocale();
   const router = useRouter();
@@ -81,7 +79,7 @@ export function SearchBox({ inputId, onTextChange, onSubmitted, onSearched, clas
       method="get"
       onSubmit={handleSubmit}
       data-slot="search-box"
-      className={cn("relative flex w-full items-center", className)}
+      className="relative flex w-full items-center"
     >
       <Suspense fallback={null}>
         <QuerySync inputRef={inputRef} />

@@ -1,13 +1,11 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatCount, formatDecimal } from "@/lib/locale-format";
-import type { RatingSpread as Spread, RatingSummaryView } from "@/lib/reviews/review-rules";
+import { spreadTotal, type RatingSpread as Spread, type RatingSummaryView } from "@/lib/reviews/review-rules";
 import { ReviewPrompt } from "./review-prompt";
 
 type RatingSpreadProps = {
   rating: RatingSummaryView;
   spread: Spread;
-  /** Every published review: the sum of the rows. */
-  total: number;
   productSlug: string;
 };
 
@@ -16,8 +14,9 @@ type RatingSpreadProps = {
  * `ShopReviewsAll`, research R16): the average, how many reviews gave each number of stars, and the
  * visitor's invitation. Each row is read as "5 stars: 12 reviews".
  */
-export async function RatingSpread({ rating, spread, total, productSlug }: RatingSpreadProps) {
+export async function RatingSpread({ rating, spread, productSlug }: RatingSpreadProps) {
   const [t, format] = await Promise.all([getTranslations("reviews.spread"), getFormatter()]);
+  const total = spreadTotal(spread);
   return (
     <aside
       aria-label={t("label")}

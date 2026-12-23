@@ -23,7 +23,7 @@ const LINKS_PER_STEP = 2;
  * cut-off word from ending abruptly. The colours follow the ground: paper, or the dark opening (026).
  */
 const ARROW_CLASSES =
-  "press-icon group absolute inset-y-0 z-10 my-auto grid size-11 cursor-pointer place-items-center bg-background text-primary in-data-[ground=dark]:bg-pomegranate in-data-[ground=dark]:text-paper before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:w-6 [&_svg]:size-[1.125rem] [&_svg]:rtl:-scale-x-100";
+  "press-icon group absolute inset-y-0 z-10 my-auto grid size-11 cursor-pointer place-items-center bg-(--tabs-ground) text-primary in-data-[ground=dark]:text-paper before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:w-6 [&_svg]:size-[1.125rem] [&_svg]:rtl:-scale-x-100";
 
 /** The visible circle inside each arrow. */
 const RING_CLASSES =

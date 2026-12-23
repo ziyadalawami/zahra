@@ -3,7 +3,6 @@
 import { LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { AddToCartStatus } from "./add-to-cart-status";
 import { QuantityStepper } from "./quantity-stepper";
 import { useAddToCart } from "./use-add-to-cart";
@@ -16,7 +15,6 @@ type AddToCartFormProps = {
    * the button keeps its size but is disabled and says so, and there is no quantity control. The form stays, so the layout doesn't jump; the server refuses a post anyway.
    */
   available: boolean;
-  className?: string;
 };
 
 /**
@@ -26,7 +24,7 @@ type AddToCartFormProps = {
  * JavaScript; then the answer is shown inline under the button. Once hydrated, the answer updates
  * the header count and shows a notice instead.
  */
-export function AddToCartForm({ productSlug, productName, available, className }: AddToCartFormProps) {
+export function AddToCartForm({ productSlug, productName, available }: AddToCartFormProps) {
   const t = useTranslations("cart");
   const tCatalog = useTranslations("catalog");
   const locale = useLocale();
@@ -38,7 +36,7 @@ export function AddToCartForm({ productSlug, productName, available, className }
     <form
       action={formAction}
       data-slot="add-to-cart"
-      className={cn("flex min-w-0 flex-1 flex-col gap-3", className)}
+      className="flex min-w-0 flex-1 flex-col gap-3"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="productSlug" value={productSlug} />
@@ -54,13 +52,10 @@ export function AddToCartForm({ productSlug, productName, available, className }
         ) : null}
         <Button
           type="submit"
-          variant="default"
-          size="default"
           disabled={isPending || !available}
           aria-disabled={!available || undefined}
           aria-busy={isPending || undefined}
           data-slot="add-to-cart-button"
-          data-available={available}
           className="min-w-28 flex-1 px-3"
         >
           {isPending ? (

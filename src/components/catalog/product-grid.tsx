@@ -31,14 +31,12 @@ export function ProductGrid({ products, tile }: ProductGridProps) {
       <ProductGridList>
         {products.map((product, index) => (
           <Fragment key={product.slug}>
-            {tile && index === SAME_DAY_TILE_AFTER ? <li className="col-span-2">{tile}</li> : null}
             <li className="min-w-0">
               <ProductCard product={product} eager={index < EAGER_CARDS} />
             </li>
+            {tile && index === SAME_DAY_TILE_AFTER - 1 ? <li className="col-span-2">{tile}</li> : null}
           </Fragment>
         ))}
-        {/* Exactly six products: the tile closes the list. */}
-        {tile && products.length === SAME_DAY_TILE_AFTER ? <li className="col-span-2">{tile}</li> : null}
       </ProductGridList>
     </ViewTransition>
   );

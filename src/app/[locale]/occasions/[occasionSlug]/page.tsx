@@ -15,7 +15,6 @@ import { OtherOccasions } from "@/components/occasions/other-occasions";
 import { redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeOccasion } from "@/lib/catalog/localize";
-import { isOccasionSlug } from "@/lib/catalog/occasions";
 import { getShopOccasions } from "@/lib/catalog/queries";
 import { parseListingPage } from "@/lib/catalog/pagination";
 import { listingRedirectQuery, loadListing } from "@/lib/catalog/shop-page";
@@ -65,14 +64,10 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     description: t("pageDescription", { occasion: occasion.name }),
     href,
     // Link previews show the occasion's own studio photo.
-    ...(isOccasionSlug(occasion.slug)
-      ? {
-          image: {
-            path: OCCASION_PHOTOS[occasion.slug].src,
-            alt: t(`photoAlt.${OCCASION_PHOTO_ALT_KEYS[occasion.slug]}`),
-          },
-        }
-      : {}),
+    image: {
+      path: OCCASION_PHOTOS[occasion.slug].src,
+      alt: t(`photoAlt.${OCCASION_PHOTO_ALT_KEYS[occasion.slug]}`),
+    },
     ...(indexable ? {} : { noIndexFollow: true, canonical: { locale, href } }),
   });
 }

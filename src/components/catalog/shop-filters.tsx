@@ -30,7 +30,6 @@ type ShopFiltersProps = {
   onApply?: (draft: ShopQuery) => void;
   /** Id of the form, so a button outside it (the sheet footer) can submit it. */
   formId?: string;
-  className?: string;
 };
 
 type FormState = { occasions: OccasionSlug[]; colors: ColorKey[]; min: string; max: string };
@@ -84,7 +83,6 @@ export function ShopFilters({
   onDraftChange,
   onApply,
   formId,
-  className,
 }: ShopFiltersProps) {
   const t = useTranslations("filters");
   const tColors = useTranslations("catalog.colors");
@@ -129,7 +127,7 @@ export function ShopFilters({
       method="get"
       onSubmit={handleSubmit}
       data-slot="shop-filters"
-      className={cn("flex flex-col gap-8", className)}
+      className="flex flex-col gap-8"
     >
       {query.qDisplay ? <input type="hidden" name="q" value={query.qDisplay} /> : null}
       {query.sort !== DEFAULT_SORT ? <input type="hidden" name="sort" value={query.sort} /> : null}
@@ -229,14 +227,11 @@ export function ShopFilters({
         ) : null}
       </fieldset>
 
-      <Button
-        type="submit"
-        variant="outline"
-        data-slot="filters-apply"
-        className={cn(onApply && "hidden")}
-      >
-        {t("apply")}
-      </Button>
+      {onApply ? null : (
+        <Button type="submit" variant="outline" data-slot="filters-apply">
+          {t("apply")}
+        </Button>
+      )}
     </form>
   );
 }

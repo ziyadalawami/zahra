@@ -14,6 +14,12 @@ import { cn } from "@/lib/utils";
 const CHIP_CLASSES =
   "relative inline-flex h-10 max-w-full items-center gap-2 rounded-md border border-pomegranate/[.22] bg-card px-[14px] text-sm text-ink transition-colors duration-150";
 
+/** A chip that is a link: its tap area is drawn by `::after`. The shop's removable chips use it too. */
+export const LINK_CHIP_CLASSES = cn(
+  CHIP_CLASSES,
+  "no-underline after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-['']",
+);
+
 function ChipSwatch({ color }: { color: ColorKey }) {
   return <ColorSwatch color={color} className="size-[14px] border-0 inset-ring inset-ring-ink/[.18]" />;
 }
@@ -21,21 +27,16 @@ function ChipSwatch({ color }: { color: ColorKey }) {
 type ChipLinkProps = {
   href: ComponentProps<typeof Link>["href"];
   onClick?: ComponentProps<typeof Link>["onClick"];
-  className?: string;
   children: ReactNode;
 };
 
-export function ChipLink({ href, onClick, className, children }: ChipLinkProps) {
+export function ChipLink({ href, onClick, children }: ChipLinkProps) {
   return (
     <Link
       href={href}
       onClick={onClick}
       data-slot="chip"
-      className={cn(
-        CHIP_CLASSES,
-        "no-underline after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] hover:border-ink",
-        className,
-      )}
+      className={cn(LINK_CHIP_CLASSES, "hover:border-ink")}
     >
       <span className="truncate">{children}</span>
       <PendingLinkIndicator />

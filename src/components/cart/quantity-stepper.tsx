@@ -4,7 +4,6 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { MAX_QUANTITY_PER_PRODUCT, QUANTITY_INPUT_MAX_LENGTH, parseQuantity } from "@/lib/cart/cart-limits";
-import { cn } from "@/lib/utils";
 
 type QuantityStepperProps = {
   /** The quantity it starts from (on the cart page, the line's saved quantity). */
@@ -18,7 +17,6 @@ type QuantityStepperProps = {
   submitOnChange: boolean;
   disabled?: boolean;
   invalid?: boolean;
-  className?: string;
 };
 
 /** Cart page: how long after the last tap on + or - the quantity is saved (behaviour review 2026-12-01). */
@@ -52,7 +50,6 @@ export function QuantityStepper({
   submitOnChange,
   disabled = false,
   invalid = false,
-  className,
 }: QuantityStepperProps) {
   const t = useTranslations("cart.quantity");
   const [value, setValue] = useState(String(defaultValue));
@@ -114,7 +111,7 @@ export function QuantityStepper({
   }
 
   return (
-    <div ref={stepperRef} data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
+    <div ref={stepperRef} data-slot="quantity-stepper" className="flex flex-col gap-2">
       <div className="inline-flex w-fit items-stretch overflow-hidden rounded-md border border-input bg-card">
         {submitOnChange ? (
           // Implicit submission (Enter in the field) uses the first submit button: this one, with no value.

@@ -2,17 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { IconButton } from "@/components/ui/icon-button";
-import { useEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons/close-icon";
 import { MenuIcon } from "@/components/icons/menu-icon";
 import { usePathname } from "@/i18n/navigation";
 import { NAV_ITEMS } from "@/lib/nav-items";
 import { MenuPrefetchContext } from "./menu-prefetch";
 import { NavLink } from "./nav-link";
-import { usePageBehind } from "./use-page-behind";
+import { DESKTOP_QUERY, usePageBehind } from "./use-page-behind";
 
 const PANEL_ID = "mobile-menu-panel";
-const DESKTOP_QUERY = "(min-width: 1024px)";
 /** How long the panel takes to slide out (globals.css, "Phone menu"). */
 const CLOSE_MS = 200;
 /** How long the panel takes to slide in (globals.css, "Phone menu"). */
@@ -79,14 +78,19 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     }
   }, [isOpen]);
 
+  /** Closes the panel with no slide: the keyboard asked, or something else takes the screen. */
+  const closeAtOnce = useCallback(() => {
+    buttonRef.current?.setAttribute("data-instant", "");
+    setIsOpen(false);
+  }, []);
+
   // Escape closes and returns focus; reaching desktop width closes.
   useEffect(() => {
     if (!isOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        buttonRef.current?.setAttribute("data-instant", "");
-        setIsOpen(false);
+        closeAtOnce();
         buttonRef.current?.focus({ preventScroll: true });
       }
     }
@@ -98,8 +102,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
     // The phone search covers the whole screen, this menu included: the menu goes at once.
     function handleClick(event: MouseEvent) {
       if (event.target instanceof Element && event.target.closest('[data-slot="search-toggle"] > summary')) {
-        buttonRef.current?.setAttribute("data-instant", "");
-        setIsOpen(false);
+        closeAtOnce();
       }
     }
 
@@ -111,15 +114,11 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
       document.removeEventListener("click", handleClick, { capture: true });
       desktop.removeEventListener("change", handleViewportChange);
     };
-  }, [isOpen]);
-
-  function close() {
-    setIsOpen(false);
-  }
+  }, [isOpen, closeAtOnce]);
 
   // Choosing anything in the panel closes it.
   function handlePanelClick(event: ReactMouseEvent<HTMLDivElement>) {
-    if (event.target instanceof Element && event.target.closest("a, button")) close();
+    if (event.target instanceof Element && event.target.closest("a, button")) setIsOpen(false);
   }
 
   // Shift+Tab before the button closes the menu at once, like the account menu (UX audit
@@ -128,8 +127,7 @@ export function MobileMenu({ children, className }: MobileMenuProps) {
   function handleBlur(event: FocusEvent<HTMLDivElement>) {
     const next = event.relatedTarget;
     if (!isOpen || !(next instanceof Node) || event.currentTarget.contains(next)) return;
-    buttonRef.current?.setAttribute("data-instant", "");
-    setIsOpen(false);
+    closeAtOnce();
   }
 
   return (

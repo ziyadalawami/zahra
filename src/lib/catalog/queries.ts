@@ -18,22 +18,6 @@ import { POPULARITY_WINDOW_DAYS, type Popularity } from "./shop-sort";
  */
 const CARD_IMAGES = { OR: [{ position: 1 }, { isHover: true }] };
 
-/** All categories in their fixed order (FR-003). */
-export const getCategories = cache(async () =>
-  prisma.category.findMany({ orderBy: { position: "asc" } }),
-);
-
-/** Products in the store's display order (FR-007), with the main and hover photos only. */
-export const getProducts = cache(async (categorySlug?: string) =>
-  prisma.product.findMany({
-    where: categorySlug ? { category: { slug: categorySlug } } : undefined,
-    orderBy: { position: "asc" },
-    include: {
-      images: { where: CARD_IMAGES, orderBy: { position: "asc" } },
-    },
-  }),
-);
-
 /** One product with its category and every photo, or `null` if the slug is unknown. */
 export const getProductBySlug = cache(async (slug: string) =>
   prisma.product.findUnique({
@@ -48,12 +32,6 @@ export const getProductBySlug = cache(async (slug: string) =>
     },
   }),
 );
-
-/** For `generateStaticParams`. */
-export async function getCategorySlugs(): Promise<string[]> {
-  const rows = await prisma.category.findMany({ select: { slug: true } });
-  return rows.map((row) => row.slug);
-}
 
 /** For `generateStaticParams`. */
 export async function getProductSlugs(): Promise<string[]> {
@@ -165,26 +143,30 @@ async function loadShopCatalog(): Promise<ShopCatalogRow[]> {
 // category in one entry.
 export const getShopCatalog = unstable_cache(loadShopCatalog, ["shop-catalog-v3"], CATALOG_CACHE);
 
-/** Categories for the shop pages, cached like the catalog. */
-export const getShopCategories = unstable_cache(
-  async () =>
-    prisma.category.findMany({
-      orderBy: { position: "asc" },
-      select: { id: true, slug: true, nameEn: true, nameAr: true, position: true },
-    }),
-  ["shop-categories"],
-  CATALOG_CACHE,
+/** Categories for the shop pages, cached like the catalog, and read once per request. */
+export const getShopCategories = cache(
+  unstable_cache(
+    async () =>
+      prisma.category.findMany({
+        orderBy: { position: "asc" },
+        select: { id: true, slug: true, nameEn: true, nameAr: true, position: true },
+      }),
+    ["shop-categories"],
+    CATALOG_CACHE,
+  ),
 );
 
-/** Occasions for the shop's occasion filter, cached like the catalog. */
-export const getShopOccasions = unstable_cache(
-  async () =>
-    prisma.occasion.findMany({
-      orderBy: { position: "asc" },
-      select: { slug: true, nameEn: true, nameAr: true, descriptionEn: true, descriptionAr: true },
-    }),
-  ["shop-occasions"],
-  CATALOG_CACHE,
+/** Occasions for the search panel, the filters and the occasion pages, cached the same way. */
+export const getShopOccasions = cache(
+  unstable_cache(
+    async () =>
+      prisma.occasion.findMany({
+        orderBy: { position: "asc" },
+        select: { slug: true, nameEn: true, nameAr: true, descriptionEn: true, descriptionAr: true },
+      }),
+    ["shop-occasions"],
+    CATALOG_CACHE,
+  ),
 );
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -217,8 +199,3 @@ export const getPopularity = unstable_cache(
   ["popularity"],
   { revalidate: 3600, tags: ["popularity"] },
 );
-
-export type CategoryRow = Awaited<ReturnType<typeof getCategories>>[number];
-export type ProductListRow = Awaited<ReturnType<typeof getProducts>>[number];
-export type ProductDetailRow = NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>;
-export type OccasionRow = Awaited<ReturnType<typeof getOccasions>>[number];

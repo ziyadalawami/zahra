@@ -4,12 +4,13 @@ import { env } from "@/lib/env";
 import { localizeProductCard, type ProductCardView } from "./localize";
 import type { OccasionSlug } from "./occasions";
 import { paginate, parseListingPage, type PageWindow } from "./pagination";
-import { getPopularity, getShopCatalog } from "./queries";
+import { getPopularity, getShopCatalog, type ShopCatalogRow } from "./queries";
 import { sortListing } from "./shop-sort";
 import {
   countByCategory,
   EMPTY_QUERY,
   isActive,
+  isIndexableView,
   matchesShopQuery,
   parseShopQuery,
   showSameDayTile,
@@ -29,7 +30,7 @@ export type ListingScope =
 
 export type ListingData = {
   query: ShopQuery;
-  /** Every product of the scope, unfiltered (the phone panel counts over these, FR-013). */
+  /** Every product of the scope, unfiltered (the filter sheet counts over these, FR-013). */
   facets: ProductFacets[];
   /** The products shown: this page only, in display order. */
   products: ProductCardView[];
@@ -57,39 +58,43 @@ export async function loadListing(
   const parsed = parseShopQuery(searchParams);
   // Occasion pages read only the sort (and the page) from the address.
   const query: ShopQuery = scope.kind === "shop" ? parsed : { ...EMPTY_QUERY, sort: parsed.sort };
-  const catalog = await getShopCatalog();
-  const rows = catalog.filter((row) =>
+  const page = parseListingPage(searchParams);
+  const mainShop = scope.kind === "shop" && scope.categorySlug === null;
+  // Popularity is read only for "Most popular", and the delivery slots only where the same-day tile
+  // can stand, so other views never pay for them.
+  const [catalog, popularity, delivery] = await Promise.all([
+    getShopCatalog(),
+    query.sort === "popular" ? getPopularity() : null,
+    mainShop && isIndexableView(query, page) ? readDeliveryConfig() : null,
+  ]);
+  const inScope = (row: ShopCatalogRow) =>
     scope.kind === "occasion"
       ? row.occasionSlugs.includes(scope.occasionSlug)
-      : scope.categorySlug === null || row.categorySlug === scope.categorySlug,
-  );
+      : scope.categorySlug === null || row.categorySlug === scope.categorySlug;
+  const rows = catalog.filter(inScope);
   const currency = env.STORE_CURRENCY;
-  const facets = rows.map((row) => toFacets(row));
+  const allFacets = catalog.map((row) => toFacets(row));
+  const facets = allFacets.filter((_, index) => inScope(catalog[index]));
   const matches = isActive(query)
     ? rows.filter((_, index) => matchesShopQuery(facets[index], query, currency))
     : rows;
-  // Popularity is read only for "Most popular", so other sorts never pay for it.
-  const sorted = sortListing(matches, query.sort, query.sort === "popular" ? await getPopularity() : null);
+  const sorted = sortListing(matches, query.sort, popularity);
   // Only this page's products are localized (FR-008); `window.total` counts every match.
-  const window = paginate(sorted.length, parseListingPage(searchParams));
-  const tile = {
-    mainShop: scope.kind === "shop" && scope.categorySlug === null,
-    query,
-    page: window.page,
-    total: window.total,
-  };
-  // The slots are read only when nothing else already hides the tile.
-  const sameDayTile =
-    showSameDayTile({ ...tile, slotsOn: true }) &&
-    showSameDayTile({ ...tile, slotsOn: (await readDeliveryConfig()).slots.some((slot) => slot.enabled) });
+  const window = paginate(sorted.length, page);
   return {
     query,
     facets,
     products: sorted.slice(window.start, window.end).map((row) => localizeProductCard(row, locale)),
     window,
     currency,
-    categoryCounts: countByCategory(catalog.map((row) => toFacets(row)), query, currency),
-    showSameDayTile: sameDayTile,
+    categoryCounts: countByCategory(allFacets, query, currency),
+    showSameDayTile: showSameDayTile({
+      mainShop,
+      query,
+      page: window.page,
+      total: window.total,
+      slotsOn: delivery?.slots.some((slot) => slot.enabled) ?? false,
+    }),
   };
 }
 

@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 
-const DESKTOP_QUERY = "(min-width: 1024px)";
+/** From here neither phone panel covers the page. */
+export const DESKTOP_QUERY = "(min-width: 1024px)";
 /** What sits behind an open full-screen panel: the page, the footer and the skip link. */
 const BEHIND = '#main-content, body > footer, a[href="#main-content"]';
 

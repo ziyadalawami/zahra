@@ -2,6 +2,9 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
+/** The small tag's sides and type. The card's basket stands after an unseen copy of it (`CardAddForm`). */
+export const SMALL_TAG_CLASSES = "ps-[20px] pe-[10px] text-[13px] font-medium";
+
 type KraftTagProps = {
   /** `small` on product cards; `growing` is small on phones and normal from `lg` (home picks). */
   size?: "normal" | "small" | "growing";
@@ -35,7 +38,7 @@ export function KraftTag({ size = "normal", soldOut = false, stub = false, child
         soldOut ? "bg-ink text-paper" : "bg-kraft text-pomegranate",
         size === "normal"
           ? "py-[10px] ps-[26px] pe-[14px]"
-          : "py-[5px] ps-[20px] pe-[10px] text-[13px] font-medium",
+          : cn("py-[5px]", SMALL_TAG_CLASSES),
         size === "growing" && "lg:py-[10px] lg:ps-[26px] lg:pe-[14px] lg:text-sm",
         stub && "h-9 justify-center pe-[54px]",
         className,

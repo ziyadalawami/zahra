@@ -1,26 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
-import { ALL_SLUGS, cardSlugs, expectedSlugs } from "./helpers/shop";
+import { ALL_SLUGS, cardSlugs, expectedSlugs, openFilters, showProducts } from "./helpers/shop";
 
 // specs/005-shop-discovery US3 (shop filters), FR-016 to FR-029. Since 026 the shop and every
 // category keep their filters in the sheet, at every width.
 
 const PHONE = { width: 390, height: 844 };
 const CARDS = '[data-slot="shop-results"] [data-slot="product-card-link"]';
-
-/** Opens the filter sheet. */
-async function openFilters(page: Page) {
-  await page.getByRole("button", { name: "Filters" }).click();
-  const sheet = page.getByRole("dialog", { name: "Filters" });
-  await expect(sheet).toBeVisible();
-  return sheet;
-}
-
-/** Applies the choices with the sheet's button, and waits for the sheet to finish closing. */
-async function showProducts(page: Page) {
-  await page.locator('[data-slot="filters-show"]').click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-}
 
 async function expectShows(page: Page, slugs: readonly string[]) {
   await expect(page.locator(CARDS)).toHaveCount(slugs.length);

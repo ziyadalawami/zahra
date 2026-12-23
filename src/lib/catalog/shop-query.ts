@@ -8,7 +8,7 @@ import { DEFAULT_SORT, isShopSort, type ShopSort } from "./shop-sort";
 /**
  * The shop's search and filters (specs/005-shop-discovery data-model.md "View and logic types",
  * contracts/routes.md "Shop query string", research R2–R5). Everything here is pure: the server
- * uses it to filter the shop, and the phone filter panel uses the same `matchesShopQuery` for its
+ * uses it to filter the shop, and the filter sheet uses the same `matchesShopQuery` for its
  * live "Show N products" count, so the two can never disagree. The sort is part of the query too
  * (specs/010-product-extras research R6), so every link built from it keeps the sort; the page
  * number is not, so every such link returns to page 1 (research R9).

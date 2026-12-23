@@ -22,7 +22,7 @@ export function OccasionGrid({ occasions, label, countLabels }: OccasionGridProp
     >
       {occasions.map((occasion, index) => (
         <li key={occasion.slug} className="min-w-0">
-          <OccasionTile occasion={occasion} number={index + 1} countLabel={countLabels.get(occasion.slug) ?? ""} />
+          <OccasionTile occasion={occasion} index={index} countLabel={countLabels.get(occasion.slug) ?? ""} />
         </li>
       ))}
     </ul>

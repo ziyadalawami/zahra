@@ -70,11 +70,11 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
               can store the old page after publishing clears the cache (fix 2026-12-09). */}
           <Link href={`/products/${product.slug}`} prefetch={false} className="text-link-inline">
             {t("detail.viewInStore")}
-            <PendingLinkIndicator className="-bottom-1" />
+            <PendingLinkIndicator under />
           </Link>
           <Link href={`/admin/products/${product.id}`} className="text-link-inline">
             {t("detail.editProduct")}
-            <PendingLinkIndicator className="-bottom-1" />
+            <PendingLinkIndicator under />
           </Link>
         </dd>
         <dt className="text-sm text-muted-foreground">{t("detail.status")}</dt>

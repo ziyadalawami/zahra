@@ -1,9 +1,10 @@
 import { HourglassIcon, LeafIcon, WindIcon, type LucideIcon } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { lifespanMessage } from "@/lib/catalog/lifespan";
 import type { FlowerInfoView } from "@/lib/catalog/localize";
 import type { ScentLevelValue } from "@/lib/catalog/product-schema";
+import { formatStepNumber } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 
 const SCENT_KEYS = {
@@ -35,7 +36,7 @@ function Fact({ icon: Icon, term, big = false, children }: { icon: LucideIcon; t
  * the care steps, numbered, on the sage ground.
  */
 export async function FlowerInfo({ info }: { info: FlowerInfoView }) {
-  const t = await getTranslations("flowerInfo");
+  const [t, format] = await Promise.all([getTranslations("flowerInfo"), getFormatter()]);
   const lifespan = lifespanMessage(info.lifespan.min, info.lifespan.max, info.lifespan.unit);
 
   return (
@@ -73,7 +74,7 @@ export async function FlowerInfo({ info }: { info: FlowerInfoView }) {
                   >
                     {/* The list itself is read as numbered. */}
                     <span aria-hidden="true" className="font-display text-base font-light text-primary tabular-nums">
-                      {String(index + 1).padStart(2, "0")}
+                      {formatStepNumber(format, index)}
                     </span>
                     <span className="break-words">{tip}</span>
                   </li>

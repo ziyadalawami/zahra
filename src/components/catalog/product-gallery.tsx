@@ -10,10 +10,10 @@ import {
   useEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type MouseEvent,
   type ReactNode,
 } from "react";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import type { ImageView } from "@/lib/catalog/localize";
 import { cn } from "@/lib/utils";
 
@@ -23,8 +23,6 @@ type ProductGalleryProps = {
   productSlug: string;
 };
 
-const subscribeNothing = () => () => {};
-
 const PHOTO_BOX = "relative aspect-[4/5] overflow-hidden bg-photo-ground lg:rounded-lg";
 const PHOTO_SIZES = PRODUCT_PHOTO_SIZES;
 const NAV_BUTTON =
@@ -32,6 +30,15 @@ const NAV_BUTTON =
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** The first photo's box, named for the morph from the product's card. */
+function MorphTarget({ slug, children }: { slug: string; children: ReactNode }) {
+  return (
+    <ViewTransition name={productMorphName(slug)} share={PRODUCT_MORPH_SHARE} default="none">
+      {children}
+    </ViewTransition>
+  );
 }
 
 /**
@@ -44,18 +51,9 @@ function prefersReducedMotion(): boolean {
  * are announced. Photos only: zoom, video and
  * 360° views are out of scope.
  */
-/** The first photo's box, named for the morph from the product's card. */
-function MorphTarget({ slug, children }: { slug: string; children: ReactNode }) {
-  return (
-    <ViewTransition name={productMorphName(slug)} share={PRODUCT_MORPH_SHARE} default="none">
-      {children}
-    </ViewTransition>
-  );
-}
-
 export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
   const t = useTranslations("product.gallery");
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const stripRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState(0);
   // Announce only after the visitor changes the photo, not on first render.

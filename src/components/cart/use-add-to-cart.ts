@@ -1,11 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { addToCartAction } from "@/app/[locale]/cart/actions";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { INITIAL_CART_ACTION_STATE, type CartActionState } from "@/lib/cart/action-state";
 import { useCart } from "./cart-provider";
-
-const subscribeNothing = () => () => {};
 
 /**
  * Adding to the cart, shared by the product page's form and the card's basket. Once hydrated, the
@@ -18,7 +17,7 @@ export function useAddToCart() {
     addToCartAction,
     INITIAL_CART_ACTION_STATE,
   );
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useHydrated();
   const handledNonce = useRef<string | undefined>(undefined);
 
   useEffect(() => {

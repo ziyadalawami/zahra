@@ -18,7 +18,6 @@ import {
 import { usePathname } from "@/i18n/navigation";
 import { IconButton } from "@/components/ui/icon-button";
 import { saveRecentSearch } from "@/lib/search/recent-searches";
-import { cn } from "@/lib/utils";
 import { RecentSearches } from "./recent-searches";
 import { SearchBox } from "./search-box";
 import { SearchResults } from "./search-results";
@@ -68,7 +67,6 @@ function QueryWatch({ onChange }: { onChange: () => void }) {
 type HeaderSearchToggleProps = {
   /** "Shop by occasion", rendered on the server so it works without JavaScript. */
   children?: ReactNode;
-  className?: string;
 };
 
 /**
@@ -86,7 +84,7 @@ type HeaderSearchToggleProps = {
  * when something outside it is pressed or focused. Dragging the panel puts the phone keyboard away,
  * as native apps do.
  */
-export function HeaderSearchToggle({ children, className }: HeaderSearchToggleProps) {
+export function HeaderSearchToggle({ children }: HeaderSearchToggleProps) {
   const t = useTranslations("search");
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -208,7 +206,7 @@ export function HeaderSearchToggle({ children, className }: HeaderSearchTogglePr
       onKeyDown={handleKeyDown}
       onBlur={handleBlur}
       // Keeps its place in the header while its control sits at the end of the phone panel's bar.
-      className={cn("group size-11 shrink-0", className)}
+      className="group size-11 shrink-0"
     >
       <Suspense fallback={null}>
         <QueryWatch onChange={closeAtOnce} />

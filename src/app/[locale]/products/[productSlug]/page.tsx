@@ -121,7 +121,6 @@ export default async function ProductPage({ params }: PageProps) {
   return (
     <article>
       <PageCrumbs
-        tone="paper"
         className="page-wrap py-5"
         crumbs={[
           { href: "/shop", label: tShop("title") },

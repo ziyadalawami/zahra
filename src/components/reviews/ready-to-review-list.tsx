@@ -31,7 +31,7 @@ export async function ReadyToReviewList({ products }: { products: readonly Revie
               className="text-link-inline w-fit"
             >
               {t("readyWrite")}
-              <PendingLinkIndicator className="-bottom-1" />
+              <PendingLinkIndicator under />
             </Link>
           </div>
         </li>

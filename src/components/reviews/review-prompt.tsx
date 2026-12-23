@@ -2,9 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/layout/button-link";
 import { useSession } from "@/lib/auth/auth-client";
 import type { ReviewStatusAnswer } from "@/lib/reviews/review-store";
 import { REJECT_REASONS, rejectReasonKey, REVIEW_STATUSES } from "@/lib/reviews/review-status";
@@ -22,23 +20,20 @@ function PromptLink({
   strong,
   children,
 }: {
-  href: ComponentProps<typeof Link>["href"];
+  href: ComponentProps<typeof ButtonLink>["href"];
   strong: boolean;
   children: ReactNode;
 }) {
   return (
-    <Button
-      asChild
+    <ButtonLink
+      href={href}
+      arrow={false}
       variant={strong ? "default" : "outline"}
       size={strong ? "default" : "sm"}
-      full={strong}
-      className="relative"
+      className={strong ? "w-full" : undefined}
     >
-      <Link href={href}>
-        {children}
-        <PendingLinkIndicator />
-      </Link>
-    </Button>
+      {children}
+    </ButtonLink>
   );
 }
 
