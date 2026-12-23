@@ -18,6 +18,13 @@ type LanguageSwitchProps = {
 };
 
 /**
+ * The prerendered pages. Their HTML can't hold the query, so React would replace a link that reads
+ * it with a new one while the page starts, and a press during that moment was lost. Nothing in
+ * their address needs keeping, so they get the plain link from the start.
+ */
+const PRERENDERED_PAGE = /^\/(about|contact|privacy|style-guide|occasions|products\/[^/]+)?$/;
+
+/**
  * The language switch (specs/024-brand-foundation contracts/pieces.md "Header"): one link, named
  * in the other language itself ("العربية" on English pages, "English" on Arabic ones) and set in
  * that language, in the header link style with its stem. It keeps the visitor on the equivalent
@@ -25,7 +32,11 @@ type LanguageSwitchProps = {
  * (FR-012).
  */
 export function LanguageSwitch({ tone = "nav", className }: LanguageSwitchProps) {
-  // The query (search and filters) is read in a child inside Suspense, so pages stay static;
+  const pathname = usePathname();
+  if (PRERENDERED_PAGE.test(pathname)) {
+    return <SwitchLink tone={tone} className={className} query={undefined} />;
+  }
+  // The query (search and filters) is read in a child inside Suspense, which the build requires;
   // the fallback is the same link without it (specs/005-shop-discovery research R10).
   return (
     <Suspense fallback={<SwitchLink tone={tone} className={className} query={undefined} />}>
