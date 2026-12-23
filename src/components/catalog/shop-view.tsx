@@ -1,204 +1,141 @@
-import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { ActiveFilters } from "@/components/catalog/active-filters";
-import { CategoryNav } from "@/components/catalog/category-nav";
+import { CategoryNav, type TabCount } from "@/components/catalog/category-nav";
+import { FewMatches } from "@/components/catalog/few-matches";
+import { FilterSheet } from "@/components/catalog/filter-sheet";
 import { ListingPagination } from "@/components/catalog/listing-pagination";
 import { ListingSort } from "@/components/catalog/listing-sort";
 import { ListingSummary } from "@/components/catalog/listing-summary";
-import { MobileFilters } from "@/components/catalog/mobile-filters";
 import { ProductGrid } from "@/components/catalog/product-grid";
-import { ShopFilters } from "@/components/catalog/shop-filters";
+import { SameDayTile } from "@/components/catalog/same-day-tile";
 import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
 import { PageOpening, type PageCrumb } from "@/components/layout/page-opening";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { cn } from "@/lib/utils";
-import type {
-  CategoryView,
-  OccasionView,
-  ProductCardView,
-} from "@/lib/catalog/localize";
-import type { PageWindow } from "@/lib/catalog/pagination";
-import {
-  EMPTY_QUERY,
-  isActive,
-  toQueryString,
-  type ProductFacets,
-  type ShopQuery,
-} from "@/lib/catalog/shop-query";
+import type { CategoryView, OccasionView } from "@/lib/catalog/localize";
+import type { ListingData } from "@/lib/catalog/shop-page";
+import { EMPTY_QUERY, hasFewMatches, isActive, toQueryString, withoutFilters } from "@/lib/catalog/shop-query";
+import { formatCount } from "@/lib/locale-format";
 
 type ShopViewProps = {
-  /** The page heading: the shop title, or the category's name. */
-  title: string;
+  /** The page heading with its accent word: the shop's, or the category's. */
+  heading: ReactNode;
   /** One line under the heading. */
   intro: string;
   /** The path above the heading on a category page (Shop / Bouquets). */
   crumbs?: readonly PageCrumb[];
   categories: readonly CategoryView[];
   occasions: readonly OccasionView[];
-  /** The products shown on this page. */
-  products: readonly ProductCardView[];
-  /** Which page is shown; `total` counts every match. */
-  window: PageWindow;
   /** `null` when all categories are showing. */
   currentCategorySlug: string | null;
-  query: ShopQuery;
-  /** Every product of the current category, unfiltered (for the phone panel's count). */
-  facets: readonly ProductFacets[];
-  currency: string;
+  listing: ListingData;
 };
 
 /**
  * The shop page body, shared by `/shop` and `/shop/{category}` (specs/004-product-catalog US1,
- * specs/005-shop-discovery US2, US3, contracts/ui-discovery.md `ShopView`; redesign 2026-11-25):
- * the dark `PageOpening` (heading, its line of text and, on a category, the path back to the
- * shop), then the filters beside the results
- * column (desktop) or behind a button at its top (phones). The column opens with the category
- * tabs and the sort on one line (desktop), or the filters button and the sort on one line above
- * the tabs (phones); then the count, the active filters, the products, and the empty and
- * no-results states.
+ * specs/005-shop-discovery US2, US3; specs/026-shop-and-product US1, boards `ShopShop` and
+ * `ShopCategory`): the dark opening with the category tabs in it, then one line with the
+ * filters button, the count and the sort, the active filters and the products. The shop and every
+ * category look the same: the filters in the sheet, four products a row (owner, 2026-12-23).
  */
 export async function ShopView({
-  title,
+  heading,
   intro,
   crumbs,
   categories,
   occasions,
-  products,
-  window,
   currentCategorySlug,
-  query,
-  facets,
-  currency,
+  listing,
 }: ShopViewProps) {
+  const { query, facets, products, window, currency, categoryCounts } = listing;
   const t = await getTranslations("shop");
   const tFilters = await getTranslations("filters");
   const tSearch = await getTranslations("search");
-  const basePath =
-    currentCategorySlug === null ? "/shop" : `/shop/${currentCategorySlug}`;
+  const format = await getFormatter();
+  const inCategory = currentCategorySlug !== null;
+  const basePath = inCategory ? `/shop/${currentCategorySlug}` : "/shop";
   const active = isActive(query);
   const filterOccasions = occasions.map(({ slug, name }) => ({ slug, name }));
-
-  const controls = (
-    <>
-      <aside
-        aria-label={tFilters("title")}
-        className="hidden w-64 shrink-0 lg:block"
-      >
-        <ShopFilters
-          query={query}
-          occasions={filterOccasions}
-          currency={currency}
-          basePath={basePath}
-          mode="instant"
-          idPrefix="desktop"
-        />
-      </aside>
-    </>
-  );
+  const tabCount = (count: number): TabCount => ({
+    value: formatCount(format, count),
+    heard: t("tabCount", { count }),
+  });
 
   return (
     <>
-      <PageOpening id="shop-title" title={title} lead={intro} crumbs={crumbs} />
-      <div className="mx-auto w-full max-w-6xl px-4 pt-8 pb-16 sm:px-6 sm:pb-24 lg:pt-12">
-        <ShopResultsShell
-          controls={controls}
-          className="flex flex-col gap-6 lg:flex-row lg:gap-10"
-        >
+      <PageOpening id="shop-title" title={heading} lead={intro} crumbs={crumbs}>
+        <div data-slot="opening-tabs" className="mt-8">
+          <CategoryNav
+            label={t("categoriesLabel")}
+            allLabel={t("allProducts")}
+            allCount={tabCount(categoryCounts.all)}
+            categories={categories.map((category) => ({
+              ...category,
+              count: tabCount(categoryCounts.bySlug[category.slug] ?? 0),
+            }))}
+            currentSlug={currentCategorySlug}
+            preserveQuery={toQueryString(query)}
+          />
+        </div>
+      </PageOpening>
+      <ShopResultsShell className="page-wrap pb-24">
+        <div id="results" tabIndex={-1} className="scroll-mt-24 outline-none">
           <div
-            id="results"
-            tabIndex={-1}
-            className="flex min-w-0 flex-1 scroll-mt-24 flex-col gap-8 outline-none"
+            data-slot="shop-toolbar"
+            className="flex flex-wrap items-center gap-3 border-b border-border py-5 lg:py-6"
           >
-            {/* The grid's header (brand round 2026-11-27, board option A "quiet line"): the
-              category tabs alone on their line, then one thin ruled line with the filters button
-              (phones; the sidebar has them from `lg` up) at the start and the sort at the end, both
-              as quiet words. The count and the active filters close the header. */}
-            <div className="flex flex-col gap-5">
-              <CategoryNav
-                label={t("categoriesLabel")}
-                allLabel={t("allProducts")}
-                categories={categories}
-                currentSlug={currentCategorySlug}
-                preserveQuery={toQueryString(query)}
+            <FilterSheet
+              query={query}
+              facets={facets}
+              occasions={filterOccasions}
+              currency={currency}
+              basePath={basePath}
+            />
+            <ListingSummary window={window} active={active} />
+            {window.total > 0 ? <ListingSort query={query} basePath={basePath} idPrefix="shop" /> : null}
+          </div>
+          <ActiveFilters query={query} basePath={basePath} occasions={occasions} currency={currency} />
+          {products.length > 0 ? (
+            <div className="pt-7">
+              <ProductGrid
+                products={products}
+                tile={listing.showSameDayTile ? <SameDayTile /> : undefined}
               />
-              <div
-                data-slot="shop-toolbar"
-                // From `lg` up the line holds only the sort, so it goes when there is nothing to sort.
-                className={cn(
-                  "flex flex-wrap items-center justify-between gap-x-4 border-y border-border lg:justify-end",
-                  window.total === 0 && "lg:hidden",
-                )}
-              >
-                <MobileFilters
-                  query={query}
-                  facets={facets}
-                  occasions={filterOccasions}
-                  currency={currency}
-                  basePath={basePath}
-                  // Without JavaScript it is an inline <details>: open, it takes the whole line.
-                  className="lg:hidden open:basis-full"
-                />
-                {window.total > 0 ? (
-                  <ListingSort query={query} basePath={basePath} idPrefix="shop" />
-                ) : null}
-              </div>
-              <div className="flex flex-col gap-3 empty:hidden">
-                <ListingSummary window={window} active={active} />
-                <ActiveFilters
-                  query={query}
-                  basePath={basePath}
-                  occasions={occasions}
-                  currency={currency}
-                />
-              </div>
+              {hasFewMatches(query, window.total) ? (
+                <FewMatches count={window.total} clearHref={`${basePath}${toQueryString(withoutFilters(query))}`} />
+              ) : null}
+              <ListingPagination basePath={basePath} query={query} window={window} />
             </div>
-            {products.length > 0 ? (
-              <>
-                <ProductGrid products={products} />
-                <ListingPagination
-                  basePath={basePath}
-                  query={query}
-                  window={window}
-                />
-              </>
-            ) : active ? (
-              <div
-                data-slot="shop-no-results"
-                className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center"
-              >
-                <p className="text-lg leading-relaxed text-muted-foreground">
-                  {query.qDisplay
+          ) : (
+            <div
+              data-slot={active ? "shop-no-results" : "shop-empty"}
+              className="mx-auto flex max-w-xl flex-col items-center gap-6 pt-16 pb-10 text-center"
+            >
+              <p className="type-lead text-muted-foreground">
+                {active
+                  ? query.qDisplay
                     ? tSearch("noResults", { query: query.qDisplay })
-                    : tFilters("noResults")}
-                </p>
+                    : tFilters("noResults")
+                  : inCategory
+                    ? t("emptyCategory")
+                    : t("empty")}
+              </p>
+              {active ? (
                 <Button asChild variant="outline">
-                  <Link
-                    href={`${basePath}${toQueryString({ ...EMPTY_QUERY, sort: query.sort })}`}
-                  >
+                  <Link href={`${basePath}${toQueryString({ ...EMPTY_QUERY, sort: query.sort })}`}>
                     {tFilters("clearAll")}
                   </Link>
                 </Button>
-              </div>
-            ) : (
-              <div
-                data-slot="shop-empty"
-                className="mx-auto flex max-w-xl flex-col items-center gap-6 py-10 text-center"
-              >
-                <p className="text-lg leading-relaxed text-muted-foreground">
-                  {currentCategorySlug === null
-                    ? t("empty")
-                    : t("emptyCategory")}
-                </p>
-                {currentCategorySlug === null ? null : (
-                  <Button asChild variant="outline">
-                    <Link href="/shop">{t("backToAll")}</Link>
-                  </Button>
-                )}
-              </div>
-            )}
-          </div>
-        </ShopResultsShell>
-      </div>
+              ) : inCategory ? (
+                <Button asChild variant="outline">
+                  <Link href="/shop">{t("backToAll")}</Link>
+                </Button>
+              ) : null}
+            </div>
+          )}
+        </div>
+      </ShopResultsShell>
     </>
   );
 }

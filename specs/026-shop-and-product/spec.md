@@ -29,7 +29,7 @@ colours and layout come from the board's own code on the
 | One occasion | `ShopOccasionPhone`, `ShopOccasion` | none: mirror the English board |
 | Product | `ShopProductPhone`, `ShopProduct` | `ArProductPhone`, `ArProduct` |
 | All reviews | `ShopReviewsAllPhone`, `ShopReviewsAll` | none: mirror the English board |
-| Filters | `ShopFilters` (phone), the side column in `ShopCategory` (desktop) | none: mirror the English board |
+| Filters | `ShopFilters` (the sheet at every width, FR-013) | none: mirror the English board |
 | Search panel | `ShopSearch` (phone only) | none: mirror the English board |
 | Phone menu | `ShopMenu` (phone only) | none: mirror the English board |
 
@@ -69,14 +69,13 @@ to their boards. Switch categories, filter, sort, page forward and clear the fil
    the category tabs, each with its number of products, and the open category is marked.
 2. **Given** a category page, **When** it loads, **Then** its opening also has the path back to the
    shop.
-3. **Given** a phone or the desktop shop, **When** the shopper presses "Filters", **Then** a sheet opens with occasion,
+3. **Given** the shop or a category page, on any screen, **When** the shopper presses "Filters", **Then** a sheet opens with occasion,
    colour and price; its button counts the products that would match, and nothing behind it changes
    until they press that button.
 4. **Given** the filter sheet, **When** the shopper presses "Clear all", **Then** every choice in the
    sheet is emptied and the count updates; **When** they close it another way, **Then** their
    unapplied choices are dropped.
-5. **Given** a desktop category page, **When** the shopper changes a filter in the side column,
-   **Then** the products, the count, the numbers on the tabs and the applied filters update together.
+5. **Given** the filter sheet, **When** the shopper presses its "Show" button, **Then** the products, the count, the numbers on the tabs and the applied filters update together.
 6. **Given** applied filters, **When** the shopper removes one or clears all, **Then** the products
    update and the sort stays as it was.
 7. **Given** more products than fit on a page, **When** the shopper chooses another page, **Then**
@@ -286,16 +285,19 @@ languages, on a phone and a desktop, next to the board.
   filters, search and sort, as today.
 - **FR-012**: The line above the products MUST hold the "Filters" button (where the filters aren't
   already showing), the count and the sort with today's five choices.
-- **FR-013**: The desktop shop MUST show four products a row across the full width, and its "Filters"
-  button MUST open the phone's filter sheet from the side of the screen. The desktop category page
-  MUST show the filters in a side column that stays in view, with three products a row.
+- **FR-012a** *(added by the owner, 2026-12-23)*: Every product card in a grid MUST have a basket button
+  on the end of its price tag that adds one and keeps the shopper on the page, with the usual notice. It
+  MUST work without JavaScript, and a sold-out product MUST have none.
+- **FR-013**: On a desktop the shop and every category page MUST show four products a row across the
+  full width, and their "Filters" button MUST open the filter sheet from the start side of the screen
+  (left in English, right in Arabic). *(Changed by the owner, 2026-12-23: categories had a side column
+  with three a row, so the layout jumped between tabs.)*
 - **FR-014**: Filters MUST offer occasion, colour and lowest and highest price, with today's rules.
   Each occasion shows how many products of the current category it would bring, counting only those
   that match the search, colours and prices chosen. An occasion that would bring none shows 0 in lighter
   text and can still be chosen.
 - **FR-015**: In a filter sheet, choices MUST apply only when the shopper presses the button that
-  counts the matches; "Clear all" empties the choices in the sheet. In the side column each change
-  MUST apply at once, and its button shows only without JavaScript.
+  counts the matches; "Clear all" empties the choices in the sheet.
 - **FR-016**: Applied filters and the search MUST show above the products, each removable on its own,
   with "Clear all".
 - **FR-017**: The first page of the shop with no filter, search or changed sort MUST show the same-day
@@ -397,11 +399,12 @@ languages, on a phone and a desktop, next to the board.
 ## Assumptions
 
 - **Kept from the site where a board differs:** a page holds 24 products, not the board's 10 (so with
-  today's catalogue the page numbers don't show); filters in the side column apply at once, so the
-  board's "Show 2 products" button there isn't needed; the colour filter keeps all eight of today's
+  today's catalogue the page numbers don't show); the board's side column of filters on a category is
+  the sheet instead (FR-013); the colour filter keeps all eight of today's
   colours (the board leaves out blue); the board's line about asking the studio for something made to
   order is left out, because the store doesn't offer it.
-- **The product card, header bar and footer** were finished in 024 and don't change here.
+- **The product card, header bar and footer** were finished in 024 and don't change here, except the card's basket
+  button (FR-012a).
 - **Photos** are the site's existing ones; no new photo is needed.
 - **No new stored data and no new staff settings.** Category headings are part of the site's text.
 - **Out of scope:** cart and checkout (027), the account, wishlist, "My reviews" and write-a-review

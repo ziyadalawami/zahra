@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { LinkStem } from "@/components/brand/link-stem";
+import { buttonVariants } from "@/components/ui/button";
 import { getOtherLocale } from "@/i18n/locale-config";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ import { useMenuPrefetch } from "./menu-prefetch";
 import { PendingLinkIndicator } from "./pending-link-indicator";
 
 type LanguageSwitchProps = {
-  /** `nav`: in the header, 16px (the board's "العربية"). `menu`: in the phone menu, its size. */
+  /** `nav`: in the header, 16px (the board's "العربية"). `menu`: the outlined button at the phone menu's foot. */
   tone?: "nav" | "menu";
   className?: string;
 };
@@ -61,7 +62,10 @@ function SwitchLink({
       hrefLang={otherLocale}
       data-slot="language-switch"
       data-tone={tone}
-      className={cn("link-z3", tone === "nav" && "text-base", className)}
+      className={cn(
+        tone === "nav" ? "link-z3 text-base" : buttonVariants({ variant: "outline", size: "sm", className: "relative" }),
+        className,
+      )}
     >
       {/* The name is hidden text ("Switch to Arabic"), read in the page's language; the visible
           word is the other language's own name, in that language. */}
@@ -69,7 +73,7 @@ function SwitchLink({
       <span aria-hidden="true" lang={otherLocale}>
         {t(`names.${otherLocale}`)}
       </span>
-      <LinkStem />
+      {tone === "nav" ? <LinkStem /> : null}
       <PendingLinkIndicator />
     </Link>
   );

@@ -110,7 +110,7 @@ test.describe("write", () => {
     expect(await productRating(product.id)).toEqual({ count: 0, sum: 0 });
     await page.goto(`/en/products/${product.slug}`);
     await expect(page.locator('[data-slot="rating-summary"]')).toHaveCount(0);
-    await expect(reviewsSection(page)).toContainText("No reviews yet.");
+    await expect(reviewsSection(page)).toContainText("No reviews yet");
   });
 
   test("the form works in Arabic", async ({ page }) => {
@@ -209,7 +209,7 @@ test.describe("shopping", () => {
     await expect(cards.first()).toContainText("Writer3 L.");
     await expect(reviewsSection(page)).not.toContainText("Still waiting for a decision.");
     // An Arabic review keeps its own direction on the English page.
-    const arabic = cards.nth(1).locator("bdi[dir='auto']");
+    const arabic = cards.nth(1).locator("p bdi[dir='auto']");
     expect(await arabic.evaluate((element) => getComputedStyle(element).direction)).toBe("rtl");
 
     // The photo opens in a dialog and Escape closes it.
@@ -254,6 +254,23 @@ test.describe("shopping", () => {
     await page.getByRole("link", { name: "See all 12 reviews" }).click();
     await expect(page).toHaveURL(new RegExp(`/en/products/${product.slug}/reviews$`));
     await expect(page.locator('[data-slot="review-card"]')).toHaveCount(10);
+    // The path, the summary and the way back (026 US6).
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Reviews of ${product.nameEn}`);
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("listitem")).toHaveCount(4);
+    const spread = page.locator('[data-slot="rating-spread"]');
+    await expect(spread.locator("li .sr-only")).toHaveText([
+      "5 stars: 12 reviews",
+      "4 stars: 0 reviews",
+      "3 stars: 0 reviews",
+      "2 stars: 0 reviews",
+      "1 star: 0 reviews",
+    ]);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expectNoSeriousA11yIssues(page);
+    await expect(page.getByRole("link", { name: `Back to ${product.nameEn}` })).toHaveAttribute(
+      "href",
+      `/en/products/${product.slug}`,
+    );
     await page.goto(`/en/products/${product.slug}/reviews?page=2`);
     await expect(page.locator('[data-slot="review-card"]')).toHaveCount(2);
     await page.goto(`/en/products/${product.slug}/reviews?page=9`);

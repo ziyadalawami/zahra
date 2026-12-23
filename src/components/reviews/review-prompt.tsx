@@ -1,17 +1,46 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth/auth-client";
 import type { ReviewStatusAnswer } from "@/lib/reviews/review-store";
 import { REJECT_REASONS, rejectReasonKey, REVIEW_STATUSES } from "@/lib/reviews/review-status";
+import { cn } from "@/lib/utils";
 import { ReviewStatusBadge } from "./review-status-badge";
 
 type Loaded = { userId: string; answer: ReviewStatusAnswer | "failed" };
 
-const LINK = "text-link-inline w-fit";
+const STACK = "flex flex-col items-start gap-[14px]";
+const NOTE = "text-[15px] leading-[1.5]";
+
+/** The way to the login or the review form (026, board `ShopProduct`: an outlined 44 px button). */
+function PromptLink({
+  href,
+  strong,
+  children,
+}: {
+  href: ComponentProps<typeof Link>["href"];
+  strong: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <Button
+      asChild
+      variant={strong ? "default" : "outline"}
+      size={strong ? "default" : "sm"}
+      full={strong}
+      className="relative"
+    >
+      <Link href={href}>
+        {children}
+        <PendingLinkIndicator />
+      </Link>
+    </Button>
+  );
+}
 
 function isAnswer(value: unknown): value is ReviewStatusAnswer {
   if (typeof value !== "object" || value === null || !("state" in value)) return false;
@@ -28,6 +57,12 @@ function isAnswer(value: unknown): value is ReviewStatusAnswer {
   );
 }
 
+type ReviewPromptProps = {
+  productSlug: string;
+  /** The page's main button, as wide as its column (board `ShopReviewsAll`). */
+  strong?: boolean;
+};
+
 /**
  * What the product page offers this visitor about reviewing (specs/017-product-reviews FR-003,
  * research R5). The prerendered page and visitors without JavaScript get a neutral note and a
@@ -35,8 +70,9 @@ function isAnswer(value: unknown): value is ReviewStatusAnswer {
  * customers get "Write a review", their own review's status, or the "only customers who received
  * it" note, read from the status API for the session's user.
  */
-export function ReviewPrompt({ productSlug }: { productSlug: string }) {
+export function ReviewPrompt({ productSlug, strong = false }: ReviewPromptProps) {
   const t = useTranslations("reviews");
+  const note = cn(NOTE, strong ? "text-ink" : "text-muted-foreground");
   const locale = useLocale();
   const { data: session, isPending } = useSession();
   const userId = session?.user.id ?? null;
@@ -61,12 +97,9 @@ export function ReviewPrompt({ productSlug }: { productSlug: string }) {
 
   const writeHref = `/reviews/${productSlug}`;
   const neutral = (
-    <div data-slot="review-prompt" data-state="neutral" className="flex flex-col gap-2">
-      <p className="text-muted-foreground">{t("prompt.neutral")}</p>
-      <Link href={writeHref} className={LINK}>
-        {t("prompt.neutralLink")}
-        <PendingLinkIndicator />
-      </Link>
+    <div data-slot="review-prompt" data-state="neutral" className={STACK}>
+      <p className={note}>{t("prompt.neutral")}</p>
+      <PromptLink strong={strong} href={writeHref}>{t("prompt.neutralLink")}</PromptLink>
     </div>
   );
 
@@ -74,15 +107,14 @@ export function ReviewPrompt({ productSlug }: { productSlug: string }) {
 
   if (!userId) {
     return (
-      <div data-slot="review-prompt" data-state="guest" className="flex flex-col gap-2">
-        <p className="text-muted-foreground">{t("prompt.guest")}</p>
-        <Link
+      <div data-slot="review-prompt" data-state="guest" className={STACK}>
+        <p className={note}>{t("prompt.guest")}</p>
+        <PromptLink
+          strong={strong}
           href={{ pathname: "/login", query: { reason: "reviews", next: `/${locale}/products/${productSlug}` } }}
-          className={LINK}
         >
           {t("prompt.guestLink")}
-          <PendingLinkIndicator />
-        </Link>
+        </PromptLink>
       </div>
     );
   }
@@ -90,7 +122,7 @@ export function ReviewPrompt({ productSlug }: { productSlug: string }) {
   const answer = loaded?.userId === userId ? loaded.answer : null;
   if (answer === null) {
     return (
-      <div data-slot="review-prompt" data-state="loading" aria-busy="true" className="flex flex-col gap-2">
+      <div data-slot="review-prompt" data-state="loading" aria-busy="true" className={STACK}>
         <span className="sr-only">{t("prompt.loading")}</span>
         <span aria-hidden="true" className="h-5 w-64 max-w-full animate-pulse rounded-sm bg-muted motion-reduce:animate-none" />
       </div>
@@ -100,25 +132,22 @@ export function ReviewPrompt({ productSlug }: { productSlug: string }) {
 
   if (answer.state === "eligible") {
     return (
-      <div data-slot="review-prompt" data-state="eligible" className="flex flex-col gap-2">
-        <p className="text-foreground">{t("prompt.eligible")}</p>
-        <Link href={writeHref} className={LINK}>
-          {t("prompt.write")}
-          <PendingLinkIndicator />
-        </Link>
+      <div data-slot="review-prompt" data-state="eligible" className={STACK}>
+        <p className={note}>{t("prompt.eligible")}</p>
+        <PromptLink strong={strong} href={writeHref}>{t("prompt.write")}</PromptLink>
       </div>
     );
   }
   if (answer.state !== "reviewed") {
     return (
-      <p data-slot="review-prompt" data-state="ineligible" className="text-muted-foreground">
+      <p data-slot="review-prompt" data-state="ineligible" className={note}>
         {t("prompt.ineligible")}
       </p>
     );
   }
   const { review } = answer;
   return (
-    <div data-slot="review-prompt" data-state="reviewed" className="flex flex-col gap-2">
+    <div data-slot="review-prompt" data-state="reviewed" className={STACK}>
       <p className="flex flex-wrap items-center gap-2 font-medium text-foreground">
         {t("prompt.yourReview")} <ReviewStatusBadge status={review.status} />
       </p>
@@ -128,10 +157,7 @@ export function ReviewPrompt({ productSlug }: { productSlug: string }) {
           {t("reason.label", { reason: t(`reason.${rejectReasonKey(review.reason)}`) })}
         </p>
       ) : null}
-      <Link href={writeHref} className={LINK}>
-        {t("prompt.edit")}
-        <PendingLinkIndicator />
-      </Link>
+      <PromptLink strong={strong} href={writeHref}>{t("prompt.edit")}</PromptLink>
     </div>
   );
 }

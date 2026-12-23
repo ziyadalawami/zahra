@@ -17,11 +17,11 @@ export async function OrderLimitNotice({ kind }: { kind: OrderLimitError }) {
         <p className="flex flex-wrap gap-x-6 gap-y-2">
           <Link href="/orders" className="relative font-medium text-primary">
             {t("ordersLink")}
-            <PendingLinkIndicator />
+            <PendingLinkIndicator className="-bottom-1" />
           </Link>
           <Link href="/contact" className="relative font-medium text-primary">
             {t("contactLink")}
-            <PendingLinkIndicator />
+            <PendingLinkIndicator className="-bottom-1" />
           </Link>
         </p>
       </AlertDescription>

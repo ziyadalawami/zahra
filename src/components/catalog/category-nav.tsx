@@ -5,13 +5,19 @@ import { Link } from "@/i18n/navigation";
 import type { CategoryView } from "@/lib/catalog/localize";
 import { cn } from "@/lib/utils";
 
+/** A tab's number: as drawn ("4"), and as heard after the tab's name (", 4 products"). */
+export type TabCount = { value: string; heard: string };
+export type CategoryTab = Pick<CategoryView, "slug" | "name"> & { count?: TabCount };
+
 type CategoryNavProps = {
   /** Translated name of the navigation landmark. */
   label: string;
   /** Translated text of the "all products" choice; without it the row has no "all" tab. */
   allLabel?: string;
   /** The tabs' entries: the shop's categories, or the occasions. */
-  categories: readonly Pick<CategoryView, "slug" | "name">[];
+  categories: readonly CategoryTab[];
+  /** The number beside "all". */
+  allCount?: TabCount;
   /** Where the tabs lead: `{basePath}` for "all", `{basePath}/{slug}` for each entry. */
   basePath?: string;
   /** `null` when all products are showing. */
@@ -22,50 +28,68 @@ type CategoryNavProps = {
    */
   preserveQuery?: string;
   /**
-   * `editorial`: the shop and occasion pages, a line of larger heading type with air between
-   * the links and the current one underlined.
+   * `tabs`: the shop's categories on the dark page opening (026, boards `.tabs`): light heading
+   * type over a thin line, the current one in gold with a fine line under it, a small number each.
    * `quiet`: My account and the admin panel, plain labels with the current one on a rose shape,
    * like every other selected state on the site.
    */
-  look?: "editorial" | "quiet";
+  look?: "tabs" | "quiet";
   /** The list's id; each row on a page needs its own. */
   listId?: string;
 };
 
-// Brand round 2026-11-27 (options J and E), editorial line restyled 2026-11-30 ("underline"). In
-// both looks the current link differs by shape as well as colour (FR-005): a fine rose line under
-// it in the editorial row (hover draws a faint one in from the reading start), a filled shape in
-// the quiet one.
+// In both looks the current link differs by shape as well as colour (FR-005): a fine gold line under
+// it in the tabs (hover draws a faint one in from the reading start), a filled shape in the quiet row.
 const LINK_CLASSES = {
-  editorial:
-    "relative inline-flex min-h-11 items-center whitespace-nowrap font-display text-[1.15rem] font-light text-muted-foreground transition-colors duration-150 hover:text-foreground sm:text-[1.4rem] aria-[current=page]:text-primary after:inset-x-0 after:absolute after:bottom-1.5 after:h-[1.5px] after:origin-left after:scale-x-0 after:rounded-full after:bg-primary after:transition-[scale,opacity] after:duration-200 after:ease-out hover:after:scale-x-100 hover:not-aria-[current=page]:after:opacity-35 aria-[current=page]:after:scale-x-100 rtl:after:origin-right",
+  tabs: "relative inline-flex min-h-11 items-center whitespace-nowrap py-3 font-display text-lg leading-[normal] font-light text-paper no-underline transition-colors duration-150 focus-visible:-outline-offset-2 lg:text-xl aria-[current=page]:text-gold after:absolute after:inset-x-0 after:bottom-1 after:h-px after:origin-left after:scale-x-0 after:bg-current after:transition-[scale,opacity] after:duration-200 after:ease-out hover:after:scale-x-100 hover:not-aria-[current=page]:after:opacity-35 aria-[current=page]:after:scale-x-100 rtl:after:origin-right",
   quiet:
     "label-text relative inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-4 text-foreground/75 transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:hover:bg-primary aria-[current=page]:hover:text-primary-foreground",
 } as const;
 
 /**
  * The category choices above a product grid (specs/004-product-catalog FR-005, FR-006), also the
- * occasion pages, My account and the admin panel: "all" first when given, then the entries in
+ * My account and admin rows: "all" first when given, then the entries in
  * their fixed order. Each is a real link with its own address. The row stays on one line; when
  * it is wider than its box it scrolls inside itself, with ‹ › arrows that move one link per click
  * (`CategoryTabsScroll`), so the page itself never scrolls sideways (FR-008). Choosing a link
  * keeps the scroll position (`scroll={false}`), so the row stays put and only the content changes.
  */
+function TabName({ name, count }: { name: string; count?: TabCount }) {
+  return (
+    <>
+      {name}
+      {count ? (
+        <>
+          <span aria-hidden="true" data-slot="tab-count" className="ms-[6px] font-sans text-xs font-normal opacity-70 tabular-nums">
+            {count.value}
+          </span>
+          <span className="sr-only">{count.heard}</span>
+        </>
+      ) : null}
+    </>
+  );
+}
+
 export function CategoryNav({
   label,
   allLabel,
+  allCount,
   categories,
   basePath = "/shop",
   currentSlug,
   preserveQuery = "",
-  look = "editorial",
+  look = "tabs",
   listId = "category-tabs",
 }: CategoryNavProps) {
   const t = useTranslations("common");
   const linkClasses = LINK_CLASSES[look];
   return (
-    <nav aria-label={label} className="relative flex items-center">
-      <ul id={listId} data-look={look} className={cn("category-tabs flex min-w-0 flex-1", look === "quiet" ? "gap-1" : "gap-x-6 sm:gap-x-7")}>
+    <nav
+      aria-label={label}
+      data-slot="category-tabs"
+      className={cn("relative flex items-center", look === "tabs" && "border-b border-paper/[.16]")}
+    >
+      <ul id={listId} className={cn("category-tabs flex min-w-0 flex-1", look === "quiet" ? "gap-1" : "gap-7 lg:gap-10")}>
         {allLabel ? (
           <li>
             <Link
@@ -75,7 +99,7 @@ export function CategoryNav({
               aria-current={currentSlug === null ? "page" : undefined}
               className={linkClasses}
             >
-              {allLabel}
+              <TabName name={allLabel} count={allCount} />
               <PendingLinkIndicator />
             </Link>
           </li>
@@ -89,7 +113,7 @@ export function CategoryNav({
               aria-current={currentSlug === category.slug ? "page" : undefined}
               className={linkClasses}
             >
-              {category.name}
+              <TabName name={category.name} count={category.count} />
               <PendingLinkIndicator />
             </Link>
           </li>

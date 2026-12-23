@@ -15,7 +15,7 @@ export async function ContactIntro() {
     <PageOpening
       id="contact-title"
       slot="contact-intro"
-      title={<span className="block max-w-[14ch] [&:lang(ar)]:leading-[1.3]">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
+      title={<span className="block max-w-[14ch]">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
       lead={<span className="block max-w-[480px] pt-[2px]">{t("body")}</span>}
       media={
         <ArchWindow className="w-[72%] max-w-[300px] self-center lg:w-full lg:max-w-none">

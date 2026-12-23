@@ -209,12 +209,12 @@
 
   /* The accent word (`<em>` from the messages, kit .d em): never italic, one step heavier, rose
      on light grounds and gold on pomegranate. */
-  :is(h1, h2, h3, .type-h1, .type-h2, .type-h3) em {
+  :is(h1, h2, h3, .type-h1, .type-h2, .type-h3, .font-display) em {
     font-style: normal;
     font-weight: 400;
     color: var(--primary);
   }
-  [data-ground="dark"] :is(h1, h2, h3, .type-h1, .type-h2, .type-h3) em {
+  [data-ground="dark"] :is(h1, h2, h3, .type-h1, .type-h2, .type-h3, .font-display) em {
     color: var(--gold);
   }
 
@@ -554,21 +554,27 @@
   }
 }
 
-/* The filter sheet slides in from the inline end (specs/005-shop-discovery research R7). */
+/* A sheet slides in from the edge it sits on: the inline end (specs/005-shop-discovery research
+   R7), or for the filters the inline start, and the bottom below 1024 px (026 research R6). */
 [data-slot="sheet-content"] {
-  --sheet-offset: 100%;
+  --sheet-offset: calc(100% * var(--inline-flow)) 0;
 }
-[dir="rtl"] [data-slot="sheet-content"] {
-  --sheet-offset: -100%;
+[data-slot="sheet-content"][data-side="responsive"] {
+  --sheet-offset: calc(-100% * var(--inline-flow)) 0;
+}
+@media (width < 64rem) {
+  [data-slot="sheet-content"][data-side="responsive"] {
+    --sheet-offset: 0 100%;
+  }
 }
 @keyframes sheet-in {
   from {
-    transform: translateX(var(--sheet-offset));
+    translate: var(--sheet-offset);
   }
 }
 @keyframes sheet-out {
   to {
-    transform: translateX(var(--sheet-offset));
+    translate: var(--sheet-offset);
   }
 }
 @keyframes sheet-fade-in {
@@ -928,6 +934,10 @@
 }
 .hero-enter > :nth-child(4) {
   animation-delay: 0.36s;
+}
+/* The category tabs stay still: moving between them brings a new opening each time (026). */
+.hero-enter > [data-slot="opening-tabs"] {
+  animation: none;
 }
 /* The opening gate (src/lib/entrance-gate.ts, mobile-perf 2026-11-30): on a fresh load the words
    wait at their first frame for the fonts, and the photo's settle for the photo, so neither plays
@@ -1332,11 +1342,11 @@ html[data-wait-photo] .hero-photo-enter {
 }
 
 /*
- * Phone search row (design-motion 2026-11-29, "unroll", header-search-toggle.tsx, checked against
- * the animate skill): opening from the icon, the row is revealed downward from the header's edge
- * (200 ms, the dropdown time) and the field fades in a beat after; it rolls back up quicker
- * (150 ms, `data-closing` while the details is still open, so every browser shows it). The row is full width, not a popover, so it unrolls from the edge it hangs from rather
- * than scaling out of the icon. Opened from the keyboard (`data-instant`) it is instant. With
+ * Search panel (design-motion 2026-11-29, "unroll", header-search-toggle.tsx, checked against the
+ * animate skill; full screen on phones since 026): opening from the icon, the panel is revealed
+ * downward from its top edge (200 ms, the dropdown time) and what it holds fades in a beat after; it
+ * rolls back up quicker (150 ms, `data-closing` while the details is still open, so every browser
+ * shows it). It unrolls from the edge it hangs from rather than scaling out of the icon. Opened from the keyboard (`data-instant`) it is instant. With
  * reduced motion it simply appears.
  */
 [data-slot="search-toggle"]::details-content {
@@ -1347,12 +1357,11 @@ html[data-wait-photo] .hero-photo-enter {
   transition: clip-path 150ms var(--ease-out);
 }
 [data-slot="search-toggle"][open] [data-slot="search-panel"] {
-  /* The negative bottom inset leaves room for the row's shadow. */
-  clip-path: inset(0 0 -1rem 0);
+  clip-path: inset(0);
   transition-duration: 200ms;
 }
 @media (width >= 64rem) {
-  /* The desktop card keeps its shadow on every side as it unrolls. */
+  /* The desktop card keeps its shadow on every side. */
   [data-slot="search-toggle"][open] [data-slot="search-panel"] {
     clip-path: inset(-1rem -1rem -2rem -1rem);
   }
@@ -1371,6 +1380,16 @@ html[data-wait-photo] .hero-photo-enter {
   }
   [data-slot="search-toggle"][open] [data-slot="search-panel"] > * {
     opacity: 0;
+  }
+}
+/* On phones the open panel covers the header, and its control, now a cross, sits at the end of the
+   field's bar, 44 px tall in the bar's 68 px. */
+@media (width < 64rem) {
+  [data-slot="search-toggle"][open]:not([data-closing]) > summary {
+    position: fixed;
+    z-index: 11;
+    inset-block-start: calc(var(--offline-notice-height, 0px) + 12px);
+    inset-inline-end: 6px;
   }
 }
 /* Rolling back up before the details closes (header-search-toggle.tsx). */
@@ -1774,23 +1793,14 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 
 /*
  * Phone menu (design-motion 2026-11-29, "slide", checked against the animate skill; mobile-menu.tsx).
- * The panel slides in from its edge (300 ms, the drawer curve) and back out the same way (200 ms);
- * the shade behind it fades. Closing, the component keeps both shown with `data-state="closed"`
- * while they go, then hides them, so the way out plays in every browser. In Arabic the panel sits
- * at the left, so it comes from the left. From the keyboard (`data-instant` on the button) it opens
+ * The panel slides in from the end edge (300 ms, the drawer curve) and back out the same way
+ * (200 ms). Closing, the component keeps it shown with `data-state="closed"` while it goes, then
+ * hides it, so the way out plays in every browser. In Arabic it comes from the left. From the keyboard (`data-instant` on the button) it opens
  * and closes at once. With reduced motion the panel fades instead of sliding.
  */
-[data-slot="mobile-menu-shade"] {
-  transition: opacity 250ms ease;
-}
-/* The page behind the open menu doesn't scroll (mobile-menu.tsx). */
-html[data-menu-open] {
+/* The page behind the open menu or phone search doesn't scroll (use-page-behind.ts). */
+html[data-page-behind] {
   overflow: hidden;
-}
-[data-slot="mobile-menu-shade"][data-state="closed"] {
-  opacity: 0;
-  pointer-events: none;
-  transition-duration: 200ms;
 }
 [data-slot="mobile-menu-panel"] {
   transition-property: translate, opacity;
@@ -1806,9 +1816,6 @@ html[data-menu-open] {
   translate: -100% 0;
 }
 @starting-style {
-  [data-slot="mobile-menu-shade"] {
-    opacity: 0;
-  }
   [data-slot="mobile-menu-panel"] {
     translate: 100% 0;
   }
@@ -1816,7 +1823,7 @@ html[data-menu-open] {
     translate: -100% 0;
   }
 }
-[data-slot="mobile-menu-button"][data-instant] ~ :is([data-slot="mobile-menu-shade"], [data-slot="mobile-menu-panel"]) {
+[data-slot="mobile-menu-button"][data-instant] ~ [data-slot="mobile-menu-panel"] {
   transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1932,6 +1939,14 @@ html[data-menu-open] {
 [data-slot="kraft-tag"][data-sold-out]::before {
   background: var(--gold);
 }
+/* The dashed line before the card's basket, 44 px from the tag's end. */
+[data-slot="kraft-tag"][data-stub]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 44px;
+  border-inline-end: 1.5px dashed rgb(58 30 36 / 0.38);
+}
 
 /*
  * The category tab rows (category-nav.tsx, brand round 2026-11-27). A row never wraps: when it is
@@ -1962,17 +1977,24 @@ html[data-menu-open] {
 
 /* The strip behind each arrow fades from the page colour at the arrow into the row, so no word
    shows through beside it. The direction follows the reading direction. */
+.tabs-arrow-back,
+.tabs-arrow-on {
+  --tabs-ground: var(--background);
+}
+[data-ground="dark"] :is(.tabs-arrow-back, .tabs-arrow-on) {
+  --tabs-ground: var(--pomegranate);
+}
 .tabs-arrow-back::before {
-  background: linear-gradient(to right, var(--color-background), transparent);
+  background: linear-gradient(to right, var(--tabs-ground), transparent);
 }
 .tabs-arrow-on::before {
-  background: linear-gradient(to left, var(--color-background), transparent);
+  background: linear-gradient(to left, var(--tabs-ground), transparent);
 }
 [dir="rtl"] .tabs-arrow-back::before {
-  background: linear-gradient(to left, var(--color-background), transparent);
+  background: linear-gradient(to left, var(--tabs-ground), transparent);
 }
 [dir="rtl"] .tabs-arrow-on::before {
-  background: linear-gradient(to right, var(--color-background), transparent);
+  background: linear-gradient(to right, var(--tabs-ground), transparent);
 }
 
 /* The arch window (ArchWindow, home occasions and Contact): the pane is enlarged so the pan

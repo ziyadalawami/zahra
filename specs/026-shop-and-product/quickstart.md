@@ -23,7 +23,7 @@ what stays different on purpose (plan.md lists the known ones).
 | Turn on a filter, then open each tab | The tab's number was the number of products there |
 | Filters on the desktop shop | The sheet comes from the side; nothing changes until "Show N products" |
 | Close the sheet with Escape | The choices are dropped; focus is back on "Filters" |
-| Desktop category, short window | The side column stays and scrolls inside itself |
+| Desktop category, short window | The filter sheet scrolls inside itself; its buttons stay in view |
 | First page of the shop, then sort or filter | The same-day tile is there, then gone |
 | Turn every delivery slot off in admin, then on again | The tile goes, then comes back |
 | Tile button | About opens at the delivery times |

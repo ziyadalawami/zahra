@@ -20,7 +20,8 @@ export function ProductGridList({ children }: { children: ReactNode }) {
     <ul
       data-slot="product-grid"
       data-enter={hydrated ? "" : undefined}
-      // The kit grid (024 contracts/pieces.md "Product card", K .grid-p): 2 columns, 4 from 1024 px.
+      // The kit grid (024 contracts/pieces.md "Product card", K .grid-p): 2 columns, then 4 from
+      // 1024 px.
       className="grid grid-cols-2 gap-x-3 gap-y-7 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
     >
       {children}

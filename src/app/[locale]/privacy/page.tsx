@@ -11,7 +11,7 @@ import { buildPageMetadata } from "@/lib/page-metadata";
 type PageProps = { params: Promise<{ locale: string }> };
 
 /** When the text below last changed; update it with the messages. */
-const LAST_UPDATED = new Date("2026-12-03T12:00:00Z");
+const LAST_UPDATED = new Date("2026-12-23T12:00:00Z");
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const locale = await resolveLocale(params);
@@ -39,7 +39,7 @@ export default async function PrivacyPage({ params }: PageProps) {
       <PageOpening
         id="privacy-title"
         slot="privacy-intro"
-        title={<span className="block [&:lang(ar)]:pb-2 [&:lang(ar)]:leading-[1.3]">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
+        title={<span className="block [&:lang(ar)]:pb-2">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
         lead={t("body")}
       >
         <p data-slot="privacy-updated" className="label-text mt-5 text-paper/[.72]">

@@ -14,7 +14,7 @@ export async function AboutHero() {
     <div data-slot="about-hero">
       <PageOpening
         id="about-title"
-        title={<span className="block max-w-[15ch] [&:lang(ar)]:leading-[1.3]">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
+        title={<span className="block max-w-[15ch]">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
         lead={<span className="block max-w-[520px] pt-[2px]">{t("body")}</span>}
         flush
       />

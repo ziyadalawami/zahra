@@ -1,4 +1,5 @@
 import "server-only";
+import { readDeliveryConfig } from "@/lib/checkout/delivery-store";
 import { env } from "@/lib/env";
 import { localizeProductCard, type ProductCardView } from "./localize";
 import type { OccasionSlug } from "./occasions";
@@ -6,12 +7,15 @@ import { paginate, parseListingPage, type PageWindow } from "./pagination";
 import { getPopularity, getShopCatalog } from "./queries";
 import { sortListing } from "./shop-sort";
 import {
+  countByCategory,
   EMPTY_QUERY,
   isActive,
   matchesShopQuery,
   parseShopQuery,
+  showSameDayTile,
   toFacets,
   toSearchParams,
+  type CategoryCounts,
   type ProductFacets,
   type SearchParamsInput,
   type ShopQuery,
@@ -32,6 +36,10 @@ export type ListingData = {
   /** Which page is shown; `total` counts every match. */
   window: PageWindow;
   currency: string;
+  /** Products behind each category tab with this search and these filters (026 data-model §1). */
+  categoryCounts: CategoryCounts;
+  /** Whether the list carries the same-day delivery tile. */
+  showSameDayTile: boolean;
 };
 
 /**
@@ -49,10 +57,12 @@ export async function loadListing(
   const parsed = parseShopQuery(searchParams);
   // Occasion pages read only the sort (and the page) from the address.
   const query: ShopQuery = scope.kind === "shop" ? parsed : { ...EMPTY_QUERY, sort: parsed.sort };
-  const rows =
-    scope.kind === "shop"
-      ? await getShopCatalog(scope.categorySlug)
-      : (await getShopCatalog(null)).filter((row) => row.occasionSlugs.includes(scope.occasionSlug));
+  const catalog = await getShopCatalog();
+  const rows = catalog.filter((row) =>
+    scope.kind === "occasion"
+      ? row.occasionSlugs.includes(scope.occasionSlug)
+      : scope.categorySlug === null || row.categorySlug === scope.categorySlug,
+  );
   const currency = env.STORE_CURRENCY;
   const facets = rows.map((row) => toFacets(row));
   const matches = isActive(query)
@@ -62,12 +72,24 @@ export async function loadListing(
   const sorted = sortListing(matches, query.sort, query.sort === "popular" ? await getPopularity() : null);
   // Only this page's products are localized (FR-008); `window.total` counts every match.
   const window = paginate(sorted.length, parseListingPage(searchParams));
+  const tile = {
+    mainShop: scope.kind === "shop" && scope.categorySlug === null,
+    query,
+    page: window.page,
+    total: window.total,
+  };
+  // The slots are read only when nothing else already hides the tile.
+  const sameDayTile =
+    showSameDayTile({ ...tile, slotsOn: true }) &&
+    showSameDayTile({ ...tile, slotsOn: (await readDeliveryConfig()).slots.some((slot) => slot.enabled) });
   return {
     query,
     facets,
     products: sorted.slice(window.start, window.end).map((row) => localizeProductCard(row, locale)),
     window,
     currency,
+    categoryCounts: countByCategory(catalog.map((row) => toFacets(row)), query, currency),
+    showSameDayTile: sameDayTile,
   };
 }
 

@@ -4,7 +4,7 @@ import { cache } from "react";
 import { paginate } from "@/lib/catalog/pagination";
 import { prisma } from "@/lib/db";
 import { REVIEW_PHOTO_SELECT, REVIEW_SELECT, toReviewView, type ReviewView } from "./localize-review";
-import { REVIEWS_PER_PAGE } from "./review-rules";
+import { ratingSpread, REVIEWS_PER_PAGE, spreadTotal } from "./review-rules";
 
 /**
  * Public review reads (specs/017-product-reviews FR-021, FR-023, research R4). Only PUBLISHED
@@ -37,7 +37,9 @@ export const getPublishedReviews = cache(
 
 async function loadReviewPage(productId: string, requested: number) {
   const where = { productId, status: "PUBLISHED" } as const;
-  const total = await prisma.review.count({ where });
+  const groups = await prisma.review.groupBy({ by: ["rating"], where, _count: true });
+  const spread = ratingSpread(groups.map(({ rating, _count }) => ({ rating, count: _count })));
+  const total = spreadTotal(spread);
   const window = paginate(total, requested, REVIEWS_PER_PAGE);
   const rows =
     total === 0 || window.outOfRange
@@ -49,8 +51,8 @@ async function loadReviewPage(productId: string, requested: number) {
           take: REVIEWS_PER_PAGE,
           select: PUBLIC_REVIEW_SELECT,
         });
-  return { reviews: rows.map(toReviewView), window };
+  return { reviews: rows.map(toReviewView), window, spread };
 }
 
-/** One page of the "all reviews" page (FR-023). */
-export const getReviewPage = unstable_cache(loadReviewPage, ["review-page"], { revalidate: 300, tags: ["catalog"] });
+/** One page of the "all reviews" page, with how many reviews gave each number of stars (FR-023; 026 research R16). */
+export const getReviewPage = unstable_cache(loadReviewPage, ["review-page-v2"], { revalidate: 300, tags: ["catalog"] });

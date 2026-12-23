@@ -112,7 +112,25 @@
     "empty": "لا توجد منتجات في المتجر حتى الآن. يُرجى العودة قريبًا.",
     "emptyCategory": "لا يوجد شيء في هذه الفئة حتى الآن.",
     "backToAll": "عرض كل المنتجات",
-    "intro": "باقات وسيقان مفردة ونباتات، تُنسَّق يدويًا وتصل في اليوم الذي تختاره."
+    "intro": "باقات وسيقان مفردة ونباتات، تُنسَّق يدويًا وتصل في اليوم الذي تختاره.",
+    "heading": "تسوّق <em>الزهور والنباتات</em>",
+    "categoryHeadings": {
+      "bouquets": "{category} <em>ننسّقها يدويًا</em>",
+      "singleFlowers": "{category}، <em>ساقًا بعد ساق</em>",
+      "plants": "{category} <em>جاهزة في أصصها</em>",
+      "giftBoxes": "{category} <em>جاهزة للإهداء</em>"
+    },
+    "tabCount": "، {count, plural, zero {لا منتجات} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
+    "fewMatches": {
+      "title": "{count, plural, zero {بقي {count, number, latn} منتج مع هذه التصفية} one {بقي منتج واحد مع هذه التصفية} two {بقي منتجان مع هذه التصفية} few {بقيت {count, number, latn} منتجات مع هذه التصفية} many {بقي {count, number, latn} منتجًا مع هذه التصفية} other {بقي {count, number, latn} منتج مع هذه التصفية}}",
+      "body": "أزل أحد الخيارات لترى المزيد.",
+      "clear": "امسح التصفية كلها"
+    },
+    "sameDay": {
+      "label": "التوصيل في اليوم نفسه",
+      "title": "{hours, plural, zero {اطلب قبل الموعد بـ{hours, number, latn} ساعة} one {اطلب قبل الموعد بساعة} two {اطلب قبل الموعد بساعتين} few {اطلب قبل الموعد بـ{hours, number, latn} ساعات} many {اطلب قبل الموعد بـ{hours, number, latn} ساعة} other {اطلب قبل الموعد بـ{hours, number, latn} ساعة}}، <em>ويصل اليوم</em>",
+      "link": "اعرض مواعيد التوصيل"
+    }
   },
   "occasions": {
     "title": "المناسبات",
@@ -133,6 +151,21 @@
       "thankYou": "باقة ملفوفة من الورد الخوخي والمرجاني مع الأوكالبتوس على طاولة مطبخ بجانب بطاقة مطوية فارغة",
       "sympathy": "زنابق بيضاء وورد أبيض في مزهرية بسيطة على طاولة جانبية هادئة بجانب نافذة",
       "justBecause": "باقة من زهور الحدائق الخوخية والوردية والصفراء في إبريق على حافة نافذة مشمسة، وبجانبها بضع بتلات متساقطة"
+    },
+    "headings": {
+      "wedding": "أزهار <em>للزفاف</em>",
+      "newHome": "أزهار <em>للمنزل الجديد</em>",
+      "graduation": "أزهار <em>للتخرّج</em>",
+      "newBaby": "أزهار <em>للمولود الجديد</em>",
+      "getWellSoon": "أزهار <em>مع تمنيات الشفاء</em>",
+      "thankYou": "أزهار <em>لتقول شكرًا</em>",
+      "sympathy": "أزهار <em>للمواساة</em>",
+      "justBecause": "أزهار <em>بلا مناسبة</em>"
+    },
+    "others": "مناسبات <em>أخرى</em>",
+    "close": {
+      "title": "بلا أي <em>مناسبة؟</em>",
+      "body": "تصفّح كل ما في الاستوديو، من ساق واحدة إلى سلة كاملة."
     }
   },
   "search": {
@@ -141,7 +174,16 @@
     "submit": "بحث",
     "open": "بحث",
     "chip": "البحث: {query}",
-    "noResults": "لا توجد منتجات تطابق «{query}». جرّب كلمة أخرى أو امسح البحث."
+    "noResults": "لا توجد منتجات تطابق «{query}». جرّب كلمة أخرى أو امسح البحث.",
+    "close": "إغلاق البحث",
+    "resultCount": "{count, plural, zero {{count, number, latn} منتج} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
+    "searching": "جارٍ البحث…",
+    "noMatch": "لا شيء يطابق «{query}». جرّب كلمة أخرى أو ابدأ من مناسبة.",
+    "failed": "لا يمكننا عرض النتائج هنا الآن. اضغط Enter للبحث في المتجر.",
+    "seeAll": "عرض كل النتائج",
+    "recent": "عمليات البحث الأخيرة",
+    "clearRecent": "مسح",
+    "byOccasion": "تسوّق حسب المناسبة"
   },
   "filters": {
     "open": "التصفية",
@@ -202,12 +244,10 @@
     "soldOut": "نفدت الكمية"
   },
   "product": {
-    "backToCategory": "العودة إلى {category}",
-    "descriptionHeading": "عن هذا المنتج",
     "deliveryLabel": "التوصيل والدفع",
     "delivery": {
       "slots": "يصل في الموعد الذي تختاره: صباحًا أو ظهرًا أو مساءً",
-      "sameDay": "توصيل في اليوم نفسه عند الطلب قبل {hours, number, latn} ساعة من بدء الموعد",
+      "sameDay": "توصيل في اليوم نفسه عند الطلب قبل {hours, plural, zero {{hours, number, latn} ساعة} one {ساعة} two {ساعتين} few {{hours, number, latn} ساعات} many {{hours, number, latn} ساعة} other {{hours, number, latn} ساعة}} من بدء الموعد",
       "payment": "ادفع بالبطاقة، أو نقدًا عند الاستلام"
     },
     "gallery": {
@@ -217,10 +257,15 @@
       "previous": "الصورة السابقة",
       "next": "الصورة التالية",
       "strip": "صور المنتج، اسحب أو استخدم مفاتيح الأسهم"
+    },
+    "occasions": "مناسبة لـ",
+    "related": {
+      "title": "قد <em>يعجبك أيضًا</em>",
+      "seeAll": "عرض كل ما في {category}"
     }
   },
   "flowerInfo": {
-    "title": "معلومات الزهور",
+    "title": "معلومات <em>الزهور</em>",
     "scentLabel": "الرائحة",
     "scent": {
       "none": "بلا رائحة",
@@ -228,7 +273,7 @@
       "medium": "متوسطة",
       "strong": "قوية"
     },
-    "meaningLabel": "المعنى",
+    "meaningLabel": "ماذا تقول",
     "careLabel": "نصائح العناية",
     "lifespanLabel": "مدة بقائها",
     "lifespan": {
@@ -368,7 +413,7 @@
       },
       "cookies": {
         "title": "ملفات تعريف الارتباط",
-        "body": "لا نستخدم إلا ملفات تعريف الارتباط التي يحتاجها المتجر: واحد يُبقيك مسجّل الدخول، وآخر يحفظ سلة الزائر، وثالث يتذكر اللغة التي اخترتها، ورابع قصير الأمد يُكمل تسجيل الدخول عبر Google. لا يتتبعك أيٌّ منها."
+        "body": "لا نستخدم إلا ملفات تعريف الارتباط التي يحتاجها المتجر: واحد يُبقيك مسجّل الدخول، وآخر يحفظ سلة الزائر، وثالث يتذكر اللغة التي اخترتها، ورابع قصير الأمد يُكمل تسجيل الدخول عبر Google. لا يتتبعك أيٌّ منها. أما عمليات بحثك الأخيرة فتُحفظ على جهازك وحده ولا نحتفظ بها لدينا، ويمكنك مسحها من لوحة البحث."
       },
       "keep": {
         "title": "حفظ بياناتك وحذفها",
@@ -381,6 +426,7 @@
     "description": "سلة التسوق الخاصة بك.",
     "headerLabel": "السلة، {count, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {{count, number, latn} منتجات} many {{count, number, latn} منتجًا} other {{count, number, latn} منتج}}",
     "add": "أضف إلى السلة",
+    "addNamed": "أضف {name} إلى السلة",
     "adding": "جارٍ الإضافة…",
     "toast": {
       "added": "أُضيف {name} إلى سلتك",
@@ -393,7 +439,6 @@
       "stockCapped": "المتوفر من {name} {available, number, latn} فقط. أصبحت الكمية في سلتك {available, number, latn}."
     },
     "quantity": {
-      "visibleLabel": "الكمية",
       "label": "كمية {name}",
       "decrease": "إنقاص كمية {name}",
       "increase": "زيادة كمية {name}"
@@ -454,9 +499,7 @@
     "listLabel": "المنتجات المحفوظة",
     "heart": {
       "save": "احفظ {name} في قائمة الأمنيات",
-      "remove": "أزل {name} من قائمة الأمنيات",
-      "saveLabel": "احفظ في قائمة الأمنيات",
-      "savedLabel": "محفوظ في قائمة الأمنيات"
+      "remove": "أزل {name} من قائمة الأمنيات"
     },
     "status": {
       "saved": "حُفظ {name} في قائمة أمنياتك.",
@@ -2167,9 +2210,9 @@
     },
     "section": {
       "heading": "التقييمات",
-      "empty": "لا توجد تقييمات بعد.",
+      "empty": "لا توجد تقييمات بعد",
       "seeAll": "{count, plural, zero {اعرض التقييمات} one {اعرض التقييم} two {اعرض التقييمين} few {اعرض التقييمات الـ{count, number, latn} كلها} many {اعرض التقييمات الـ{count, number, latn} كلها} other {اعرض التقييمات الـ{count, number, latn} كلها}}",
-      "allHeading": "تقييمات {product}",
+      "allHeading": "تقييمات <em>{product}</em>",
       "backToProduct": "العودة إلى {product}"
     },
     "prompt": {
@@ -2264,6 +2307,15 @@
       "confirm": "احذف التقييم",
       "keep": "أبقِه",
       "pending": "جارٍ الحذف…"
-    }
+    },
+    "spread": {
+      "label": "ملخص التقييمات",
+      "outOf": "من 5",
+      "stars": "{stars, plural, zero {{stars, number, latn} نجمة} one {نجمة واحدة} two {نجمتان} few {{stars, number, latn} نجوم} many {{stars, number, latn} نجمة} other {{stars, number, latn} نجمة}}",
+      "row": "{stars}: {count}",
+      "count": "{count, plural, zero {لا تقييمات} one {تقييم واحد} two {تقييمان} few {{count, number, latn} تقييمات} many {{count, number, latn} تقييمًا} other {{count, number, latn} تقييم}}"
+    },
+    "newestFirst": "الأحدث أولًا",
+    "crumb": "التقييمات"
   }
 }

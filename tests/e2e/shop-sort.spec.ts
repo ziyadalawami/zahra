@@ -82,11 +82,17 @@ test.describe("sorting (US1)", () => {
     // Same products as the filter alone, only reordered (FR-006).
     expect([...(await cardSlugs(page))].sort()).toEqual([...expectedSlugs("color=pink")].sort());
 
-    const filters = page.getByRole("complementary", { name: "Filters" });
-    await filters.getByLabel("Red").check();
-    await expect(page).toHaveURL(/\/en\/shop\?color=pink&color=red&sort=price-desc$/);
-    await expectOrder(page, expectedSortedSlugs("color=pink&color=red", "price-desc"));
-    await expect(page.locator('[data-slot="filters-clear"]')).toHaveAttribute("href", "/en/shop?sort=price-desc");
+    await page.goto("/en/shop/bouquets?color=pink&sort=price-desc");
+    await waitForHydration(page);
+    await page.getByRole("button", { name: "Filters" }).click();
+    await page.getByRole("dialog").getByLabel("Red").check();
+    await page.locator('[data-slot="filters-show"]').click();
+    await expect(page).toHaveURL(/\/en\/shop\/bouquets\?color=pink&color=red&sort=price-desc$/);
+    await expectOrder(page, expectedSortedSlugs("color=pink&color=red", "price-desc", "bouquets"));
+    await expect(page.locator('[data-slot="filters-clear"]')).toHaveAttribute(
+      "href",
+      "/en/shop/bouquets?sort=price-desc",
+    );
   });
 
   test("the language switch keeps the sort", async ({ page }) => {

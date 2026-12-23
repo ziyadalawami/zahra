@@ -32,7 +32,7 @@ same, because both reads sort by `position`. Occasion pages and "You may also li
   category that have it and match the search, colours and prices, ignoring the chosen occasions.
   An occasion at 0 stays choosable, in lighter text.
 
-The server uses them for the tabs and side column. The sheet uses the second one on its draft, so its
+The server uses them for the tabs. The sheet uses the second one on its draft, so its
 numbers follow unapplied choices.
 
 **Rationale**: one matching rule, so counts and lists can't disagree (SC-004). "Ignoring the chosen
@@ -48,14 +48,11 @@ and admin rows. Screen readers hear "Bouquets, 4 products".
 **Rationale**: after this feature only the shop uses that look (occasion tabs go, R12), so it is
 replaced, not joined by a third look. `quiet` (account, admin) doesn't change.
 
-## R5. Filters: one form, two places
+## R5. Filters: one form, in the sheet
 
-**Decision**: `ShopFilters` stays one GET form with its two modes.
-
-- `instant`: the side column on desktop category pages. Each change applies at once; its button is
-  shown only before JavaScript runs. The column is sticky and scrolls inside itself when it is taller
-  than the screen.
-- `draft`: the sheet, on phones and on the desktop shop. `MobileFilters` becomes `FilterSheet`.
+**Decision**: `ShopFilters` stays one GET form, in the sheet at every width on the shop and every
+category. `MobileFilters` becomes `FilterSheet`. (Changed by the owner, 2026-12-23: the first build
+had a side column on desktop categories, where each change applied at once.)
 
 Without JavaScript the "Filters" button is a `<details>` that shows the form in the page, as today.
 Colours become checkboxes drawn as chips with a swatch.
@@ -66,7 +63,7 @@ board's toggle buttons would not.
 ## R6. The sheet's shape and movement
 
 **Decision**: `SheetContent` gets a `side` of `end` (today's) or `responsive`: below `lg` it sits at the
-bottom, from 48px under the top edge with 14px top corners; from `lg` it sits at the inline end, 24rem
+bottom, from 48px under the top edge with 14px top corners; from `lg` it sits at the inline start, 24rem
 wide. It slides in from the edge it sits on, with today's times and curve. With reduced motion it fades.
 
 **Rationale**: the movement is today's; only its direction follows the new position (FR-003). A sheet

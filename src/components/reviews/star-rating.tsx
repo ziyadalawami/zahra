@@ -28,7 +28,11 @@ function StarRow({ className, filled }: { className: string; filled: boolean }) 
           key={index}
           aria-hidden="true"
           strokeWidth={1.25}
-          className={cn("shrink-0", className, filled ? "fill-current text-primary" : "text-muted-foreground")}
+          className={cn("shrink-0", className, 
+            filled
+              ? "fill-current text-primary in-data-[ground=dark]:text-gold"
+              : "text-muted-foreground in-data-[ground=dark]:text-paper/70",
+          )}
         />
       ))}
     </>

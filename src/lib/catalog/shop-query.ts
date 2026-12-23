@@ -1,6 +1,6 @@
 import { majorToMinor } from "@/lib/money";
 import { isColorKey, orderColors, type ColorKey } from "./colors";
-import { isOccasionSlug, orderOccasions, type OccasionSlug } from "./occasions";
+import { isOccasionSlug, OCCASION_SLUGS, orderOccasions, type OccasionSlug } from "./occasions";
 import { PRICE_INPUT_MAX_LENGTH, parseWholeAmount } from "./price-input";
 import { normalizeSearchText } from "./search-text";
 import { DEFAULT_SORT, isShopSort, type ShopSort } from "./shop-sort";
@@ -15,6 +15,8 @@ import { DEFAULT_SORT, isShopSort, type ShopSort } from "./shop-sort";
  */
 
 export const SEARCH_MAX_LENGTH = 100;
+/** The search panel starts showing products from this many letters (026 FR-030). */
+export const SEARCH_MIN_LENGTH = 2;
 
 export type ShopQuery = {
   /** Normalized for matching; "" means no search. */
@@ -240,6 +242,70 @@ export function filterFacets(
   return facets.filter((item) => matchesShopQuery(item, query, currency));
 }
 
+/** Products behind each category tab, for the current search and filters. */
+export type CategoryCounts = { all: number; bySlug: Record<string, number> };
+
+/**
+ * How many products each category tab leads to (specs/026-shop-and-product research R3). It uses
+ * the list's own matcher over the whole catalog, so a tab's number is the total of the page behind it.
+ */
+export function countByCategory(
+  allFacets: readonly ProductFacets[],
+  query: ShopQuery,
+  currency: string,
+): CategoryCounts {
+  const matches = filterFacets(allFacets, query, currency);
+  const bySlug: Record<string, number> = {};
+  for (const item of matches) {
+    bySlug[item.categorySlug] = (bySlug[item.categorySlug] ?? 0) + 1;
+  }
+  return { all: matches.length, bySlug };
+}
+
+export type OccasionCounts = Record<OccasionSlug, number>;
+
+/**
+ * How many products each occasion would bring (026 research R3): those matching the search, colours
+ * and price. The chosen occasions are ignored, because occasions add to each other.
+ */
+export function countByOccasion(
+  scopeFacets: readonly ProductFacets[],
+  query: ShopQuery,
+  currency: string,
+): OccasionCounts {
+  const matches = filterFacets(scopeFacets, { ...query, occasions: [] }, currency);
+  return Object.fromEntries(
+    OCCASION_SLUGS.map((slug) => [slug, matches.filter((item) => item.occasionSlugs.includes(slug)).length]),
+  ) as OccasionCounts;
+}
+
+/** The same-day tile sits after this many products. */
+export const SAME_DAY_TILE_AFTER = 6;
+
+type SameDayTileInput = {
+  /** `/shop` itself, not a category or an occasion. */
+  mainShop: boolean;
+  query: ShopQuery;
+  page: number;
+  /** Products in the list. */
+  total: number;
+  /** Whether staff have at least one delivery slot turned on. */
+  slotsOn: boolean;
+};
+
+/** Whether the list carries the same-day delivery tile (026 research R7): the plain first page only. */
+export function showSameDayTile({ mainShop, query, page, total, slotsOn }: SameDayTileInput): boolean {
+  return mainShop && slotsOn && total >= SAME_DAY_TILE_AFTER && isIndexableView(query, page);
+}
+
+/** The most products that still read as "few left with these filters". */
+const FEW_MATCHES_MAX = 3;
+
+/** Whether to say that few products are left (026 research R20): a filter is on, a search alone isn't one. */
+export function hasFewMatches(query: ShopQuery, total: number): boolean {
+  return countActive(query) > 0 && total >= 1 && total <= FEW_MATCHES_MAX;
+}
+
 /** Builders for "remove this value" chip links. */
 export function withoutSearch(query: ShopQuery): ShopQuery {
   return { ...query, q: "", qDisplay: "" };
@@ -251,6 +317,11 @@ export function withoutOccasion(query: ShopQuery, occasion: OccasionSlug): ShopQ
 
 export function withoutColor(query: ShopQuery, color: ColorKey): ShopQuery {
   return { ...query, colors: query.colors.filter((item) => item !== color) };
+}
+
+/** The same search and sort without any filter. */
+export function withoutFilters(query: ShopQuery): ShopQuery {
+  return { ...EMPTY_QUERY, q: query.q, qDisplay: query.qDisplay, sort: query.sort };
 }
 
 export function withoutPrice(query: ShopQuery): ShopQuery {

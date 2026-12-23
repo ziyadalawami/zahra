@@ -156,7 +156,7 @@ export function PlaceOrderForm({
             <AlertDescription>
               <Link href="/checkout" className="relative font-medium">
                 {t("errors.chooseNewDate")}
-                <PendingLinkIndicator />
+                <PendingLinkIndicator className="-bottom-1" />
               </Link>
             </AlertDescription>
           ) : null}
@@ -164,11 +164,11 @@ export function PlaceOrderForm({
             <AlertDescription className="flex flex-wrap gap-x-6 gap-y-2">
               <Link href="/orders" className="relative font-medium">
                 {t("limits.ordersLink")}
-                <PendingLinkIndicator />
+                <PendingLinkIndicator className="-bottom-1" />
               </Link>
               <Link href="/contact" className="relative font-medium">
                 {t("limits.contactLink")}
-                <PendingLinkIndicator />
+                <PendingLinkIndicator className="-bottom-1" />
               </Link>
             </AlertDescription>
           ) : null}

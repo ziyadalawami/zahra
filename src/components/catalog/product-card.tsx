@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { ViewTransition } from "react";
+import { CardAddForm } from "@/components/cart/card-add-form";
 import { KraftTag } from "@/components/catalog/kraft-tag";
 import { Price } from "@/components/catalog/price";
 import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
@@ -13,15 +14,17 @@ type ProductCardProps = {
   eager?: boolean;
 };
 
-/** How wide a card is: 2 columns, then 4 from 1024 px (024 contracts/pieces.md "Product card"). */
-const CARD_SIZES = "(min-width: 1024px) 25vw, 50vw";
+/**
+ * How wide a card is: 2 columns on phones; from 1024 px, 4 across the page.
+ */
+const CARD_SIZES = "(min-width: 1440px) 310px, (min-width: 1024px) 22vw, calc(50vw - 22px)";
 
 /**
  * A product in a grid (specs/024-brand-foundation contracts/pieces.md "Product card", kit `.pc`):
  * one link holding the photo with its small kraft price tag, the name and the category. The tag
- * says "Sold out" when nothing is left (specs/011-product-inventory FR-007). There is no "Add to
- * cart" button, rating or stock line on the card any more (024 clarification 1): the product page
- * has them.
+ * says "Sold out" when nothing is left (specs/011-product-inventory FR-007). The tag's
+ * tear-off end is a basket that adds one (owner, 2026-12-23; sold out, there is none); it lies outside
+ * the link, like the heart. The rating and stock are on the product page.
  *
  * On hover, where the device can hover, the second photo (chosen by staff, specs/010-product-extras
  * FR-022) opens out from the centre like a bloom and the name turns rose (globals.css, "Product
@@ -73,12 +76,13 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
           <KraftTag
             size="small"
             soldOut={!product.inStock}
+            stub={product.inStock}
             className="absolute start-2 bottom-2 lg:start-3 lg:bottom-3"
           >
             <Price amountMinor={product.priceMinor} />
           </KraftTag>
         </div>
-        <h2 className="mt-[10px] font-display text-[17px] leading-[1.25] font-light break-words transition-colors duration-300 group-hover:text-primary lg:mt-[14px] lg:text-[19px]">
+        <h2 className="mt-[10px] font-display text-[17px] leading-[1.25] font-light break-words transition-colors duration-300 group-hover:text-primary in-data-[ground=dark]:group-hover:text-gold lg:mt-[14px] lg:text-[19px]">
           {product.name}
         </h2>
         <span
@@ -89,6 +93,13 @@ export function ProductCard({ product, eager = false }: ProductCardProps) {
         </span>
       </Link>
       <WishlistHeartForm variant="card" productSlug={product.slug} productName={product.name} />
+      {product.inStock ? (
+        <CardAddForm
+          productSlug={product.slug}
+          productName={product.name}
+          price={<Price amountMinor={product.priceMinor} />}
+        />
+      ) : null}
     </article>
   );
 }

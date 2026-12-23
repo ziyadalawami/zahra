@@ -1,10 +1,8 @@
 import { XIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice } from "@/lib/money";
-import { ColorSwatch } from "@/components/catalog/color-swatch";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
-import type { ColorKey } from "@/lib/catalog/colors";
 import type { OccasionView } from "@/lib/catalog/localize";
 import {
   EMPTY_QUERY,
@@ -26,10 +24,10 @@ type ActiveFiltersProps = {
   currency: string;
 };
 
-type Chip = { key: string; label: string; href: string; color?: ColorKey };
+type Chip = { key: string; label: string; href: string };
 
 const CHIP_CLASSES =
-  "relative inline-flex min-h-11 items-center gap-2 rounded-sm border border-border bg-card ps-3 pe-2 text-sm text-foreground transition-colors duration-150 hover:border-primary hover:text-primary";
+  "relative inline-flex h-10 items-center gap-2 rounded-md border border-transparent bg-secondary px-[14px] text-sm text-ink no-underline transition-colors duration-150 after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-[''] hover:border-primary";
 
 /**
  * The shop's active choices (specs/005-shop-discovery FR-014, FR-024): a removable chip for each,
@@ -56,7 +54,7 @@ export async function ActiveFilters({ query, basePath, occasions, currency }: Ac
     chips.push({ key: `occasion-${slug}`, label: name, href: hrefFor(withoutOccasion(query, slug)) });
   }
   for (const color of query.colors) {
-    chips.push({ key: `color-${color}`, label: tColors(color), href: hrefFor(withoutColor(query, color)), color });
+    chips.push({ key: `color-${color}`, label: tColors(color), href: hrefFor(withoutColor(query, color)) });
   }
   if (query.minMajor !== null || query.maxMajor !== null) {
     const label =
@@ -69,12 +67,11 @@ export async function ActiveFilters({ query, basePath, occasions, currency }: Ac
   }
 
   return (
-    <div data-slot="active-filters">
+    <div data-slot="active-filters" className="pt-5">
       <ul className="flex flex-wrap items-center gap-2">
         {chips.map((chip) => (
           <li key={chip.key}>
             <Link href={chip.href} aria-label={t("remove", { label: chip.label })} className={CHIP_CLASSES}>
-              {chip.color ? <ColorSwatch color={chip.color} /> : null}
               <span className="max-w-56 truncate">{chip.label}</span>
               <XIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
               <PendingLinkIndicator className="text-primary" />
@@ -85,7 +82,7 @@ export async function ActiveFilters({ query, basePath, occasions, currency }: Ac
           <Link
             href={hrefFor({ ...EMPTY_QUERY, sort: query.sort })}
             data-slot="filters-clear"
-            className="label-text relative inline-flex min-h-11 items-center rounded-sm px-3 text-primary underline-offset-4 hover:underline"
+            className="text-link-inline relative ms-[6px] inline-flex min-h-11 items-center text-sm"
           >
             {t("clearAll")}
             <PendingLinkIndicator />

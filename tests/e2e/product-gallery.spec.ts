@@ -20,9 +20,14 @@ function thumbnails(page: Page): Locator {
   return page.locator('[data-slot="product-gallery-thumbnail"]');
 }
 
+/** The bars under the photo on phones; the current one is longer. */
+function bars(page: Page): Locator {
+  return page.locator('[data-slot="product-gallery-dots"] > span');
+}
+
 /** Waits until the gallery is interactive: the previous/next buttons render after hydration. */
 async function waitForGallery(page: Page): Promise<void> {
-  await expect(page.locator('[data-slot="product-gallery-next"]')).toBeVisible();
+  await expect(page.locator('[data-slot="product-gallery-next"]')).toBeAttached();
 }
 
 /** The 1-based number of the slide that fills the strip. */
@@ -70,9 +75,12 @@ test.describe("on a phone", () => {
     await page.goto(`/en/products/${PRODUCT.slug}`);
     await waitForGallery(page);
     expect(await visibleSlide(page)).toBe(1);
+    // A finger swipes: no arrows and no small photos (026 FR-021).
+    await expect(page.locator('[data-slot="product-gallery-next"]')).toBeHidden();
+    await expect(thumbnails(page).first()).toBeHidden();
     await swipe(page, "left");
     await expect.poll(() => visibleSlide(page)).toBe(2);
-    await expect(thumbnails(page).nth(1)).toHaveAttribute("aria-current", "true");
+    await expect(bars(page).nth(1)).toHaveAttribute("data-current", "true");
     await expect(gallery(page).getByRole("status")).toHaveText(`Photo 2 of ${TOTAL}`);
     // The last photo stays put.
     await swipe(page, "left");
@@ -84,7 +92,7 @@ test.describe("on a phone", () => {
     await page.goto(`/ar/products/${PRODUCT.slug}`);
     await waitForGallery(page);
     await swipe(page, "right");
-    await expect(thumbnails(page).nth(1)).toHaveAttribute("aria-current", "true");
+    await expect(bars(page).nth(1)).toHaveAttribute("data-current", "true");
   });
 
   test("a vertical swipe scrolls the page, not the strip", async ({ page }) => {
@@ -112,6 +120,8 @@ test.describe("on a desktop", () => {
   }
 
   test("previous and next are disabled at the ends and announce the photo (FR-017)", async ({ page }) => {
+    // Narrow windows with a mouse; from 1024 px the small photos do this (026 research R13).
+    await page.setViewportSize({ width: 800, height: 900 });
     await page.goto(`/en/products/${PRODUCT.slug}`);
     await waitForGallery(page);
     const previous = gallery(page).getByRole("button", { name: "Previous photo" });
@@ -119,10 +129,10 @@ test.describe("on a desktop", () => {
     await expect(previous).toBeDisabled();
     await next.click();
     await expect(gallery(page).getByRole("status")).toHaveText(`Photo 2 of ${TOTAL}`);
-    await expect(thumbnails(page).nth(1)).toHaveAttribute("aria-current", "true");
+    await expect(bars(page).nth(1)).toHaveAttribute("data-current", "true");
     await expect(next).toBeDisabled();
     await previous.click();
-    await expect(thumbnails(page).first()).toHaveAttribute("aria-current", "true");
+    await expect(bars(page).first()).toHaveAttribute("data-current", "true");
   });
 
   test("a thumbnail moves the strip without moving the page", async ({ page }) => {

@@ -42,6 +42,25 @@ test.describe("mobile menu (US4)", () => {
     await expect(panel).toBeHidden();
   });
 
+  for (const locale of LOCALES) {
+    test(`on a 320 x 568 screen everything in the menu can be reached (${locale})`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 568 });
+      await page.goto(`/${locale}/shop`);
+      await page.locator(MENU_BUTTON).click();
+      const panel = page.locator(PANEL);
+      await expect(panel.getByRole("navigation").getByRole("link")).toHaveCount(4);
+      await expect(panel.locator('[aria-current="page"]')).toHaveAttribute("href", `/${locale}/shop`);
+      const foot = panel.locator('[data-slot="menu-foot"]');
+      await foot.getByRole("link").scrollIntoViewIfNeeded();
+      await expect(foot.getByRole("link")).toBeInViewport();
+      // The page behind neither scrolls nor takes focus.
+      await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+      await expect(page.locator("#main-content")).toHaveAttribute("inert");
+      const width = await panel.evaluate((element) => element.scrollWidth - element.clientWidth);
+      expect(width).toBeLessThanOrEqual(0);
+    });
+  }
+
   test("shows inline navigation on desktop", async ({ page }) => {
     await setWidth(page, 1280);
     await page.goto("/en");

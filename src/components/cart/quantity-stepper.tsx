@@ -16,8 +16,6 @@ type QuantityStepperProps = {
    * value submits on blur or Enter. Product page: the buttons only change the field.
    */
   submitOnChange: boolean;
-  /** Show the word "Quantity" above the control (product page). */
-  showLabel?: boolean;
   disabled?: boolean;
   invalid?: boolean;
   className?: string;
@@ -52,7 +50,6 @@ export function QuantityStepper({
   productName,
   inputId,
   submitOnChange,
-  showLabel = false,
   disabled = false,
   invalid = false,
   className,
@@ -118,11 +115,6 @@ export function QuantityStepper({
 
   return (
     <div ref={stepperRef} data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
-      {showLabel ? (
-        <label htmlFor={inputId} className="label-text text-muted-foreground">
-          {t("visibleLabel")}
-        </label>
-      ) : null}
       <div className="inline-flex w-fit items-stretch overflow-hidden rounded-md border border-input bg-card">
         {submitOnChange ? (
           // Implicit submission (Enter in the field) uses the first submit button: this one, with no value.

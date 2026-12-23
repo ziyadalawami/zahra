@@ -55,7 +55,7 @@ export default async function WriteReviewPage({ params }: PageProps) {
       className="text-link-inline w-fit"
     >
       {t("form.backToProduct", { product: product.name })}
-      <PendingLinkIndicator />
+      <PendingLinkIndicator className="-bottom-1" />
     </Link>
   );
 

@@ -17,8 +17,6 @@ export function useShopTransition(): ShopTransition | null {
 }
 
 type ShopResultsShellProps = {
-  /** Controls that start transitions (filters); rendered as they are. */
-  controls?: ReactNode;
   /** The server-rendered results. */
   children: ReactNode;
   className?: string;
@@ -30,13 +28,12 @@ type ShopResultsShellProps = {
  * filter change is loading, the old results stay on screen, dimmed, marked `aria-busy`, with a
  * thin progress bar, instead of disappearing (constitution III).
  */
-export function ShopResultsShell({ controls, children, className }: ShopResultsShellProps) {
+export function ShopResultsShell({ children, className }: ShopResultsShellProps) {
   const [isPending, startShopTransition] = useTransition();
 
   return (
     <ShopTransitionContext.Provider value={{ startShopTransition, isPending }}>
       <div className={className}>
-        {controls}
         <div
           data-slot="shop-results"
           aria-busy={isPending || undefined}

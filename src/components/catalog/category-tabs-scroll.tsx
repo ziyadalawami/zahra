@@ -20,14 +20,14 @@ const LINKS_PER_STEP = 2;
  * Each arrow is a chevron in a small hairline circle on the page colour (2026-11-30, "hairline
  * circle"); the ring turns rose on hover and the chevron dips on press (`press-icon`). The button
  * itself is 44 px square for touch; the circle inside it is 36 px. A short fade beside it keeps a
- * cut-off word from ending abruptly.
+ * cut-off word from ending abruptly. The colours follow the ground: paper, or the dark opening (026).
  */
 const ARROW_CLASSES =
-  "press-icon group absolute inset-y-0 z-10 my-auto grid size-11 cursor-pointer place-items-center bg-background text-primary before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:w-6 [&_svg]:size-[1.125rem] [&_svg]:rtl:-scale-x-100";
+  "press-icon group absolute inset-y-0 z-10 my-auto grid size-11 cursor-pointer place-items-center bg-background text-primary in-data-[ground=dark]:bg-pomegranate in-data-[ground=dark]:text-paper before:pointer-events-none before:absolute before:inset-y-0 before:-z-10 before:w-6 [&_svg]:size-[1.125rem] [&_svg]:rtl:-scale-x-100";
 
 /** The visible circle inside each arrow. */
 const RING_CLASSES =
-  "grid size-9 place-items-center rounded-full inset-ring inset-ring-border transition-[box-shadow] duration-150 group-hover:inset-ring-primary";
+  "grid size-9 place-items-center rounded-full inset-ring inset-ring-border transition-[box-shadow] duration-150 group-hover:inset-ring-primary in-data-[ground=dark]:inset-ring-paper/40 in-data-[ground=dark]:group-hover:inset-ring-paper";
 
 /**
  * The arrows of a category tab row that is wider than its box (brand round 2026-11-27; it

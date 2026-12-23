@@ -7,6 +7,8 @@ type KraftTagProps = {
   size?: "normal" | "small" | "growing";
   /** Shows "Sold out" on the dark tag in place of the children. */
   soldOut?: boolean;
+  /** Leaves a tear-off end after a dashed line, where the card's basket button lies (`CardAddForm`). */
+  stub?: boolean;
   /** The price (`Price`). */
   children?: ReactNode;
   /** The product's name above the price, from `lg` only (home picks); kept when sold out. */
@@ -20,13 +22,14 @@ type KraftTagProps = {
  * Sold out, it turns ink with a gold dot and says so. The dot and the shadow are in globals.css
  * ("Kraft tag").
  */
-export function KraftTag({ size = "normal", soldOut = false, children, name, className }: KraftTagProps) {
+export function KraftTag({ size = "normal", soldOut = false, stub = false, children, name, className }: KraftTagProps) {
   const t = useTranslations("catalog");
   return (
     <span
       data-slot="kraft-tag"
       data-size={size}
       data-sold-out={soldOut || undefined}
+      data-stub={stub || undefined}
       className={cn(
         "relative inline-flex flex-col gap-[2px] rounded-s-[3px] rounded-e-[6px]",
         soldOut ? "bg-ink text-paper" : "bg-kraft text-pomegranate",
@@ -34,6 +37,7 @@ export function KraftTag({ size = "normal", soldOut = false, children, name, cla
           ? "py-[10px] ps-[26px] pe-[14px]"
           : "py-[5px] ps-[20px] pe-[10px] text-[13px] font-medium",
         size === "growing" && "lg:py-[10px] lg:ps-[26px] lg:pe-[14px] lg:text-sm",
+        stub && "h-9 justify-center pe-[54px]",
         className,
       )}
     >

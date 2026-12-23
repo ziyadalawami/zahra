@@ -38,7 +38,14 @@ export const getProducts = cache(async (categorySlug?: string) =>
 export const getProductBySlug = cache(async (slug: string) =>
   prisma.product.findUnique({
     where: { slug },
-    include: { category: true, images: { orderBy: { position: "asc" } } },
+    include: {
+      category: true,
+      images: { orderBy: { position: "asc" } },
+      occasions: {
+        orderBy: { occasion: { position: "asc" } },
+        select: { occasion: { select: { slug: true, nameEn: true, nameAr: true } } },
+      },
+    },
   }),
 );
 
@@ -113,9 +120,8 @@ export type ShopCatalogRow = {
   images: { position: number; path: string; altEn: string; altAr: string; isHover: boolean }[];
 };
 
-async function loadShopCatalog(categorySlug: string | null): Promise<ShopCatalogRow[]> {
+async function loadShopCatalog(): Promise<ShopCatalogRow[]> {
   const rows = await prisma.product.findMany({
-    where: categorySlug ? { category: { slug: categorySlug } } : undefined,
     orderBy: { position: "asc" },
     select: {
       id: true,
@@ -150,10 +156,14 @@ async function loadShopCatalog(categorySlug: string | null): Promise<ShopCatalog
   }));
 }
 
-/** Products for `/shop` (`null`) or `/shop/{categorySlug}`, unfiltered, in display order. */
+/**
+ * The whole catalog, unfiltered, in display order. Listings pick their category or occasion from it
+ * in memory, so the tab numbers and the lists come from one read (026 research R2).
+ */
 // The key names the row's shape: rows cached under an older key (kept across rebuilds) lack fields
-// added since, such as the category names (024), so a new shape gets a new key.
-export const getShopCatalog = unstable_cache(loadShopCatalog, ["shop-catalog-v2"], CATALOG_CACHE);
+// added since, such as the category names (024), so a new shape gets a new key. v3 holds every
+// category in one entry.
+export const getShopCatalog = unstable_cache(loadShopCatalog, ["shop-catalog-v3"], CATALOG_CACHE);
 
 /** Categories for the shop pages, cached like the catalog. */
 export const getShopCategories = unstable_cache(

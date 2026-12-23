@@ -36,6 +36,11 @@ const REMOVED_COMPONENTS: { name: string; removed: boolean; task: string }[] = [
   { name: "step-illustrations", removed: true, task: "025 T029" },
   { name: "flower-drawings", removed: true, task: "025 T029" },
   { name: "arch-window-reveal", removed: true, task: "025 T029" },
+  // specs/026-shop-and-product T041: the old listing and occasion pieces and the menu's shade.
+  { name: "OccasionHeader", removed: true, task: "026 T041" },
+  { name: "MobileFilters", removed: true, task: "026 T041" },
+  { name: "ListingResultsBar", removed: true, task: "026 T041" },
+  { name: "mobile-menu-shade", removed: true, task: "026 T041" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

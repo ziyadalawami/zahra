@@ -137,7 +137,8 @@ These go in the final report (FR-002), with anything else found while building.
 | What | Why |
 |------|-----|
 | 24 products a page, all eight colours, no "made to order" line | Spec, Assumptions |
-| Side-column filters apply at once, without the board's button | Spec, FR-015 |
+| Category pages have no side column: the same button and sheet as the shop, four a row | Owner, 2026-12-23, FR-013 |
+| Product cards have a basket on the price tag's tear-off end (024 had taken the add button away) | Owner, 2026-12-23, FR-012a |
 | The desktop shop's filter sheet and search card have no board | Clarified: FR-013, FR-029 |
 | Menu and search keep Log in, Log out, Admin and "Clear", and all eight occasions | FR-031, FR-032, FR-035 |
 | The header bar stays above the open menu, with search and basket | The way out and the basket stay in reach |

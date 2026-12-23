@@ -10,6 +10,9 @@ type PendingLinkIndicatorProps = { className?: string };
  * research R18, constitution III). Must be rendered inside a `Link`. The bar fades in after a
  * 100 ms delay, so fast navigations don't flicker; it moves along the inline axis, so it runs
  * right to left in Arabic.
+ *
+ * It sits just inside the link's foot. A link that ends with its own words, with no room under them,
+ * passes `-bottom-1` (or lower), so the bar runs under the text and not through it.
  */
 export function PendingLinkIndicator({ className }: PendingLinkIndicatorProps) {
   const { pending } = useLinkStatus();

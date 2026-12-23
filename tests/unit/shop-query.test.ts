@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   countActive,
+  countByCategory,
+  countByOccasion,
   EMPTY_QUERY,
+  filterFacets,
+  hasFewMatches,
   isActive,
   isIndexableView,
   matchesShopQuery,
   parseShopQuery,
+  showSameDayTile,
   toFacets,
   toSearchParams,
   withoutColor,
@@ -207,5 +212,79 @@ describe("matchesShopQuery", () => {
     const bare = { ...ROSE, colors: [] };
     expect(matchesShopQuery(bare, parseShopQuery({ color: "pink" }), "USD")).toBe(false);
     expect(matchesShopQuery(bare, parseShopQuery({}), "USD")).toBe(true);
+  });
+});
+
+// specs/026-shop-and-product data-model §1, research R3, R7, R20.
+
+function queryFor(search: string) {
+  return parseShopQuery(new URLSearchParams(search));
+}
+
+describe("countByCategory", () => {
+  it("counts every product without filters", () => {
+    expect(countByCategory(ALL, EMPTY_QUERY, "USD")).toEqual({ all: 3, bySlug: { bouquets: 2, plants: 1 } });
+  });
+
+  it.each(["", "color=pink", "occasion=new-home&occasion=graduation", "q=rose", "min=50&max=100", "color=red"])(
+    "gives each tab the total of its own page for ?%s",
+    (search) => {
+      const query = queryFor(search);
+      const counts = countByCategory(ALL, query, "USD");
+      expect(counts.all).toBe(filterFacets(ALL, query, "USD").length);
+      for (const slug of ["bouquets", "plants", "gift-boxes"]) {
+        const page = ALL.filter((item) => item.categorySlug === slug);
+        expect(counts.bySlug[slug] ?? 0).toBe(filterFacets(page, query, "USD").length);
+      }
+    },
+  );
+});
+
+describe("countByOccasion", () => {
+  it("lists all eight occasions, 0 included", () => {
+    const counts = countByOccasion(ALL, EMPTY_QUERY, "USD");
+    expect(Object.keys(counts)).toHaveLength(8);
+    expect(counts).toMatchObject({ "new-home": 1, sympathy: 1, graduation: 1, "just-because": 1, wedding: 0 });
+  });
+
+  it("ignores the chosen occasions, because they add to each other", () => {
+    expect(countByOccasion(ALL, queryFor("occasion=sympathy"), "USD")).toEqual(countByOccasion(ALL, EMPTY_QUERY, "USD"));
+  });
+
+  it("follows the search, colours and price", () => {
+    expect(countByOccasion(ALL, queryFor("color=pink"), "USD")).toMatchObject({ "new-home": 1, graduation: 0 });
+    expect(countByOccasion(ALL, queryFor("q=tulip"), "USD")).toMatchObject({ "just-because": 1, "new-home": 0 });
+    expect(countByOccasion(ALL, queryFor("min=90"), "USD")).toMatchObject({ graduation: 1, "just-because": 0 });
+  });
+});
+
+describe("showSameDayTile", () => {
+  const plain = { mainShop: true, query: EMPTY_QUERY, page: 1, total: 6, slotsOn: true };
+
+  it("shows on the plain first page of the main shop", () => {
+    expect(showSameDayTile(plain)).toBe(true);
+  });
+
+  it.each([
+    ["a category or an occasion", { mainShop: false }],
+    ["a later page", { page: 2 }],
+    ["fewer than six products", { total: 5 }],
+    ["every slot off", { slotsOn: false }],
+    ["a filter", { query: queryFor("color=pink") }],
+    ["a search", { query: queryFor("q=rose") }],
+    ["another sort", { query: queryFor("sort=newest") }],
+  ])("stays away with %s", (_, change) => {
+    expect(showSameDayTile({ ...plain, ...change })).toBe(false);
+  });
+});
+
+describe("hasFewMatches", () => {
+  it("needs a filter and one to three products", () => {
+    const filtered = queryFor("color=pink");
+    expect([0, 1, 3, 4].map((total) => hasFewMatches(filtered, total))).toEqual([false, true, true, false]);
+  });
+
+  it("doesn't count a search or a sort as a filter", () => {
+    expect(hasFewMatches(queryFor("q=rose&sort=newest"), 1)).toBe(false);
   });
 });
