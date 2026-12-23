@@ -26,7 +26,9 @@ export async function expectNoSeriousA11yIssues(page: Page): Promise<void> {
  * second, redesign 2026-11-25), so the contrast check measures the text as it settles rather than
  * half faded. Looping animations (spinners, the pending-link bar) never finish and are skipped,
  * and so are scroll-driven ones (the home note envelope, the category tabs' fade): they follow the
- * scroll position, not time, so they finish only when the page is scrolled.
+ * scroll position, not time, so they finish only when the page is scrolled. Anything not shown is
+ * skipped too: inside a closed panel the browser pauses a transition, so it would never finish, and
+ * axe doesn't check hidden content.
  */
 async function settleEntrances(page: Page): Promise<void> {
   await page.evaluate(() =>
@@ -35,6 +37,9 @@ async function settleEntrances(page: Page): Promise<void> {
         .getAnimations()
         .filter((animation) => animation.timeline instanceof DocumentTimeline)
         .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+        .filter(
+          ({ effect }) => !(effect instanceof KeyframeEffect) || (effect.target?.checkVisibility() ?? true),
+        )
         .map((animation) => animation.finished.catch(() => undefined)),
     ),
   );
