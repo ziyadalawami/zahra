@@ -214,7 +214,7 @@ next to `ShopShop` and `Final`.
 - [X] T063 Run the whole measurement test `npx playwright test tests/e2e/brand-board-match.spec.ts --no-deps` and every unit test (`npm run test`); confirm every `REMOVED_COMPONENTS` entry is switched on in `tests/unit/no-old-brand.test.ts` and passes.
 - [X] T064 🛑 **Stop 4 (owner's check)**: pictures of the email (both languages, phone and desktop widths), the icons and the full style guide next to their boards; every row in `specs/024-brand-foundation/differences.md` has the owner's decision (no `open` left); ask the owner to check group 4 and wait.
 - [X] T065 Run the e2e specs that touch the change with `--no-deps` before the implementation commit (all specs named in T034, T036, T039, T044, T050, T051, T057, T059), then ask the owner before committing (message `feat: build the brand foundation`).
-- [ ] T066 Before merging into `redesign`: `/simplify` on the branch, then the full suite (`npm run test`, `npm run test:e2e`), then tick 024 in `docs/plan.md`.
+- [X] T066 Before merging into `redesign`: `/simplify` on the branch, then the full suite (`npm run test`, `npm run test:e2e`), then tick 024 in `docs/plan.md`.
 
 ---
 
