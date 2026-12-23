@@ -2,6 +2,9 @@ import type { InputHTMLAttributes, ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+/** The browser's own `size` is left out: `Input` uses that name for its height. */
+type NativeInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size">;
+
 type FormFieldProps = {
   id: string;
   label: string;
@@ -10,8 +13,8 @@ type FormFieldProps = {
   /** Translated help text, e.g. the password rules (FR-004). */
   hint?: string;
   /** Replaces the default `<input>`, e.g. a password field with a toggle. */
-  renderInput?: (inputProps: InputHTMLAttributes<HTMLInputElement>) => ReactNode;
-} & Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className">;
+  renderInput?: (inputProps: NativeInputProps) => ReactNode;
+} & Omit<NativeInputProps, "id" | "className">;
 
 /**
  * Label + input + hint + error, wired for screen readers (contracts/ui-auth.md "Forms"):
@@ -22,7 +25,7 @@ export function FormField({ id, label, error, hint, renderInput, ...inputProps }
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
 
-  const props: InputHTMLAttributes<HTMLInputElement> = {
+  const props: NativeInputProps = {
     ...inputProps,
     id,
     "aria-invalid": error ? true : undefined,

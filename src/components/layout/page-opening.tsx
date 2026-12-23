@@ -17,6 +17,8 @@ type PageOpeningProps = {
   lead?: ReactNode;
   /** The path of links above the title (a category page: Shop / Bouquets). */
   crumbs?: readonly PageCrumb[];
+  /** Over the title: the thanks for a payment (027). */
+  above?: ReactNode;
   /** Under the lead, inside the band: the category tabs, a count, the privacy page's date. */
   children?: ReactNode;
   /** `data-slot` of the section. */
@@ -25,8 +27,11 @@ type PageOpeningProps = {
   leadSlot?: string;
   /** Beside the words on desktop and under them on phones: Contact's arched photo (025 R11). */
   media?: ReactNode;
-  /** Where the words sit beside the media on desktop: `end` lines them up with its foot. */
-  mediaAlign?: "center" | "end";
+  /**
+   * Where the words sit beside the media on desktop: `end` lines them up with its foot, and `tag`
+   * does too but gives the media only its own width (the order number, 027).
+   */
+  mediaAlign?: "center" | "end" | "tag";
   /** No room at the foot, for a page whose first photo starts inside the band (About, 025 R11). */
   flush?: boolean;
 };
@@ -36,10 +41,10 @@ type PageOpeningProps = {
  * foundation contracts/pieces.md "Page opening", kit `.op`, research R10): a pomegranate band
  * under the header with an optional path of links, the page's heading in paper with its accent
  * word in gold, and an optional lead. The words rise in once on load (`hero-enter`, the old opening's entrance; motion waits for the round after the redesign).
- * The shop's category tabs sit inside the band as `children` (026); the checkout steps and account
- * tabs stay under it until their own redesign (differences D-06).
+ * The shop's category tabs sit inside the band as `children` (026), and so do the checkout
+ * steps (027); the account tabs stay under it until their own redesign (differences D-06).
  */
-export function PageOpening({ id, title, titleClassName, beside, lead, crumbs, children, slot, leadSlot, media, mediaAlign = "center", flush = false }: PageOpeningProps) {
+export function PageOpening({ id, title, titleClassName, beside, lead, crumbs, above, children, slot, leadSlot, media, mediaAlign = "center", flush = false }: PageOpeningProps) {
   const titled = (
     <>
       <h1 id={id} className={cn("type-h1 break-words text-paper [&:lang(ar)]:leading-[1.3]", titleClassName)}>
@@ -56,6 +61,7 @@ export function PageOpening({ id, title, titleClassName, beside, lead, crumbs, c
   const words = (
     <>
       {crumbs && crumbs.length > 0 ? <PageCrumbs crumbs={crumbs} className="mb-[18px]" /> : null}
+      {above}
       {beside ? (
         <div className="flex items-center gap-5">
           {beside}
@@ -74,8 +80,11 @@ export function PageOpening({ id, title, titleClassName, beside, lead, crumbs, c
           data-slot="page-opening"
           className={cn(
             frame,
-            "flex flex-col gap-8 lg:grid lg:grid-cols-[7fr_5fr] lg:gap-[72px]",
-            mediaAlign === "end" ? "lg:items-end" : "lg:items-center",
+            "flex flex-col lg:grid",
+            mediaAlign === "tag"
+              ? "gap-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12"
+              : "gap-8 lg:grid-cols-[7fr_5fr] lg:gap-[72px]",
+            mediaAlign === "center" ? "lg:items-center" : "lg:items-end",
           )}
         >
           <div className="hero-enter">{words}</div>

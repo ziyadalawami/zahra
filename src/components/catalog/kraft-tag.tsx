@@ -6,8 +6,11 @@ import { cn } from "@/lib/utils";
 export const SMALL_TAG_CLASSES = "ps-[20px] pe-[10px] text-[13px] font-medium";
 
 type KraftTagProps = {
-  /** `small` on product cards; `growing` is small on phones and normal from `lg` (home picks). */
-  size?: "normal" | "small" | "growing";
+  /**
+   * `small` on product cards; `growing` is small on phones and normal from `lg` (home picks);
+   * `large` holds the order number (027).
+   */
+  size?: "normal" | "small" | "growing" | "large";
   /** Shows "Sold out" on the dark tag in place of the children. */
   soldOut?: boolean;
   /** Leaves a tear-off end after a dashed line, where the card's basket button lies (`CardAddForm`). */
@@ -38,7 +41,9 @@ export function KraftTag({ size = "normal", soldOut = false, stub = false, child
         soldOut ? "bg-ink text-paper" : "bg-kraft text-pomegranate",
         size === "normal"
           ? "py-[10px] ps-[26px] pe-[14px]"
-          : cn("py-[5px]", SMALL_TAG_CLASSES),
+          : size === "large"
+            ? "py-4 ps-[38px] pe-[22px]"
+            : cn("py-[5px]", SMALL_TAG_CLASSES),
         size === "growing" && "lg:py-[10px] lg:ps-[26px] lg:pe-[14px] lg:text-sm",
         stub && "h-9 justify-center pe-[54px]",
         className,

@@ -167,6 +167,7 @@ export function DeliverySettingsForm({
                   {t("capacity")}
                 </label>
                 <Input
+                  size="sm"
                   name={capacity}
                   type="text"
                   inputMode="numeric"

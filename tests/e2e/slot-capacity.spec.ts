@@ -12,6 +12,7 @@ import {
   placeOrder,
   submitPlaceOrder,
   waitForHydration,
+  CONTINUE,
 } from "./helpers/checkout";
 import { clearDeliveryDate, countSlotBookings, farDate, resetDeliverySettings, setSlot } from "./helpers/delivery";
 import { expect, randomIp, sql, test } from "./helpers/users";
@@ -112,8 +113,7 @@ test("a fully booked day is marked in the calendar and refused by the server", a
   );
   await page.goto("/en/checkout");
   await waitForHydration(page);
-  await page.locator('[data-slot="delivery-date-trigger"]').click();
-  const calendar = page.locator('[data-slot="calendar"]');
+  const calendar = page.locator('[data-slot="delivery-calendar"]');
   for (let step = 0; step < 4 && !(await calendar.locator(`[data-day="${date}"]:not([data-outside])`).count()); step += 1) {
     await calendar.getByRole("button", { name: "Next month" }).click();
   }
@@ -127,7 +127,7 @@ test("a fully booked day is marked in the calendar and refused by the server", a
   const noJs = await context.newPage();
   await noJs.goto("/en/checkout");
   await fillCheckoutDetails(noJs, { deliveryDate: date, deliverySlot: "evening" });
-  await noJs.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await noJs.locator(CONTINUE).click();
   await expect(noJs.locator('[data-slot="checkout-details"]')).toContainText("Every delivery time on this date is fully booked.");
   await context.close();
 });

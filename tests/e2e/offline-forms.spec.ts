@@ -8,6 +8,8 @@ import {
   findOrders,
   sameCustomerWindow,
   waitForHydration,
+  CONTINUE,
+  PLACE_ORDER,
 } from "./helpers/checkout";
 import { chooseCard, customerOnReview, findPayment, payOnFakeGateway } from "./helpers/payments";
 import { expect, test } from "./helpers/users";
@@ -79,7 +81,7 @@ test.describe("a form sent while offline keeps the page (US1)", () => {
     const details = await fillCheckoutDetails(page);
 
     await context.setOffline(true);
-    await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+    await page.locator(CONTINUE).click();
 
     await expect(offlineToast(page)).toBeVisible();
     await expect(page).toHaveURL(/\/en\/checkout$/);
@@ -89,7 +91,7 @@ test.describe("a form sent while offline keeps the page (US1)", () => {
     await expect(page.locator(`input[name="deliverySlot"][value="${DEFAULT_DETAILS.deliverySlot}"]`)).toBeChecked();
 
     await context.setOffline(false);
-    await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+    await page.locator(CONTINUE).click();
     await expect(page).toHaveURL(/\/en\/checkout\/review$/);
   });
 
@@ -122,7 +124,7 @@ test.describe("a lost answer never makes a second order or charge (US2)", () => 
 
     const restore = await dropActionAnswers(page);
     await page.locator('input[name="codConfirmed"]').check();
-    await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await page.locator(PLACE_ORDER).click();
 
     await expect(page.getByRole("heading", { name: "We couldn't reach the store" })).toBeVisible();
     await expect(page.getByText("we can't confirm whether your last action went through")).toBeVisible();
@@ -132,7 +134,7 @@ test.describe("a lost answer never makes a second order or charge (US2)", () => 
 
     // The same review page, still open elsewhere, places it again: the existing order opens.
     await second.locator('input[name="codConfirmed"]').check();
-    await second.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await second.locator(PLACE_ORDER).click();
     const [order] = await findOrders(account.email);
     await expect(second).toHaveURL(new RegExp(`/en/orders/${order.order_number}`));
     expect(await findOrders(account.email)).toHaveLength(1);
@@ -146,13 +148,13 @@ test.describe("a lost answer never makes a second order or charge (US2)", () => 
 
     const restore = await dropActionAnswers(page);
     await chooseCard(page);
-    await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await page.locator(PLACE_ORDER).click();
     await expect(page.getByRole("heading", { name: "We couldn't reach the store" })).toBeVisible();
     await restore();
     await expect.poll(async () => (await findOrders(account.email)).length).toBe(1);
 
     await chooseCard(second);
-    await second.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await second.locator(PLACE_ORDER).click();
     await expect(second).toHaveURL(/\/en\/payments\/test-gateway\/fake_cs_[^/?]+$/);
     await payOnFakeGateway(second, "pay");
     const [order] = await findOrders(account.email);

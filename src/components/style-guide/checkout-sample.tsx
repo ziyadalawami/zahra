@@ -1,19 +1,14 @@
 "use client";
 
-import { CalendarIcon } from "lucide-react";
-import { useLocale } from "next-intl";
+import { BanknoteIcon } from "lucide-react";
 import { useState } from "react";
-import { ar, enUS } from "react-day-picker/locale";
+import { DeliveryDateField, type DeliveryDateOptions } from "@/components/checkout/delivery-date-field";
 import { DeliverySlotField, type SlotOption } from "@/components/checkout/delivery-slot-field";
 import { GiftMessageField } from "@/components/checkout/gift-message-field";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { getDirection } from "@/i18n/locale-config";
-import type { AppLocale } from "@/i18n/routing";
+import { ChoiceCard } from "@/components/ui/choice-card";
 import type { AvailabilityMap } from "@/lib/checkout/delivery-slots";
 
-/** Sample slots for one fixed date: one open, one fully booked, one switched off (012 T027). */
+/** One fixed month, so the prerendered page never depends on today: a full day, and one day chosen. */
 const SAMPLE_DATE = "2026-12-24";
 const SAMPLE_SLOTS: SlotOption[] = [
   { key: "MORNING", startMinute: 540, endMinute: 720, enabled: true },
@@ -25,78 +20,50 @@ const SAMPLE_AVAILABILITY: AvailabilityMap = {
 };
 
 type CheckoutSampleProps = {
-  openCalendarLabel: string;
-  calendarLabels: { grid: string; previousMonth: string; nextMonth: string };
+  dateHint: string;
+  choice: { name: string; note: string };
   giftMessage: string;
 };
 
 /**
- * The checkout's client pieces on the style guide (specs/007-checkout T053): the Calendar in a
- * Popover, limited to the next 60 days, and the gift message field with its counter. Nothing here
- * submits a form.
+ * The checkout's client pieces on the style guide (specs/007-checkout T053; specs/027-cart-and-
+ * checkout FR-034): the open calendar beside the times, a choice card and the gift card with its
+ * counter. Nothing here submits a form.
  */
-export function CheckoutSample({ openCalendarLabel, calendarLabels, giftMessage }: CheckoutSampleProps) {
-  const locale = useLocale() as AppLocale;
-  const [selected, setSelected] = useState<Date | undefined>(undefined);
-
+export function CheckoutSample({ dateHint, choice, giftMessage }: CheckoutSampleProps) {
+  const [date, setDate] = useState<string>(SAMPLE_DATE);
+  const options: DeliveryDateOptions = {
+    today: "2026-12-21",
+    min: "2026-12-21",
+    max: "2027-01-20",
+    unavailableDays: { "2026-12-26": "full" },
+    hint: dateHint,
+  };
   return (
-    <div className="flex flex-col gap-8">
-      <Popover>
-        <PopoverTrigger asChild>
-          <Button variant="outline" className="self-start normal-case">
-            <CalendarIcon strokeWidth={1.25} aria-hidden="true" />
-            {openCalendarLabel}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent aria-label={calendarLabels.grid}>
-          <SampleCalendar locale={locale} selected={selected} onSelect={setSelected} labels={calendarLabels} />
-        </PopoverContent>
-      </Popover>
-      <DeliverySlotField
-        field={{ id: "style-guide-slot", errorId: "style-guide-slot-error", error: null, defaultValue: "morning" }}
-        slots={SAMPLE_SLOTS}
-        availability={SAMPLE_AVAILABILITY}
-        date={SAMPLE_DATE}
-      />
-      <div className="max-w-xl">
-        <GiftMessageField
-          field={{ id: "style-guide-gift", errorId: "style-guide-gift-error", error: null, defaultValue: giftMessage }}
+    <div className="flex max-w-2xl flex-col gap-8">
+      <div className="delivery-when">
+        <DeliveryDateField
+          field={{ id: "style-guide-date", errorId: "style-guide-date-error", error: null, defaultValue: SAMPLE_DATE }}
+          options={options}
+          onChange={setDate}
+        />
+        <DeliverySlotField
+          field={{ id: "style-guide-slot", errorId: "style-guide-slot-error", error: null, defaultValue: "morning" }}
+          slots={SAMPLE_SLOTS}
+          availability={SAMPLE_AVAILABILITY}
+          date={date}
         />
       </div>
+      <ChoiceCard name="style-guide-choice" value="cash" defaultChecked>
+        <span className="flex items-center gap-[10px] font-display text-[19px] leading-snug font-light">
+          <BanknoteIcon strokeWidth={1.25} className="size-[22px] shrink-0" aria-hidden="true" />
+          {choice.name}
+        </span>
+        <span className="mt-1 text-[15px] text-muted-foreground">{choice.note}</span>
+      </ChoiceCard>
+      <GiftMessageField
+        field={{ id: "style-guide-gift", errorId: "style-guide-gift-error", error: null, defaultValue: giftMessage }}
+      />
     </div>
-  );
-}
-
-/** Rendered only while the popover is open, so "today" is read in the browser, never prerendered. */
-function SampleCalendar({
-  locale,
-  selected,
-  onSelect,
-  labels,
-}: {
-  locale: AppLocale;
-  selected: Date | undefined;
-  onSelect: (date: Date | undefined) => void;
-  labels: CheckoutSampleProps["calendarLabels"];
-}) {
-  const [today] = useState(() => {
-    const now = new Date();
-    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  });
-  const last = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 60);
-  return (
-    <Calendar
-      mode="single"
-      autoFocus
-      locale={locale === "ar" ? ar : enUS}
-      dir={getDirection(locale)}
-      lang={locale}
-      selected={selected}
-      onSelect={onSelect}
-      startMonth={today}
-      endMonth={last}
-      disabled={[{ before: today }, { after: last }]}
-      labels={labels}
-    />
   );
 }

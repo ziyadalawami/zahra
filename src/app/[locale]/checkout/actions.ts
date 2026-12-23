@@ -14,13 +14,21 @@ import { getSession } from "@/lib/auth/session";
 import { deviceKey, getClientIp } from "@/lib/auth/throttle-store";
 import { readCartRows, readCartSummary } from "@/lib/cart/cart-store";
 import { loginHref } from "@/lib/checkout/access";
-import type { CheckoutActionState, CheckoutFormError, CheckoutFormValueKey } from "@/lib/checkout/action-state";
+import type {
+  CheckoutActionState,
+  CheckoutCouponState,
+  CheckoutFormError,
+  CheckoutFormValueKey,
+} from "@/lib/checkout/action-state";
 import { createSavedAddress } from "@/lib/account/address-store";
 import { logAccountEvent } from "@/lib/account/log";
 import { readProfile } from "@/lib/account/profile-store";
 import {
   CHECKOUT_FIELDS,
   checkoutDetailsSchema,
+  checkoutFormValues,
+  parseCheckoutIntent,
+  readCouponText,
   type CheckoutAddressNotice,
   type CheckoutDetails,
   type CheckoutErrorKey,
@@ -29,9 +37,10 @@ import {
 } from "@/lib/checkout/checkout-schema";
 import { isDeliveryDateAllowed } from "@/lib/checkout/delivery-date";
 import { dayStatus } from "@/lib/checkout/delivery-slots";
-import { readDeliveryAvailability } from "@/lib/checkout/delivery-store";
+import { readDeliveryAvailability, readDeliveryConfig } from "@/lib/checkout/delivery-store";
 import { revalidateCatalog } from "@/lib/admin/revalidate-catalog";
 import { logCheckoutEvent } from "@/lib/checkout/log";
+import { orderTotals } from "@/lib/checkout/order-pricing";
 import { parseReviewedCart } from "@/lib/checkout/order-rules";
 import { sendOrderConfirmationEmail } from "@/lib/checkout/order-email";
 import { clearDraftSlot, placeOrder, readDraft, saveDraft } from "@/lib/checkout/order-store";
@@ -39,15 +48,9 @@ import { startPaymentAttempt } from "@/lib/payments/payment-store";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
 import { localizeCart } from "@/lib/cart/localize-cart";
 import type { CouponActionState } from "@/lib/coupons/action-state";
-import { decideCouponAttempt, normalizeCouponCode } from "@/lib/coupons/coupon-rules";
+import { attemptCoupon } from "@/lib/coupons/coupon-attempt";
 import { applyCouponSchema } from "@/lib/coupons/coupon-schemas";
-import {
-  recentCouponFailures,
-  evaluateCouponRecord,
-  findCouponByCode,
-  recordCouponFailure,
-  setDraftCoupon,
-} from "@/lib/coupons/coupon-store";
+import { evaluateCouponById, setDraftCoupon } from "@/lib/coupons/coupon-store";
 import { logCouponEvent } from "@/lib/coupons/log";
 
 /**
@@ -61,15 +64,6 @@ const checkoutKeySchema = z.uuid();
 
 function failure(state: Omit<Extract<CheckoutActionState, { status: "error" }>, "status" | "nonce">): CheckoutActionState {
   return { status: "error", nonce: randomUUID(), ...state };
-}
-
-function formValues(formData: FormData): Partial<Record<CheckoutFormValueKey, string>> {
-  const values: Partial<Record<CheckoutFormValueKey, string>> = {};
-  for (const field of [...CHECKOUT_FIELDS, "addressSource", "saveAddress"] as const) {
-    const value = formData.get(field);
-    if (typeof value === "string") values[field] = value;
-  }
-  return values;
 }
 
 function unexpected(action: string, error: unknown, userId?: string): CheckoutActionState {
@@ -86,18 +80,52 @@ async function requireSessionFor(locale: AppLocale, returnPath: string) {
   return session;
 }
 
-/** Step 1: validate the details and save them as the draft, then show the summary (FR-005–FR-012). */
+/**
+ * Step 1 (FR-005–FR-012). "Continue" validates the details, saves them as the draft and shows the
+ * summary. The coupon buttons belong to the same form (specs/027-cart-and-checkout research R7, R8):
+ * they stay on the page and give back every typed value. With a draft the coupon is saved on it;
+ * without one the accepted code travels in the form and is checked again on every answer.
+ */
 export async function saveCheckoutDetailsAction(
-  _previous: CheckoutActionState,
+  previous: CheckoutActionState,
   formData: FormData,
 ): Promise<CheckoutActionState> {
-  const locale = parseActionLocale(formData.get("locale"));
-  if (!locale) return failure({ formError: "unexpected" });
+  const sentLocale = parseActionLocale(formData.get("locale"));
+  if (!sentLocale) return failure({ formError: "unexpected" });
+  // Narrowed for `stay` below too.
+  const locale: AppLocale = sentLocale;
 
   const session = await requireSessionFor(locale, "/checkout");
   if (!session) return failure({ formError: "unexpected" });
   const userId = session.user.id;
-  const values = formValues(formData);
+  const values = checkoutFormValues(formData);
+  const carriedCode = readCouponText(formData.get("carriedCode"));
+  // Something failed: the tag keeps showing what it showed (display only, never read back).
+  const lastCoupon = previous.status === "idle" ? undefined : previous.coupon;
+
+  const intent = parseCheckoutIntent(formData.get("intent"));
+  if (intent !== "continue") {
+    try {
+      return await answerCoupon({ intent, userId, locale, values, carriedCode });
+    } catch (error) {
+      if (isRedirect(error)) throw error;
+      logCouponEvent("unexpected error", { userId, reason: `${intent}:${describeError(error)}` });
+      return failure({ formError: "unexpected", values, coupon: lastCoupon });
+    }
+  }
+
+  /** An answer that stays on the page, with the coupon as it stands now. */
+  async function stay(state: Pick<Extract<CheckoutActionState, { status: "error" }>, "fieldErrors" | "formError">) {
+    let coupon = lastCoupon;
+    try {
+      const context = await couponContext(userId, locale);
+      coupon = await currentCoupon(context, carriedCode);
+    } catch (error) {
+      if (isRedirect(error)) throw error;
+      logCouponEvent("unexpected error", { userId, reason: `currentCoupon:${describeError(error)}` });
+    }
+    return failure({ ...state, values, coupon });
+  }
 
   // "I'm the recipient" with an empty name uses the account name, so it works without JavaScript (FR-006).
   const input: Record<string, FormDataEntryValue | null> = Object.fromEntries(CHECKOUT_FIELDS.map((field) => [field, formData.get(field)]));
@@ -122,11 +150,12 @@ export async function saveCheckoutDetailsAction(
     try {
       fieldErrors = await deliveryFieldErrors(parsed.data);
     } catch (error) {
-      return unexpected("deliveryAvailability", error, userId);
+      logCheckoutEvent("unexpected error", { userId, reason: `deliveryAvailability:${describeError(error)}` });
+      return failure({ formError: "unexpected", values, coupon: lastCoupon });
     }
   }
   if (!parsed.success || Object.keys(fieldErrors).length > 0) {
-    return failure({ fieldErrors, values });
+    return stay({ fieldErrors });
   }
 
   try {
@@ -135,9 +164,23 @@ export async function saveCheckoutDetailsAction(
       return failure({ formError: "cartEmpty", values });
     }
     await saveDraft(userId, parsed.data);
+    // A code applied before there was a draft: checked again, then saved with it. Refused: the
+    // details stay saved, the page says why, and the code is dropped (027 research R8).
+    if (carriedCode) {
+      const context = await couponContext(userId, locale);
+      const attempt = await context.attempt(carriedCode);
+      if (!attempt.ok) {
+        const coupon = { ...(await currentCoupon(context, "")), refusal: attempt.refusal, detailsSaved: true };
+        return { status: "coupon", nonce: randomUUID(), values: { ...values, code: attempt.refusal.code }, coupon };
+      }
+      if (context.draft) {
+        await setDraftCoupon({ userId, checkoutKey: context.draft.checkoutKey, couponId: attempt.coupon.id });
+      }
+    }
   } catch (error) {
+    if (isRedirect(error)) throw error;
     logCheckoutEvent("unexpected error", { userId, reason: `saveDetails:${describeError(error)}` });
-    return failure({ formError: "unexpected", values });
+    return failure({ formError: "unexpected", values, coupon: lastCoupon });
   }
 
   // "Save to my addresses" (specs/009-user-profile FR-017, research R6): only for a new address,
@@ -324,6 +367,127 @@ function isRedirect(error: unknown): boolean {
   );
 }
 
+// --- The coupon on the first step (specs/027-cart-and-checkout research R7, R8) ---
+
+/** What every coupon answer needs. A cart that needs attention goes to `/cart`, as on every step. */
+async function couponContext(userId: string, locale: AppLocale) {
+  // Lapsed card orders stop counting before uses are counted (CLAUDE.md "Payments").
+  await sweepOverduePayments("action", { userId });
+  const [draft, rows, config, requestHeaders] = await Promise.all([
+    readDraft(userId),
+    readCartRows({ kind: "user", userId }),
+    readDeliveryConfig(),
+    headers(),
+  ]);
+  const cart = localizeCart(rows, locale);
+  if (cart.needsAttention) redirect({ href: "/cart", locale });
+  const now = new Date();
+  return {
+    userId,
+    draft,
+    subtotalMinor: cart.totalMinor,
+    now,
+    totals: (discountMinor: number) => orderTotals({ lines: cart.lines, deliveryFeeMinor: config.feeMinor, discountMinor }),
+    attempt: (typed: string) =>
+      attemptCoupon({ userId, deviceKey: deviceKey(getClientIp(requestHeaders)), typed, subtotalMinor: cart.totalMinor, now }),
+  };
+}
+
+type CouponContext = Awaited<ReturnType<typeof couponContext>>;
+
+/**
+ * The coupon as it stands: the draft's, or the carried code checked again with the same rules and
+ * attempt limit as a typed one, because it came from the browser.
+ */
+async function currentCoupon(context: CouponContext, carriedCode: string): Promise<CheckoutCouponState> {
+  const { draft, userId, subtotalMinor, now, totals } = context;
+  const none: CheckoutCouponState = {
+    applied: null,
+    carried: false,
+    removable: null,
+    totals: totals(0),
+    notice: null,
+    refusal: null,
+  };
+  if (draft) {
+    if (!draft.couponId) return none;
+    const { coupon, evaluation } = await evaluateCouponById({ couponId: draft.couponId, userId, subtotalMinor, now });
+    if (!coupon) return none;
+    if (!evaluation.ok) return { ...none, removable: coupon.code };
+    return {
+      ...none,
+      applied: { code: coupon.code, amountMinor: evaluation.discountMinor },
+      totals: totals(evaluation.discountMinor),
+    };
+  }
+  if (!carriedCode) return none;
+  const attempt = await context.attempt(carriedCode);
+  if (!attempt.ok) return { ...none, refusal: attempt.refusal };
+  return {
+    ...none,
+    applied: { code: attempt.coupon.code, amountMinor: attempt.discountMinor },
+    carried: true,
+    totals: totals(attempt.discountMinor),
+  };
+}
+
+/** "Apply" and "Remove" on the first step: the page stays, with everything typed. */
+async function answerCoupon({
+  intent,
+  userId,
+  locale,
+  values,
+  carriedCode,
+}: {
+  intent: "applyCoupon" | "removeCoupon";
+  userId: string;
+  locale: AppLocale;
+  values: Record<CheckoutFormValueKey, string>;
+  carriedCode: string;
+}): Promise<CheckoutActionState> {
+  const context = await couponContext(userId, locale);
+  const { draft } = context;
+  const answer = (coupon: CheckoutCouponState, code: string): CheckoutActionState => ({
+    status: "coupon",
+    nonce: randomUUID(),
+    values: { ...values, code },
+    coupon,
+  });
+
+  if (intent === "removeCoupon") {
+    if (draft) await setDraftCoupon({ userId, checkoutKey: draft.checkoutKey, couponId: null });
+    logCouponEvent("coupon removed", { userId, couponId: draft?.couponId ?? undefined });
+    const cleared = draft ? { ...context, draft: { ...draft, couponId: null } } : context;
+    return answer({ ...(await currentCoupon(cleared, "")), notice: "removed" }, values.code);
+  }
+
+  const attempt = await context.attempt(values.code);
+  if (!attempt.ok) {
+    // The coupon applied before, if any, stays.
+    return answer({ ...(await currentCoupon(context, carriedCode)), refusal: attempt.refusal }, values.code);
+  }
+
+  const { coupon, discountMinor } = attempt;
+  const saved = draft
+    ? await setDraftCoupon({ userId, checkoutKey: draft.checkoutKey, couponId: coupon.id })
+    : "draftMissing";
+  const replaced = draft
+    ? draft.couponId !== null && draft.couponId !== coupon.id
+    : carriedCode !== "" && carriedCode !== coupon.code;
+  logCouponEvent("coupon applied", { userId, couponId: coupon.id, code: coupon.code });
+  return answer(
+    {
+      applied: { code: coupon.code, amountMinor: discountMinor },
+      carried: saved === "draftMissing",
+      removable: null,
+      totals: context.totals(discountMinor),
+      notice: replaced ? "replaced" : "applied",
+      refusal: null,
+    },
+    "",
+  );
+}
+
 // --- Coupons (specs/018-discount-coupons contracts/routes.md "applyCouponAction") ---
 
 function couponFailure(
@@ -374,45 +538,28 @@ export async function applyCouponAction(_previous: CouponActionState, formData: 
       return couponFailure({ code: typed, formError: "unexpected" });
     }
 
-    const code = normalizeCouponCode(typed);
-    if (!code) return couponFailure({ code: typed, fieldError: "format" });
-
-    const now = new Date();
-    const device = deviceKey(getClientIp(await headers()));
-    const attempt = decideCouponAttempt({ ...(await recentCouponFailures({ userId, deviceKey: device }, now)), now });
-    if (!attempt.ok) {
-      logCouponEvent("coupon attempts limited", { userId, reason: "throttle.coupon" });
-      return couponFailure({ code: typed, formError: attempt.error, retryAfterSeconds: attempt.retryAfterSeconds });
-    }
-
     const cart = localizeCart(await readCartRows({ kind: "user", userId }), locale);
     if (cart.needsAttention) {
       redirect({ href: "/cart", locale });
       return couponFailure({ code: typed, formError: "unexpected" });
     }
-    // The cart's lines only, before the fee (the same subtotal `orderTotals` adds up).
-    const subtotalMinor = cart.totalMinor;
-    const coupon = await findCouponByCode(code);
-    const { evaluation } = await evaluateCouponRecord({ coupon, userId, subtotalMinor, now });
-    if (!evaluation.ok) {
-      await recordCouponFailure({ userId, deviceKey: device }, now);
-      logCouponEvent("coupon refused", { userId, couponId: coupon?.id, code, reason: evaluation.reason });
-      return couponFailure({
-        code: typed,
-        fieldError: evaluation.reason,
-        minimumMinor: evaluation.minimumMinor,
-        shortfallMinor: evaluation.shortfallMinor,
-      });
-    }
+    const attempt = await attemptCoupon({
+      userId,
+      deviceKey: deviceKey(getClientIp(await headers())),
+      typed,
+      subtotalMinor: cart.totalMinor,
+      now: new Date(),
+    });
+    if (!attempt.ok) return couponFailure(attempt.refusal);
 
-    const applied = coupon as NonNullable<typeof coupon>;
+    const applied = attempt.coupon;
     const replaced = draft.couponId !== null && draft.couponId !== applied.id;
     const saved = await setDraftCoupon({ userId, checkoutKey: draft.checkoutKey, couponId: applied.id });
     if (saved === "draftMissing") {
       redirect({ href: "/checkout", locale });
       return couponFailure({ code: typed, formError: "unexpected" });
     }
-    logCouponEvent("coupon applied", { userId, couponId: applied.id, code });
+    logCouponEvent("coupon applied", { userId, couponId: applied.id, code: applied.code });
     redirect({ href: { pathname: "/checkout/review", query: { coupon: replaced ? "replaced" : "applied" } }, locale });
     return couponFailure({ code: typed, formError: "unexpected" });
   } catch (error) {

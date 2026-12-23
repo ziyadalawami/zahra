@@ -41,6 +41,11 @@ const REMOVED_COMPONENTS: { name: string; removed: boolean; task: string }[] = [
   { name: "MobileFilters", removed: true, task: "026 T041" },
   { name: "ListingResultsBar", removed: true, task: "026 T041" },
   { name: "mobile-menu-shade", removed: true, task: "026 T041" },
+  // specs/027-cart-and-checkout T029: the date popover and the ids the address picker wrote to.
+  { name: "PopoverContent", removed: true, task: "027 T029" },
+  { name: "popover-content", removed: true, task: "027 T029" },
+  { name: "ADDRESS_SOURCE_INPUT_ID", removed: true, task: "027 T029" },
+  { name: "SAVE_ADDRESS_ROW_ID", removed: true, task: "027 T029" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

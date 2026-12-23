@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 import { signUpAdminAndLogIn } from "./helpers/admin";
-import { continueToReview, customerWithCart, fillCheckoutDetails, placeOrder, submitPlaceOrder, waitForHydration } from "./helpers/checkout";
+import { PLACE_ORDER, continueToReview, customerWithCart, fillCheckoutDetails, placeOrder, submitPlaceOrder, waitForHydration } from "./helpers/checkout";
 import { applyCode, couponError, couponOrders, createCoupon, discountRow, insertCouponOrder, updateCoupon } from "./helpers/coupons";
 import { cancelAsCustomer, orderStatus } from "./helpers/orders";
 import { chooseCard, makeOverdue, runExpiry } from "./helpers/payments";
@@ -74,7 +74,7 @@ test("an unpaid card order gives the use back once overdue, swept or not", async
   const swept = await createCoupon({ usageLimit: 1 });
   const payer = await customerOnReview(browser, baseURL, swept.code);
   await chooseCard(payer.page);
-  await payer.page.locator('[data-slot="place-order"] button[type="submit"]').click();
+  await payer.page.locator(PLACE_ORDER).click();
   await expect(payer.page).toHaveURL(/\/payments\/test-gateway\//);
   const [cardOrder] = await couponOrders(swept.code);
   await makeOverdue(cardOrder.order_number);

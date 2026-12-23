@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 import { fillAddressForm, SAMPLE_ADDRESS } from "./helpers/account";
-import { continueToReview, createOrdersFor, customerWithCart, fillCheckoutDetails, findOrders } from "./helpers/checkout";
+import { continueToReview, createOrdersFor, customerWithCart, fillCheckoutDetails, findOrders, PLACE_ORDER } from "./helpers/checkout";
 import { captureForm, noJsForm, replayForm } from "./helpers/replay";
 import { insertReviewer } from "./helpers/reviews";
 import { expect, logIn, randomIp, signUpAndVerify, sql, test, uniqueEmail } from "./helpers/users";
@@ -32,7 +32,7 @@ test("prices, fees and discounts sent with an order are ignored (FR-023)", async
   await twin.goto("/en/checkout/review");
   const form = twin.locator('[data-slot="place-order"]');
   await form.locator('input[name="codConfirmed"]').check();
-  const captured = await captureForm(form, form.locator('button[type="submit"]').last());
+  const captured = await captureForm(form, twin.locator(PLACE_ORDER));
   const response = await replayForm(twin.request, captured, {
     extra: { priceMinor: "1", unitPriceMinor: "1", totalMinor: "1", subtotalMinor: "1", deliveryFeeMinor: "0", discountMinor: "99999" },
   });

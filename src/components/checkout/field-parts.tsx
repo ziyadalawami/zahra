@@ -15,7 +15,7 @@ export type FieldState = {
 export function FieldError({ id, error }: { id: string; error: string | null }) {
   if (!error) return null;
   return (
-    <p id={id} className="text-sm font-medium text-destructive">
+    <p id={id} className="text-[13px] font-medium text-destructive">
       {error}
     </p>
   );

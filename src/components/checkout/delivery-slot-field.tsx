@@ -1,28 +1,26 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { IsoDate } from "@/lib/checkout/delivery-date";
+import { useEffect, useRef, useState } from "react";
+import { ChoiceCard } from "@/components/ui/choice-card";
+import { isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
 import {
   slotParam,
   type AvailabilityMap,
   type DeliverySlotKeyValue,
   type SlotStatus,
 } from "@/lib/checkout/delivery-slots";
-import { formatSlotRange } from "@/lib/locale-format";
-import { cn } from "@/lib/utils";
+import { formatDeliveryDate, formatSlotRange } from "@/lib/locale-format";
 import { FieldError, type FieldState } from "./field-parts";
 
 /** A slot as the form shows it: key, times and whether it is offered at all. */
 export type SlotOption = { key: DeliverySlotKeyValue; startMinute: number; endMinute: number; enabled: boolean };
 
-const subscribeNothing = () => () => {};
-
 /**
  * The delivery time (specs/012-delivery-slots-fee FR-005, FR-010, research R8,
  * contracts/ui-delivery.md "DeliverySlotField"): three native radios, so it works before
  * hydration and without JavaScript, each showing its name, its times and, when it can't be
- * booked, why. Statuses come from the availability map for the chosen date; after hydration they
+ * booked, why, with the chosen day in words under them (specs/027-cart-and-checkout FR-020). Statuses come from the availability map for the chosen date; after hydration they
  * follow the date picker at once, and a checked slot that becomes unavailable is unchecked and
  * announced. The server checks the date and slot again either way.
  */
@@ -41,7 +39,6 @@ export function DeliverySlotField({
   const t = useTranslations("checkout.slot");
   const tDelivery = useTranslations("delivery");
   const format = useFormatter();
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
   const fieldsetRef = useRef<HTMLFieldSetElement>(null);
   const [announcement, setAnnouncement] = useState("");
 
@@ -61,67 +58,58 @@ export function DeliverySlotField({
     }
   }, [statusKey, t]);
 
-  const hintId = `${field.id}-hint`;
-  const describedBy = [hydrated ? undefined : hintId, field.error ? field.errorId : undefined].filter(Boolean).join(" ");
 
   return (
     <fieldset
       ref={fieldsetRef}
       id={field.id}
       tabIndex={-1}
-      aria-describedby={describedBy || undefined}
+      aria-describedby={field.error ? field.errorId : undefined}
       aria-invalid={field.error ? true : undefined}
       data-slot="delivery-slot-field"
-      className="flex flex-col gap-3 outline-none"
+      className="flex min-w-0 flex-col outline-none"
     >
       <legend className="mb-2 text-sm font-medium text-foreground">{t("legend")}</legend>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-[10px]">
         {slots.map((slot) => {
           const status = statusOf(slot);
           const reason = status === "available" ? null : status;
           const unavailable = reason !== null;
           const value = slotParam(slot.key);
           return (
-            <label
+            <ChoiceCard
               key={slot.key}
-              data-slot="delivery-slot-option"
+              slot="delivery-slot-option"
               data-status={status}
-              className={cn(
-                "flex min-h-11 cursor-pointer items-start gap-3 rounded-sm border border-input bg-card p-4 transition-colors duration-150",
-                "has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:border-primary",
-                unavailable ? "cursor-not-allowed bg-muted/60" : "hover:border-primary/60",
-              )}
+              align="center"
+              name="deliverySlot"
+              value={value}
+              defaultChecked={field.defaultValue === value && !unavailable}
+              disabled={unavailable}
+              className="py-[14px]"
             >
-              <input
-                type="radio"
-                name="deliverySlot"
-                value={value}
-                defaultChecked={field.defaultValue === value && !unavailable}
-                disabled={unavailable}
-                className="mt-1 size-4 shrink-0 accent-primary"
-              />
-              <span className="flex flex-col gap-0.5">
-                <span className={cn("font-medium", unavailable ? "text-muted-foreground" : "text-foreground")}>
-                  {tDelivery(`slots.${value}`)}
-                </span>
-                <span className="text-sm tabular-nums text-muted-foreground">
-                  {tDelivery("timeRange", formatSlotRange(format, slot.startMinute, slot.endMinute))}
-                </span>
+              <span className="font-display text-lg leading-snug font-light">{tDelivery(`slots.${value}`)}</span>
+              <span className="text-[13px] text-muted-foreground tabular-nums">
+                {tDelivery("timeRange", formatSlotRange(format, slot.startMinute, slot.endMinute))}
                 {reason ? (
-                  <span data-slot="delivery-slot-reason" className="text-sm font-medium text-muted-foreground">
-                    {t(`reason.${reason}`)}
-                  </span>
+                  <>
+                    {" "}
+                    <span data-slot="delivery-slot-reason" className="before:me-1 before:content-['·']">
+                      {t(`reason.${reason}`)}
+                    </span>
+                  </>
                 ) : null}
               </span>
-            </label>
+            </ChoiceCard>
           );
         })}
       </div>
-      {hydrated ? null : (
-        <p id={hintId} className="text-sm text-muted-foreground">
-          {t("checkedOnSend")}
-        </p>
-      )}
+      <p data-slot="delivery-chosen-day" aria-live="polite" className="text-[13px] text-muted-foreground not-empty:mt-[10px]">
+        {isRealIsoDate(date) ? formatDeliveryDate(format, date) : null}
+      </p>
+      <p data-slot="delivery-slot-hint" className="mt-[10px] hidden text-[13px] text-muted-foreground noscript:block">
+        {t("checkedOnSend")}
+      </p>
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>

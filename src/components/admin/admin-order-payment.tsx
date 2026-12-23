@@ -1,4 +1,3 @@
-import { CircleAlertIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import { PaymentStatusBadge } from "@/components/orders/payment-status-badge";
@@ -93,7 +92,6 @@ export async function AdminOrderPayment({
 
       {amountMismatch ? (
         <Alert variant="destructive" data-slot="payment-amount-mismatch">
-          <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
           <AlertDescription>{t("amountMismatch")}</AlertDescription>
         </Alert>
       ) : null}
@@ -101,7 +99,6 @@ export async function AdminOrderPayment({
       {payment.refundState === "NEEDED" ? (
         <div className="flex flex-col gap-3">
           <Alert variant="warning" data-slot="payment-refund-needed">
-            <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
             <AlertDescription>{t("refundNeededAlert")}</AlertDescription>
           </Alert>
           <MarkRefundedForm orderId={orderId} orderNumber={orderNumber} total={formatStorePrice(format, totalMinor, currency)} />

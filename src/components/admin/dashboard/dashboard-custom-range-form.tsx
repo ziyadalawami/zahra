@@ -1,6 +1,5 @@
 "use client";
 
-import { TriangleAlertIcon } from "lucide-react";
 import Form from "next/form";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef } from "react";
@@ -48,7 +47,6 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
           data-error={error}
           className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <TriangleAlertIcon aria-hidden="true" strokeWidth={1.25} />
           <AlertTitle>{t("errors.title")}</AlertTitle>
           <AlertDescription>
             {t(`errors.${error}`)} {t("errors.showingDefault")}
@@ -64,6 +62,7 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             {t("period.from")}
           </label>
           <Input
+            size="sm"
             id={fromId}
             type="date"
             name="from"
@@ -78,6 +77,7 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             {t("period.to")}
           </label>
           <Input
+            size="sm"
             id={toId}
             type="date"
             name="to"

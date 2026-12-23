@@ -8,7 +8,10 @@ import {
   fillCheckoutDetails,
   findOrders,
   placeOrder,
+  sidewaysScroll,
   waitForHydration,
+  CONTINUE,
+  PLACE_ORDER,
 } from "./helpers/checkout";
 import { expect, test } from "./helpers/users";
 
@@ -30,15 +33,15 @@ test.describe("checkout happy path (US1)", () => {
     await page.goto("/en/cart");
     await page.locator('[data-slot="cart-checkout"]').click();
     await expect(page).toHaveURL(/\/en\/checkout$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Checkout");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Where should the flowers go?");
 
     await fillCheckoutDetails(page);
     await continueToReview(page);
 
     const summary = page.locator('[data-slot="order-summary"]');
     const total = expectedTotalMinor(LINES.map(([slug, quantity]) => ({ slug, quantity })));
-    for (const [slug] of LINES) await expect(summary).toContainText(nameOf(slug));
-    await expect(summary.locator('[data-slot="checkout-total"]')).toHaveText(formatPrice(total));
+    for (const [slug] of LINES) await expect(page.locator('[data-slot="checkout-cart"]')).toContainText(nameOf(slug));
+    await expect(page.locator('[data-slot="checkout-total"]')).toHaveText(formatPrice(total));
     await expect(summary).toContainText(DEFAULT_DETAILS.recipientName);
     await expect(summary).toContainText(DEFAULT_DETAILS.addressCity);
     await expect(summary).toContainText("+966501234567");
@@ -47,14 +50,14 @@ test.describe("checkout happy path (US1)", () => {
     await expect(page.locator('[data-slot="payment-method"]')).toContainText("Cash on delivery");
 
     // Missing confirmation: nothing is placed.
-    await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await page.locator(PLACE_ORDER).click();
     await expect(page.locator('[data-slot="place-order-error"]')).toContainText("tick the box");
     expect(await findOrders(account.email)).toHaveLength(0);
 
     const number = await placeOrder(page);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thank you, your order is placed");
     await expect(page.locator('[data-slot="order-number"]')).toHaveText(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/);
-    await expect(page.locator('[data-slot="order-status"]')).toHaveText("Pending");
+    await expect(page.locator('[data-slot="order-timeline"] li[data-step="PENDING"]')).toHaveAttribute("data-state", "current");
     await expect(page.locator('[data-slot="order-total"]')).toHaveText(formatPrice(total));
     await expect(page.locator(BADGE)).toHaveCount(0);
 
@@ -94,23 +97,42 @@ test.describe("checkout happy path (US1)", () => {
     await continueToReview(page, "ar");
 
     const summary = page.locator('[data-slot="order-summary"]');
-    await expect(summary).toContainText(nameOf("sunset-tulips", "ar"));
+    await expect(page.locator('[data-slot="checkout-cart"]')).toContainText(nameOf("sunset-tulips", "ar"));
     await expect(summary).toContainText("0501234567");
     await expect(page.locator('[data-slot="payment-method"]')).toContainText("الدفع عند الاستلام");
 
     await placeOrder(page);
     await expect(page).toHaveURL(/\/ar\/orders\//);
-    await expect(page.locator('[data-slot="order-status"]')).toHaveText("قيد الانتظار");
+    await expect(page.locator('[data-slot="order-timeline"] li[data-step="PENDING"]')).toHaveAttribute("data-state", "current");
   });
 });
 
 test.describe("checkout accessibility (SC-006)", () => {
   for (const locale of ["en", "ar"] as const) {
+    test(`no step scrolls sideways at 320, 820 or 1024 in ${locale} (specs/027 SC-006)`, async ({ page }) => {
+      await customerWithCart(page, [["ranunculus-harvest-basket", 2]], locale);
+      const check = async (where: string) => {
+        for (const width of [320, 820, 1024]) {
+          await page.setViewportSize({ width, height: 800 });
+          expect(await sidewaysScroll(page), `${where} ${width}`).toBeLessThanOrEqual(0);
+        }
+      };
+      await page.goto(`/${locale}/cart`);
+      await check("cart");
+      await page.goto(`/${locale}/checkout`);
+      await fillCheckoutDetails(page, { recipientName: "Maximiliana-Alexandrina ".repeat(3).trim(), giftMessage: "line\n".repeat(10).trim() });
+      await check("details");
+      await continueToReview(page, locale);
+      await check("review");
+      await placeOrder(page);
+      await check("order");
+    });
+
     test(`checkout, review and order pages have no serious issues in ${locale}`, async ({ page }) => {
       await customerWithCart(page, [["sunset-tulips", 1]], locale);
 
       await page.goto(`/${locale}/checkout`);
-      await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+      await page.locator(CONTINUE).click();
       await expect(field(page, "recipientName")).toHaveAttribute("aria-invalid", "true");
       await expectNoSeriousA11yIssues(page);
 
@@ -150,7 +172,7 @@ test.describe("gift message (US4)", () => {
     await page.goto("/en/checkout");
     const tooLong = "a".repeat(251);
     await fillCheckoutDetails(page, { giftMessage: tooLong });
-    await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+    await page.locator(CONTINUE).click();
     await expect(page.getByText("Please keep this to 250 characters or fewer.")).toBeVisible();
     await expect(field(page, "giftMessage")).toHaveValue(tooLong);
 

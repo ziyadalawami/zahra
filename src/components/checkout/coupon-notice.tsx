@@ -1,4 +1,3 @@
-import { CircleAlertIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { CouponRefusalReason } from "@/lib/coupons/coupon-rules";
@@ -33,7 +32,6 @@ export async function CouponNotice({
       : t(`reasons.${reason}`);
   return (
     <Alert role="status" variant="destructive" data-slot="coupon-no-longer-applies">
-      <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
       <AlertDescription>
         {t.rich("noLongerApplies", {
           code: () => <bdi dir="ltr">{code}</bdi>,

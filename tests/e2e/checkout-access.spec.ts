@@ -7,6 +7,7 @@ import {
   findOrders,
   submitPlaceOrder,
   waitForHydration,
+  CONTINUE,
 } from "./helpers/checkout";
 import { linkPath, waitForEmail } from "./helpers/outbox";
 import { expect, logIn, PASSWORD, randomIp, signUp, signUpAndVerify, sql, test } from "./helpers/users";
@@ -31,6 +32,15 @@ async function accountWithCart(browser: Browser, baseURL: string | undefined, sl
 async function deleteSessions(email: string): Promise<void> {
   await sql("delete from sessions where user_id = (select id from users where email = $1)", [email.toLowerCase()]);
 }
+
+test("checkout with an empty cart offers the shop and the occasions, without steps (specs/027 FR-015)", async ({ page }) => {
+  await customerWithCart(page, []);
+  await page.goto("/en/checkout");
+  const empty = page.locator('[data-slot="checkout-empty"]');
+  await expect(empty.getByRole("link", { name: "Go to the shop" })).toHaveAttribute("href", "/en/shop");
+  await expect(empty.getByRole("link", { name: "Shop by occasion" })).toHaveAttribute("href", "/en/occasions");
+  await expect(page.locator('[data-slot="checkout-steps"]')).toHaveCount(0);
+});
 
 for (const locale of ["en", "ar"] as const) {
   test(`a guest is sent to log in with a note, then reaches checkout with both carts (${locale})`, async ({
@@ -72,7 +82,7 @@ test("a session that ends before saving the details sends the customer to log in
   await page.goto("/en/checkout");
   await fillCheckoutDetails(page);
   await deleteSessions(account.email);
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fcheckout&reason=checkout$/);
 
   await waitForHydration(page);

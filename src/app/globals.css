@@ -1553,17 +1553,12 @@ p.reveal {
     stroke-dashoffset: 0;
   }
 }
-[data-slot="order-confirmation"][data-placed] > header > *,
-[data-slot="order-confirmation"][data-placed] > section:has(> [data-slot="order-timeline"]) {
-  animation: soft-rise 500ms var(--ease-out) backwards;
+/* The opening's words have its own entrance (`hero-enter`); the number and the progress follow. */
+[data-slot="order-confirmation"][data-placed] [data-slot="order-tag"],
+[data-slot="order-confirmation"][data-placed] [data-slot="order-progress"] {
+  animation: soft-rise 500ms var(--ease-out) 160ms backwards;
 }
-[data-slot="order-confirmation"][data-placed] > header > :nth-child(2) {
-  animation-delay: 80ms;
-}
-[data-slot="order-confirmation"][data-placed] > header > :nth-child(3) {
-  animation-delay: 160ms;
-}
-[data-slot="order-confirmation"][data-placed] > section:has(> [data-slot="order-timeline"]) {
+[data-slot="order-confirmation"][data-placed] [data-slot="order-progress"] {
   animation-delay: 240ms;
 }
 [data-slot="order-step-trace"] circle {
@@ -1581,17 +1576,19 @@ p.reveal {
 .empty-enter > :nth-child(4) {
   animation-delay: 180ms;
 }
-.empty-enter > svg:first-child > * {
+.empty-enter > svg:first-child > *,
+.empty-enter > :first-child > svg > * {
   animation: icon-trace 900ms var(--ease-in-out) backwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="order-confirmation"][data-placed] > header > *,
-  [data-slot="order-confirmation"][data-placed] > section:has(> [data-slot="order-timeline"]),
+  [data-slot="order-confirmation"][data-placed] [data-slot="order-tag"],
+  [data-slot="order-confirmation"][data-placed] [data-slot="order-progress"],
   .empty-enter > * {
     animation-name: soft-fade;
   }
   [data-slot="order-step-trace"] circle,
-  .empty-enter > svg:first-child > * {
+  .empty-enter > svg:first-child > *,
+  .empty-enter > :first-child > svg > * {
     animation: none;
   }
 }
@@ -1708,26 +1705,12 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 }
 
 /*
- * Account menu and popovers (design-motion 2026-11-29, "grow", checked against the animate skill).
- * Each grows from the corner nearest its button, from 97% with a fade (150 ms), and shrinks back
- * quicker (100 ms). The account menu (account-menu.tsx) stays shown with `data-state="closed"`
- * while it shrinks away, then the component hides it. Radix unmounts a popover (popover.tsx) and waits for its
- * closing animation, so popovers use keyframes on `data-state`, from Radix's own transform origin.
- * Opened or closed from the keyboard (`data-instant`) both are instant. With reduced motion they
- * only fade.
+ * Account menu (design-motion 2026-11-29, "grow", checked against the animate skill). It grows
+ * from the corner nearest its button, from 97% with a fade (150 ms), and shrinks back quicker
+ * (100 ms). It stays shown with `data-state="closed"` while it shrinks away, then the component
+ * (account-menu.tsx) hides it. Opened or closed from the keyboard (`data-instant`) it is instant.
+ * With reduced motion it only fades.
  */
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    scale: 0.97;
-  }
-}
-@keyframes pop-out {
-  to {
-    opacity: 0;
-    scale: 0.97;
-  }
-}
 [data-slot="account-menu"] {
   transform-origin: top right;
   transition-property: opacity, scale;
@@ -1752,27 +1735,6 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
 [data-slot="account-menu-button"][data-instant] + [data-slot="account-menu"] {
   transition: none;
 }
-[data-slot="popover-content"] {
-  transform-origin: var(--radix-popover-content-transform-origin);
-}
-/* Radix works the origin out without the reading direction; in Arabic a popover aligned to the
-   start hangs from the trigger's right corner. */
-[dir="rtl"] [data-slot="popover-content"][data-align="start"][data-side="bottom"] {
-  transform-origin: top right;
-}
-[dir="rtl"] [data-slot="popover-content"][data-align="start"][data-side="top"] {
-  transform-origin: bottom right;
-}
-[data-slot="popover-content"][data-state="open"] {
-  animation: pop-in 150ms var(--ease-out);
-}
-[data-slot="popover-content"][data-state="closed"] {
-  animation: pop-out 100ms var(--ease-out) forwards;
-}
-:root:has([data-popover-trigger][data-instant]) [data-slot="popover-content"],
-[data-slot="popover-content"][data-instant] {
-  animation: none;
-}
 @media (prefers-reduced-motion: reduce) {
   [data-slot="account-menu"],
   [data-slot="account-menu"][data-state="closed"] {
@@ -1782,12 +1744,6 @@ html:active-view-transition-type(product-morph)::view-transition-new(root) {
     [data-slot="account-menu"] {
       scale: none;
     }
-  }
-  [data-slot="popover-content"][data-state="open"] {
-    animation-name: soft-fade;
-  }
-  [data-slot="popover-content"][data-state="closed"] {
-    animation-name: soft-fade-out;
   }
 }
 
@@ -1946,6 +1902,60 @@ html[data-page-behind] {
   inset-block: 0;
   inset-inline-end: 44px;
   border-inline-end: 1.5px dashed rgb(58 30 36 / 0.38);
+}
+
+[data-slot="kraft-tag"][data-size="large"]::before {
+  inset-inline-start: 14px;
+}
+
+/*
+ * The open delivery calendar (delivery-date-field.tsx, specs/027-cart-and-checkout research R10).
+ * Seven days of 44 px need 308 px. The side padding gives way first, then the panel grows past the
+ * gutters to the window's edges, which happens under 360 px. In the fluid row under it, the times
+ * stand beside the calendar where both fit and wrap under it where they don't.
+ */
+.calendar-panel {
+  width: max(100%, 320px);
+  margin-inline: calc((100% - max(100%, 320px)) / 2);
+  padding: 14px clamp(5px, calc((100% - 310px) / 2), 14px);
+}
+.delivery-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 28px 24px;
+}
+.delivery-when > :first-child {
+  flex: 7 1 min(100%, 330px);
+}
+.delivery-when > :last-child {
+  flex: 5 1 190px;
+}
+
+/*
+ * Summary tag (summary-tag.tsx, specs/027-cart-and-checkout research R3, the boards' `.tagcard`): its
+ * soft shadow and the punched hole at the top. From 1024 px it stops 24 px under the header and the
+ * offline notice; `useTallSticky` sets `--tag-top` when it is taller than the room there.
+ */
+.summary-tag {
+  box-shadow: 0 2px 10px rgb(58 30 36 / 0.08);
+}
+@media (width >= 64rem) {
+  .summary-tag {
+    top: var(--tag-top, calc(var(--header-h) + var(--offline-notice-height, 0px) + 24px));
+  }
+}
+.summary-tag::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 1px 2px rgb(58 30 36 / 0.25);
 }
 
 /*

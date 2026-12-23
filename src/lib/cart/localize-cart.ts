@@ -17,6 +17,7 @@ export type CartRowsInput = {
       priceMinor: number;
       /** Units left (specs/011-product-inventory research R6). Not copied into the view. */
       stock: number;
+      category: BilingualName;
       images: readonly { path: string; altEn: string; altAr: string }[];
     };
   }[];
@@ -35,6 +36,8 @@ export type LineAvailability = { kind: "ok" } | { kind: "short"; available: numb
 export type CartLineView = {
   slug: string;
   name: string;
+  /** The product's category (specs/027-cart-and-checkout research R5). */
+  categoryName: string;
   mainImage: { path: string; alt: string } | null;
   unitPriceMinor: number;
   quantity: number;
@@ -83,6 +86,7 @@ export function localizeCart(rows: CartRowsInput | null, locale: AppLocale): Car
     return {
       slug: line.product.slug,
       name: localizeProductName(line.product, locale),
+      categoryName: localizeProductName(line.product.category, locale),
       mainImage: image ? { path: image.path, alt: locale === "ar" ? image.altAr : image.altEn } : null,
       unitPriceMinor: line.product.priceMinor,
       quantity: line.quantity,

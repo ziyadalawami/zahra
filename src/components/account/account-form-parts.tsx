@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from "lucide-react";
+import { LoaderCircleIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -61,7 +61,6 @@ export function AccountFormError({ focusKey, children }: { focusKey: unknown; ch
   const ref = useFocusOnChange<HTMLDivElement>(focusKey);
   return (
     <Alert ref={ref} tabIndex={-1} role="alert" variant="destructive">
-      <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   );
@@ -71,9 +70,8 @@ export function AccountFormError({ focusKey, children }: { focusKey: unknown; ch
 export function AccountStatus({ focusKey, children }: { focusKey?: unknown; children: ReactNode }) {
   const ref = useFocusOnChange<HTMLDivElement>(focusKey);
   return (
-    <Alert ref={ref} tabIndex={-1} role="status" className="border-success/40">
-      <CircleCheckIcon strokeWidth={1.25} className="text-success" aria-hidden="true" />
-      <AlertDescription className="text-foreground">{children}</AlertDescription>
+    <Alert ref={ref} tabIndex={-1} role="status" variant="success">
+      <AlertDescription>{children}</AlertDescription>
     </Alert>
   );
 }

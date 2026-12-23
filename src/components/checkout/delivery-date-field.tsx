@@ -1,13 +1,11 @@
 "use client";
 
-import { CalendarIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 import { ar, enUS } from "react-day-picker/locale";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getDirection } from "@/i18n/locale-config";
 import type { AppLocale } from "@/i18n/routing";
 import { isRealIsoDate, type IsoDate } from "@/lib/checkout/delivery-date";
@@ -20,6 +18,8 @@ import { FieldError, type FieldState } from "./field-parts";
  * 012 research R2, R8).
  */
 export type DeliveryDateOptions = {
+  /** Today on the store's clock, `YYYY-MM-DD`, so the server and browser draw the same days. */
+  today: string;
   /** First allowed date, `YYYY-MM-DD`. */
   min: string;
   /** Last allowed date, `YYYY-MM-DD`. */
@@ -44,10 +44,11 @@ function fromLocalDate(date: Date): IsoDate {
 }
 
 /**
- * The delivery date (specs/007-checkout FR-010–FR-012, FR-011a, research R3). The server renders a
- * native date input limited to the allowed window, so the form works without JavaScript. Once
- * hydrated, it becomes a button opening a calendar in a popover, with a hidden `deliveryDate`
- * field. The server checks the date again either way.
+ * The delivery date (specs/007-checkout FR-010–FR-012, FR-011a, research R3; specs/027-cart-and-
+ * checkout research R10). The calendar stands open on the page, already in the server's HTML, so
+ * nothing jumps when scripts load. Without JavaScript a native date input limited to the allowed
+ * window shows in its place. It leaves once hydrated, when the hidden `deliveryDate` field takes
+ * over, so the date is sent once. The server checks the date again either way.
  */
 export function DeliveryDateField({
   field,
@@ -64,83 +65,23 @@ export function DeliveryDateField({
   const format = useFormatter();
   const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
   const [value, setValue] = useState(field.defaultValue);
-  const [open, setOpen] = useState(false);
 
+  const labelId = `${field.id}-label`;
+  const plainId = `${field.id}-plain`;
   const hintId = `${field.id}-hint`;
   const describedBy = [hintId, field.error ? field.errorId : undefined].filter(Boolean).join(" ");
-  const hint = options.hint;
   const chosen = isRealIsoDate(value) ? value : null;
   const dayStatus = (date: Date) => options.unavailableDays[fromLocalDate(date)];
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col">
       {hydrated ? (
-        <>
-          <Label htmlFor={field.id}>{t("label")}</Label>
-          <input type="hidden" name="deliveryDate" value={chosen ?? ""} />
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              {/* Styled like `Input`, not a Button: no tracked capitals for a value (constitution VII). */}
-              <button
-                id={field.id}
-                type="button"
-                data-slot="delivery-date-trigger"
-                data-invalid={field.error ? true : undefined}
-                aria-describedby={describedBy}
-                className="inline-flex min-h-11 w-full items-center gap-3 rounded-sm border border-input bg-card px-4 py-2 text-start text-base transition-[border-color,box-shadow] duration-150 hover:border-primary/60 focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(162_74_91/0.15)] aria-expanded:border-primary data-invalid:border-destructive sm:max-w-sm"
-              >
-                <CalendarIcon strokeWidth={1.25} className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span data-slot="delivery-date-value" className={chosen ? "text-foreground" : "text-muted-foreground"}>
-                  {chosen
-                    ? formatDeliveryDate(format, chosen)
-                    : t("choose")}
-                </span>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent aria-label={t("calendarLabel")}>
-              <Calendar
-                mode="single"
-                required
-                autoFocus
-                locale={locale === "ar" ? ar : enUS}
-                dir={getDirection(locale)}
-                lang={locale}
-                selected={chosen ? toLocalDate(chosen) : undefined}
-                defaultMonth={toLocalDate(chosen ?? options.min)}
-                startMonth={toLocalDate(options.min)}
-                endMonth={toLocalDate(options.max)}
-                disabled={[
-                  { before: toLocalDate(options.min) },
-                  { after: toLocalDate(options.max) },
-                  (date: Date) => dayStatus(date) !== undefined,
-                ]}
-                modifiers={{ full: (date: Date) => dayStatus(date) === "full" }}
-                modifiersClassNames={{ full: "[&>button]:decoration-destructive" }}
-                onSelect={(date) => {
-                  if (!date) return;
-                  const iso = fromLocalDate(date);
-                  setValue(iso);
-                  onChange?.(iso);
-                  setOpen(false);
-                }}
-                labels={{
-                  grid: t("calendarLabel"),
-                  previousMonth: t("previousMonth"),
-                  nextMonth: t("nextMonth"),
-                  dayButton: (date) => {
-                    const label = formatDeliveryDate(format, fromLocalDate(date));
-                    return dayStatus(date) === "full" ? t("fullyBookedDay", { date: label }) : label;
-                  },
-                }}
-              />
-            </PopoverContent>
-          </Popover>
-        </>
+        <input type="hidden" name="deliveryDate" value={chosen ?? ""} />
       ) : (
-        <>
-          <Label htmlFor={field.id}>{t("label")}</Label>
+        <div className="hidden flex-col gap-[6px] noscript:flex">
+          <Label htmlFor={plainId}>{t("label")}</Label>
           <Input
-            id={field.id}
+            id={plainId}
             type="date"
             name="deliveryDate"
             min={options.min}
@@ -148,12 +89,62 @@ export function DeliveryDateField({
             defaultValue={field.defaultValue}
             aria-invalid={field.error ? true : undefined}
             aria-describedby={describedBy}
-            className="sm:max-w-xs"
           />
-        </>
+        </div>
       )}
-      <p id={hintId} data-slot="delivery-date-hint" className="text-sm text-muted-foreground">
-        {hint}
+      <div className="noscript:hidden">
+        <p id={labelId} className="mb-2 text-sm font-medium text-foreground">
+          {t("label")}
+        </p>
+        {/* Focus after an error lands on the group, which reads its label and the reason. */}
+        <div
+          id={field.id}
+          role="group"
+          tabIndex={-1}
+          aria-labelledby={labelId}
+          aria-describedby={describedBy}
+          data-slot="delivery-calendar"
+          data-invalid={field.error ? true : undefined}
+          className="calendar-panel rounded-md border border-border bg-card data-invalid:border-destructive"
+        >
+          <Calendar
+            mode="single"
+            required
+            locale={locale === "ar" ? ar : enUS}
+            dir={getDirection(locale)}
+            lang={locale}
+            today={toLocalDate(options.today)}
+            selected={chosen ? toLocalDate(chosen) : undefined}
+            defaultMonth={toLocalDate(chosen ?? options.min)}
+            startMonth={toLocalDate(options.min)}
+            endMonth={toLocalDate(options.max)}
+            disabled={[
+              { before: toLocalDate(options.min) },
+              { after: toLocalDate(options.max) },
+              (date: Date) => dayStatus(date) !== undefined,
+            ]}
+            modifiers={{ full: (date: Date) => dayStatus(date) === "full" }}
+            modifiersClassNames={{ full: "[&>button]:line-through" }}
+            onSelect={(date) => {
+              if (!date) return;
+              const iso = fromLocalDate(date);
+              setValue(iso);
+              onChange?.(iso);
+            }}
+            labels={{
+              grid: t("calendarLabel"),
+              previousMonth: t("previousMonth"),
+              nextMonth: t("nextMonth"),
+              dayButton: (date) => {
+                const label = formatDeliveryDate(format, fromLocalDate(date));
+                return dayStatus(date) === "full" ? t("fullyBookedDay", { date: label }) : label;
+              },
+            }}
+          />
+        </div>
+      </div>
+      <p id={hintId} data-slot="delivery-date-hint" className="mt-[10px] text-[13px] text-muted-foreground">
+        {options.hint}
       </p>
       <FieldError id={field.errorId} error={field.error} />
     </div>

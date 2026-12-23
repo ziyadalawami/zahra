@@ -1,6 +1,5 @@
 "use client";
 
-import { InfoIcon } from "lucide-react";
 import type { LoginReason } from "@/lib/auth/login-reason";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
@@ -70,7 +69,6 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
 
       {reason ? (
         <Alert role="status" data-slot="login-reason">
-          <InfoIcon strokeWidth={1.25} aria-hidden="true" />
           <AlertDescription>{t(`login.reasons.${reason}`)}</AlertDescription>
         </Alert>
       ) : null}

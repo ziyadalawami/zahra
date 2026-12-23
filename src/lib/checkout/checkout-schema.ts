@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { toLatinDigits } from "@/lib/catalog/price-input";
+import type { CheckoutFormValueKey } from "./action-state";
 import { isRealIsoDate } from "./delivery-date";
 import { parseSlotParam } from "./delivery-slots";
 
@@ -185,6 +186,41 @@ export const checkoutDetailsSchema = z.object({
 });
 
 export type CheckoutDetails = z.infer<typeof checkoutDetailsSchema>;
+
+/** Which button of the first step was pressed (specs/027-cart-and-checkout R7). */
+const checkoutIntentSchema = z.enum(["continue", "applyCoupon", "removeCoupon"]).catch("continue");
+
+export type CheckoutIntent = z.infer<typeof checkoutIntentSchema>;
+
+export function parseCheckoutIntent(value: unknown): CheckoutIntent {
+  return checkoutIntentSchema.parse(value);
+}
+
+/** Longest coupon text kept, typed or carried; `normalizeCouponCode` checks the rest. */
+const COUPON_TEXT_MAX = 256;
+const couponTextSchema = z
+  .string()
+  .catch("")
+  .transform((value) => value.slice(0, COUPON_TEXT_MAX));
+
+export function readCouponText(value: unknown): string {
+  return couponTextSchema.parse(value);
+}
+
+/**
+ * Everything typed on the first step, given back on every answer. A browser doesn't send an
+ * unticked box or a time that wasn't chosen, so those come back as empty, never as the saved value
+ * (specs/027-cart-and-checkout R7).
+ */
+export function checkoutFormValues(formData: FormData): Record<CheckoutFormValueKey, string> {
+  const text = (name: string) => {
+    const value = formData.get(name);
+    return typeof value === "string" ? value : "";
+  };
+  const values = { code: readCouponText(formData.get("code")) } as Record<CheckoutFormValueKey, string>;
+  for (const field of [...CHECKOUT_FIELDS, "addressSource", "saveAddress"] as const) values[field] = text(field);
+  return values;
+}
 
 function isErrorKey(value: string): value is CheckoutErrorKey {
   return (CHECKOUT_ERROR_KEYS as readonly string[]).includes(value);

@@ -1,6 +1,5 @@
 "use client";
 
-import { InfoIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useSyncExternalStore } from "react";
 import { dismissCartNoticesAction } from "@/app/[locale]/cart/actions";
@@ -34,7 +33,6 @@ export function CartNotices({ notices }: { notices: readonly CartPageNotice[] })
 
   return (
     <Alert data-slot="cart-notices" role="status">
-      <InfoIcon aria-hidden="true" strokeWidth={1.25} />
       <AlertTitle>{t("notices.title")}</AlertTitle>
       <AlertDescription className="flex flex-col gap-3">
         <ul className="flex list-disc flex-col gap-1 ps-5">

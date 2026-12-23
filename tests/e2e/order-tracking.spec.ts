@@ -58,6 +58,8 @@ test("the timeline follows staff changes: forward, skipped and backward (US2-1â€
   await page.goto(`/en/orders/${orderNumber}`);
   await expectTimeline(page, { PENDING: "current", PREPARING: "upcoming", OUT_FOR_DELIVERY: "upcoming", DELIVERED: "upcoming" }, ["PENDING"]);
   await expect(step(page, "PENDING")).toContainText("Placed");
+  // The chosen date stands on "Out for delivery" until it is reached (specs/027 FR-030).
+  await expect(step(page, "OUT_FOR_DELIVERY").locator('[data-slot="order-expected"]')).toBeVisible();
   await expect(page.locator('[data-slot="cancel-order-form"]')).toBeVisible();
   await expectNoSeriousA11yIssues(page);
 
@@ -79,6 +81,7 @@ test("the timeline follows staff changes: forward, skipped and backward (US2-1â€
     { PENDING: "done", PREPARING: "done", OUT_FOR_DELIVERY: "current", DELIVERED: "upcoming" },
     ["PENDING", "PREPARING", "OUT_FOR_DELIVERY"],
   );
+  await expect(page.locator('[data-slot="order-expected"]')).toHaveCount(0);
   await expect(page.locator('[data-slot="order-cancel-too-late"]')).toContainText("on its way");
 
   // Backward: Out for delivery is not reached any more.

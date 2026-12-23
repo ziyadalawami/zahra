@@ -9,10 +9,13 @@ import {
   GIFT_MESSAGE_MAX,
   RECIPIENT_NAME_MAX,
   checkoutDetailsSchema,
+  checkoutFormValues,
   countCodePoints,
   normalizePhone,
   parseCheckoutAddressNotice,
   parseCheckoutAddressParam,
+  parseCheckoutIntent,
+  readCouponText,
   toCheckoutFieldErrors,
   type CheckoutField,
 } from "@/lib/checkout/checkout-schema";
@@ -198,5 +201,36 @@ describe("saved address choice in the URL (specs/009-user-profile research R6)",
     expect(parseCheckoutAddressNotice("saveFailed")).toBe("saveFailed");
     expect(parseCheckoutAddressNotice("other")).toBeUndefined();
     expect(parseCheckoutAddressNotice(undefined)).toBeUndefined();
+  });
+});
+
+// specs/027-cart-and-checkout research R7, R8, data-model.md.
+describe("the first step's buttons and typed values", () => {
+  it("reads the pressed button, and anything else as continue", () => {
+    expect(parseCheckoutIntent("applyCoupon")).toBe("applyCoupon");
+    expect(parseCheckoutIntent("removeCoupon")).toBe("removeCoupon");
+    for (const value of ["continue", null, undefined, "", "placeOrder", 7]) expect(parseCheckoutIntent(value)).toBe("continue");
+  });
+
+  it("gives back every typed value, with an unticked box and a time not chosen as empty", () => {
+    const form = new FormData();
+    form.set("recipientName", " Layla ");
+    form.set("code", "spring10");
+    form.set("deliveryDate", "2026-12-24");
+    const values = checkoutFormValues(form);
+    expect(values.recipientName).toBe(" Layla ");
+    expect(values.code).toBe("spring10");
+    expect(values.deliveryDate).toBe("2026-12-24");
+    expect(values.recipientIsBuyer).toBe("");
+    expect(values.saveAddress).toBe("");
+    expect(values.deliverySlot).toBe("");
+    // Every key is there, so none falls back to the saved value.
+    expect(Object.keys(values).sort()).toEqual([...CHECKOUT_FIELDS, "addressSource", "code", "saveAddress"].sort());
+  });
+
+  it("keeps coupon text short and ignores anything that isn't text", () => {
+    expect(readCouponText("x".repeat(400))).toHaveLength(256);
+    expect(readCouponText(null)).toBe("");
+    expect(readCouponText(new Blob(["x"]))).toBe("");
   });
 });

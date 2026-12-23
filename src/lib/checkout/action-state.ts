@@ -1,8 +1,25 @@
 import type { CheckoutErrorKey, CheckoutField } from "./checkout-schema";
+import type { CouponPageNotice, CouponRefusal } from "@/lib/coupons/action-state";
+import type { OrderTotals } from "./order-pricing";
 import type { CouponChange } from "./order-rules";
 
-/** Form values echoed after an error: the details fields plus two saved-address controls. */
-export type CheckoutFormValueKey = CheckoutField | "addressSource" | "saveAddress";
+/** Form values echoed on every answer: the details, two saved-address controls, the typed coupon code. */
+export type CheckoutFormValueKey = CheckoutField | "addressSource" | "saveAddress" | "code";
+
+/** What the first step's tag shows about the coupon (specs/027-cart-and-checkout data-model.md). */
+export type CheckoutCouponState = {
+  /** The coupon that applies, with the discount it gives on this cart. */
+  applied: { code: string; amountMinor: number } | null;
+  /** No draft exists yet, so the applied code travels in the form (research R8). */
+  carried: boolean;
+  /** A draft coupon that no longer applies, so it can still be removed. */
+  removable: string | null;
+  totals: OrderTotals;
+  notice: CouponPageNotice | null;
+  refusal: CouponRefusal | null;
+  /** "Continue" saved the details, but the carried code was refused and dropped. */
+  detailsSaved?: boolean;
+};
 
 /** Form-level errors, translation keys under `checkout.errors` (contracts/routes.md). */
 export type CheckoutFormError =
@@ -40,7 +57,8 @@ export function parseSlotNotice(value: unknown): SlotNotice | null {
 
 /**
  * Result of the checkout Server Actions (specs/007-checkout contracts/routes.md). Success is a
- * redirect, so only errors come back. Serializable; never contains a price the server trusts.
+ * redirect; errors and the first step's coupon answers (specs/027-cart-and-checkout R7) come back
+ * as state. Serializable; never contains a price the server trusts.
  */
 export type CheckoutActionState =
   | { status: "idle"; nonce?: undefined }
@@ -56,6 +74,15 @@ export type CheckoutActionState =
        */
       values?: Partial<Record<CheckoutFormValueKey, string>>;
       changes?: CheckoutChanges;
+      /** Absent: the tag stays as the page loaded it. */
+      coupon?: CheckoutCouponState;
+    }
+  | {
+      /** A coupon button was answered, or "Continue" couldn't add the carried code. */
+      status: "coupon";
+      nonce: string;
+      values: Partial<Record<CheckoutFormValueKey, string>>;
+      coupon: CheckoutCouponState;
     };
 
 export const INITIAL_CHECKOUT_ACTION_STATE: CheckoutActionState = { status: "idle" };

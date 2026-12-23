@@ -308,7 +308,9 @@ test.describe("the cart page (US2)", () => {
       { slug: "keepsake-flower-box", quantity: 3 },
     ]);
     await expect(page.locator('[data-slot="cart-total"]')).toHaveText(formatPrice(expected));
-    await expect(page.locator('[data-slot="cart-summary"]')).toContainText("6 items");
+    await expect(page.locator('[data-slot="cart-opening-count"]')).toHaveText("6 items");
+    await expect(tulips.locator('[data-slot="cart-line-meta"]')).toContainText("Bouquets");
+    await expect(page.locator('[data-slot="cart-continue"]')).toHaveAttribute("href", "/en/shop");
     // 007-checkout adds the Checkout button; 012 adds the subtotal and delivery fee rows (free by
     // default in e2e). Still no tax or discount rows.
     await expect(page.locator('[data-slot="cart-checkout"]')).toHaveText("Checkout");
@@ -394,6 +396,8 @@ test.describe("the cart page (US2)", () => {
     const empty = page.locator('[data-slot="cart-empty"]');
     await expect(empty).toContainText("Your cart is empty");
     await expect(empty.getByRole("link", { name: "Go to the shop" })).toHaveAttribute("href", "/en/shop");
+    await expect(empty.getByRole("link", { name: "Shop by occasion" })).toHaveAttribute("href", "/en/occasions");
+    await expect(page.locator('[data-slot="cart-opening-count"]')).toHaveCount(0);
     await expect(page.locator('[data-slot="header-cart"] [data-slot="count-badge"]')).toHaveCount(0);
   });
 
@@ -401,6 +405,20 @@ test.describe("the cart page (US2)", () => {
     await page.goto("/en/cart");
     await expect(page.locator('[data-slot="cart-empty"]')).toBeVisible();
     await expect(page.locator('[data-slot="cart-summary"]')).toHaveCount(0);
+  });
+
+  test("on a low desktop window the tag's button can be reached, and the photo leads each line (specs/027 FR-003)", async ({ page }) => {
+    for (const slug of ["sunset-tulips", "blush-rose-posy", "keepsake-flower-box", "ranunculus-harvest-basket"]) {
+      await addFromProductPage(page, slug, 1);
+    }
+    await page.setViewportSize({ width: 1280, height: 360 });
+    await page.goto("/en/cart");
+    const photo = (await line(page, "sunset-tulips").locator("img").boundingBox())!;
+    const name = (await line(page, "sunset-tulips").locator('[data-slot="cart-line-name"]').boundingBox())!;
+    expect(photo.x + photo.width).toBeLessThan(name.x);
+    // Halfway down the list, the tag has moved up until its foot shows.
+    await line(page, "ranunculus-harvest-basket").scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-slot="cart-checkout"]')).toBeInViewport({ ratio: 1 });
   });
 
   test("is not indexed", async ({ page }) => {

@@ -446,12 +446,12 @@
     "line": {
       "remove": "Remove {name}",
       "removeShort": "Remove",
-      "unitPrice": "Price",
       "lineTotal": "Total",
       "listLabel": "Products in your cart",
       "onlyAvailable": "Only {available, number, latn} available",
       "fitToStock": "Change to {available, number, latn}",
-      "outOfStock": "Out of stock. Remove it to check out."
+      "outOfStock": "Out of stock. Remove it to check out.",
+      "meta": "{category} · <price>price</price> each"
     },
     "summary": {
       "title": "Summary",
@@ -464,12 +464,14 @@
       "deliveryFee": "Delivery fee",
       "freeDelivery": "Free delivery",
       "discount": "Discount (<code>code</code>)",
-      "discountAmount": "−<amount>amount</amount>"
+      "discountAmount": "−<amount>amount</amount>",
+      "waysToPay": "Pay by card or in cash on delivery"
     },
     "empty": {
-      "title": "Your cart is empty",
+      "title": "Your cart is <em>empty</em>",
       "body": "Browse the shop and add the flowers you love.",
-      "shop": "Go to the shop"
+      "shop": "Go to the shop",
+      "occasions": "Shop by occasion"
     },
     "notices": {
       "title": "About your cart",
@@ -487,7 +489,10 @@
       "tooManyCarts": "Too many new carts were started from this connection. Please try again in an hour.",
       "unexpected": "Something went wrong and your cart was not changed. Please try again.",
       "outOfStock": "This product is out of stock, so it can't be added right now."
-    }
+    },
+    "heading": "Your <em>cart</em>",
+    "giftBand": "Add a gift message at checkout and we write it on a card that travels with the flowers.",
+    "continueShopping": "Continue shopping"
   },
   "wishlist": {
     "meta": {
@@ -989,7 +994,7 @@
       "lineNote": "A cart line: photo, name, price, quantity, line total and remove."
     },
     "checkoutSample": {
-      "openCalendar": "Open the calendar",
+      "progressNote": "Order progress",
       "statusNote": "Order status and limit notice",
       "summaryNote": "Order summary with sample details",
       "recipientName": "Layla Haddad",
@@ -1038,7 +1043,8 @@
     "steps": {
       "label": "Checkout steps",
       "details": "Details",
-      "review": "Review"
+      "review": "Review",
+      "done": "Completed"
     },
     "recipient": {
       "heading": "Who receives the flowers",
@@ -1058,7 +1064,6 @@
     "date": {
       "heading": "When",
       "label": "Delivery date",
-      "choose": "Choose a date",
       "hintClosed": "Same-day delivery has closed for today. The earliest date is tomorrow.",
       "calendarLabel": "Delivery date calendar",
       "previousMonth": "Previous month",
@@ -1072,7 +1077,8 @@
       "heading": "Gift card",
       "label": "Gift message (optional)",
       "hint": "We'll write it on a card that goes with the flowers.",
-      "remaining": "{count, plural, one {{count, number, latn} character left} other {{count, number, latn} characters left}}"
+      "remaining": "{count, plural, one {{count, number, latn} character left} other {{count, number, latn} characters left}}",
+      "placeholder": "Write your message"
     },
     "submit": "Continue to summary",
     "submitting": "Saving…",
@@ -1082,21 +1088,18 @@
       "total": "Total"
     },
     "summary": {
-      "heading": "Order summary",
-      "products": "Products",
       "deliverTo": "Deliver to",
       "deliveryDate": "Delivery date",
       "giftMessage": "Gift message",
       "noGiftMessage": "No gift message",
-      "payment": "Payment",
-      "cashOnDelivery": "Cash on delivery",
-      "editDetails": "Edit details"
+      "editDetails": "Edit details",
+      "delivery": "Delivery"
     },
     "payment": {
       "recipientPays": "The recipient pays {total} in cash to the courier when the flowers arrive.",
       "buyerPays": "You pay {total} in cash to the courier when the flowers arrive.",
       "testModeNotice": "Test mode: no real money is taken. Use a test card.",
-      "methodLegend": "How would you like to pay?",
+      "methodLegend": "How would you like <em>to pay?</em>",
       "card": "Pay now by card",
       "cashOption": "Cash on delivery",
       "cardNote": "You'll pay {total} now on a secure payment page.",
@@ -1114,9 +1117,10 @@
     "placeOrder": "Place order",
     "placing": "Placing your order…",
     "empty": {
-      "title": "Your cart is empty",
+      "title": "Your cart is <em>empty</em>",
       "message": "Add some flowers to your cart before checking out.",
-      "shopLink": "Go to the shop"
+      "shopLink": "Go to the shop",
+      "occasions": "Shop by occasion"
     },
     "limits": {
       "title": "You can't place another order right now",
@@ -1196,7 +1200,6 @@
     },
     "placeOrderAndPay": "Place order and pay",
     "coupon": {
-      "heading": "Coupon code",
       "label": "Coupon code",
       "apply": "Apply",
       "applying": "Checking…",
@@ -1226,8 +1229,11 @@
         "usedUp": "it has been used up.",
         "alreadyUsed": "you've already used it.",
         "belowMinimum": "it needs an order of at least {minimum}. Add {shortfall} more to use it."
-      }
-    }
+      },
+      "notAdded": "We saved your details, but this code wasn't added. Continue without it, or try another one."
+    },
+    "detailsHeading": "Where should the flowers <em>go?</em>",
+    "reviewHeading": "Review your <em>order</em>"
   },
   "delivery": {
     "slots": {
@@ -1282,7 +1288,9 @@
       "error": "Something went wrong and your order wasn't cancelled. Please try again.",
       "tooLatePreparing": "We're already preparing this order, so it can no longer be cancelled online.",
       "tooLateOnTheWay": "This order is on its way, so it can no longer be cancelled online.",
-      "contactLink": "Contact us"
+      "contactLink": "Contact us",
+      "intro": "While your order is pending you can still cancel it.",
+      "introPaid": "While your order is pending you can still cancel it. We'll refund your card payment."
     },
     "notice": {
       "cancelled": "Your order has been cancelled.",
@@ -1290,11 +1298,10 @@
       "notCancellable": "This order can no longer be cancelled online: it's now {status}. Please contact us."
     },
     "confirmation": {
-      "placedTitle": "Thank you, your order is placed",
+      "placedTitle": "Thank you, your order is <em>placed</em>",
       "title": "Order {number}",
       "description": "Your order details.",
       "number": "Order number",
-      "numberHint": "Keep this number: the courier may ask for it.",
       "status": "Status",
       "deliveryDate": "Delivery date",
       "deliverTo": "Deliver to",
@@ -1304,7 +1311,10 @@
       "total": "Total",
       "payment": "Payment",
       "backToShop": "Continue shopping",
-      "myOrders": "My orders"
+      "myOrders": "My orders",
+      "placedLead": "We'll email you as it moves along. Keep this number: the courier may ask for it.",
+      "heading": "Order <em>{number}</em>",
+      "delivery": "Delivery"
     },
     "line": {
       "quantity": "Quantity: {count}"
@@ -1874,7 +1884,7 @@
       "description": "Discount codes customers enter at checkout.",
       "new": "New coupon",
       "newTitle": "New coupon",
-      "newDescription": "Customers enter the code on the checkout summary.",
+      "newDescription": "Customers enter the code at checkout.",
       "editTitle": "Coupon {code}",
       "editDescription": "Changes apply to orders placed from now on. Placed orders keep their discount.",
       "back": "All coupons",

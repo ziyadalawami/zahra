@@ -1,6 +1,6 @@
 import type { Browser, Page } from "@playwright/test";
 import { fillAddressForm, listAddresses, readPhone, SAMPLE_ADDRESS } from "./helpers/account";
-import { chooseSlot, comfortableDate, customerWithCart, field, fillCheckoutDetails, findOrders, placeOrder } from "./helpers/checkout";
+import { CONTINUE, chooseSlot, comfortableDate, customerWithCart, field, fillCheckoutDetails, findOrders, placeOrder } from "./helpers/checkout";
 import { PASSWORD, expect, logIn, randomIp, signUpAndVerify, test } from "./helpers/users";
 
 // specs/009-user-profile FR-027, quickstart #16: every account task works without JavaScript.
@@ -99,7 +99,7 @@ test("checkout picks a saved address and saves a new one without JavaScript", as
   await expect(field(page, "recipientName")).toHaveValue("Omar Saleh");
   await field(page, "deliveryDate").fill(comfortableDate());
   await chooseSlot(page, "afternoon");
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page).toHaveURL(/\/en\/checkout\/review$/);
   await placeOrder(page);
   expect((await findOrders(email))[0].recipient_name).toBe("Omar Saleh");
@@ -110,7 +110,7 @@ test("checkout picks a saved address and saves a new one without JavaScript", as
   await page.goto("/en/checkout?address=new");
   await fillCheckoutDetails(page, { recipientName: "Nora Ali" });
   await page.getByLabel("Save to my addresses").check();
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page).toHaveURL(/\/en\/checkout\/review\?address=saved/);
   expect((await listAddresses(email)).map((row) => row.recipient_name)).toContain("Nora Ali");
   await page.context().close();

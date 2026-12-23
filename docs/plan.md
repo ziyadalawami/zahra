@@ -36,7 +36,7 @@ word, the basket icon.
 - [x] **026 shop-and-product.** Shop, category, occasions and one occasion, product page, all
       reviews, search, filters, the phone menu. Boards: `shop/`, `arabic/ArShop*`,
       `arabic/ArProduct*`.
-- [ ] **027 cart-and-checkout.** Cart, empty cart, checkout details, review and pay, order
+- [x] **027 cart-and-checkout.** Cart, empty cart, checkout details, review and pay, order
       placed. Boards: `checkout/`, `arabic/ArCart*`, `arabic/ArDetails*`.
 - [ ] **028 account-auth-errors.** My account, orders, wishlist, reviews, write a review, their
       empty pages, log in, sign up, password pages, 404, the connection error. Boards:

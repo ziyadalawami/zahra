@@ -108,6 +108,11 @@ test("keep changes nothing; confirming cancels, returns stock and frees the slot
   await expect(cancelledRow.locator('[data-slot="order-cancelled-by"]')).toHaveText("Cancelled by you");
   await expect(page.locator('[data-slot="cancel-order-form"]')).toHaveCount(0);
 
+  // The thank-you address of a cancelled order shows it as cancelled (specs/027 FR-028).
+  await page.goto(`/en/orders/${orderNumber}?placed=1`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Order ${orderNumber.slice(0, 4)}-${orderNumber.slice(4)}`);
+  await expect(page.locator('[data-slot="order-status"]')).toHaveText("Cancelled");
+
   expect(await orderStatus(orderNumber)).toBe("CANCELLED");
   expect(await readStock(product.id)).toBe(5);
   expect(await countSlotBookings(order.delivery_date, slotKey)).toBe(bookedBefore - 1);

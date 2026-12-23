@@ -86,7 +86,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
           <label htmlFor="product-search" className="text-sm font-medium text-foreground">
             {t("search.label")}
           </label>
-          <Input id="product-search" type="search" name="q" defaultValue={q} maxLength={100} autoComplete="off" />
+          <Input size="sm" id="product-search" type="search" name="q" defaultValue={q} maxLength={100} autoComplete="off" />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="product-category" className="text-sm font-medium text-foreground">

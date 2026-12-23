@@ -30,7 +30,7 @@ export function FormAlert({
   }, [focusKey]);
 
   return (
-    <Alert ref={ref} role="alert" tabIndex={-1} variant="destructive" className="gap-3 p-4">
+    <Alert ref={ref} role="alert" tabIndex={-1} variant="destructive">
       <p className={messageForScreenReadersOnly ? "sr-only" : "font-medium"}>{message}</p>
       {children ? <div className="flex flex-col gap-2 text-sm text-foreground">{children}</div> : null}
     </Alert>
