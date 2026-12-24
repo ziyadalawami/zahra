@@ -498,7 +498,6 @@
       "title": "قائمة أمنياتي",
       "description": "المنتجات التي حفظتها لوقت لاحق."
     },
-    "title": "قائمة أمنياتي",
     "count": "{count, plural, =0 {لا توجد منتجات محفوظة} one {منتج واحد محفوظ} two {منتجان محفوظان} few {{count, number, latn} منتجات محفوظة} many {{count, number, latn} منتجًا محفوظًا} other {{count, number, latn} منتج محفوظ}}",
     "listLabel": "المنتجات المحفوظة",
     "heart": {

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { PageOpening } from "@/components/layout/page-opening";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { TextLink } from "@/components/layout/text-link";
@@ -70,13 +70,7 @@ export default async function WriteReviewPage({ params }: PageProps) {
         titleClassName="text-4xl leading-[1.1]"
         crumbs={[{ href: "/reviews", label: t("mine.title") }, { label: t(review ? "form.crumbEdit" : "form.crumbWrite") }]}
         besideCrumbs
-        beside={
-          product.image ? (
-            <span className="relative h-[110px] w-[88px] shrink-0 overflow-hidden rounded-lg bg-photo-ground">
-              <Image src={product.image.path} alt={product.image.alt} fill sizes="88px" loading="eager" className="object-cover" />
-            </span>
-          ) : null
-        }
+        beside={product.image ? <ProductThumb image={product.image} size="opening" eager /> : null}
       />
       <div className="page-wrap max-w-[840px] pt-10 pb-24">
         {context.state === "ineligible" ? (

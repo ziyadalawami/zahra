@@ -1,4 +1,5 @@
 import { PlusIcon } from "lucide-react";
+import { ButtonLink } from "@/components/layout/button-link";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AccountLogOut } from "@/components/account/account-log-out";
@@ -10,9 +11,6 @@ import { addressDisplayName } from "@/components/account/saved-address-card";
 import { SavedAddressList } from "@/components/account/saved-address-list";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SetPasswordLinkForm } from "@/components/account/set-password-link-form";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { canAddAddress } from "@/lib/account/address-rules";
 import { listSavedAddresses } from "@/lib/account/address-store";
@@ -74,13 +72,10 @@ export default async function AccountPage({ params, searchParams }: PageProps) {
           description={t("addresses.description")}
           action={
             canAddAddress(addresses.length) ? (
-              <Button asChild size="sm" className="relative">
-                <Link href="/account/addresses/new">
-                  <PlusIcon aria-hidden="true" strokeWidth={1.25} className="size-[18px]" />
-                  {t("addresses.add")}
-                  <PendingLinkIndicator />
-                </Link>
-              </Button>
+              <ButtonLink href="/account/addresses/new" size="sm" arrow={false}>
+                <PlusIcon aria-hidden="true" strokeWidth={1.25} className="size-[18px]" />
+                {t("addresses.add")}
+              </ButtonLink>
             ) : (
               <AddressLimitNotice />
             )

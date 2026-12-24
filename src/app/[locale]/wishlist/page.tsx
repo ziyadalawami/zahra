@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { WishlistEmpty } from "@/components/wishlist/wishlist-empty";
+import { PRODUCT_GRID } from "@/components/catalog/product-grid-classes";
 import { WishlistItem } from "@/components/wishlist/wishlist-item";
 import { WishlistPageNotice } from "@/components/wishlist/wishlist-page-notice";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -78,7 +79,7 @@ export default async function WishlistPage({ params, searchParams }: PageProps) 
           <ul
             aria-label={t("listLabel")}
             data-slot="wishlist-list"
-            className="grid grid-cols-2 gap-x-3 gap-y-7 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-12"
+            className={PRODUCT_GRID}
           >
             {products.map((product, index) => (
               <WishlistItem key={product.slug} product={product} eager={index < FIRST_SCREEN_CARDS} />

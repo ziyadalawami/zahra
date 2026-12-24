@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AuthFrame } from "@/components/auth/auth-frame";
 import { ResetLinkInvalid } from "@/components/auth/reset-link-invalid";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -27,15 +26,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
  * for a new one. Logged-in users may use it too (spec edge case), so there is no redirect.
  */
 export default async function ResetPasswordPage({ params }: PageProps) {
-  const locale = await resolveLocale(params);
+  await resolveLocale(params);
   const { token } = await params;
-  if (!(await isResetTokenUsable(token))) {
-    const t = await getTranslations({ locale, namespace: "auth.resetPassword" });
-    return (
-      <AuthFrame heading={t.rich("invalidHeading", { em: (chunks) => <em>{chunks}</em> })}>
-        <ResetLinkInvalid />
-      </AuthFrame>
-    );
-  }
+  if (!(await isResetTokenUsable(token))) return <ResetLinkInvalid />;
   return <ResetPasswordForm token={token} />;
 }

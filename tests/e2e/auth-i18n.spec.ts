@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { sidewaysScroll } from "./helpers/checkout";
 import { tabTo } from "./helpers/keyboard";
 import { linkPath, waitForEmail } from "./helpers/outbox";
 import { PASSWORD, expect, logIn, signUp, signUpAndVerify, test, uniqueEmail } from "./helpers/users";
@@ -21,10 +22,6 @@ async function resetToken(page: Page, email: string): Promise<string> {
   return path.split("/").pop() ?? "";
 }
 
-async function horizontalOverflow(page: Page): Promise<number> {
-  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-}
-
 test.describe("auth pages in both languages (SC-005, SC-008)", () => {
   test("every auth page has the right lang/dir and never scrolls sideways", async ({ page }) => {
     test.setTimeout(120_000);
@@ -41,7 +38,7 @@ test.describe("auth pages in both languages (SC-005, SC-008)", () => {
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         for (const width of WIDTHS) {
           await page.setViewportSize({ width, height: 800 });
-          expect(await horizontalOverflow(page), `${locale}${path} at ${width}px`).toBeLessThanOrEqual(0);
+          expect(await sidewaysScroll(page), `${locale}${path} at ${width}px`).toBeLessThanOrEqual(0);
         }
       }
     }

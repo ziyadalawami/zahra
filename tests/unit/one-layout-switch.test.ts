@@ -155,6 +155,7 @@ const NEW_PIECE_FILES = [
   "src/app/[locale]/wishlist/page.tsx",
   "src/app/global-error.tsx",
   "src/app/not-found.tsx",
+  "src/components/catalog/product-grid-classes.ts",
   "src/components/account/account-form-parts.tsx",
   "src/components/account/account-log-out.tsx",
   "src/components/account/account-nav.tsx",

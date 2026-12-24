@@ -9,10 +9,10 @@ const KIND: Record<ReviewStatusValue, StatusKind> = {
 };
 
 /** A review's status in words, never colour alone (specs/017-product-reviews, 028 research R3). */
-export function ReviewStatusBadge({ status, className }: { status: ReviewStatusValue; className?: string }) {
+export function ReviewStatusBadge({ status }: { status: ReviewStatusValue }) {
   const t = useTranslations("reviews.status");
   return (
-    <StatusPill kind={KIND[status]} data-slot="review-status" data-status={status} className={className}>
+    <StatusPill kind={KIND[status]} data-slot="review-status" data-status={status}>
       {t(reviewStatusKey(status))}
     </StatusPill>
   );

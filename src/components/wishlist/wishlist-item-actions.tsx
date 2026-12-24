@@ -2,8 +2,9 @@
 
 import { LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useCallback, useEffect, useRef } from "react";
 import { moveToCartAction, removeFromWishlistAction } from "@/app/[locale]/wishlist/actions";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { useCart } from "@/components/cart/cart-provider";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -12,12 +13,6 @@ import { useHideRow } from "./wishlist-item-row";
 import { useWishlist } from "./wishlist-provider";
 
 type ItemProps = { productSlug: string; productName: string };
-
-const subscribeNothing = () => () => {};
-
-function useHydrated(): boolean {
-  return useSyncExternalStore(subscribeNothing, () => true, () => false);
-}
 
 /**
  * Handles one answer of a wishlist page action once hydrated: the header count, the hearts and

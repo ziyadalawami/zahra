@@ -12,7 +12,7 @@ export function WishlistItem({ product, eager }: { product: ProductCardView; eag
   return (
     <WishlistItemRow productSlug={product.slug}>
       <div className="flex h-full flex-col">
-        <ProductCard product={product} eager={eager} quickAdd={false} onWishlist />
+        <ProductCard product={product} eager={eager} onWishlist />
         <div className="mt-auto grid gap-1 pt-3">
           <MoveToCartForm productSlug={product.slug} productName={product.name} available={product.inStock} />
           <RemoveFromWishlistForm productSlug={product.slug} productName={product.name} />

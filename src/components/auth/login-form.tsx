@@ -74,16 +74,14 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
       {google ? <GoogleLoginSection from="login" next={next} wishlistProduct={wishlistProduct} error={google.error} /> : null}
 
       {error?.formError ? (
-        <div className="mb-5">
-          <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
-            {error.formError === "invalidCredentials" || error.formError === "tooManyAttempts"
-              ? forgotPasswordLink
-              : null}
-            {error.formError === "emailNotVerified" && error.values?.email ? (
-              <ResendVerificationForm email={error.values.email} submitLabelKey="resendLink" />
-            ) : null}
-          </FormAlert>
-        </div>
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
+          {error.formError === "invalidCredentials" || error.formError === "tooManyAttempts"
+            ? forgotPasswordLink
+            : null}
+          {error.formError === "emailNotVerified" && error.values?.email ? (
+            <ResendVerificationForm email={error.values.email} submitLabelKey="resendLink" />
+          ) : null}
+        </FormAlert>
       ) : null}
 
       <form action={formAction} className="flex flex-col gap-[18px]" noValidate>

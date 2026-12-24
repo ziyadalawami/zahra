@@ -554,7 +554,7 @@ export async function listOrders(userId: string) {
         orderBy: { position: "asc" },
         take: ORDER_LIST_PHOTOS,
         select: {
-          product: { select: { images: { orderBy: { position: "asc" }, take: 1, select: { path: true } } } },
+          product: { select: { images: { where: { position: 1 }, select: { path: true } } } },
         },
       },
     },

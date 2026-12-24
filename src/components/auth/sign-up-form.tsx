@@ -88,23 +88,21 @@ export function SignUpForm({ google }: SignUpFormProps) {
       ) : null}
 
       {error?.formError ? (
-        <div className="mb-5">
-          <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
-            {error.formError === "emailTaken" ? (
-              <>
-                <TextLink kind="single" href="/login" className="self-start text-[15px]">
-                  {t("signUp.logIn")}
-                </TextLink>
-                <TextLink kind="single" href="/forgot-password" className="self-start text-[15px]">
-                  {t("signUp.resetPassword")}
-                </TextLink>
-                {error.unverified && error.values?.email ? (
-                  <ResendVerificationForm email={error.values.email} submitLabelKey="resendLink" />
-                ) : null}
-              </>
-            ) : null}
-          </FormAlert>
-        </div>
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
+          {error.formError === "emailTaken" ? (
+            <>
+              <TextLink kind="single" href="/login" className="self-start text-[15px]">
+                {t("signUp.logIn")}
+              </TextLink>
+              <TextLink kind="single" href="/forgot-password" className="self-start text-[15px]">
+                {t("signUp.resetPassword")}
+              </TextLink>
+              {error.unverified && error.values?.email ? (
+                <ResendVerificationForm email={error.values.email} submitLabelKey="resendLink" />
+              ) : null}
+            </>
+          ) : null}
+        </FormAlert>
       ) : null}
 
       <form action={formAction} className="flex flex-col gap-[18px]" noValidate>

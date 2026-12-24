@@ -1,11 +1,9 @@
 import { PencilIcon } from "lucide-react";
+import { ButtonLink } from "@/components/layout/button-link";
 import { getTranslations } from "next-intl/server";
 import type { SavedAddress } from "../../../generated/prisma/client";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
 import { DeleteAddressForm } from "./delete-address-form";
 import { SetDefaultForm } from "./set-default-form";
-import { Button } from "@/components/ui/button";
 import { StatusPill } from "@/components/ui/status-pill";
 
 /** The name that identifies an address: its label, or the recipient when it has none. */
@@ -56,13 +54,16 @@ export async function SavedAddressCard({ address }: { address: SavedAddress }) {
         ) : null}
       </div>
       <div className="mt-auto flex flex-wrap items-start gap-1">
-        <Button asChild variant="outline" size="sm" className="relative">
-          <Link href={`/account/addresses/${address.id}`} aria-label={t("editLabel", { name })}>
-            <PencilIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
-            {t("edit")}
-            <PendingLinkIndicator />
-          </Link>
-        </Button>
+        <ButtonLink
+          href={`/account/addresses/${address.id}`}
+          variant="outline"
+          size="sm"
+          arrow={false}
+          label={t("editLabel", { name })}
+        >
+          <PencilIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
+          {t("edit")}
+        </ButtonLink>
         <DeleteAddressForm addressId={address.id} name={name} />
         {address.isDefault ? null : <SetDefaultForm addressId={address.id} name={name} />}
       </div>

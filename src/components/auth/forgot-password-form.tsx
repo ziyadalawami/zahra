@@ -46,9 +46,7 @@ export function ForgotPasswordForm() {
   return (
     <AuthFrame heading={t.rich("forgotPassword.heading", { em })} lead={t("forgotPassword.intro")}>
       {error?.formError && error.formError !== "resendTooSoon" ? (
-        <div className="mb-5">
-          <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)} />
-        </div>
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)} />
       ) : null}
 
       <form action={formAction} className="flex flex-col gap-[18px]" noValidate>

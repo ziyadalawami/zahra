@@ -60,7 +60,7 @@ export default async function VerifyEmailPage({ params }: PageProps) {
         <AuthFrame heading={t.rich(expired ? "expiredHeading" : "invalidHeading", { em })}>
           <p className="mb-[18px]">{t(expired ? "expiredBody" : "invalidBody")}</p>
           <ResendVerificationForm
-            email={result.kind === "expired" ? result.email : undefined}
+            email={expired ? result.email : undefined}
             showEmailField
             submitLabelKey="submitNewLink"
             variant="primary"

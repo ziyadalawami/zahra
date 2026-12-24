@@ -21,8 +21,6 @@ export function AccountSubmitButton({
   value,
   ariaLabel,
   size = "default",
-  full = false,
-  icon,
   arrow = false,
   className,
 }: {
@@ -33,10 +31,6 @@ export function AccountSubmitButton({
   value?: string;
   ariaLabel?: string;
   size?: "default" | "sm";
-  /** As wide as a phone's column (the order page); otherwise as wide as its words. */
-  full?: boolean;
-  /** Before the words; the spinner takes its place while the form is sent. */
-  icon?: ReactNode;
   /** The boards' arrow after the words ("Send review"). */
   arrow?: boolean;
   className?: string;
@@ -52,9 +46,9 @@ export function AccountSubmitButton({
       aria-label={ariaLabel}
       disabled={pending}
       aria-busy={pending}
-      className={cn("self-start whitespace-normal", full && "fit-button", className)}
+      className={cn("self-start whitespace-normal", className)}
     >
-      {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : icon}
+      {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
       {pending ? pendingLabel : label}
       {arrow && !pending ? (
         <ArrowRightIcon aria-hidden="true" strokeWidth={1.5} className="size-[18px] rtl:-scale-x-100" />

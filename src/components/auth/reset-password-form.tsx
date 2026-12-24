@@ -47,11 +47,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   const error = state.status === "error" ? state : null;
   if (error?.formError === "linkInvalid") {
-    return (
-      <AuthFrame result="heading" heading={t.rich("resetPassword.invalidHeading", { em })}>
-        <ResetLinkInvalid />
-      </AuthFrame>
-    );
+    return <ResetLinkInvalid result="heading" />;
   }
 
   const fieldError = (field: "password" | "confirmPassword") => {
@@ -62,9 +58,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   return (
     <AuthFrame heading={t.rich("resetPassword.heading", { em })}>
       {error?.formError ? (
-        <div className="mb-5">
-          <FormAlert focusKey={state.nonce} message={errorText(error.formError)} />
-        </div>
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError)} />
       ) : null}
 
       <form action={formAction} className="flex flex-col gap-[18px]" noValidate>

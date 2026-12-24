@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { ButtonLink } from "@/components/layout/button-link";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -14,6 +14,9 @@ import { StarRating } from "./star-rating";
 
 export type MyReviewItem = { review: OwnReviewView; product: ReviewProductView };
 
+/** Photos on the first screen load with the page. */
+const FIRST_SCREEN_ROWS = 4;
+
 /**
  * The customer's own reviews (specs/017-product-reviews FR-025, FR-027, FR-028; 028 research R10):
  * each with the product, its status, stars, words and photos with their state, the reason when it
@@ -26,11 +29,13 @@ export async function MyReviewsList({ items }: { items: readonly MyReviewItem[] 
   }
   return (
     <ul data-slot="my-reviews-list" className="mt-[18px] flex flex-col gap-[10px]">
-      {items.map(({ review, product }) => (
+      {items.map(({ review, product }, index) => (
         <li key={review.id} data-review-id={review.id} className="panel flex items-start gap-[14px] p-5">
-          <span className="relative h-[75px] w-[60px] shrink-0 overflow-hidden rounded-lg bg-photo-ground">
-            {product.image ? <Image src={product.image.path} alt={""} fill sizes="60px" loading="eager" className="object-cover" /> : null}
-          </span>
+          <ProductThumb
+            image={product.image ? { path: product.image.path, alt: "" } : null}
+            size="review"
+            eager={index < FIRST_SCREEN_ROWS}
+          />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center justify-between gap-[10px]">
               <h3 className="min-w-0 text-[19px] break-words">

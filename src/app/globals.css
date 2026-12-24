@@ -1986,10 +1986,7 @@ html[data-page-behind] {
   scrollbar-width: none;
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 3.75rem;
-}
-/* The account links' current one is a filled box, so it stops clear of the fade beside the arrow. */
-[data-slot="account-nav"] .category-tabs {
+  /* Clear of the arrow (44px) and the fade beside it (24px). */
   scroll-padding-inline: 4.5rem;
 }
 .category-tabs::-webkit-scrollbar {

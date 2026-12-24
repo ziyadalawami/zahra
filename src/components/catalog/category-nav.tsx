@@ -30,7 +30,7 @@ type CategoryNavProps = {
   /**
    * `tabs`: the shop's categories on the dark page opening (026, boards `.tabs`): light heading
    * type over a thin line, the current one in gold with a fine line under it, a small number each.
-   * `quiet`: My account and the admin panel, plain labels with the current one on a rose shape,
+   * `quiet`: the admin panel, plain labels with the current one on a rose shape,
    * like every other selected state on the site.
    */
   look?: "tabs" | "quiet";
@@ -64,7 +64,7 @@ function TabName({ name, count }: { name: string; count?: TabCount }) {
 
 /**
  * The category choices above a product grid (specs/004-product-catalog FR-005, FR-006), also the
- * My account and admin rows: "all" first when given, then the entries in
+ * admin row: "all" first when given, then the entries in
  * their fixed order. Each is a real link with its own address. The row stays on one line; when
  * it is wider than its box it scrolls inside itself, with ‹ › arrows that move one link per click
  * (`CategoryTabsScroll`), so the page itself never scrolls sideways (FR-008). Choosing a link

@@ -26,9 +26,7 @@ export function GoogleLoginSection({ from, next, wishlistProduct, error }: Googl
   return (
     <div>
       {error ? (
-        <div className="mb-5">
-          <FormAlert focusKey={error} message={t(error)} />
-        </div>
+        <FormAlert className="mb-5" focusKey={error} message={t(error)} />
       ) : null}
       <GoogleLoginButton from={from} next={next} wishlistProduct={wishlistProduct} />
       <AuthDivider />

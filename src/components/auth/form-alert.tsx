@@ -14,6 +14,7 @@ type FormAlertProps = {
   messageForScreenReadersOnly?: boolean;
   /** Next-step links or buttons (FR-027: say what the user can do next). */
   children?: ReactNode;
+  className?: string;
 };
 
 /** Form-level error at the top of a form (contracts/ui-auth.md "Form errors"). */
@@ -22,6 +23,7 @@ export function FormAlert({
   message,
   messageForScreenReadersOnly = false,
   children,
+  className,
 }: FormAlertProps) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -30,7 +32,7 @@ export function FormAlert({
   }, [focusKey]);
 
   return (
-    <Alert ref={ref} role="alert" tabIndex={-1} variant="destructive">
+    <Alert ref={ref} role="alert" tabIndex={-1} variant="destructive" className={className}>
       <p className={messageForScreenReadersOnly ? "sr-only" : "font-medium"}>{message}</p>
       {children ? <div className="flex flex-col gap-2 text-sm text-foreground">{children}</div> : null}
     </Alert>

@@ -498,7 +498,6 @@
       "title": "My wishlist",
       "description": "Products you saved for later."
     },
-    "title": "My wishlist",
     "count": "{count, plural, =0 {No products saved} one {{count, number, latn} product saved} other {{count, number, latn} products saved}}",
     "listLabel": "Saved products",
     "heart": {
