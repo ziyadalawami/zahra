@@ -9,7 +9,7 @@ import { COUPON_CODE_INPUT_MAX, normalizeCouponCode, type CouponKindValue } from
  * itself is checked by `normalizeCouponCode`, so a bad code is a field error, not a parse failure.
  */
 export const applyCouponSchema = z.object({
-  intent: z.enum(["apply", "remove"]),
+  intent: z.enum(["applyCoupon", "removeCoupon"]),
   checkoutKey: z.uuid(),
   code: z.string().max(COUPON_CODE_INPUT_MAX * 4).optional(),
 });

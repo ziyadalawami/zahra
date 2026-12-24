@@ -9,6 +9,7 @@ import {
   placeOrder,
   setDeliveryDate,
   waitForHydration,
+  CONTINUE,
 } from "./helpers/checkout";
 import { expect, logIn, signUpAndVerify, sql, test } from "./helpers/users";
 
@@ -31,7 +32,7 @@ function picker(page: Parameters<typeof signUpAndVerify>[0]) {
 }
 
 async function submitDetails(page: Parameters<typeof signUpAndVerify>[0]) {
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page).toHaveURL(/\/en\/checkout\/review/);
 }
 
@@ -53,6 +54,8 @@ test("the default address is pre-selected; switching fills only recipient and ad
   await expect(picker(page).getByRole("radio", { name: /Home/ })).toBeChecked();
   await expect(field(page, "recipientName")).toHaveValue(SAMPLE_ADDRESS.recipientName);
   await expect(field(page, "addressStreet")).toHaveValue(SAMPLE_ADDRESS.addressStreet);
+  // A saved address hides its fields, which are still sent (specs/027-cart-and-checkout FR-019).
+  await expect(field(page, "addressStreet")).toBeHidden();
   // A saved address can't be saved again.
   await expect(page.getByLabel("Save to my addresses")).toBeHidden();
 
@@ -68,6 +71,7 @@ test("the default address is pre-selected; switching fills only recipient and ad
   // "A new address" clears recipient and address, keeps the rest, and offers saving.
   await picker(page).getByRole("radio", { name: "A new address" }).check();
   await expect(field(page, "recipientName")).toHaveValue("");
+  await expect(field(page, "addressStreet")).toBeVisible();
   await expect(field(page, "addressStreet")).toHaveValue("");
   await expect(field(page, "giftMessage")).toHaveValue("For the team");
   await expect(page.getByLabel("Save to my addresses")).toBeVisible();
@@ -82,7 +86,8 @@ test("edits apply to this order only, and later address changes never touch the 
 
   await page.goto("/en/checkout");
   await waitForHydration(page);
-  await field(page, "addressNotes").fill("Ring twice");
+  // The address fields are hidden, so the phone is what can still be changed (specs/027 R16).
+  await field(page, "recipientPhone").fill("0559998888");
   await setDeliveryDate(page, comfortableDate());
   await chooseSlot(page, "afternoon");
   await submitDetails(page);
@@ -90,8 +95,7 @@ test("edits apply to this order only, and later address changes never touch the 
 
   let [saved] = await listAddresses(account.email);
   expect(saved.address_street).toBe(SAMPLE_ADDRESS.addressStreet);
-  const [notes] = await sql<{ address_notes: string | null }>("select address_notes from saved_addresses where id = $1", [saved.id]);
-  expect(notes.address_notes).toBeNull();
+  expect(saved.recipient_phone).toBe(SAMPLE_ADDRESS.recipientPhone);
 
   // Edit, then delete the saved address: the order keeps what it was placed with (SC-006).
   await page.goto(`/en/account/addresses/${saved.id}`);
@@ -106,7 +110,7 @@ test("edits apply to this order only, and later address changes never touch the 
 
   expect(await orderRow(orderNumber)).toEqual({
     recipient_name: SAMPLE_ADDRESS.recipientName,
-    recipient_phone: SAMPLE_ADDRESS.recipientPhone,
+    recipient_phone: "0559998888",
     address_street: SAMPLE_ADDRESS.addressStreet,
   });
   await page.goto(`/en/orders/${orderNumber}`);
@@ -150,6 +154,22 @@ test("at 10 addresses the new address isn't saved but checkout continues", async
   await expect(page.locator('[data-slot="checkout-address-notice"]')).toContainText("you already have 10 saved addresses");
   await expect(page.getByRole("main")).toContainText("Eleventh Person");
   expect(await listAddresses(account.email)).toHaveLength(10);
+});
+
+test("a mistake in a hidden address field shows the fields, with the focus on it (specs/027 FR-019)", async ({ page }) => {
+  const account = await customerWithCart(page, [["sunset-tulips", 1]]);
+  await insertAddresses(account.email, 1);
+  await sql("update saved_addresses set address_city = '' where user_id = (select id from users where email = $1)", [
+    account.email.toLowerCase(),
+  ]);
+  await page.goto("/en/checkout");
+  await waitForHydration(page);
+  await expect(field(page, "addressCity")).toBeHidden();
+  await setDeliveryDate(page, comfortableDate());
+  await chooseSlot(page, "afternoon");
+  await page.locator(CONTINUE).click();
+  await expect(field(page, "addressCity")).toBeVisible();
+  await expect(field(page, "addressCity")).toBeFocused();
 });
 
 test("I'm the recipient fills the name and the profile phone", async ({ page }) => {

@@ -28,8 +28,8 @@ test.describe("occasions (US1)", () => {
     page,
   }) => {
     await page.goto("/en");
+    // The logo leads home; the nav has no "Home" link since 024 (header, contracts/pieces.md).
     await expect(mainNav(page).getByRole("link")).toHaveText([
-      "Home",
       "Shop",
       "Occasions",
       "About",
@@ -54,7 +54,6 @@ test.describe("occasions (US1)", () => {
     await page.getByRole("button", { name: "Open menu" }).click();
     // Below `lg` the desktop navigation is hidden, so the visible landmark is the menu's.
     await expect(mainNav(page).getByRole("link")).toHaveText([
-      "Home",
       "Shop",
       "Occasions",
       "About",
@@ -90,9 +89,17 @@ test.describe("occasions (US1)", () => {
   }) => {
     for (const occasion of ORDERED) {
       await page.goto(`/en/occasions/${occasion.slug}`);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(occasion.nameEn);
-      await expect(page.getByText(occasion.descriptionEn)).toBeVisible();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Flowers /);
+      const header = page.locator('[data-slot="occasion-header"]');
+      await expect(header.locator('[aria-current="page"]')).toHaveText(occasion.nameEn);
+      await expect(header.getByText(occasion.descriptionEn)).toBeVisible();
       const expected = productsFor(occasion.slug);
+      await expect(header.locator('[data-slot="occasion-count"]')).toHaveText(
+        `${expected.length} ${expected.length === 1 ? "product" : "products"}`,
+      );
+      // The seven others follow, never this one (026 FR-020).
+      const others = page.locator('[data-slot="other-occasions"]').getByRole("link");
+      await expect(others).toHaveText(ORDERED.filter((other) => other !== occasion).map((other) => other.nameEn));
       await expect(page.locator('[data-slot="product-card-link"]')).toHaveCount(expected.length);
       expect(await cardSlugs(page)).toEqual(expected.map((product) => product.slug));
     }
@@ -115,8 +122,20 @@ test.describe("occasions (US1)", () => {
     await page.goto("/en/occasions/new-baby");
     await page.getByRole("link", { name: "Switch to Arabic" }).first().click();
     await expect(page).toHaveURL(/\/ar\/occasions\/new-baby$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("مولود جديد");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("أزهار للمولود الجديد");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  });
+
+  test("both pages work without JavaScript", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/ar/occasions");
+    await page.locator('[data-slot="occasion-tile"]').first().click();
+    await expect(page).toHaveURL(new RegExp(`/ar/occasions/${ORDERED[0].slug}$`));
+    await expect(page.locator('[data-slot="product-card-link"]')).toHaveCount(productsFor(ORDERED[0].slug).length);
+    await page.locator('[data-slot="other-occasions"]').getByRole("link").first().click();
+    await expect(page).toHaveURL(new RegExp(`/ar/occasions/${ORDERED[1].slug}$`));
+    await context.close();
   });
 
   test("unknown and malformed occasions are 404 pages", async ({ page }) => {

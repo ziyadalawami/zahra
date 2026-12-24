@@ -1,27 +1,23 @@
 import { expect, test } from "@playwright/test";
 
 // specs/003-design-system US1, FR-011–FR-017 as amended by the brand round 2026-11-27 and the hero
-// redesign 2026-12-02: the home hero is one photo with the twin word across its top;
-// nothing changes slides.
+// redesign 2026-12-02: the home hero is one photo; nothing changes slides. Since
+// specs/025-home-and-story (FR-010, FR-011) it is the shop window, with the shop's two names on it.
 
 const TEXT = {
   en: {
     heading: "Bouquets tied by hand, delivered on your day",
     shop: "Shop bouquets",
-    twin: "زهرة",
-    twinLang: "ar",
   },
   ar: {
     heading: "باقات نربطها بأيدينا، وتصل في يومك",
     shop: "تسوّق الباقات",
-    twin: "Zahra",
-    twinLang: "en",
   },
 } as const;
 
 test.describe("home hero (US1)", () => {
   for (const locale of ["en", "ar"] as const) {
-    test(`one photo, the heading, the shop link and the twin word (${locale})`, async ({ page }) => {
+    test(`one photo, the heading, the shop link and the names on the window (${locale})`, async ({ page }) => {
       await page.goto(`/${locale}`);
       const hero = page.locator('[data-slot="home-hero"]');
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT[locale].heading);
@@ -32,13 +28,21 @@ test.describe("home hero (US1)", () => {
       await expect(hero.getByRole("img")).toHaveCount(1);
       await expect(hero.getByRole("img")).toBeInViewport();
 
-      // The twin word is the store's name in the other script, decorative and hidden from
-      // assistive tech, across the top half of the photo.
-      const twin = hero.locator(`[data-twin="${TEXT[locale].twin}"]`);
-      await expect(twin).toHaveAttribute("aria-hidden", "true");
-      await expect(twin).toHaveAttribute("lang", TEXT[locale].twinLang);
-      const [heroBox, twinBox] = await Promise.all([hero.boundingBox(), twin.boundingBox()]);
-      expect(twinBox!.y + twinBox!.height / 2).toBeLessThan(heroBox!.y + heroBox!.height / 2);
+      // The names are lettering on the glass: desktop only, and not read out (the h1 is the title).
+      const names = hero.locator('[data-slot="home-hero-names"]');
+      await expect(names).toHaveAttribute("aria-hidden", "true");
+      await expect(names).toBeVisible();
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(names).toBeHidden();
+    });
+
+    test(`the whole shop button is on a phone's first screen (${locale}, SC-008)`, async ({ page }) => {
+      for (const height of [664, 844]) {
+        await page.setViewportSize({ width: 390, height });
+        await page.goto(`/${locale}`);
+        const link = page.locator('[data-slot="home-hero"]').getByRole("link");
+        await expect(link, `${height}px`).toBeInViewport({ ratio: 1 });
+      }
     });
   }
 
@@ -75,14 +79,16 @@ test.describe("home hero (US1)", () => {
     expect(headingBox!.x + headingBox!.width).toBeGreaterThan(heroBox!.x + heroBox!.width * 0.75);
   });
 
-  test("no sideways scrolling at 360 px in either language", async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 740 });
+  test("no sideways scrolling in either language", async ({ page }) => {
     for (const locale of ["en", "ar"] as const) {
       await page.goto(`/${locale}`);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(overflow).toBeLessThanOrEqual(0);
+      for (const width of [320, 360, 820, 1024]) {
+        await page.setViewportSize({ width, height: 740 });
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${locale} at ${width}px`).toBeLessThanOrEqual(0);
+      }
     }
   });
 });

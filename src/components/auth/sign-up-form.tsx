@@ -1,15 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { signUpAction } from "@/app/[locale]/(auth)/signup/actions";
-import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/layout/text-link";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { NAME_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth/field-limits";
-import { AUTH_HEADING_CLASSES, AUTH_LINK_CLASSES, AuthPanel } from "./auth-panel";
+import { AuthFrame, CardFoot } from "./auth-frame";
+import { BackToLogin } from "./back-to-login";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
 import { GoogleLoginSection, type GoogleLoginOptions } from "./google-login-section";
+import { LetterDrawing } from "./letter-drawing";
 import { PasswordField } from "./password-field";
 import { ResendVerificationForm } from "./resend-verification-form";
+import { SentTo } from "./sent-to";
 import { SubmitButton } from "./submit-button";
 import { useAuthAction } from "./use-auth-action";
 import { useErrorText } from "./use-error-text";
@@ -19,11 +24,15 @@ type SignUpFormProps = {
   google?: GoogleLoginOptions & { next: string; wishlistProduct?: string };
 };
 
-/** Sign-up form; after success it is replaced by the "check your email" panel (US1). */
+/**
+ * Sign-up form; after success the same frame says "Check your email" (US1, 028 FR-027). When the
+ * account was made but its email couldn't be sent, the card holds that error and a way to send it again.
+ */
 export function SignUpForm({ google }: SignUpFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
   const [state, formAction, , locale] = useAuthAction(signUpAction);
+  const em = (chunks: ReactNode) => <em>{chunks}</em>;
 
   const sentTo =
     state.status === "success"
@@ -35,13 +44,34 @@ export function SignUpForm({ google }: SignUpFormProps) {
   if (sentTo) {
     const sendFailed = state.status === "error";
     return (
-      <AuthPanel role="status" heading={t("checkEmail.heading")} body={t("checkEmail.sentTo", { email: sentTo })}>
-        {sendFailed ? <FormAlert focusKey={state.nonce} message={errorText("emailSendFailed")} /> : null}
-        <ResendVerificationForm email={sentTo} submitLabelKey="submit" />
-        <Link href="/login" className={AUTH_LINK_CLASSES}>
-          {t("checkEmail.backToLogin")}
-        </Link>
-      </AuthPanel>
+      <AuthFrame
+        result={sendFailed ? "error" : "heading"}
+        heading={t.rich("checkEmail.heading", { em })}
+        lead={t("checkEmail.lead")}
+      >
+        {sendFailed ? (
+          <>
+            <FormAlert focusKey={state.nonce} message={errorText("emailSendFailed")} />
+            <p className="mt-[18px] text-center">
+              <SentTo>{sentTo}</SentTo>
+            </p>
+          </>
+        ) : (
+          <>
+            <LetterDrawing />
+            <p className="text-center">
+              {t.rich("checkEmail.sentTo", { email: sentTo, address: (chunks) => <SentTo>{chunks}</SentTo> })}
+            </p>
+            <Alert icon={null} className="mt-[22px]">
+              <AlertDescription>{t("checkEmail.spamTip")}</AlertDescription>
+            </Alert>
+          </>
+        )}
+        <div className="mt-[18px]">
+          <ResendVerificationForm email={sentTo} submitLabelKey="submit" />
+        </div>
+        <BackToLogin label={t("checkEmail.backToLogin")} />
+      </AuthFrame>
     );
   }
 
@@ -52,25 +82,21 @@ export function SignUpForm({ google }: SignUpFormProps) {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className={AUTH_HEADING_CLASSES}>
-        {t("signUp.heading")}
-      </h1>
-
+    <AuthFrame heading={t.rich("signUp.heading", { em })} lead={t("signUp.lead")}>
       {google ? (
         <GoogleLoginSection from="signup" next={google.next} wishlistProduct={google.wishlistProduct} error={google.error} />
       ) : null}
 
       {error?.formError ? (
-        <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
           {error.formError === "emailTaken" ? (
             <>
-              <Link href="/login" className={AUTH_LINK_CLASSES}>
+              <TextLink kind="single" href="/login" className="self-start text-[15px]">
                 {t("signUp.logIn")}
-              </Link>
-              <Link href="/forgot-password" className={AUTH_LINK_CLASSES}>
+              </TextLink>
+              <TextLink kind="single" href="/forgot-password" className="self-start text-[15px]">
                 {t("signUp.resetPassword")}
-              </Link>
+              </TextLink>
               {error.unverified && error.values?.email ? (
                 <ResendVerificationForm email={error.values.email} submitLabelKey="resendLink" />
               ) : null}
@@ -79,8 +105,7 @@ export function SignUpForm({ google }: SignUpFormProps) {
         </FormAlert>
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-5" noValidate>
-
+      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <FormField
           id="signup-name"
@@ -116,12 +141,12 @@ export function SignUpForm({ google }: SignUpFormProps) {
         <SubmitButton label={t("signUp.submit")} pendingLabel={t("signUp.pending")} />
       </form>
 
-      <p className="flex flex-wrap items-center gap-x-2 border-t border-border pt-4 text-muted-foreground">
-        <span>{t("signUp.haveAccount")}</span>
-        <Link href="/login" className={AUTH_LINK_CLASSES}>
+      <CardFoot>
+        {t("signUp.haveAccount")}{" "}
+        <TextLink kind="inline" href="/login" className="font-medium">
           {t("signUp.logIn")}
-        </Link>
-      </p>
-    </div>
+        </TextLink>
+      </CardFoot>
+    </AuthFrame>
   );
 }

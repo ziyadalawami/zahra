@@ -51,6 +51,17 @@ test("the lists show every category and occasion in order with counts, and nothi
     );
     await expect(rows.first()).toContainText(categories[0].name_en);
     await expect(rows.first()).toContainText(categories[0].name_ar);
+    // A photo of its first product; the plain ground when it has none (specs/029-admin-pages research R11).
+    for (const { slug } of categories) {
+      const [{ photos }] = await sql<{ photos: number }>(
+        `select count(i.id)::int as photos from product_images i where i.product_id =
+           (select p.id from products p join categories c on c.id = p.category_id where c.slug = $1 order by p.position limit 1)`,
+        [slug],
+      );
+      const photo = page.locator(`[data-slot="admin-catalog-row"][data-slug="${slug}"] [data-slot="catalog-photo"]`);
+      await expect(photo).toBeVisible();
+      await expect(photo.locator("img")).toHaveCount(photos > 0 ? 1 : 0);
+    }
     await expect(rows.first()).toContainText(locale === "en" ? /\d+ products?|No products/ : /منتج|لا منتجات/);
     await expectNoSeriousA11yIssues(page);
 

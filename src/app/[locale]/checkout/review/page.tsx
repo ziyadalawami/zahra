@@ -1,14 +1,15 @@
-import { CircleAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { formatStorePrice } from "@/lib/money";
 import { CheckoutAddressNotice } from "@/components/checkout/checkout-address-notice";
+import { CheckoutCartList } from "@/components/checkout/checkout-cart-list";
 import { CheckoutEmpty } from "@/components/checkout/checkout-empty";
 import { CheckoutSteps } from "@/components/checkout/checkout-steps";
-import { CouponForm, type CouponPageNotice } from "@/components/checkout/coupon-form";
+import { CouponForm } from "@/components/checkout/coupon-form";
 import { CouponNotice } from "@/components/checkout/coupon-notice";
+import { DeliveryCharges } from "@/components/checkout/delivery-charges";
 import { OrderSummary } from "@/components/checkout/order-summary";
-import { PageIntro } from "@/components/page-intro";
+import { PageOpening } from "@/components/layout/page-opening";
 import { PlaceOrderForm } from "@/components/checkout/place-order-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { redirect } from "@/i18n/navigation";
@@ -22,7 +23,8 @@ import { readDeliveryAvailability } from "@/lib/checkout/delivery-store";
 import { orderTotals } from "@/lib/checkout/order-pricing";
 import type { ReviewedCart } from "@/lib/checkout/order-rules";
 import { readDraft } from "@/lib/checkout/order-store";
-import { evaluateCouponById } from "@/lib/coupons/coupon-store";
+import type { CouponPageNotice } from "@/lib/coupons/action-state";
+import { readDraftCoupon } from "@/lib/coupons/coupon-store";
 import { env } from "@/lib/env";
 import { CARD_MINIMUM_MINOR, cardPaymentAllowed } from "@/lib/payments/payment-rules";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
@@ -99,13 +101,12 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
   } else {
     const format = await getFormatter({ locale });
     // The draft's coupon, checked again on every render; nothing is written here (018 research R5).
-    const evaluated = draft.couponId
-      ? await evaluateCouponById({ couponId: draft.couponId, userId, subtotalMinor: cart.totalMinor, now: new Date() })
-      : null;
-    const evaluation = evaluated?.evaluation ?? null;
-    const discount =
-      evaluated?.coupon && evaluation?.ok ? { code: evaluated.coupon.code, amountMinor: evaluation.discountMinor } : null;
-    const refused = evaluated?.coupon && evaluation && !evaluation.ok ? { code: evaluated.coupon.code, evaluation } : null;
+    const { applied: discount, refused } = await readDraftCoupon({
+      couponId: draft.couponId,
+      userId,
+      subtotalMinor: cart.totalMinor,
+      now: new Date(),
+    });
     // The total includes the current fee and discount; "Place order" compares it with the live one
     // (012 R7, 018 R6).
     const totals = orderTotals({
@@ -131,97 +132,90 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
       coupon: discount && draft.couponId ? { couponId: draft.couponId, discountMinor: discount.amountMinor } : null,
     };
     content = (
-      <div className="flex flex-col gap-10">
-        {dateAllowed ? null : (
-          <Alert role="alert" variant="destructive" data-slot="date-unavailable">
-            <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
-            <AlertDescription>{t(`errors.${problem ?? "deliveryDateUnavailable"}`)}</AlertDescription>
-          </Alert>
-        )}
-        {/* Two columns like the details page: the details, coupon and payment on the left, the
-            products and totals in the "Your order" card on the right (redesign 2026-11-25). */}
-        <OrderSummary
-          cart={cart}
-          details={{ ...draft, slot: slotView }}
-          totals={totals}
-          discount={discount}
-          showPayment={false}
-          split
-          cardHeading={t("cart.heading")}
-        >
-        <div className="flex flex-col gap-4 border-t border-border pt-8">
-          {refused && !refused.evaluation.ok ? (
-            <CouponNotice
-              code={refused.code}
-              reason={refused.evaluation.reason}
-              minimumMinor={refused.evaluation.minimumMinor}
-              shortfallMinor={refused.evaluation.shortfallMinor}
-              currency={env.STORE_CURRENCY}
-            />
-          ) : null}
-          <CouponForm
-            checkoutKey={draft.checkoutKey}
-            currency={env.STORE_CURRENCY}
-            applied={discount}
-            removable={refused ? refused.code : null}
-            notice={couponNotice}
-          />
-        </div>
-        {dateAllowed ? (
-          <div className="border-t border-border pt-8">
-            <PlaceOrderForm
+      <PlaceOrderForm
+        allowed={dateAllowed}
+        delivery={
+          <>
+            {addressNotice || !dateAllowed ? (
+              <div className="mb-6 flex flex-col gap-4">
+                {addressNotice ? <CheckoutAddressNotice notice={addressNotice} /> : null}
+                {dateAllowed ? null : (
+                  <Alert role="alert" variant="destructive" data-slot="date-unavailable">
+                    <AlertDescription>{t(`errors.${problem ?? "deliveryDateUnavailable"}`)}</AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            ) : null}
+            <OrderSummary details={{ ...draft, slot: slotView }} />
+          </>
+        }
+        summary={
+          <>
+            <CheckoutCartList cart={cart} />
+            {refused ? (
+              <div className="mt-4">
+                <CouponNotice refused={refused} currency={env.STORE_CURRENCY} />
+              </div>
+            ) : null}
+            <CouponForm
               checkoutKey={draft.checkoutKey}
-              reviewedLines={JSON.stringify(reviewed)}
-              confirmLabel={
-                nothingDue
-                  ? t("confirm.nothingDue")
-                  : draft.recipientIsBuyer
-                    ? t("confirm.buyerPays", { total })
-                    : t("confirm.recipientPays", { total })
-              }
-              cashNote={
-                nothingDue
-                  ? t("payment.nothingDue")
-                  : draft.recipientIsBuyer
-                    ? t("payment.buyerPays", { total })
-                    : t("payment.recipientPays", { total })
-              }
-              cardAllowed={cardAllowed}
-              cardUnavailableNote={
-                cardAllowed
-                  ? null
-                  : nothingDue
-                    ? t("payment.cardUnavailableFree")
-                    : t("payment.cardUnavailableSmall", {
-                        minimum: formatStorePrice(format, cardMinimum, env.STORE_CURRENCY),
-                      })
-              }
-              cardNote={t("payment.cardNote", { total })}
-              recipientPaysNothing={draft.recipientIsBuyer ? null : t("payment.recipientPaysNothing")}
-              deliveryFeeText={
-                totals.deliveryFeeMinor === 0
-                  ? tCart("freeDelivery")
-                  : formatStorePrice(format, totals.deliveryFeeMinor, env.STORE_CURRENCY)
-              }
+              currency={env.STORE_CURRENCY}
+              applied={discount}
+              removable={refused?.code}
+              notice={couponNotice}
             />
-          </div>
-        ) : null}
-        </OrderSummary>
-      </div>
+            <DeliveryCharges
+              totals={totals}
+              currency={env.STORE_CURRENCY}
+              discount={discount}
+              totalSlot="checkout-total"
+              className="mt-[14px]"
+            />
+          </>
+        }
+        checkoutKey={draft.checkoutKey}
+        reviewedLines={JSON.stringify(reviewed)}
+        confirmLabel={
+          nothingDue
+            ? t("confirm.nothingDue")
+            : draft.recipientIsBuyer
+              ? t("confirm.buyerPays", { total })
+              : t("confirm.recipientPays", { total })
+        }
+        cashNote={
+          nothingDue
+            ? t("payment.nothingDue")
+            : draft.recipientIsBuyer
+              ? t("payment.buyerPays", { total })
+              : t("payment.recipientPays", { total })
+        }
+        cardAllowed={cardAllowed}
+        cardUnavailableNote={
+          cardAllowed
+            ? null
+            : nothingDue
+              ? t("payment.cardUnavailableFree")
+              : t("payment.cardUnavailableSmall", {
+                  minimum: formatStorePrice(format, cardMinimum, env.STORE_CURRENCY),
+                })
+        }
+        cardNote={t("payment.cardNote", { total })}
+        recipientPaysNothing={draft.recipientIsBuyer ? null : t("payment.recipientPaysNothing")}
+        deliveryFeeText={
+          totals.deliveryFeeMinor === 0
+            ? tCart("freeDelivery")
+            : formatStorePrice(format, totals.deliveryFeeMinor, env.STORE_CURRENCY)
+        }
+      />
     );
   }
 
   return (
     <>
-      <PageIntro
-        id="review-title"
-        eyebrow={cart.lines.length > 0 ? <CheckoutSteps current="review" /> : undefined}
-        title={t("reviewTitle")}
-      />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-16 sm:px-6 sm:pb-24">
-        {addressNotice ? <CheckoutAddressNotice notice={addressNotice} /> : null}
-        {content}
-      </div>
+      <PageOpening id="review-title" title={t.rich("reviewHeading", { em: (chunks) => <em>{chunks}</em> })}>
+        {cart.lines.length > 0 ? <CheckoutSteps current="review" /> : null}
+      </PageOpening>
+      {content}
     </>
   );
 }

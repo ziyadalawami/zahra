@@ -1,12 +1,16 @@
+import { ArrowLeftIcon, GiftIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ViewTransition } from "react";
 import { CartEmpty } from "@/components/cart/cart-empty";
 import { CartLine } from "@/components/cart/cart-line";
 import { CartNotices } from "@/components/cart/cart-notices";
+import { TWO_COLUMNS } from "@/components/checkout/two-columns";
 import { CartSummary } from "@/components/cart/cart-summary";
+import { PageOpening } from "@/components/layout/page-opening";
+import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { TextLink } from "@/components/layout/text-link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { PageIntro } from "@/components/page-intro";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { readCartRows, resolveCartOwner } from "@/lib/cart/cart-store";
 import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
@@ -45,10 +49,9 @@ export default async function CartPage({ params, searchParams }: PageProps) {
   await sweepOverduePayments("render");
   const cart = localizeCart(await readCartRows(await resolveCartOwner()), locale);
 
-  return (
+  const lines = cart.lines.length > 0;
+  const notices = (
     <>
-    <PageIntro id="cart-title" title={t("title")} />
-    <div className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
       {stockChanged ? (
         <Alert variant="warning" data-slot="cart-stock-changed" className="mb-8">
           <AlertDescription>{t("notices.stockChanged")}</AlertDescription>
@@ -62,34 +65,61 @@ export default async function CartPage({ params, searchParams }: PageProps) {
           </div>
         </div>
       ) : null}
-      {cart.lines.length === 0 ? (
-        <CartEmpty />
-      ) : (
-        <div className="flex flex-col gap-10 lg:flex-row lg:items-start">
-          <ul aria-label={t("line.listLabel")} data-slot="cart-lines" className="flex min-w-0 flex-1 flex-col">
-            {/* A removed line fades and the rest glide up (globals.css, "Removing a line"). */}
-            {cart.lines.map((line) => (
-              <ViewTransition
-                key={line.slug}
-                name={`cart-line-${line.slug}`}
-                update="list-move"
-                exit="list-gone"
-                default="none"
-              >
-                <CartLine line={line} />
-              </ViewTransition>
-            ))}
-          </ul>
-          <div className="w-full lg:w-96">
-            <CartSummary
-              totalQuantity={cart.totalQuantity}
-              totals={orderTotals({ lines: cart.lines, deliveryFeeMinor: (await readDeliveryConfig()).feeMinor })}
-              needsAttention={cart.needsAttention}
-            />
+    </>
+  );
+
+  return (
+    <>
+      <PageOpening id="cart-title" title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}>
+        {lines ? (
+          <p data-slot="cart-opening-count" className="mt-3 text-[13px] text-paper/80">
+            {t("summary.items", { count: cart.totalQuantity })}
+          </p>
+        ) : null}
+      </PageOpening>
+      {lines ? (
+        <div className={TWO_COLUMNS}>
+          <div className="min-w-0">
+            {notices}
+            <ul aria-label={t("line.listLabel")} data-slot="cart-lines" className="border-t border-border">
+              {/* A removed line fades and the rest glide up (globals.css, "Removing a line"). */}
+              {cart.lines.map((line, index) => (
+                <ViewTransition
+                  key={line.slug}
+                  name={`cart-line-${line.slug}`}
+                  update="list-move"
+                  exit="list-gone"
+                  default="none"
+                >
+                  <CartLine line={line} eager={index < 3} />
+                </ViewTransition>
+              ))}
+            </ul>
+            <div
+              data-slot="cart-gift-band"
+              data-ground="dark"
+              className="mt-8 flex items-center gap-4 rounded-md bg-pomegranate p-5"
+            >
+              <GiftIcon strokeWidth={1.25} className="size-7 shrink-0 text-gold" aria-hidden="true" />
+              <p className="flex-1 text-[15px] text-paper">{t("giftBand")}</p>
+            </div>
+            <TextLink kind="single" href="/shop" data-slot="cart-continue" className="mt-6 gap-2">
+              <ArrowLeftIcon strokeWidth={1.5} className="size-[18px] rtl:-scale-x-100" aria-hidden="true" />
+              {t("continueShopping")}
+              <PendingLinkIndicator />
+            </TextLink>
           </div>
+          <CartSummary
+            totals={orderTotals({ lines: cart.lines, deliveryFeeMinor: (await readDeliveryConfig()).feeMinor })}
+            needsAttention={cart.needsAttention}
+          />
         </div>
+      ) : (
+        <>
+          {stockChanged || cart.notices.length > 0 ? <div className="page-wrap pt-8">{notices}</div> : null}
+          <CartEmpty />
+        </>
       )}
-    </div>
     </>
   );
 }

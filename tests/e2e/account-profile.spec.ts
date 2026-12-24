@@ -1,4 +1,5 @@
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
+import { expectFitsEveryWidth } from "./helpers/checkout";
 import { expect, logIn, signUpAndVerify, sql, test } from "./helpers/users";
 
 // specs/009-user-profile US1: edit name and phone on "My account" (FR-001–FR-007).
@@ -19,7 +20,7 @@ test("My account opens from the menu and saves an Arabic name and a phone", asyn
   await page.getByRole("menuitem", { name: "My account" }).click();
   await expect(page).toHaveURL(/\/en\/account$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("My account");
-  for (const heading of ["Personal details", "Saved addresses", "Change password"]) {
+  for (const heading of ["Personal details", "Saved addresses", "Password"]) {
     await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
   }
   // Not indexed (FR-003).
@@ -78,6 +79,18 @@ test("a logged-out visitor is sent to log in and comes back to the account page"
   await expect(page).toHaveURL(/\/en\/account$/);
 });
 
+test("on a desktop the section list marks the section being read", async ({ page }) => {
+  const account = await signUpAndVerify(page);
+  await logIn(page, { email: account.email });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/en/account");
+  const sections = page.getByRole("navigation", { name: "Sections of this page" });
+  await expect(sections.locator('[aria-current="true"]')).toHaveText("Personal details");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(sections.locator('[aria-current="true"]')).toHaveText("Log out");
+  await expect(sections).toBeInViewport();
+});
+
 test("the account page has no serious accessibility issues in English and Arabic", async ({ page }) => {
   const account = await signUpAndVerify(page);
   await logIn(page, { email: account.email });
@@ -85,9 +98,11 @@ test("the account page has no serious accessibility issues in English and Arabic
   await page.goto("/en/account");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("My account");
   await expectNoSeriousA11yIssues(page);
+  await expectFitsEveryWidth(page);
 
   await page.goto("/ar/account");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("حسابي");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   await expectNoSeriousA11yIssues(page);
+  await expectFitsEveryWidth(page);
 });

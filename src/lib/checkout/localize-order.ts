@@ -125,10 +125,10 @@ export type OrderListItem = {
   status: OrderStatusValue;
   currency: string;
   totalMinor: number;
-  discount: OrderDiscountView | null;
   placedAt: Date;
   deliveryDate: IsoDate;
-  slot: OrderSlotView | null;
+  /** The first items' photos, in the order's sequence (028 R7); null when the product or its photo is gone. */
+  photos: (string | null)[];
   payment: { method: PaymentMethodValue; status: PaymentStatusValue; deadline: Date | null };
 };
 
@@ -189,18 +189,20 @@ export function localizeOrderTimeline(row: {
   return buildOrderTimeline({ placedAt: row.placedAt, status: row.status, changes: row.statusChanges });
 }
 
-export function localizeOrderListItem(row: OrderSlotColumns & {
+/** The photos a row of "My orders" shows, and so the items it reads (`listOrders`). */
+export const ORDER_LIST_PHOTOS = 3;
+
+export function localizeOrderListItem(row: {
   orderNumber: string;
   status: OrderStatusValue;
   currency: string;
   totalMinor: number;
-  discountMinor: number;
-  couponCode: string | null;
   placedAt: Date;
   deliveryDate: Date;
   paymentMethod: PaymentMethodValue;
   paymentStatus: PaymentStatusValue;
   paymentDeadline: Date | null;
+  items: readonly { product: { images: readonly { path: string }[] } | null }[];
 }): OrderListItem {
   return {
     orderNumber: row.orderNumber,
@@ -208,10 +210,9 @@ export function localizeOrderListItem(row: OrderSlotColumns & {
     status: row.status,
     currency: row.currency,
     totalMinor: row.totalMinor,
-    discount: orderDiscount(row),
     placedAt: row.placedAt,
     deliveryDate: utcDateToIsoDate(row.deliveryDate),
-    slot: orderSlot(row),
+    photos: row.items.slice(0, ORDER_LIST_PHOTOS).map((item) => item.product?.images[0]?.path ?? null),
     payment: { method: row.paymentMethod, status: row.paymentStatus, deadline: row.paymentDeadline },
   };
 }

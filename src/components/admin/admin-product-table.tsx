@@ -1,13 +1,22 @@
-import Image from "next/image";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { DOT_BEFORE } from "@/components/ui/dot-before";
+import { ChevronRightIcon, PencilIcon } from "lucide-react";
+import Form from "next/form";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { ProductThumb } from "@/components/catalog/product-thumb";
+import { ButtonLink } from "@/components/layout/button-link";
+import { TextLink } from "@/components/layout/text-link";
 import { Input } from "@/components/ui/input";
-import { Link } from "@/i18n/navigation";
+import { Select } from "@/components/ui/select";
+import { StatusPill } from "@/components/ui/status-pill";
+import { getPathname } from "@/i18n/navigation";
 import type { AdminProductRow, CatalogOption } from "@/lib/admin/product-store";
 import { formatCount } from "@/lib/locale-format";
+import { AdminCard, AdminCardList } from "./admin-card";
+import { AdminField } from "./admin-field";
+import { AdminTable } from "./admin-table";
+import { AdminTableLink } from "./admin-table-link";
+import { SubmitButton } from "./submit-button";
 
 type AdminProductTableProps = {
   rows: readonly AdminProductRow[];
@@ -18,114 +27,78 @@ type AdminProductTableProps = {
   stock: string;
 };
 
-const SELECT_CLASSES =
-  "min-h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-foreground focus-visible:border-primary sm:w-auto";
-
 /**
- * The product list with its search and category filter (specs/008-admin-panel FR-007, US3-1,
- * research R16). The filter is a plain GET form, so it works without JavaScript.
+ * The product list with its search and filters (specs/008-admin-panel FR-007, US3-1, research R16;
+ * 029 FR-018, FR-020, FR-021, board `AdminProducts`). The filter is a GET form, so it works without
+ * JavaScript. No stock and low stock are labels, anything above is the number.
  */
 export async function AdminProductTable({ rows, categories, q, category, stock }: AdminProductTableProps) {
   const t = await getTranslations("admin.products");
   const tCommon = await getTranslations("admin.common");
+  const tStock = await getTranslations("admin.dashboard.stock");
   const format = await getFormatter();
+  const locale = await getLocale();
   const filtered = Boolean(q || category || stock);
 
-  // specs/011-product-inventory FR-020: a badge beside the name for low or no stock.
-  const levelBadge = (row: AdminProductRow) =>
-    row.stockLevel === "ok" ? null : (
-      <Badge
-        variant={row.stockLevel === "out" ? "destructive-outline" : "warning"}
-        data-slot="admin-stock-level"
-        data-level={row.stockLevel}
-      >
-        {row.stockLevel === "out" ? t("stock.levelOut") : t("stock.levelLow")}
-      </Badge>
-    );
-
-  const stockCount = (row: AdminProductRow) => (
+  const stockLabel = (row: AdminProductRow) => (
     <span data-slot="admin-product-stock" className="tabular-nums">
-      {formatCount(format, row.stock)}
+      {row.stockLevel === "ok" ? (
+        formatCount(format, row.stock)
+      ) : (
+        <StatusPill
+          kind={row.stockLevel === "out" ? "preparing" : "pending"}
+          data-slot="admin-stock-level"
+          data-level={row.stockLevel}
+        >
+          {row.stockLevel === "out" ? t("stock.levelOut") : tStock("stockCount", { count: row.stock })}
+        </StatusPill>
+      )}
     </span>
   );
-
-  const thumbnail = (row: AdminProductRow) =>
-    row.mainImage ? (
-      <div className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-sm bg-muted">
-        <Image src={row.mainImage.path} alt={row.mainImage.alt} fill sizes="56px" className="object-cover" />
-      </div>
-    ) : (
-      <div className="aspect-[4/5] w-14 shrink-0 rounded-sm bg-muted" />
-    );
-
-  const editLink = (row: AdminProductRow) => (
-    <Link
-      href={`/admin/products/${row.id}`}
-      aria-label={tCommon("editNamed", { name: row.name })}
-      className="label-text relative inline-flex min-h-11 items-center rounded-md border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
-    >
-      {tCommon("edit")}
-      <PendingLinkIndicator />
-    </Link>
-  );
-
-  const featured = (row: AdminProductRow) => (
-    <span className={row.featured ? "text-foreground" : "text-muted-foreground"}>
-      {row.featured ? t("featuredYes") : t("featuredNo")}
-    </span>
-  );
+  const photo = (row: AdminProductRow) => (row.mainImage ? { path: row.mainImage.path, alt: "" } : null);
 
   return (
-    <div className="flex flex-col gap-4">
-      <form
-        method="get"
+    <div>
+      <Form
+        // Keyed by the query, so the fields follow a link that changes it.
+        key={`${q}/${category}/${stock}`}
+        action={getPathname({ locale, href: "/admin/products" })}
         data-slot="product-list-filters"
-        className="flex flex-col gap-4 panel p-4 sm:flex-row sm:items-end sm:p-6"
+        className="mb-5 grid grid-cols-2 items-end gap-3 lg:flex"
       >
-        <div className="flex flex-1 flex-col gap-2">
-          <label htmlFor="product-search" className="text-sm font-medium text-foreground">
-            {t("search.label")}
-          </label>
-          <Input id="product-search" type="search" name="q" defaultValue={q} maxLength={100} autoComplete="off" />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="product-category" className="text-sm font-medium text-foreground">
-            {t("filterCategory")}
-          </label>
-          <select id="product-category" name="category" defaultValue={category} className={SELECT_CLASSES}>
+        <AdminField id="product-category" label={t("filterCategory")} className="lg:w-[220px]">
+          <Select id="product-category" name="category" defaultValue={category}>
             <option value="">{t("allCategories")}</option>
             {categories.map((option) => (
               <option key={option.id} value={option.slug}>
                 {option.name}
               </option>
             ))}
-          </select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="product-stock" className="text-sm font-medium text-foreground">
-            {t("stock.filterLabel")}
-          </label>
-          <select id="product-stock" name="stock" defaultValue={stock} className={SELECT_CLASSES}>
+          </Select>
+        </AdminField>
+        <AdminField id="product-stock" label={t("stock.filterLabel")} className="lg:w-[180px]">
+          <Select id="product-stock" name="stock" defaultValue={stock}>
             <option value="">{t("stock.filterAll")}</option>
             <option value="low">{t("stock.filterLow")}</option>
             <option value="out">{t("stock.filterOut")}</option>
-          </select>
-        </div>
-        <Button type="submit">{t("search.submit")}</Button>
-      </form>
+          </Select>
+        </AdminField>
+        <AdminField id="product-search" label={t("search.label")} className="col-span-2 lg:ms-auto lg:w-[420px]">
+          <div className="flex gap-2">
+            <Input id="product-search" type="search" name="q" defaultValue={q} maxLength={100} autoComplete="off" className="flex-1" />
+            <SubmitButton pendingLabel={tCommon("searching")}>{t("search.submit")}</SubmitButton>
+          </div>
+        </AdminField>
+      </Form>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-        <p className="text-muted-foreground" data-slot="admin-product-count">
+      <div className="mb-[10px] flex flex-wrap items-center gap-x-4 gap-y-1">
+        <p className="label-text text-muted-foreground" data-slot="admin-product-count">
           {t("count", { count: rows.length })}
         </p>
         {filtered ? (
-          <Link
-            href="/admin/products"
-            className="text-link"
-          >
+          <TextLink kind="inline" href="/admin/products" className="text-sm font-medium">
             {t("search.clear")}
-            <PendingLinkIndicator />
-          </Link>
+          </TextLink>
         ) : null}
       </div>
 
@@ -135,75 +108,87 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
         </p>
       ) : (
         <div data-slot="admin-product-list">
-          <ul aria-label={t("listLabel")} className="flex flex-col gap-3 md:hidden">
+          <AdminCardList label={t("listLabel")}>
             {rows.map((row) => (
-              <li
-                key={row.id}
-                data-slot="admin-product-row"
-                data-product-slug={row.slug}
-                className="flex items-center gap-4 panel p-4"
-              >
-                {thumbnail(row)}
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium break-words text-foreground">{row.name}</span>
-                    {levelBadge(row)}
-                  </span>
-                  <span className="text-sm text-muted-foreground">{row.categoryName}</span>
-                  <span className="flex flex-wrap gap-x-3 text-sm">
-                    <Price amountMinor={row.priceMinor} />
-                    <span data-slot="admin-product-stock-inline" className="text-foreground tabular-nums">
-                      {t("stock.inline", { count: row.stock })}
+              <li key={row.id} data-slot="admin-product-row" data-product-slug={row.slug}>
+                <AdminCard href={`/admin/products/${row.id}`} className="flex items-center gap-3">
+                  <ProductThumb image={photo(row)} size="card" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium break-words">{row.name}</span>
+                    <span className="label-text text-muted-foreground">
+                      {row.categoryName}
+                      <span className={DOT_BEFORE}>
+                        <Price amountMinor={row.priceMinor} />
+                      </span>
                     </span>
-                    {featured(row)}
+                    <span className="mt-[6px] flex flex-wrap items-center gap-2 text-[15px]">
+                      {stockLabel(row)}
+                      {row.featured ? <StatusPill kind="done">{t("featuredYes")}</StatusPill> : null}
+                    </span>
                   </span>
-                </div>
-                {editLink(row)}
+                  <ChevronRightIcon aria-hidden="true" strokeWidth={1.25} className="size-[18px] shrink-0 rtl:-scale-x-100" />
+                </AdminCard>
               </li>
             ))}
-          </ul>
-          <div className="hidden overflow-x-auto panel md:block">
-            <table className="w-full text-start text-sm">
-              <caption className="sr-only">{t("listLabel")}</caption>
-              <thead className="border-b border-border text-muted-foreground">
-                <tr>
-                  {(["photo", "name", "category", "price"] as const).map((column) => (
-                    <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
-                      {t(`columns.${column}`)}
-                    </th>
-                  ))}
-                  <th scope="col" className="label-text px-4 py-3 text-end font-normal">
-                    {t("stock.column")}
+          </AdminCardList>
+
+          <AdminTable label={t("listLabel")}>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <span className="sr-only">{t("columns.photo")}</span>
+                </th>
+                {(["name", "category", "price"] as const).map((column) => (
+                  <th key={column} scope="col">
+                    {t(`columns.${column}`)}
                   </th>
-                  {(["featured", "actions"] as const).map((column) => (
-                    <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
-                      {t(`columns.${column}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {rows.map((row) => (
-                  <tr key={row.id} data-slot="admin-product-row" data-product-slug={row.slug}>
-                    <td className="px-4 py-2">{thumbnail(row)}</td>
-                    <td className="max-w-64 px-4 py-2 font-medium break-words text-foreground">
-                      <span className="flex flex-wrap items-center gap-2">
-                        {row.name}
-                        {levelBadge(row)}
-                      </span>
-                    </td>
-                    <td className="px-4 py-2 text-foreground">{row.categoryName}</td>
-                    <td className="px-4 py-2 text-foreground">
-                      <Price amountMinor={row.priceMinor} />
-                    </td>
-                    <td className="px-4 py-2 text-end text-foreground">{stockCount(row)}</td>
-                    <td className="px-4 py-2">{featured(row)}</td>
-                    <td className="px-4 py-2">{editLink(row)}</td>
-                  </tr>
                 ))}
-              </tbody>
-            </table>
-          </div>
+                <th scope="col">{t("stock.column")}</th>
+                <th scope="col">{t("columns.featured")}</th>
+                <th scope="col">
+                  <span className="sr-only">{t("columns.actions")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id} data-slot="admin-product-row" data-product-slug={row.slug}>
+                  <td className="w-0">
+                    <span className="flex">
+                      <ProductThumb image={photo(row)} size="row" />
+                    </span>
+                  </td>
+                  <td className="max-w-64 break-words">
+                    <AdminTableLink href={`/admin/products/${row.id}`}>{row.name}</AdminTableLink>
+                  </td>
+                  <td>{row.categoryName}</td>
+                  <td className="whitespace-nowrap">
+                    <Price amountMinor={row.priceMinor} />
+                  </td>
+                  <td>{stockLabel(row)}</td>
+                  <td>
+                    {row.featured ? (
+                      <StatusPill kind="done">{t("featuredYes")}</StatusPill>
+                    ) : (
+                      <span className="label-text text-muted-foreground">{t("featuredNo")}</span>
+                    )}
+                  </td>
+                  <td className="text-end">
+                    <ButtonLink
+                      href={`/admin/products/${row.id}`}
+                      variant="outline"
+                      size="sm"
+                      arrow={false}
+                      label={tCommon("editNamed", { name: row.name })}
+                    >
+                      <PencilIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
+                      {tCommon("edit")}
+                    </ButtonLink>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </AdminTable>
         </div>
       )}
     </div>

@@ -4,6 +4,8 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
 import { saveDeliverySettingsAction } from "@/app/[locale]/admin/delivery/actions";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
 import {
   SLOT_CAPACITY_MAX,
@@ -15,6 +17,7 @@ import {
 } from "@/lib/admin/delivery-settings-input";
 import { slotParam, type DeliverySlotKeyValue } from "@/lib/checkout/delivery-slots";
 import { formatSlotTime } from "@/lib/locale-format";
+import { AdminField } from "./admin-field";
 import { AdminNotice } from "./admin-notice";
 import { SubmitButton } from "./submit-button";
 
@@ -30,12 +33,9 @@ export type DeliverySettingsFormSlot = {
 };
 
 const TIME_OPTIONS = Array.from({ length: SLOT_TIME_MAX / SLOT_TIME_STEP + 1 }, (_, index) => index * SLOT_TIME_STEP);
-const SELECT_CLASS =
-  "min-h-11 w-full rounded-lg border border-input bg-card px-3 py-2 text-base text-foreground tabular-nums focus-visible:border-primary aria-invalid:border-destructive";
-
 /**
  * The delivery settings (specs/012-delivery-slots-fee FR-016–FR-020, contracts/ui-delivery.md
- * "DeliverySettingsForm"): one card per slot with its times (half-hour selects), its orders per
+ * "DeliverySettingsForm", 029 board `AdminDelivery`): one panel per slot with its times (half-hour selects), its orders per
  * day and whether it is offered, then the fee. One versioned save for everything, so a form
  * opened before someone else's save is refused. Works without JavaScript; after an error the
  * typed values come back.
@@ -97,14 +97,10 @@ export function DeliverySettingsForm({
     } as const;
   }
 
-  function errorText(name: string) {
+  function errorText(name: string): string | null {
     const error = fieldErrors[name];
     if (!error) return null;
-    return (
-      <p id={`${inputId(name)}-error`} className="text-sm font-medium text-destructive">
-        {error === "capacityRange" ? t("errors.capacityRange", { max: SLOT_CAPACITY_MAX }) : tErrors(error)}
-      </p>
-    );
+    return error === "capacityRange" ? t("errors.capacityRange", { max: SLOT_CAPACITY_MAX }) : tErrors(error);
   }
 
   return (
@@ -113,7 +109,7 @@ export function DeliverySettingsForm({
       action={formAction}
       noValidate
       data-slot="delivery-settings-form"
-      className="flex flex-col gap-6"
+      className="flex min-w-0 flex-col gap-3"
     >
       <input type="hidden" name="locale" value={locale} />
       {/* The version the form was opened with: a save over a newer one is refused (FR-020). */}
@@ -124,96 +120,84 @@ export function DeliverySettingsForm({
         </AdminNotice>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        {slots.map((slot) => {
-          const start = slotFieldName(slot.key, "start");
-          const end = slotFieldName(slot.key, "end");
-          const capacity = slotFieldName(slot.key, "capacity");
-          const enabled = slotFieldName(slot.key, "enabled");
-          const typedEnabled = typed?.[enabled];
-          return (
-            <fieldset
-              key={slot.key}
-              data-slot="delivery-slot-settings"
-              data-key={slot.key}
-              className="flex flex-col gap-4 panel p-4 sm:p-6"
-            >
-              <legend className="sr-only">{tSlots(slotParam(slot.key))}</legend>
-              <h2 aria-hidden="true" className="font-display text-2xl text-foreground">
+      {slots.map((slot) => {
+        const start = slotFieldName(slot.key, "start");
+        const end = slotFieldName(slot.key, "end");
+        const capacity = slotFieldName(slot.key, "capacity");
+        const enabled = slotFieldName(slot.key, "enabled");
+        const typedEnabled = typed?.[enabled];
+        const headingId = `delivery-slot-${slot.key}`;
+        return (
+          <section
+            key={slot.key}
+            role="group"
+            aria-labelledby={headingId}
+            data-slot="delivery-slot-settings"
+            data-key={slot.key}
+            className="panel p-[18px]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <h2 id={headingId} className="text-[21px] leading-[1.2] text-ink [&:lang(ar)]:leading-[1.4]">
                 {tSlots(slotParam(slot.key))}
               </h2>
-              <div className="grid grid-cols-2 gap-3">
-                {([
-                  [start, "starts", slot.startMinute],
-                  [end, "ends", slot.endMinute],
-                ] as const).map(([name, label, initial]) => (
-                  <div key={name} className="flex flex-col gap-2">
-                    <label htmlFor={inputId(name)} className="text-sm font-medium text-foreground">
-                      {t(label)}
-                    </label>
-                    <select name={name} defaultValue={textValue(name, String(initial))} className={SELECT_CLASS} {...errorProps(name)}>
-                      {TIME_OPTIONS.map((minute) => (
-                        <option key={minute} value={minute}>
-                          {formatSlotTime(format, minute)}
-                        </option>
-                      ))}
-                    </select>
-                    {errorText(name)}
-                  </div>
-                ))}
-              </div>
-              <div className="flex flex-col gap-2">
-                <label htmlFor={inputId(capacity)} className="text-sm font-medium text-foreground">
-                  {t("capacity")}
-                </label>
+              <Switch name={enabled} defaultChecked={typeof typedEnabled === "boolean" ? typedEnabled : slot.enabled}>
+                {t("offered")}
+              </Switch>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+              {([
+                [start, "starts", slot.startMinute],
+                [end, "ends", slot.endMinute],
+              ] as const).map(([name, label, initial]) => (
+                <AdminField key={name} id={inputId(name)} label={t(label)} error={errorText(name)}>
+                  <Select name={name} defaultValue={textValue(name, String(initial))} {...errorProps(name)}>
+                    {TIME_OPTIONS.map((minute) => (
+                      <option key={minute} value={minute}>
+                        {formatSlotTime(format, minute)}
+                      </option>
+                    ))}
+                  </Select>
+                </AdminField>
+              ))}
+              <AdminField id={inputId(capacity)} label={t("capacity")} error={errorText(capacity)}>
                 <Input
                   name={capacity}
                   type="text"
                   inputMode="numeric"
                   dir="ltr"
                   defaultValue={textValue(capacity, String(slot.capacity))}
-                  className="sm:max-w-32"
+                  className="text-start"
                   {...errorProps(capacity)}
                 />
-                {errorText(capacity)}
-              </div>
-              <label className="flex min-h-11 items-center gap-3 text-foreground">
-                <input
-                  type="checkbox"
-                  name={enabled}
-                  defaultChecked={typeof typedEnabled === "boolean" ? typedEnabled : slot.enabled}
-                  className="size-5 shrink-0 accent-primary"
-                />
-                {t("offered")}
-              </label>
-            </fieldset>
-          );
-        })}
+              </AdminField>
+            </div>
+          </section>
+        );
+      })}
+
+      <div className="panel p-[18px]">
+        <AdminField
+          id={inputId("fee")}
+          label={t("fee")}
+          hint={t("feeHint")}
+          error={errorText("fee")}
+        >
+          <Input
+            name="fee"
+            type="text"
+            inputMode="decimal"
+            dir="ltr"
+            defaultValue={textValue("fee", fee)}
+            className="max-w-[200px] text-start"
+            {...errorProps("fee")}
+            aria-describedby={[`${inputId("fee")}-hint`, fieldErrors.fee ? `${inputId("fee")}-error` : null].filter(Boolean).join(" ")}
+          />
+        </AdminField>
       </div>
 
-      <div className="flex flex-col gap-2 panel p-4 sm:p-6">
-        <label htmlFor={inputId("fee")} className="text-sm font-medium text-foreground">
-          {t("fee")}
-        </label>
-        <Input
-          name="fee"
-          type="text"
-          inputMode="decimal"
-          dir="ltr"
-          defaultValue={textValue("fee", fee)}
-          className="sm:max-w-40"
-          {...errorProps("fee")}
-          aria-describedby={[`${inputId("fee")}-hint`, fieldErrors.fee ? `${inputId("fee")}-error` : null].filter(Boolean).join(" ")}
-        />
-        <p id={`${inputId("fee")}-hint`} className="text-sm text-muted-foreground">
-          {t("feeHint")}
-        </p>
-        {errorText("fee")}
-      </div>
-
-      <div>
-        <SubmitButton pendingLabel={tCommon("saving")}>{t("save")}</SubmitButton>
-      </div>
+      <SubmitButton pendingLabel={tCommon("saving")} className="self-start">
+        {t("save")}
+      </SubmitButton>
     </form>
   );
 }

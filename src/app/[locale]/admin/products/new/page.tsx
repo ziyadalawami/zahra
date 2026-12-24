@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { ProductForm } from "@/components/admin/product-form";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { EMPTY_PRODUCT_FORM } from "@/lib/admin/product-form-values";
@@ -31,21 +30,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /** Add a product (specs/008-admin-panel US4). */
 export default async function AdminNewProductPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
-  await requireAdmin(locale, "/admin/products/new");
+  const session = await requireAdmin(locale, "/admin/products/new");
   const t = await getTranslations({ locale, namespace: "admin.products" });
   const format = await getFormatter();
   const [categories, occasions] = await Promise.all([listCategoryOptions(locale), listOccasionOptions(locale)]);
 
   return (
-    <>
-      <Link
-        href="/admin/products"
-        className="text-link"
-      >
-        {t("backToList")}
-        <PendingLinkIndicator />
-      </Link>
-      <AdminPageHeader title={t("newTitle")} description={t("newDescription")} />
+    <AdminPage section="products" userName={session.user.name}>
+      <AdminHeading
+        back={{ href: "/admin/products", label: t("backToList") }}
+        title={t.rich("newHeading", { em: (chunks) => <em>{chunks}</em> })}
+        line={t("newDescription")}
+      />
       <ProductForm
         initial={EMPTY_PRODUCT_FORM}
         savedSlug=""
@@ -55,6 +51,6 @@ export default async function AdminNewProductPage({ params }: PageProps) {
         currency={env.STORE_CURRENCY}
         maxPrice={formatCount(format, MAX_PRICE_MAJOR)}
       />
-    </>
+    </AdminPage>
   );
 }

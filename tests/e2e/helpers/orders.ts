@@ -1,10 +1,18 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { waitForHydration } from "./checkout";
 import { expect, sql } from "./users";
 
 // specs/013-order-tracking-cancel: arranging and checking order statuses in the e2e specs.
 
 export type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "Cancelled";
+
+/** The first step on an order's staff page: chooses a status and presses "Review change". Returns the question. */
+export async function reviewStatusChange(admin: Page, to: StatusName): Promise<Locator> {
+  const form = admin.locator('[data-slot="order-status-form"]');
+  await form.getByLabel("New status").selectOption({ label: to });
+  await form.getByRole("button", { name: "Review change" }).click();
+  return admin.locator('[data-slot="order-status-confirm"]');
+}
 
 /**
  * Changes an order's status in the admin panel (two steps) and waits for the success notice;
@@ -18,9 +26,7 @@ export async function setOrderStatus(
 ): Promise<string | null> {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
-  await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: to, exact: true }).check();
-  await admin.getByRole("button", { name: "Change status" }).click();
-  const confirm = admin.locator('[data-slot="order-status-confirm"]');
+  const confirm = await reviewStatusChange(admin, to);
   await expect(confirm).toBeVisible();
   const note = confirm.locator('[data-slot="order-status-stock-note"]');
   const sentence = (await note.count()) > 0 ? await note.textContent() : null;

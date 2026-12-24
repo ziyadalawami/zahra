@@ -1,14 +1,15 @@
 import { ChevronDownIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { chartLabelIndexes, chartScale, peakIndex, type DayCount } from "@/lib/admin/dashboard-rules";
 import { formatCalendarDay, formatChartDay, formatCount } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
+import { DashboardPanel } from "./dashboard-panel";
 
 type OrdersChartProps = { days: DayCount[] };
 
-/** Bars touch at most 2 px apart (dataviz "surface gap"); past a quarter year they simply abut. */
+/** The board's gap for a week; longer periods 2 px, and past a quarter year the bars simply abut. */
 function barGap(dayCount: number): string {
+  if (dayCount <= 7) return "gap-[10px] lg:gap-[18px]";
   if (dayCount <= 31) return "gap-0.5";
   if (dayCount <= 92) return "gap-px";
   return "gap-0";
@@ -39,13 +40,13 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
   const percent = (orders: number) => `${(orders / top) * 100}%`;
 
   return (
-    <Card data-slot="dashboard-chart" className="gap-5">
-      <CardHeader>
-        <h2 className="font-display text-2xl leading-snug break-words">{t("title")}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t("hint")}</p>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <p className="sr-only">{t("summary", { count: total })}</p>
+    <DashboardPanel
+      slot="dashboard-chart"
+      title={t("title")}
+      note={t("hint")}
+      aside={<p className="label-text text-muted-foreground">{t("summary", { count: total })}</p>}
+    >
+      <div className="mt-2 flex flex-col gap-[14px]">
         {total === 0 ? (
           <p data-slot="dashboard-chart-empty" className="text-muted-foreground">
             {t("empty")}
@@ -55,7 +56,7 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
         {/* The top padding keeps the busiest day's number clear of the top gridline and the hint. */}
         <div aria-hidden="true" className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 pt-6">
           {/* The scale: tick values on the start edge, in the muted text ink. */}
-          <div className="relative h-44 min-w-4 sm:h-56">
+          <div className="relative h-[180px] min-w-4 lg:h-[220px]">
             {ticks.map((tick) => (
               <span
                 key={tick}
@@ -67,11 +68,11 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
             ))}
           </div>
 
-          <div className="relative h-44 border-b border-border sm:h-56">
+          <div className="relative h-[180px] border-b border-pomegranate/[.14] lg:h-[220px]">
             {ticks
               .filter((tick) => tick > 0)
               .map((tick) => (
-                <span key={tick} className="absolute inset-x-0 h-px bg-border" style={{ bottom: percent(tick) }} />
+                <span key={tick} className="absolute inset-x-0 h-px bg-pomegranate/10" style={{ bottom: percent(tick) }} />
               ))}
             <ol className={cn("absolute inset-0 flex items-end", barGap(days.length))}>
               {days.map((day, index) => (
@@ -85,18 +86,19 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
                   {day.orders > 0 ? (
                     <span
                       className={cn(
-                        "block w-full max-w-6 bg-primary transition-colors duration-150 group-hover:bg-secondary-foreground motion-reduce:duration-0",
-                        rounded && "rounded-t-[4px]",
+                        "block w-full max-w-11 bg-primary transition-colors duration-150 group-hover:bg-pomegranate motion-reduce:duration-0",
+                        rounded && (days.length <= 7 ? "rounded-t-[6px]" : "rounded-t-[4px]"),
                       )}
                       style={{ height: percent(day.orders) }}
                     />
                   ) : (
                     // A zero day keeps a thin mark on the baseline.
-                    <span className="block h-0.5 w-full max-w-6 bg-border" />
+                    <span className="block h-0.5 w-full max-w-11 bg-border" />
                   )}
-                  {index === peak ? (
+                  {index === peak || (days.length <= 7 && day.orders > 0) ? (
+                    // A week has room for every number, as on the board; a longer period for its busiest day.
                     <span
-                      data-slot="dashboard-chart-peak"
+                      data-slot={index === peak ? "dashboard-chart-peak" : undefined}
                       // A short number, centred over its bar (the popup's edge anchoring is for wide text).
                       className="absolute inset-x-0 flex justify-center"
                       style={{
@@ -162,7 +164,7 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
         </div>
 
         <details data-slot="dashboard-chart-numbers" className="group/numbers">
-          <summary className="text-link cursor-pointer list-none gap-1.5 [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-[6px] text-sm font-medium text-ink underline decoration-ink/35 decoration-1 underline-offset-[5px] hover:decoration-current [&::-webkit-details-marker]:hidden">
             {t("showNumbers")}
             <ChevronDownIcon
               aria-hidden="true"
@@ -203,7 +205,7 @@ export async function DashboardOrdersChart({ days }: OrdersChartProps) {
             </table>
           </div>
         </details>
-      </CardContent>
-    </Card>
+      </div>
+    </DashboardPanel>
   );
 }

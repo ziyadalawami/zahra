@@ -5,7 +5,7 @@ import { useRef, type ReactNode } from "react";
 type OccasionIndexProps = { children: ReactNode; className?: string };
 
 /**
- * The live part of the home page's occasion index (redesign 2026-11-25): pointing at or focusing
+ * The live part of the home page's occasion index on desktop (redesign 2026-11-25): pointing at or focusing
  * an occasion's row marks it, and its photo in the arched frame, with `data-current`, so the
  * frame shows the occasion under the pointer and keeps it when the pointer leaves. The markup is
  * rendered on the server with the first occasion marked, so without JavaScript the frame simply
@@ -14,7 +14,6 @@ type OccasionIndexProps = { children: ReactNode; className?: string };
  */
 export function OccasionIndex({ children, className }: OccasionIndexProps) {
   const ref = useRef<HTMLDivElement>(null);
-
 
   function show(target: EventTarget) {
     const root = ref.current;

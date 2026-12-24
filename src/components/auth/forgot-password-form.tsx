@@ -1,12 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { requestPasswordResetAction } from "@/app/[locale]/(auth)/forgot-password/actions";
-import { Link } from "@/i18n/navigation";
-import { AUTH_LINK_CLASSES, AuthPanel } from "./auth-panel";
+import { AuthFrame } from "./auth-frame";
+import { BackToLogin } from "./back-to-login";
 import { CooldownSubmit } from "./cooldown-submit";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
+import { LetterDrawing } from "./letter-drawing";
+import { SentTo } from "./sent-to";
 import { useAuthAction } from "./use-auth-action";
 import { useErrorText } from "./use-error-text";
 
@@ -19,21 +22,21 @@ export function ForgotPasswordForm() {
   const errorText = useErrorText();
   const [state, formAction, , locale] = useAuthAction(requestPasswordResetAction);
 
-  const backToLogin = (
-    <Link href="/login" className={AUTH_LINK_CLASSES}>
-      {t("forgotPassword.backToLogin")}
-    </Link>
-  );
+  const em = (chunks: ReactNode) => <em>{chunks}</em>;
+  const backToLogin = <BackToLogin label={t("forgotPassword.backToLogin")} />;
 
   if (state.status === "success") {
     return (
-      <AuthPanel
-        role="status"
-        heading={t("forgotPassword.sentHeading")}
-        body={t("forgotPassword.sentBody", { email: state.email ?? "" })}
-      >
+      <AuthFrame result="heading" heading={t.rich("forgotPassword.sentHeading", { em })}>
+        <LetterDrawing />
+        <p className="text-center">
+          {t.rich("forgotPassword.sentBody", {
+            email: state.email ?? "",
+            address: (chunks) => <SentTo>{chunks}</SentTo>,
+          })}
+        </p>
         {backToLogin}
-      </AuthPanel>
+      </AuthFrame>
     );
   }
 
@@ -41,13 +44,12 @@ export function ForgotPasswordForm() {
   const emailError = error?.fieldErrors?.email ? errorText(error.fieldErrors.email) : undefined;
 
   return (
-    <AuthPanel heading={t("forgotPassword.heading")} body={t("forgotPassword.intro")}>
+    <AuthFrame heading={t.rich("forgotPassword.heading", { em })} lead={t("forgotPassword.intro")}>
       {error?.formError && error.formError !== "resendTooSoon" ? (
-        <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)} />
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)} />
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-5" noValidate>
-
+      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <FormField
           id="forgot-password-email"
@@ -68,6 +70,6 @@ export function ForgotPasswordForm() {
       </form>
 
       {backToLogin}
-    </AuthPanel>
+    </AuthFrame>
   );
 }

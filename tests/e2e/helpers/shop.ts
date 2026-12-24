@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import { PRODUCT_SEEDS } from "../../../prisma/seed-data/products";
 import { filterFacets, parseShopQuery, toFacets } from "../../../src/lib/catalog/shop-query";
 import { sortListing, type ShopSort } from "../../../src/lib/catalog/shop-sort";
@@ -6,6 +6,20 @@ import { sql } from "./users";
 
 const CURRENCY = process.env.STORE_CURRENCY ?? "USD";
 const BY_POSITION = [...PRODUCT_SEEDS].sort((a, b) => a.position - b.position);
+
+/** Opens the filter sheet. */
+export async function openFilters(page: Page) {
+  await page.getByRole("button", { name: "Filters" }).click();
+  const sheet = page.getByRole("dialog", { name: "Filters" });
+  await expect(sheet).toBeVisible();
+  return sheet;
+}
+
+/** Applies the choices with the sheet's button, and waits for the sheet to finish closing. */
+export async function showProducts(page: Page) {
+  await page.locator('[data-slot="filters-show"]').click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+}
 
 /**
  * The product slugs a shop address should list, in display order, computed from the sample data

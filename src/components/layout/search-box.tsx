@@ -6,16 +6,16 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useTransition, type FormEvent, type RefObject } from "react";
 import { getPathname, usePathname, useRouter } from "@/i18n/navigation";
 import { SEARCH_MAX_LENGTH } from "@/lib/catalog/shop-query";
-import { cn } from "@/lib/utils";
 
 type SearchBoxProps = {
-  /** `inline`: in the desktop header row. `panel`: full width, in the phone search row. */
-  variant: "inline" | "panel";
-  /** Id of the input, unique per variant. */
+  /** Id of the input. */
   inputId: string;
-  /** Called once a search has finished loading its results (the phone row closes then). */
-  onSearched?: () => void;
-  className?: string;
+  /** Called with what is in the field, as it is typed. */
+  onTextChange: (text: string) => void;
+  /** Called with a search as it is sent. */
+  onSubmitted: (text: string) => void;
+  /** Called once a search has finished loading its results (the panel closes then). */
+  onSearched: () => void;
 };
 
 /**
@@ -40,13 +40,13 @@ function QuerySync({ inputRef }: { inputRef: RefObject<HTMLInputElement | null> 
 }
 
 /**
- * The header search box (specs/005-shop-discovery US2, FR-010, research R8, contracts/ui-discovery.md
- * `SearchBox`). A plain GET form to the localized shop with one field named `q`, so it works
+ * The search panel's field (specs/026-shop-and-product, board ShopSearch;
+ * specs/005-shop-discovery US2, FR-010, research R8, contracts/ui-discovery.md `SearchBox`). A plain GET form to the localized shop with one field named `q`, so it works
  * before JavaScript loads. After hydration it submits with a client-side navigation and shows a
  * pending spinner while the shop renders (R18). A new search always covers all categories and
  * starts without filters (FR-011).
  */
-export function SearchBox({ variant, inputId, onSearched, className }: SearchBoxProps) {
+export function SearchBox({ inputId, onTextChange, onSubmitted, onSearched }: SearchBoxProps) {
   const t = useTranslations("search");
   const locale = useLocale();
   const router = useRouter();
@@ -59,13 +59,14 @@ export function SearchBox({ variant, inputId, onSearched, className }: SearchBox
     if (isPending) searching.current = true;
     else if (searching.current) {
       searching.current = false;
-      onSearched?.();
+      onSearched();
     }
   }, [isPending, onSearched]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = String(new FormData(event.currentTarget).get("q") ?? "").trim();
+    if (value) onSubmitted(value);
     startTransition(() => {
       router.push(value ? { pathname: "/shop", query: { q: value } } : "/shop");
     });
@@ -78,7 +79,7 @@ export function SearchBox({ variant, inputId, onSearched, className }: SearchBox
       method="get"
       onSubmit={handleSubmit}
       data-slot="search-box"
-      className={cn("relative flex items-center", variant === "inline" ? "w-48 shrink-0 xl:w-52" : "w-full", className)}
+      className="relative flex w-full items-center"
     >
       <Suspense fallback={null}>
         <QuerySync inputRef={inputRef} />
@@ -93,13 +94,15 @@ export function SearchBox({ variant, inputId, onSearched, className }: SearchBox
         autoComplete="off"
         aria-label={t("label")}
         placeholder={t("placeholder")}
-        className="min-h-11 w-full min-w-0 rounded-md border border-border bg-muted/60 ps-5 pe-12 text-base text-foreground transition-[border-color,box-shadow] duration-150 placeholder:text-muted-foreground focus-visible:border-primary focus-visible:shadow-[0_0_0_4px_rgb(162_74_91/0.15)] lg:text-sm [&::-webkit-search-cancel-button]:hidden"
+        onChange={(event) => onTextChange(event.target.value)}
+        // On the phone's pomegranate bar the focus ring is gold, like every dark ground.
+        className="h-[52px] w-full min-w-0 rounded-md border border-transparent bg-card ps-11 pe-[14px] text-base text-ink placeholder:text-muted-foreground focus-visible:outline-gold lg:border-pomegranate/[.22] lg:focus-visible:outline-ring [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="submit"
         aria-label={t("submit")}
         aria-busy={isPending || undefined}
-        className="absolute end-0 inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-primary"
+        className="absolute start-0 inline-flex size-11 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-primary"
       >
         {isPending ? (
           <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />

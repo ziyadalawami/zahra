@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { resendVerificationAction } from "@/app/[locale]/(auth)/resend-verification-actions";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { CooldownSubmit } from "./cooldown-submit";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
@@ -38,15 +39,14 @@ export function ResendVerificationForm({
     state.status === "error" && state.fieldErrors?.email ? errorText(state.fieldErrors.email) : undefined;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-[18px]">
       {state.status === "success" ? (
-        <p role="status" className="rounded-md border border-success/30 bg-accent p-3 text-accent-foreground">
-          {t("resendVerification.sentBody")}
-        </p>
+        <Alert role="status" variant="success">
+          <AlertDescription>{t("resendVerification.sentBody")}</AlertDescription>
+        </Alert>
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-3" noValidate>
-
+      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         {showEmailField ? (
           <FormField

@@ -39,7 +39,7 @@ test.describe("product page (US2)", () => {
     const main = page.getByRole("main");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(PRODUCT.nameEn);
-    await expect(main.locator('[data-slot="price"]')).toHaveText(price);
+    await expect(main.locator('[data-slot="product-info"] [data-slot="price"]')).toHaveText(price);
     for (const paragraph of PRODUCT.descriptionEn.split("\n\n")) {
       await expect(main.getByText(paragraph, { exact: true })).toBeVisible();
     }
@@ -56,7 +56,7 @@ test.describe("product page (US2)", () => {
     const thumbnails = gallery.locator('[data-slot="product-gallery-thumbnail"]');
     await expect(thumbnails).toHaveCount(PRODUCT.images.length);
     const current = gallery.locator('figure[data-current="true"] ' + PHOTO);
-    await expect(gallery.locator('[data-slot="product-gallery-next"]')).toBeVisible();
+    await waitForHydration(page);
     await expect(current).toHaveAttribute("alt", PRODUCT.images[0].altEn);
     await expect(thumbnails.first()).toHaveAttribute("aria-current", "true");
 
@@ -77,7 +77,7 @@ test.describe("product page (US2)", () => {
 
   test("the category link opens the category", async ({ page }) => {
     await page.goto(`/en/products/${PRODUCT.slug}`);
-    const link = page.getByRole("link", { name: `Back to ${CATEGORY.nameEn}` });
+    const link = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: CATEGORY.nameEn });
     await expect(link).toHaveAttribute("href", `/en/shop/${CATEGORY.slug}`);
     await link.click();
     await expect(page).toHaveURL(new RegExp(`/en/shop/${CATEGORY.slug}$`));
@@ -111,7 +111,7 @@ test.describe("product page (US2)", () => {
   }
 
   for (const locale of ["en", "ar"]) {
-    for (const width of [360, 1280]) {
+    for (const width of [320, 820, 1024, 1280]) {
       test(`/${locale} product page has no horizontal scroll at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`/${locale}/products/${PRODUCT.slug}`);
@@ -120,6 +120,53 @@ test.describe("product page (US2)", () => {
       });
     }
   }
+
+  test("the sections come in the board's order, and the occasions lead to their pages (026 US2)", async ({ page }) => {
+    await page.goto(`/en/products/${PRODUCT.slug}`);
+    await expect(page.locator("main h2:not([data-slot='product-card'] h2)")).toHaveText([
+      "Delivery and payment",
+      "For",
+      "Flower info",
+      "Reviews",
+      "You may also like",
+    ]);
+    await expect(page.locator('[data-slot="no-reviews-link"]')).toHaveText("No reviews yet");
+    const occasions = page.locator('[data-slot="product-occasions"]').getByRole("link");
+    await expect(occasions).toHaveCount(PRODUCT.occasionSlugs.length);
+    await occasions.first().click();
+    await expect(page).toHaveURL(/\/en\/occasions\/[a-z-]+$/);
+  });
+
+  test("up to four other products close the page, never this one (026 FR-026)", async ({ page }) => {
+    for (const product of PRODUCT_SEEDS.slice(0, 5)) {
+      await page.goto(`/en/products/${product.slug}`);
+      const hrefs = await page
+        .locator('[data-slot="related-products"] [data-slot="product-card-link"]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+      expect(hrefs.length).toBeGreaterThan(0);
+      expect(hrefs.length).toBeLessThanOrEqual(4);
+      expect(hrefs).not.toContain(`/en/products/${product.slug}`);
+    }
+  });
+
+  test("the Arabic page words two hours as Arabic does (026 FR-023)", async ({ page }) => {
+    await page.goto(`/ar/products/${PRODUCT.slug}`);
+    await expect(page.locator('[data-slot="product-info"]')).toContainText("قبل ساعتين");
+  });
+
+  test("the heart saves from the buying row", async ({ page }) => {
+    await page.goto(`/en/products/${PRODUCT.slug}`);
+    await expect(page.locator('[data-slot="buying-row"] [data-slot="wishlist-heart-button"]')).toBeVisible();
+  });
+
+  test("adding works without JavaScript", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(`/en/products/${PRODUCT.slug}`);
+    await page.getByRole("button", { name: "Add to cart" }).click();
+    await expect(page.locator('[data-slot="add-to-cart-status"]')).toContainText(PRODUCT.nameEn);
+    await context.close();
+  });
 
   test("has hreflang links and a link preview photo", async ({ page }) => {
     await page.goto(`/en/products/${PRODUCT.slug}`);
@@ -140,12 +187,12 @@ test.describe("flower info (US3)", () => {
   const TEXT = {
     en: {
       title: "Flower info",
-      terms: ["Scent", "Meaning", "Care tips", "How long it lasts"],
+      terms: ["Scent", "How long it lasts", "What it says", "Caring for them"],
       scent: { NONE: "No scent", LIGHT: "Light", MEDIUM: "Medium", STRONG: "Strong" },
     },
     ar: {
       title: "معلومات الزهور",
-      terms: ["الرائحة", "المعنى", "نصائح العناية", "مدة بقائها"],
+      terms: ["الرائحة", "مدة بقائها", "ماذا تقول", "نصائح العناية"],
       scent: { NONE: "بلا رائحة", LIGHT: "خفيفة", MEDIUM: "متوسطة", STRONG: "قوية" },
     },
   } as const;
@@ -171,11 +218,11 @@ test.describe("flower info (US3)", () => {
 
         const values = section.locator("dd");
         await expect(values.nth(0)).toHaveText(text.scent[product.scentLevel]);
-        await expect(values.nth(1)).toHaveText(locale === "en" ? product.meaningEn : product.meaningAr);
-        await expect(values.nth(2).getByRole("listitem")).toHaveText(
+        await expect(values.nth(2)).toHaveText(locale === "en" ? product.meaningEn : product.meaningAr);
+        await expect(values.nth(3).getByRole("listitem").locator("span:last-child")).toHaveText(
           locale === "en" ? product.careTipsEn : product.careTipsAr,
         );
-        await expect(values.nth(3)).toHaveText(locale === "en" ? lifespanEn : lifespanAr);
+        await expect(values.nth(1)).toHaveText(locale === "en" ? lifespanEn : lifespanAr);
       });
     }
   }

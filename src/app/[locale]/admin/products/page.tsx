@@ -1,12 +1,12 @@
+import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { AdminNotice } from "@/components/admin/admin-notice";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { AdminProductTable } from "@/components/admin/admin-product-table";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/layout/button-link";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { listAdminProducts, listCategoryOptions } from "@/lib/admin/product-store";
@@ -48,7 +48,7 @@ export default async function AdminProductsPage({ params, searchParams }: PagePr
     ...(query.category ? { category: query.category } : {}),
     ...(query.stock ? { stock: query.stock } : {}),
   }).toString();
-  await requireAdmin(locale, `/admin/products${kept ? `?${kept}` : ""}`);
+  const session = await requireAdmin(locale, `/admin/products${kept ? `?${kept}` : ""}`);
   const t = await getTranslations({ locale, namespace: "admin.products" });
 
   const [products, categories] = await Promise.all([listAdminProducts(locale), listCategoryOptions(locale)]);
@@ -63,20 +63,22 @@ export default async function AdminProductsPage({ params, searchParams }: PagePr
   );
 
   return (
-    <>
-      <AdminPageHeader
+    <AdminPage section="products" userName={session.user.name}>
+      <AdminHeading
         title={t("title")}
-        description={t("description")}
+        line={t("description")}
         actions={
-          <Button asChild>
-            <Link href="/admin/products/new" className="relative">
-              {t("add")}
-              <PendingLinkIndicator />
-            </Link>
-          </Button>
+          <ButtonLink href="/admin/products/new" arrow={false}>
+            <PlusIcon aria-hidden="true" strokeWidth={1.25} className="size-[18px]" />
+            {t("add")}
+          </ButtonLink>
         }
       />
-      {query.deleted ? <AdminNotice tone="success">{t("deleted")}</AdminNotice> : null}
+      {query.deleted ? (
+        <AdminNotice tone="success" className="mb-5">
+          {t("deleted")}
+        </AdminNotice>
+      ) : null}
       <AdminProductTable
         rows={rows}
         categories={categories}
@@ -84,6 +86,6 @@ export default async function AdminProductsPage({ params, searchParams }: PagePr
         category={query.category}
         stock={query.stock ?? ""}
       />
-    </>
+    </AdminPage>
   );
 }

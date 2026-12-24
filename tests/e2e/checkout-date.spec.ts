@@ -6,6 +6,7 @@ import {
   customerWithCart,
   fillCheckoutDetails,
   findOrders,
+  sidewaysScroll,
   submitPlaceOrder,
   waitForHydration,
 } from "./helpers/checkout";
@@ -16,7 +17,7 @@ import { expect, sql, test } from "./helpers/users";
 // Each test signs up, verifies, logs in and fills a cart before checking out.
 test.describe.configure({ timeout: 90_000 });
 
-test("the picker allows only the delivery window and works with the keyboard", async ({ page }) => {
+test("the open calendar allows only the delivery window and works with the keyboard", async ({ page }) => {
   await customerWithCart(page, [["sunset-tulips", 1]]);
   await page.goto("/en/checkout");
   await waitForHydration(page);
@@ -27,10 +28,8 @@ test("the picker allows only the delivery window and works with the keyboard", a
   const sameDayOpen = window.earliest === window.today;
   await expect(hint).toContainText(sameDayOpen ? "for delivery today" : "The earliest date is tomorrow");
 
-  const trigger = page.locator('[data-slot="delivery-date-trigger"]');
-  await expect(trigger).toContainText("Choose a date");
-  await trigger.click();
-  const calendar = page.locator('[data-slot="calendar"]');
+  // It stands open on the page (specs/027-cart-and-checkout FR-020).
+  const calendar = page.locator('[data-slot="delivery-calendar"]');
   await expect(calendar).toBeVisible();
 
   const before = addDays(window.earliest, -1);
@@ -39,33 +38,47 @@ test("the picker allows only the delivery window and works with the keyboard", a
   }
   await expect(calendar.locator(`[data-day="${window.earliest}"]`)).not.toHaveAttribute("data-disabled", "true");
 
-  // Escape closes the picker and returns focus to the button.
-  await page.keyboard.press("Escape");
-  await expect(calendar).toBeHidden();
-  await expect(trigger).toBeFocused();
-
   // Arrow keys move between days, Enter chooses one.
-  await trigger.click();
-  await expect(calendar.locator("button:focus")).toHaveCount(1);
+  await calendar.locator(`[data-day="${window.earliest}"] button`).focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Enter");
-  await expect(calendar).toBeHidden();
-  await expect(trigger).toBeFocused();
+  await expect(calendar.locator(`[data-day="${addDays(window.earliest, 1)}"] button`)).toBeFocused();
   await expect(page.locator('input[type="hidden"][name="deliveryDate"]')).toHaveValue(addDays(window.earliest, 1));
 });
 
-test("the picker is Arabic and right to left, with Western digits", async ({ page }) => {
+test("the calendar is Arabic and right to left, with Western digits", async ({ page }) => {
   await customerWithCart(page, [["sunset-tulips", 1]], "ar");
   await page.goto("/ar/checkout");
   await waitForHydration(page);
-  await page.locator('[data-slot="delivery-date-trigger"]').click();
-  const calendar = page.locator('[data-slot="calendar"]');
+  const calendar = page.locator('[data-slot="delivery-calendar"]');
   await expect(calendar.locator("[dir='rtl']").first()).toBeAttached();
   const text = (await calendar.innerText()) ?? "";
   expect(text).toMatch(/[؀-ۿ]/);
   expect(text).not.toMatch(/[٠-٩]/);
   expect(text).toMatch(/\d/);
+
+  // Right to left, the next day is on the left.
+  const { earliest } = currentWindow();
+  await calendar.locator(`[data-day="${earliest}"] button`).focus();
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Enter");
+  await expect(page.locator('input[type="hidden"][name="deliveryDate"]')).toHaveValue(addDays(earliest, 1));
 });
+
+for (const locale of ["en", "ar"] as const) {
+  test(`days are at least 44px and nothing scrolls sideways at any width (${locale}, specs/027 FR-020)`, async ({ page }) => {
+    await customerWithCart(page, [["sunset-tulips", 1]], locale);
+    await page.goto(`/${locale}/checkout`);
+    await waitForHydration(page);
+    for (const width of [320, 820, 1024]) {
+      await page.setViewportSize({ width, height: 800 });
+      const box = (await page.locator('[data-slot="delivery-calendar"] [data-day] button').first().boundingBox())!;
+      expect(box.height, `${width}`).toBeGreaterThanOrEqual(44);
+      expect(box.width, `${width}`).toBeGreaterThanOrEqual(44);
+      expect(await sidewaysScroll(page), `${width}`).toBeLessThanOrEqual(0);
+    }
+  });
+}
 
 test("a draft whose date has passed cannot be placed", async ({ page }) => {
   const account = await customerWithCart(page, [["sunset-tulips", 1]]);

@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect } from "react";
 import { changePasswordAction } from "@/app/[locale]/account/actions";
 import { PasswordField } from "@/components/auth/password-field";
-import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/layout/text-link";
 import { INITIAL_ACCOUNT_ACTION_STATE, type AccountActionState } from "@/lib/account/action-state";
 import { useSession } from "@/lib/auth/auth-client";
 import { PASSWORD_MAX_LENGTH } from "@/lib/auth/field-limits";
@@ -55,7 +55,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="flex flex-col gap-6">
+    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="flex max-w-[460px] flex-col gap-[18px]">
       <input type="hidden" name="locale" value={locale} />
 
       {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("password.changed")}</AccountStatus> : null}
@@ -85,15 +85,10 @@ export function ChangePasswordForm() {
         error={errorText("newPassword")}
       />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <AccountSubmitButton label={t("password.submit")} pendingLabel={t("password.submitting")} />
-        <Link
-          href="/forgot-password"
-          className="text-link justify-center px-3"
-        >
-          {t("password.forgotLink")}
-        </Link>
-      </div>
+      <TextLink kind="single" href="/forgot-password" className="self-start text-[15px]">
+        {t("password.forgotLink")}
+      </TextLink>
+      <AccountSubmitButton label={t("password.submit")} pendingLabel={t("password.submitting")} variant="outline" />
     </form>
   );
 }

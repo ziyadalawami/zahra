@@ -51,12 +51,12 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
         role="group"
         aria-labelledby="cancel-order-title"
         data-slot="cancel-order-confirm"
-        className="flex flex-col gap-4 rounded-sm border border-destructive/30 bg-card p-4 sm:p-6"
+        className="flex flex-col gap-4 rounded-md border border-destructive/30 bg-card p-4 lg:p-6"
       >
         {hidden}
-        <h2 id="cancel-order-title" ref={titleRef} tabIndex={-1} className="font-display text-2xl text-foreground">
+        <h3 id="cancel-order-title" ref={titleRef} tabIndex={-1} className="font-display text-2xl text-foreground">
           {t("confirmTitle")}
-        </h2>
+        </h3>
         <p className="text-foreground">
           {t.rich("confirmBody", {
             orderNumber: props.displayNumber,
@@ -75,8 +75,9 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
             {tPayment("refundNote")}
           </p>
         ) : null}
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-col gap-2 lg:flex-row">
           <AccountSubmitButton
+            className="fit-button"
             label={t("confirm")}
             pendingLabel={t("pending")}
             name="intent"
@@ -84,7 +85,7 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
             variant="destructive"
             size="default"
           />
-          <AccountSubmitButton label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
+          <AccountSubmitButton className="fit-button" label={t("keep")} pendingLabel={t("keep")} name="intent" value="keep" variant="outline" size="default" />
         </div>
       </form>
     );
@@ -93,9 +94,10 @@ export function CancelOrderForm(props: CancelOrderFormProps) {
   return (
     <form key={state.nonce} action={formAction} data-slot="cancel-order-form" className="flex flex-col items-start gap-3">
       {hidden}
+      <p className="text-[15px] text-muted-foreground">{t(props.paid ? "introPaid" : "intro")}</p>
       {state.status === "error" ? <AccountFormError focusKey={state.nonce}>{t("error")}</AccountFormError> : null}
       {/* The first step only asks, so its pending state keeps the label (with the spinner). */}
-      <AccountSubmitButton label={t("button")} pendingLabel={t("button")} name="intent" value="review" variant="outline" size="default" />
+      <AccountSubmitButton className="fit-button" label={t("button")} pendingLabel={t("button")} name="intent" value="review" variant="outline" size="sm" />
     </form>
   );
 }

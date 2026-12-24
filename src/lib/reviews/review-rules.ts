@@ -45,6 +45,22 @@ export function ratingSummary(sum: number, count: number): RatingSummaryView | n
   };
 }
 
+/** How many published reviews gave each number of stars, from 5 down to 1. */
+export type RatingSpread = { stars: number; count: number }[];
+
+/** Five rows whatever the reviews hold (specs/026-shop-and-product research R16). */
+export function ratingSpread(groups: readonly { rating: number; count: number }[]): RatingSpread {
+  return Array.from({ length: MAX_RATING }, (_, index) => {
+    const stars = MAX_RATING - index;
+    return { stars, count: groups.find((group) => group.rating === stars)?.count ?? 0 };
+  });
+}
+
+/** The number of reviews behind a spread: the page's total, so the rows always add up to it. */
+export function spreadTotal(spread: RatingSpread): number {
+  return spread.reduce((sum, row) => sum + row.count, 0);
+}
+
 export type ReviewEligibility = "eligible" | "reviewed" | "ineligible";
 
 /** FR-001, FR-002: one review per product, only after a Delivered order containing it. */

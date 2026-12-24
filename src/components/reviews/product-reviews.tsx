@@ -1,72 +1,64 @@
 import { getTranslations } from "next-intl/server";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/layout/button-link";
 import type { ReviewView } from "@/lib/reviews/localize-review";
 import type { RatingSummaryView } from "@/lib/reviews/review-rules";
 import { RatingSummary } from "./rating-summary";
 import { ReviewCard } from "./review-card";
 import { ReviewPrompt } from "./review-prompt";
+import { StarRating } from "./star-rating";
 
-/**
- * The product page's reviews (specs/017-product-reviews FR-020 to FR-023, contracts/ui-reviews.md
- * "ProductReviews"): the summary, the visitor's prompt, the newest published reviews and a link
- * to all of them. Server-rendered with the prerendered page; only the prompt is per visitor.
- */
-export async function ProductReviews({
-  productSlug,
-  rating,
-  reviews,
-  total,
-  className,
-}: {
+type ProductReviewsProps = {
   productSlug: string;
   rating: RatingSummaryView | null;
   reviews: readonly ReviewView[];
   total: number;
-  className?: string;
-}) {
+};
+
+/**
+ * The product page's reviews (specs/017-product-reviews FR-020 to FR-023; 026, board `ShopProduct`
+ * .rv-sec): the heading beside the list from `lg`. With reviews, the average and the visitor's
+ * invitation sit under the heading; without any, one panel says so and holds the invitation.
+ * Server-rendered with the prerendered page; only the prompt is per visitor.
+ */
+export async function ProductReviews({ productSlug, rating, reviews, total }: ProductReviewsProps) {
   const t = await getTranslations("reviews.section");
   return (
-    <section
-      id="reviews"
-      aria-labelledby="reviews-heading"
-      className={`flex scroll-mt-24 flex-col gap-6 ${className ?? ""}`}
-    >
-      <div className="flex flex-col gap-4">
-        <h2
-          id="reviews-heading"
-          className="text-[2.75rem] leading-[1.02] text-foreground sm:text-6xl [&:lang(ar)]:text-4xl [&:lang(ar)]:leading-[1.4] sm:[&:lang(ar)]:text-5xl"
-        >
-          {t("heading")}
-        </h2>
+    <section id="reviews" aria-labelledby="reviews-heading" className="scroll-mt-24">
+      <div className="page-wrap flex flex-col gap-7 pt-[72px] pb-20 lg:grid lg:grid-cols-[4fr_8fr] lg:items-start lg:gap-[72px]">
+        <div className="flex min-w-0 flex-col gap-3">
+          <h2 id="reviews-heading" className="type-h2">
+            {t("heading")}
+          </h2>
+          {rating ? (
+            <>
+              <RatingSummary rating={rating} variant="page" href="#reviews-list" />
+              <ReviewPrompt productSlug={productSlug} />
+            </>
+          ) : null}
+        </div>
         {rating ? (
-          <RatingSummary rating={rating} variant="page" href="#reviews-list" />
+          <div className="flex min-w-0 flex-col items-start gap-6">
+            <div id="reviews-list" data-slot="reviews-list" className="flex w-full scroll-mt-24 flex-col gap-4">
+              {reviews.map((review) => (
+                <ReviewCard key={review.id} review={review} />
+              ))}
+            </div>
+            {total > reviews.length ? (
+              <ButtonLink href={`/products/${productSlug}/reviews`} variant="outline" size="sm" slot="reviews-see-all">
+                {t("seeAll", { count: total })}
+              </ButtonLink>
+            ) : null}
+          </div>
         ) : (
-          <p className="text-muted-foreground">{t("empty")}</p>
+          <div data-slot="reviews-empty" className="panel flex min-w-0 flex-col items-start gap-[14px] p-7">
+            <StarRating stars={0} average={0} decorative />
+            <p className="font-display text-[22px] leading-[1.3] font-normal [&:lang(en)]:tracking-[-0.025em]">
+              {t("empty")}
+            </p>
+            <ReviewPrompt productSlug={productSlug} />
+          </div>
         )}
       </div>
-      <ReviewPrompt productSlug={productSlug} />
-      {reviews.length > 0 ? (
-        <div
-          id="reviews-list"
-          data-slot="reviews-list"
-          className="flex flex-col gap-6"
-        >
-          {reviews.map((review) => (
-            <ReviewCard key={review.id} review={review} />
-          ))}
-        </div>
-      ) : null}
-      {total > reviews.length ? (
-        <Link
-          href={`/products/${productSlug}/reviews`}
-          data-slot="reviews-see-all"
-          className="relative inline-flex min-h-11 w-fit items-center rounded-sm border border-input px-4 label-text text-foreground transition-colors duration-150 hover:border-primary hover:text-primary"
-        >
-          {t("seeAll", { count: total })}
-          <PendingLinkIndicator />
-        </Link>
-      ) : null}
     </section>
   );
 }

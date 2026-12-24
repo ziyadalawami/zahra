@@ -1,9 +1,8 @@
 import Image from "next/image";
 import { ViewTransition } from "react";
-import { AddToCartForm } from "@/components/cart/add-to-cart-form";
+import { CardAddForm } from "@/components/cart/card-add-form";
+import { KraftTag } from "@/components/catalog/kraft-tag";
 import { Price } from "@/components/catalog/price";
-import { RatingSummary } from "@/components/reviews/rating-summary";
-import { CardStockBadge, StockSuffix } from "@/components/catalog/stock-badge";
 import { WishlistHeartForm } from "@/components/wishlist/wishlist-heart-form";
 import { Link } from "@/i18n/navigation";
 import type { ProductCardView } from "@/lib/catalog/localize";
@@ -13,83 +12,105 @@ type ProductCardProps = {
   product: ProductCardView;
   /** Load the main photo right away (the first cards on a page). */
   eager?: boolean;
+  /**
+   * On My wishlist: the heart starts filled and takes its card off the page, and there is no basket,
+   * which would add the product without taking it off the list (028 R8).
+   */
+  onWishlist?: boolean;
 };
 
-/** How wide a card is at each breakpoint: 2 columns, then 3, then 4. */
-const CARD_SIZES = "(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw";
+/**
+ * How wide a card is: 2 columns on phones; from 1024 px, 4 across the page.
+ */
+const CARD_SIZES = "(min-width: 1440px) 310px, (min-width: 1024px) 22vw, calc(50vw - 22px)";
 
 /**
- * A product in the shop grid (specs/004-product-catalog contracts/ui-catalog.md): photo, name and
- * price in one link, then an "Add to cart" button (specs/006-shopping-cart research R11). A button
- * cannot sit inside a link, so the link no longer wraps the whole card.
+ * A product in a grid (specs/024-brand-foundation contracts/pieces.md "Product card", kit `.pc`):
+ * one link holding the photo with its small kraft price tag, the name and the category. The tag
+ * says "Sold out" when nothing is left (specs/011-product-inventory FR-007). The tag's
+ * tear-off end is a basket that adds one (owner, 2026-12-23; sold out, there is none); it lies outside
+ * the link, like the heart. The rating and stock are on the product page.
  *
- * The hover photo (chosen by staff, specs/010-product-extras FR-022; for the samples the view from
- * above) opens over the main photo on hover and on keyboard focus like a bloom, with CSS only
- * (research R9; the motion is in globals.css). It is `display: none` unless the device can
- * hover, so touch devices never download it and a tap goes straight to the product (FR-012).
+ * On hover, where the device can hover, the second photo (chosen by staff, specs/010-product-extras
+ * FR-022) opens out from the centre like a bloom and the name turns rose (globals.css, "Product
+ * card hover"; the board's lift and zoom wait for the motion round, differences D-16); keyboard
+ * focus does the same. Touch devices never download the second photo.
  *
- * The wishlist heart (specs/016-wishlist FR-001, research R4) sits in the photo's top-end corner,
- * outside the link (a button can't sit inside one), opposite the stock badge at the start.
- *
- * Opening the product carries the photo onto the product page (`product-morph.ts`).
+ * The wishlist heart (specs/016-wishlist FR-001) sits in the photo's top-end corner, outside the
+ * link (a button can't sit inside one). Opening the product carries the photo onto the product
+ * page (`product-morph.ts`).
  */
-export function ProductCard({ product, eager = false }: ProductCardProps) {
+export function ProductCard({ product, eager = false, onWishlist = false }: ProductCardProps) {
+  const quickAdd = product.inStock && !onWishlist;
   return (
-    <article data-slot="product-card" data-product-slug={product.slug} className="relative flex h-full flex-col gap-3">
-    <Link
-      href={`/products/${product.slug}`}
-      data-slot="product-card-link"
-      transitionTypes={PRODUCT_MORPH_TYPES}
-      className="group flex flex-col gap-3 rounded-xl"
-    >
-      <ViewTransition name={productMorphName(product.slug)} share={PRODUCT_MORPH_SHARE} default="none">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-muted">
-        <Image
-          src={product.mainImage.path}
-          alt={product.mainImage.alt}
-          fill
-          sizes={CARD_SIZES}
-          loading={eager ? "eager" : "lazy"}
-          fetchPriority={eager ? "high" : undefined}
-          data-slot="product-card-main-photo"
-          className="object-cover photo-steady"
-        />
-        {product.hoverImage ? (
-          <Image
-            src={product.hoverImage.path}
-            // Decorative here: the main photo already names the product.
-            alt={""}
-            aria-hidden="true"
-            data-slot="product-card-hover-photo"
-            fill
-            sizes={CARD_SIZES}
-            loading="lazy"
-            // Its motion (a slow bloom from the centre) lives in globals.css.
-            className="hidden object-cover photo-steady [@media(hover:hover)]:block"
-          />
-        ) : null}
-        {/* specs/011-product-inventory FR-007: the label stays visible; the link text says it too. */}
-        {product.inStock ? null : <CardStockBadge />}
-      </div>
-      </ViewTransition>
-      <div className="flex flex-col gap-1 px-1 pb-1 text-start">
-        <h2 className="text-xl leading-snug break-words text-foreground transition-colors duration-300 group-hover:text-primary sm:text-2xl">
+    <article data-slot="product-card" data-product-slug={product.slug} className="relative">
+      <Link
+        href={`/products/${product.slug}`}
+        data-slot="product-card-link"
+        transitionTypes={PRODUCT_MORPH_TYPES}
+        className="group block text-inherit no-underline"
+      >
+        {/* The photo and its tag; the tag is placed on this box. */}
+        <div data-slot="product-card-photo" className="relative">
+          <ViewTransition name={productMorphName(product.slug)} share={PRODUCT_MORPH_SHARE} default="none">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-photo-ground">
+              <Image
+                src={product.mainImage.path}
+                alt={product.mainImage.alt}
+                fill
+                sizes={CARD_SIZES}
+                loading={eager ? "eager" : "lazy"}
+                fetchPriority={eager ? "high" : undefined}
+                data-slot="product-card-main-photo"
+                className="object-cover photo-steady"
+              />
+              {product.hoverImage ? (
+                <Image
+                  src={product.hoverImage.path}
+                  // Decorative here: the main photo already names the product.
+                  alt={""}
+                  aria-hidden="true"
+                  data-slot="product-card-hover-photo"
+                  fill
+                  sizes={CARD_SIZES}
+                  loading="lazy"
+                  className="hidden object-cover photo-steady [@media(hover:hover)]:block"
+                />
+              ) : null}
+            </div>
+          </ViewTransition>
+          <KraftTag
+            size="small"
+            soldOut={!product.inStock}
+            stub={quickAdd}
+            className="absolute start-2 bottom-2 lg:start-3 lg:bottom-3"
+          >
+            <Price amountMinor={product.priceMinor} />
+          </KraftTag>
+        </div>
+        <h2 className="mt-[10px] font-display text-[17px] leading-[1.25] font-light break-words transition-colors duration-300 group-hover:text-primary in-data-[ground=dark]:group-hover:text-gold lg:mt-[14px] lg:text-[19px]">
           {product.name}
-          {product.inStock ? null : <StockSuffix />}
         </h2>
-        {/* specs/017-product-reviews FR-019: nothing without published reviews. */}
-        <RatingSummary rating={product.rating} variant="card" />
-        <Price amountMinor={product.priceMinor} className="text-base text-muted-foreground" />
-      </div>
-    </Link>
-    <WishlistHeartForm variant="card" productSlug={product.slug} productName={product.name} />
-    <AddToCartForm
-      variant="card"
-      productSlug={product.slug}
-      productName={product.name}
-      available={product.inStock}
-      className="mt-auto"
-    />
+        <span
+          data-slot="product-card-category"
+          className="mt-[2px] block text-[13px] text-muted-foreground in-data-[ground=dark]:text-paper/70"
+        >
+          {product.categoryName}
+        </span>
+      </Link>
+      <WishlistHeartForm
+        variant="card"
+        productSlug={product.slug}
+        productName={product.name}
+        onWishlist={onWishlist}
+      />
+      {quickAdd ? (
+        <CardAddForm
+          productSlug={product.slug}
+          productName={product.name}
+          price={<Price amountMinor={product.priceMinor} />}
+        />
+      ) : null}
     </article>
   );
 }

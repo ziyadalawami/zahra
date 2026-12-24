@@ -1,0 +1,186 @@
+import type { ReactNode } from "react";
+
+/**
+ * The four fine-line drawings of "How a bouquet is made" (specs/025-home-and-story research R9,
+ * board `Final`): one pomegranate line, filled from the design tokens. They only decorate the steps
+ * they sit beside, so they are hidden from assistive tech. The parent sets their width.
+ */
+function Drawing({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      viewBox="34 40 206 146"
+      aria-hidden="true"
+      focusable="false"
+      fill="none"
+      strokeWidth={1.15}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="block h-auto w-full overflow-visible stroke-pomegranate **:[vector-effect:non-scaling-stroke]"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/** A leaf from its foot at `x`, `y`, with its vein. */
+function Leaf({ x, y, length, turn }: { x: number; y: number; length: number; turn: number }) {
+  const middle = x + length / 2;
+  const tip = x + length;
+  const swell = length * 0.32;
+  return (
+    <g transform={`rotate(${turn} ${x} ${y})`}>
+      <path
+        d={`M ${x} ${y} Q ${middle} ${y - swell} ${tip} ${y} Q ${middle} ${y + swell} ${x} ${y} Z`}
+        className="fill-drawing-leaf"
+      />
+      <path d={`M ${x} ${y} H ${x + length * 0.8}`} />
+    </g>
+  );
+}
+
+const PETAL_TURNS = [0, 72, 144, 216, 288];
+
+/** A small five-petal flower; `size` is from its centre to the middle of a petal. */
+function Blossom({ x, y, size }: { x: number; y: number; size: number }) {
+  return (
+    <g>
+      {PETAL_TURNS.map((turn) => (
+        <ellipse
+          key={turn}
+          cx={x}
+          cy={y - size}
+          rx={size * 0.52}
+          ry={size * 0.92}
+          transform={`rotate(${turn} ${x} ${y})`}
+          className="fill-card"
+        />
+      ))}
+      <circle cx={x} cy={y} r={size * 0.28} className="fill-pomegranate stroke-none" />
+    </g>
+  );
+}
+
+/** An open rose: `x` is its centre, `y` the height of its outer edge. */
+function Rose({ x, y, width, className }: { x: number; y: number; width: number; className: string }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${width / 34})`}>
+      <path d="M -17 0 C -17.7 20.1 17.7 20.1 17 0 Q 9.4 -10.5 0 -4 Q -9.3 -10.5 -17 0 Z" className={className} />
+      <path d="M -7.5 -0.3 C -8.2 8.5 8.2 8.5 7.5 -1 C 6.5 -6.1 -2 -6.1 -1.7 -1.3 C -1 2.4 3.4 2.1 3.1 -1" />
+      <path d="M -13.6 5.1 Q -8.5 14.7 -0.7 14.3 M 13.6 5.1 Q 8.5 14.7 0.7 14.3" />
+    </g>
+  );
+}
+
+/** A closed bud, placed like `Rose`. */
+function Bud({ x, y, width }: { x: number; y: number; width: number }) {
+  return (
+    <path
+      transform={`translate(${x} ${y}) scale(${width / 14})`}
+      d="M -7 0 C -8.1 14 8.1 14 7 0 L 2.8 4.6 L 0 -2.1 L -2.8 4.6 Z"
+      className="fill-drawing-petal"
+    />
+  );
+}
+
+/** A crate of fresh stems. */
+export function PickDrawing() {
+  return (
+    <Drawing>
+      <path d="M 40 176 L 220 176" opacity={0.5} />
+      <path d="M 104 124 Q 99 112 100 100" />
+      <path d="M 124 124 Q 126 101 124 78" />
+      <path d="M 150 124 Q 153 110 150 96" />
+      <path d="M 168 124 Q 171 104 168 84" />
+      <Leaf x={92} y={116} length={22} turn={205} />
+      <Leaf x={166} y={116} length={22} turn={-25} />
+      <Leaf x={136} y={104} length={18} turn={-50} />
+      <Bud x={124} y={65.7} width={14} />
+      <Bud x={168} y={75.1} width={11} />
+      <Blossom x={80} y={106} size={5.5} />
+      <Blossom x={186} y={108} size={5} />
+      <Rose x={100} y={93.2} width={34} className="fill-secondary" />
+      <Rose x={150} y={89.5} width={32} className="fill-drawing-petal" />
+      <Rose x={126} y={104.1} width={28} className="fill-secondary" />
+      <path d="M 66 122 H 194 V 176 H 66 Z" className="fill-kraft-light" />
+      <path d="M 66 141 H 194 M 66 159 H 194" />
+      <path d="M 76 122 V 176 M 184 122 V 176" />
+    </Drawing>
+  );
+}
+
+/** The bouquet tied with a bow, and the scissors beside it. */
+export function ArrangeDrawing() {
+  return (
+    <Drawing>
+      <path d="M 40 176 L 220 176" opacity={0.5} />
+      <path d="M 130 132 Q 120 153 114 174" />
+      <path d="M 130 132 Q 127 153 124 174" />
+      <path d="M 130 132 Q 133 153 136 174" />
+      <path d="M 130 132 Q 140 153 146 174" />
+      <path d="M 130 132 Q 127 118 124 104" />
+      <path d="M 130 132 Q 134 118 138 104" />
+      <Leaf x={116} y={108} length={22} turn={200} />
+      <Leaf x={144} y={108} length={22} turn={-20} />
+      <Leaf x={128} y={104} length={16} turn={120} />
+      <Bud x={130} y={52.2} width={13} />
+      <Bud x={101} y={61.5} width={10} />
+      <Blossom x={160} y={58} size={4.5} />
+      <Blossom x={88} y={96} size={5} />
+      <Blossom x={172} y={96} size={5} />
+      <Rose x={112} y={77.5} width={32} className="fill-secondary" />
+      <Rose x={149} y={75.5} width={32} className="fill-drawing-petal" />
+      <Rose x={130} y={92.1} width={28} className="fill-secondary" />
+      <path d="M 130 132 C 116 122 110 138 130 134 C 150 138 144 122 130 132 Z" className="fill-card" />
+      <path d="M 129 135 Q 124 146 118 154 M 131 135 Q 137 146 144 152" />
+      <g transform="translate(194 164) rotate(-12)">
+        <circle cx={0} cy={0} r={4.5} className="fill-card" />
+        <circle cx={0} cy={11} r={4.5} className="fill-card" />
+        <path d="M 4 2 L 30 9 M 4 9 L 30 3" />
+      </g>
+    </Drawing>
+  );
+}
+
+/** The bouquet in its paper cone, with a card. */
+export function WrapDrawing() {
+  return (
+    <Drawing>
+      <path d="M 40 176 L 220 176" opacity={0.5} />
+      <Bud x={130} y={52.6} width={12} />
+      <Blossom x={95} y={80} size={5} />
+      <Blossom x={166} y={82} size={5} />
+      <Rose x={110} y={71.8} width={30} className="fill-secondary" />
+      <Rose x={150} y={69.8} width={30} className="fill-drawing-petal" />
+      <Rose x={130} y={82.4} width={26} className="fill-secondary" />
+      <path d="M 84 88 L 176 88 L 130 174 Z" className="fill-kraft-light" />
+      <path d="M 102 88 L 130 174 M 158 88 L 136 162" />
+      <path d="M 148 118 Q 162 126 170 130" />
+      <g transform="rotate(8 188 138)">
+        <path d="M 170 126 H 206 V 150 H 170 Z" className="fill-card" />
+        <path d="M 176 135 H 198 M 176 141 H 192" opacity={0.6} />
+      </g>
+    </Drawing>
+  );
+}
+
+/** The front door, a wrapped box and a potted sprig. */
+export function DeliverDrawing() {
+  return (
+    <Drawing>
+      <path d="M 30 176 L 230 176" opacity={0.5} />
+      <path d="M 124 176 V 82 A 38 38 0 0 1 200 82 V 176" className="fill-paper" />
+      <path d="M 134 176 V 86 A 28 28 0 0 1 190 86 V 176" />
+      <path d="M 134 128 H 190" opacity={0.6} />
+      <circle cx={182} cy={134} r={2.2} className="fill-pomegranate stroke-none" />
+      <path d="M 114 176 H 210 V 182 H 114 Z" className="fill-kraft-light" />
+      <path d="M 60 140 H 104 V 176 H 60 Z" className="fill-secondary" />
+      <path d="M 82 140 V 176 M 60 154 H 104" />
+      <path d="M 82 140 C 70 128 66 140 82 140 C 98 140 94 128 82 140 Z" className="fill-card" />
+      <path d="M 214 176 L 216 160 H 232 L 234 176 Z" className="fill-kraft-light" />
+      <path d="M 224 160 Q 221 148 222 136" />
+      <Leaf x={223} y={150} length={12} turn={-40} />
+      <Leaf x={223} y={144} length={12} turn={220} />
+      <Blossom x={222} y={134} size={3.5} />
+    </Drawing>
+  );
+}

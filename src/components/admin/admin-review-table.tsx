@@ -1,45 +1,39 @@
+import { ChevronRightIcon, ImageIcon, TriangleAlertIcon } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { StarRating } from "@/components/reviews/star-rating";
-import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { localizeReviewProduct } from "@/lib/catalog/localize";
-import { formatDate } from "@/lib/locale-format";
 import { env } from "@/lib/env";
+import { formatDate } from "@/lib/locale-format";
 import type { AdminReviewListRow } from "@/lib/reviews/review-moderation-store";
-import { ADMIN_REVIEW_TABS, type AdminReviewTab } from "@/lib/reviews/review-schemas";
 import { reviewerDisplayName } from "@/lib/reviews/review-rules";
-import { cn } from "@/lib/utils";
+import { ADMIN_REVIEW_TABS, type AdminReviewTab } from "@/lib/reviews/review-schemas";
+import { AdminCard } from "./admin-card";
+import { FilterLinks } from "./filter-links";
 
-/** The status tabs of `/admin/reviews`, as links (specs/017-product-reviews FR-010). */
-export async function AdminReviewTabs({ current }: { current: AdminReviewTab }) {
+/** The status choices of `/admin/reviews`, as links; the waiting ones with their number (FR-010, 029 FR-019). */
+export async function AdminReviewFilters({ current, awaiting }: { current: AdminReviewTab; awaiting: number }) {
   const t = await getTranslations("admin.reviews");
   return (
-    <nav aria-label={t("tabsLabel")}>
-      <ul className="flex flex-wrap gap-2 border-b border-border">
-        {ADMIN_REVIEW_TABS.map((tab) => (
-          <li key={tab}>
-            <Link
-              href={tab === "pending" ? "/admin/reviews" : { pathname: "/admin/reviews", query: { status: tab } }}
-              aria-current={tab === current ? "page" : undefined}
-              className={cn(
-                "relative -mb-px inline-flex min-h-11 items-center border-b-2 px-3 label-text transition-colors duration-150",
-                tab === current
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t(`tabs.${tab}`)}
-              <PendingLinkIndicator />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <FilterLinks
+      label={t("tabsLabel")}
+      className="mb-5"
+      links={ADMIN_REVIEW_TABS.map((tab) => ({
+        key: tab,
+        href: tab === "pending" ? "/admin/reviews" : { pathname: "/admin/reviews", query: { status: tab } },
+        label: tab === "pending" && awaiting > 0 ? t("tabs.pendingCount", { count: awaiting }) : t(`tabs.${tab}`),
+        current: tab === current,
+      }))}
+    />
   );
 }
 
-/** One page of reviews in a status (FR-010): cards on phones, a table on wide screens. */
+/**
+ * One page of reviews in a status (specs/017-product-reviews FR-010; 029 FR-021, FR-033, board
+ * `AdminReviews`): the same rows at every width. A review whose full text names a religious term
+ * warns here already.
+ */
 export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminReviewListRow[]; tab: AdminReviewTab }) {
   const t = await getTranslations("admin.reviews");
   const format = await getFormatter();
@@ -47,89 +41,56 @@ export async function AdminReviewTable({ rows, tab }: { rows: readonly AdminRevi
 
   if (rows.length === 0) {
     return (
-      <p role="status" className="panel p-6 text-muted-foreground">
+      <p role="status" className="panel max-w-[980px] p-6 text-muted-foreground">
         {t(`empty.${tab}`)}
       </p>
     );
   }
 
-  const items = rows.map((row) => {
-    const product = localizeReviewProduct(row.product, locale);
-    return {
-      ...row,
-      productName: product.name,
-      displayName: reviewerDisplayName(row.userName),
-      date: formatDate(format, tab === "pending" ? row.submittedAt : row.updatedAt, env.STORE_TIME_ZONE),
-    };
-  });
-
-  const openLink = (item: (typeof items)[number]) => (
-    <Link
-      href={`/admin/reviews/${item.id}`}
-      aria-label={t("open", { product: item.productName })}
-      className="text-link"
-    >
-      {item.productName}
-      <PendingLinkIndicator />
-    </Link>
-  );
-
   return (
-    <div data-slot="admin-review-list">
-      <ul aria-label={t("title")} className="flex flex-col gap-3 md:hidden">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            data-slot="admin-review-row"
-            data-review-id={item.id}
-            className="flex flex-col gap-2 panel p-4"
-          >
-            {openLink(item)}
-            <StarRating stars={item.rating} average={item.rating} size="sm" />
-            <p dir="auto" className="text-start text-sm break-words text-foreground">
-              {item.excerpt}
-            </p>
-            <p className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-              <bdi>{item.displayName}</bdi>
-              <span>{item.date}</span>
-              <span>{t("photosCount", { count: item.photoCount })}</span>
-            </p>
+    <ul aria-label={t("title")} data-slot="admin-review-list" className="flex max-w-[980px] flex-col gap-2">
+      {rows.map((row) => {
+        const product = localizeReviewProduct(row.product, locale);
+        const date = tab === "pending" ? row.submittedAt : row.updatedAt;
+        return (
+          <li key={row.id} data-slot="admin-review-row" data-review-id={row.id}>
+            <AdminCard href={`/admin/reviews/${row.id}`} className="flex items-start gap-[14px]">
+              <ProductThumb image={product.image ? { path: product.image.path, alt: "" } : null} size="review" />
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-[10px]">
+                  <span className="font-display text-[19px] leading-[1.3] font-light break-words">{product.name}</span>
+                  <span className="label-text text-muted-foreground">{formatDate(format, date, env.STORE_TIME_ZONE)}</span>
+                </span>
+                <span className="mt-1 block">
+                  <StarRating stars={row.rating} average={row.rating} size="sm" />
+                </span>
+                <span dir="auto" className="mt-[6px] block text-start text-[15px] break-words text-muted-foreground">
+                  {row.excerpt}
+                </span>
+                <span className="label-text mt-2 flex flex-wrap gap-x-[14px] text-muted-foreground">
+                  <bdi>{reviewerDisplayName(row.userName)}</bdi>
+                  {row.photoCount > 0 ? (
+                    <span className="inline-flex items-center gap-1">
+                      <ImageIcon aria-hidden="true" strokeWidth={1.25} className="size-[14px]" />
+                      {t("photosCount", { count: row.photoCount })}
+                    </span>
+                  ) : null}
+                </span>
+                {row.mentionsTerm ? (
+                  <span
+                    data-slot="review-content-warning"
+                    className="mt-[10px] flex items-start gap-2 rounded-md bg-kraft-light px-[10px] py-2 text-[13px] leading-[1.45] text-warning"
+                  >
+                    <TriangleAlertIcon aria-hidden="true" strokeWidth={1.25} className="mt-px size-4 shrink-0" />
+                    {t("contentRuleWarning", { term: row.mentionsTerm })}
+                  </span>
+                ) : null}
+              </span>
+              <ChevronRightIcon aria-hidden="true" strokeWidth={1.25} className="mt-1 size-[18px] shrink-0 rtl:-scale-x-100" />
+            </AdminCard>
           </li>
-        ))}
-      </ul>
-
-      <div className="hidden overflow-x-auto panel md:block">
-        <table className="w-full text-start text-sm">
-          <caption className="sr-only">{t("title")}</caption>
-          <thead className="border-b border-border text-muted-foreground">
-            <tr>
-              {(["product", "rating", "review", "photos", "reviewer", "date"] as const).map((column) => (
-                <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
-                  {t(`columns.${column}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {items.map((item) => (
-              <tr key={item.id} data-slot="admin-review-row" data-review-id={item.id}>
-                <td className="max-w-48 px-4 py-1 break-words">{openLink(item)}</td>
-                <td className="px-4 py-3">
-                  <StarRating stars={item.rating} average={item.rating} size="sm" />
-                </td>
-                <td className="max-w-md px-4 py-3 break-words text-foreground" dir="auto">
-                  {item.excerpt}
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-foreground">{t("photosCount", { count: item.photoCount })}</td>
-                <td className="px-4 py-3 text-foreground">
-                  <bdi>{item.displayName}</bdi>
-                </td>
-                <td className="px-4 py-3 whitespace-nowrap text-foreground">{item.date}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+        );
+      })}
+    </ul>
   );
 }

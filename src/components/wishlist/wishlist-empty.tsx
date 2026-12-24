@@ -9,7 +9,7 @@ export async function WishlistEmpty() {
     <EmptyState
       slot="wishlist-empty"
       icon={HeartIcon}
-      title={t("title")}
+      title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
       body={t("body")}
       actionLabel={t("shop")}
       actionHref="/shop"

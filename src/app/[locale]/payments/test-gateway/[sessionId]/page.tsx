@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { FlaskConicalIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Price } from "@/components/catalog/price";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { FakeGatewayForm } from "@/components/payments/fake-gateway-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/layout/text-link";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { formatOrderNumber } from "@/lib/checkout/order-rules";
 import { prisma } from "@/lib/db";
@@ -47,7 +46,6 @@ export default async function FakeGatewayPage({ params }: PageProps) {
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-10 sm:px-6 sm:py-14">
       <Alert data-slot="test-gateway-banner">
-        <FlaskConicalIcon strokeWidth={1.25} aria-hidden="true" />
         <AlertDescription>{t("banner")}</AlertDescription>
       </Alert>
       <h1 className="font-display text-4xl text-foreground">{t("title")}</h1>
@@ -70,10 +68,10 @@ export default async function FakeGatewayPage({ params }: PageProps) {
       ) : (
         <div data-slot="test-gateway-ended" className="flex flex-col gap-3">
           <p className="text-foreground">{t("ended")}</p>
-          <Link href={`/orders/${orderNumber}`} className="text-link">
+          <TextLink kind="single" href={`/orders/${orderNumber}`}>
             {t("backToOrder")}
             <PendingLinkIndicator />
-          </Link>
+          </TextLink>
         </div>
       )}
     </div>

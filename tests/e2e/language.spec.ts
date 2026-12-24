@@ -21,9 +21,10 @@ test.describe("switching language (US2)", () => {
     await expect(page).toHaveURL(/\/ar\/contact$/);
     await expectDocument(page, "ar", "rtl");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("لديك سؤال عن طلب؟ راسلنا");
+    // The link shows the other language's own name, in that language (024 "Header").
     await expect(
-      page.getByRole("banner").getByRole("link", { name: "التبديل إلى الإنجليزية" }),
-    ).toHaveText(/EN/);
+      page.getByRole("banner").getByRole("link", { name: "التبديل إلى الإنجليزية" }).locator('[lang="en"]'),
+    ).toHaveText("English");
 
     await page
       .getByRole("banner")
@@ -31,6 +32,25 @@ test.describe("switching language (US2)", () => {
       .click();
     await expect(page).toHaveURL(/\/en\/contact$/);
     await expectDocument(page, "en", "ltr");
+  });
+
+  test("a prerendered page never replaces the link while it starts, so an early press isn't lost", async ({ page }) => {
+    await page.addInitScript(() => {
+      new MutationObserver((records) => {
+        for (const { removedNodes } of records) {
+          for (const node of removedNodes) {
+            if (node instanceof Element && node.matches('[data-slot="language-switch"]')) {
+              document.documentElement.dataset.switchReplaced = "";
+            }
+          }
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    for (const path of ["", "/products/tulip-carnival", "/occasions", "/about", "/contact", "/privacy"]) {
+      await page.goto(`/en${path}`);
+      await waitForHydration(page);
+      await expect(page.locator("html"), path || "/").not.toHaveAttribute("data-switch-replaced");
+    }
   });
 
   test("serves RTL markup from the server (no flash of LTR)", async ({ request }) => {

@@ -48,6 +48,7 @@ test.describe("sign up and verify (US1)", () => {
     const [message] = await listEmails(email, "verification");
     await page.goto(linkPath(message));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Already verified");
+    await expect(page.getByRole("main").getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/en/shop");
   });
 
   test("an existing email, in capitals, shows 'already exists' with next steps (US1-4, FR-003, FR-007)", async ({

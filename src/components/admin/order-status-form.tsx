@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useId, useState } from "react";
 import { useConfirmFocus } from "./use-confirm-focus";
@@ -7,10 +8,13 @@ import { changeOrderStatusAction, type OrderStatusActionData } from "@/app/[loca
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import { Link } from "@/i18n/navigation";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
 import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
+import { AdminField } from "./admin-field";
 import { AdminNotice } from "./admin-notice";
+import { ADMIN_PANEL_HEADING_CLASSES } from "./admin-panel";
 import { SubmitButton } from "./submit-button";
 
 type OrderStatusFormProps = {
@@ -20,14 +24,17 @@ type OrderStatusFormProps = {
   status: OrderStatusValue;
 };
 
+/** The page's main work stands out from the other panels with a rose edge. */
+const STATUS_PANEL_CLASSES = "panel flex flex-col gap-4 border-primary p-5 shadow-[0_0_0_1px_var(--primary)] lg:p-7";
+
 function isStatus(value: string | undefined): value is OrderStatusValue {
   return ORDER_STATUSES.some((status) => status === value);
 }
 
 /**
  * Changes an order's status in two steps, the same with and without JavaScript
- * (specs/008-admin-panel FR-020, research R11): choose a status and "Change status" (review),
- * then confirm. Cancel is a link back to this page, so nothing changes. Focus moves to the
+ * (specs/008-admin-panel FR-020, research R11; 029 research R8, board `AdminOrder`): choose the new
+ * status and "Review change", then confirm. Cancel is a link back to this page, so nothing changes. Focus moves to the
  * confirmation heading, and to the result message afterwards.
  */
 export function OrderStatusForm(props: OrderStatusFormProps) {
@@ -48,6 +55,7 @@ function OrderStatusFormSteps({
   const tCommon = useTranslations("admin.common");
   const locale = useLocale();
   const headingId = useId();
+  const statusId = useId();
   const notifyId = useId();
   const notifyHintId = useId();
   const [state, formAction] = useActionState<AdminActionState<OrderStatusActionData>, FormData>(
@@ -73,9 +81,9 @@ function OrderStatusFormSteps({
       <section
         aria-labelledby={headingId}
         data-slot="order-status-confirm"
-        className="flex flex-col gap-4 rounded-lg border border-primary/40 bg-card p-4 sm:p-6"
+        className={STATUS_PANEL_CLASSES}
       >
-        <h2 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className="font-display text-2xl text-foreground">
+        <h2 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className={ADMIN_PANEL_HEADING_CLASSES}>
           {t("statusForm.confirmTitle")}
         </h2>
         <p className="text-foreground">
@@ -121,7 +129,7 @@ function OrderStatusFormSteps({
             <AlertDescription>{t("statusForm.restoreAsCashWarning", { total: state.data.restoreAsCashTotal })}</AlertDescription>
           </Alert>
         ) : null}
-        <form action={formAction} className="flex flex-wrap gap-3">
+        <form action={formAction} className="flex flex-col gap-[10px] lg:flex-row lg:flex-wrap">
           {hidden}
           <input type="hidden" name="newStatus" value={chosen} />
           {/* A native checkbox, ticked for every change: unticked, it posts nothing, with or
@@ -134,11 +142,13 @@ function OrderStatusFormSteps({
               value="1"
               defaultChecked
               aria-describedby={notifyHintId}
-              className="mt-1 size-4 shrink-0 accent-primary"
+              className="mt-[2px] size-5 shrink-0 accent-primary"
             />
-            <div className="flex flex-col gap-1">
-              <Label htmlFor={notifyId}>{t("statusForm.notifyCustomer")}</Label>
-              <p id={notifyHintId} className="text-sm text-muted-foreground">
+            <div className="flex flex-col gap-1 pb-2">
+              <Label htmlFor={notifyId} className="relative text-[15px] after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']">
+                {t("statusForm.notifyCustomer")}
+              </Label>
+              <p id={notifyHintId} className="text-[13px] leading-[1.45] text-muted-foreground">
                 {t("statusForm.notifyCustomerHint")}
               </p>
             </div>
@@ -191,44 +201,48 @@ function OrderStatusFormSteps({
   })();
 
   return (
-    <div className="flex flex-col gap-4">
+    <section aria-labelledby={headingId} className={STATUS_PANEL_CLASSES}>
+      <div>
+        <h2 id={headingId} className={ADMIN_PANEL_HEADING_CLASSES}>
+          {t("statusForm.title")}
+        </h2>
+        <p className="mt-1 text-[13px] leading-[1.45] text-muted-foreground">{t("statusForm.lead")}</p>
+      </div>
       {notice ? (
         <AdminNotice ref={noticeRef} tone={notice.tone}>
           {notice.text}
         </AdminNotice>
       ) : null}
-      <form
-        action={formAction}
-        data-slot="order-status-form"
-        className="flex flex-col gap-4 panel p-4 sm:p-6"
-      >
+      <form action={formAction} data-slot="order-status-form" className="flex flex-col gap-[10px] lg:flex-row lg:flex-wrap lg:items-end">
         {hidden}
-        <fieldset className="flex flex-col gap-3" aria-describedby={error ? "order-status-error" : undefined}>
-          <legend className="mb-1 font-display text-2xl text-foreground">{t("statusForm.legend")}</legend>
-          <p className="text-sm text-muted-foreground">{t("statusForm.current", { status: statusName(status) })}</p>
-          <div className="flex flex-wrap gap-2">
+        <AdminField
+          id={statusId}
+          label={t("statusForm.newStatus")}
+          className="flex-1 lg:min-w-[200px]"
+          error={error ? t("statusForm.chooseStatus") : null}
+        >
+          <Select
+            key={status}
+            id={statusId}
+            name="newStatus"
+            required
+            defaultValue=""
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${statusId}-error` : undefined}
+          >
+            <option value="">{t("statusForm.choose")}</option>
             {others.map((value) => (
-              <label
-                key={value}
-                className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-4 transition-colors duration-150 has-[:checked]:border-primary has-[:checked]:bg-secondary"
-              >
-                <input type="radio" name="newStatus" value={value} required className="size-4 accent-primary" />
+              <option key={value} value={value}>
                 {statusName(value)}
-              </label>
+              </option>
             ))}
-          </div>
-          {error ? (
-            <p id="order-status-error" role="alert" className="text-sm font-medium text-destructive">
-              {t("statusForm.chooseStatus")}
-            </p>
-          ) : null}
-        </fieldset>
-        <div>
-          <SubmitButton name="intent" value="review" pendingLabel={tCommon("confirming")}>
-            {t("statusForm.submit")}
-          </SubmitButton>
-        </div>
+          </Select>
+        </AdminField>
+        <SubmitButton name="intent" value="review" pendingLabel={tCommon("confirming")} className="self-start lg:self-auto">
+          {t("statusForm.submit")}
+          <ArrowRightIcon aria-hidden="true" strokeWidth={1.5} className="size-[18px] rtl:-scale-x-100" />
+        </SubmitButton>
       </form>
-    </div>
+    </section>
   );
 }

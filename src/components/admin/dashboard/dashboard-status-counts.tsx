@@ -1,59 +1,44 @@
-import { ArrowRightIcon } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Link } from "@/i18n/navigation";
 import type { StatusCount } from "@/lib/admin/dashboard-rules";
 import { formatCount } from "@/lib/locale-format";
+import { DashboardPanel } from "./dashboard-panel";
 
 /**
- * Orders placed in the period, per status (specs/022-admin-dashboard FR-015, contracts/ui.md
- * "DashboardStatusCounts"). All five rows always show, so five zeros are this section's empty
- * state (FR-019). Each row opens the order list filtered by its status; the link's name is what it
- * shows, the status and its count (axe label-content-name-mismatch).
+ * Orders placed in the period, per status (specs/022-admin-dashboard FR-015, 029 board
+ * `AdminDashboard`). All five rows always show, so five zeros are this section's empty state
+ * (FR-019). Each row opens the order list filtered by its status; the link's name is what it shows,
+ * the status and its count (axe label-content-name-mismatch).
  */
 export async function DashboardStatusCounts({ counts }: { counts: StatusCount[] }) {
   const t = await getTranslations("admin.dashboard.statusCounts");
   const format = await getFormatter();
 
   return (
-    <Card data-slot="dashboard-status-counts" className="h-full gap-5">
-      <CardHeader>
-        <h2 className="font-display text-2xl leading-snug break-words">{t("title")}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t("note")}</p>
-      </CardHeader>
-      <CardContent>
-        <ul className="flex flex-col">
-          {counts.map(({ status, orders }) => (
-            <li
-              key={status}
-              data-slot="dashboard-status-count"
-              data-status={status}
-              className="border-t border-border first:border-t-0"
+    <DashboardPanel slot="dashboard-status-counts" title={t("title")} note={t("note")}>
+      <ul className="mt-2">
+        {counts.map(({ status, orders }) => (
+          <li
+            key={status}
+            data-slot="dashboard-status-count"
+            data-status={status}
+            className="border-b border-pomegranate/10 last:border-b-0"
+          >
+            <Link
+              href={{ pathname: "/admin/orders", query: { status } }}
+              className="relative flex min-h-[50px] items-center justify-between gap-3 text-ink no-underline underline-offset-4 hover:underline"
             >
-              <Link
-                href={{ pathname: "/admin/orders", query: { status } }}
-                className="group relative flex min-h-12 items-center gap-3 py-2 transition-colors duration-150"
-              >
-                <OrderStatusBadge status={status} />
-                <span
-                  data-slot="dashboard-status-orders"
-                  className="ms-auto font-display text-2xl leading-none text-foreground tabular-nums"
-                >
-                  {formatCount(format, orders)}
-                </span>
-                <ArrowRightIcon
-                  aria-hidden="true"
-                  strokeWidth={1.25}
-                  className="size-4 shrink-0 text-muted-foreground transition-[translate,color] duration-200 group-hover:translate-x-0.5 group-hover:text-primary motion-reduce:group-hover:translate-x-0 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-                />
-                <PendingLinkIndicator />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+              <OrderStatusBadge status={status} />
+              <span data-slot="dashboard-status-orders" className="font-medium tabular-nums">
+                {formatCount(format, orders)}
+              </span>
+              <PendingLinkIndicator />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </DashboardPanel>
   );
 }

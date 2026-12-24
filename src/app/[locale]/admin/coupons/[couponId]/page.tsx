@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdminNotice } from "@/components/admin/admin-notice";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { CouponStatusBadge } from "@/components/admin/admin-coupon-table";
 import { CouponEnabledForm } from "@/components/admin/coupon-enabled-form";
 import { CouponEditorForm } from "@/components/admin/coupon-form";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/layout/text-link";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { readCoupon } from "@/lib/coupons/coupon-admin-store";
 import { env } from "@/lib/env";
 import { currencyFractionDigits, formatMinorForInput } from "@/lib/money";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 import { formatCount } from "@/lib/locale-format";
 
 type PageProps = {
@@ -38,8 +38,8 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
   const locale = await resolveLocale(params);
   const { couponId } = await params;
   const valid = COUPON_ID.test(couponId);
-  await requireAdmin(locale, valid ? `/admin/coupons/${couponId}` : "/admin/coupons");
-  if (valid) await sweepOverduePayments("render");
+  const session = await requireAdmin(locale, valid ? `/admin/coupons/${couponId}` : "/admin/coupons");
+  if (valid) await sweepForAdminPage();
   const coupon = valid ? await readCoupon(couponId) : null;
   if (!coupon) notFound();
 
@@ -51,46 +51,52 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
   const money = (minor: number | null) => (minor === null ? "" : formatMinorForInput(minor, digits));
 
   return (
-    <>
-      <Link
-        href="/admin/coupons"
-        className="text-link"
-      >
-        {t("back")}
-        <PendingLinkIndicator />
-      </Link>
-      <AdminPageHeader title={t("editTitle", { code: coupon.code })} description={t("editDescription")} />
-      {notice ? <AdminNotice tone="success">{t(`notice.${notice}`)}</AdminNotice> : null}
-      <div className="flex flex-col gap-8">
-        <section className="flex flex-col gap-4 panel p-4 sm:p-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <CouponStatusBadge status={coupon.status} />
-            <Link
-              href={{ pathname: "/admin/orders", query: { coupon: coupon.code } }}
-              data-slot="coupon-uses"
-              className="text-link tabular-nums"
-            >
-              {t("form.usesSoFar", { uses: formatCount(format, coupon.uses), limit: formatCount(format, coupon.usageLimit) })}
-              <PendingLinkIndicator />
-            </Link>
-          </div>
-          <CouponEnabledForm id={coupon.id} version={coupon.version} enabled={coupon.enabled} />
-        </section>
-        <CouponEditorForm
-          coupon={{ id: coupon.id, version: coupon.version, hasOrders: coupon.hasOrders }}
-          initial={{
-            code: coupon.code,
-            kind: coupon.kind,
-            percent: coupon.percent === null ? "" : String(coupon.percent),
-            amount: money(coupon.amountMinor),
-            maxDiscount: money(coupon.maxDiscountMinor),
-            minOrder: money(coupon.minOrderMinor),
-            expiresOn: coupon.expiresOn,
-            usageLimit: String(coupon.usageLimit),
-            perCustomerLimit: String(coupon.perCustomerLimit),
-          }}
-        />
-      </div>
-    </>
+    <AdminPage section="coupons" userName={session.user.name}>
+      <AdminHeading
+        back={{ href: "/admin/coupons", label: t("back") }}
+        title={t.rich("editHeading", {
+          code: coupon.code,
+          em: (chunks) => (
+            <em>
+              <bdi dir="ltr">{chunks}</bdi>
+            </em>
+          ),
+        })}
+        line={t("editDescription")}
+      />
+      {notice ? (
+        <AdminNotice tone="success" className="mb-4 max-w-[880px]">
+          {t(`notice.${notice}`)}
+        </AdminNotice>
+      ) : null}
+      <section aria-label={t("columns.status")} className="panel mb-4 flex max-w-[880px] flex-col gap-4 p-5 lg:p-7">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <CouponStatusBadge status={coupon.status} />
+          <TextLink
+            kind="inline"
+            href={{ pathname: "/admin/orders", query: { coupon: coupon.code } }}
+            data-slot="coupon-uses"
+            className="text-[15px] tabular-nums"
+          >
+            {t("form.usesSoFar", { uses: formatCount(format, coupon.uses), limit: formatCount(format, coupon.usageLimit) })}
+          </TextLink>
+        </div>
+        <CouponEnabledForm id={coupon.id} version={coupon.version} enabled={coupon.enabled} />
+      </section>
+      <CouponEditorForm
+        coupon={{ id: coupon.id, version: coupon.version, hasOrders: coupon.hasOrders }}
+        initial={{
+          code: coupon.code,
+          kind: coupon.kind,
+          percent: coupon.percent === null ? "" : String(coupon.percent),
+          amount: money(coupon.amountMinor),
+          maxDiscount: money(coupon.maxDiscountMinor),
+          minOrder: money(coupon.minOrderMinor),
+          expiresOn: coupon.expiresOn,
+          usageLimit: String(coupon.usageLimit),
+          perCustomerLimit: String(coupon.perCustomerLimit),
+        }}
+      />
+    </AdminPage>
   );
 }

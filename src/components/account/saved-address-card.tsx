@@ -1,10 +1,10 @@
+import { PencilIcon } from "lucide-react";
+import { ButtonLink } from "@/components/layout/button-link";
 import { getTranslations } from "next-intl/server";
 import type { SavedAddress } from "../../../generated/prisma/client";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
 import { DeleteAddressForm } from "./delete-address-form";
 import { SetDefaultForm } from "./set-default-form";
-import { Button } from "@/components/ui/button";
+import { StatusPill } from "@/components/ui/status-pill";
 
 /** The name that identifies an address: its label, or the recipient when it has none. */
 export function addressDisplayName(address: Pick<SavedAddress, "label" | "recipientName">): string {
@@ -24,17 +24,15 @@ export async function SavedAddressCard({ address }: { address: SavedAddress }) {
     <li
       data-slot="saved-address"
       data-default={address.isDefault ? "true" : undefined}
-      className="flex flex-col gap-4 rounded-md border border-border bg-card p-5 sm:p-6"
+      className="flex min-w-0 flex-col gap-3 rounded-md border border-border bg-card p-5 data-default:border-primary data-default:ring-1 data-default:ring-primary"
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <h3 dir="auto" className="font-display text-xl text-foreground break-words">
+      <div className="flex items-center justify-between gap-2">
+        <h3 dir="auto" className="min-w-0 text-xl break-words">
           {name}
         </h3>
-        {address.isDefault ? (
-          <span className="label-text rounded-sm bg-secondary px-2 py-1 text-xs text-secondary-foreground">{t("default")}</span>
-        ) : null}
+        {address.isDefault ? <StatusPill kind="done">{t("default")}</StatusPill> : null}
       </div>
-      <div className="flex flex-col gap-1 text-foreground">
+      <div className="flex flex-col text-[15px] leading-[1.55] text-muted-foreground">
         {address.label ? (
           <span dir="auto" className="break-words">
             {address.recipientName}
@@ -50,20 +48,24 @@ export async function SavedAddressCard({ address }: { address: SavedAddress }) {
           {t("areaCity", { area: address.addressArea, city: address.addressCity })}
         </span>
         {address.addressNotes ? (
-          <span dir="auto" className="whitespace-pre-line break-words text-muted-foreground">
+          <span dir="auto" className="break-words whitespace-pre-line">
             {address.addressNotes}
           </span>
         ) : null}
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-start">
-        <Button asChild variant="outline" className="relative">
-          <Link href={`/account/addresses/${address.id}`} aria-label={t("editLabel", { name })}>
-            {t("edit")}
-            <PendingLinkIndicator />
-          </Link>
-        </Button>
-        {address.isDefault ? null : <SetDefaultForm addressId={address.id} name={name} />}
+      <div className="mt-auto flex flex-wrap items-start gap-1">
+        <ButtonLink
+          href={`/account/addresses/${address.id}`}
+          variant="outline"
+          size="sm"
+          arrow={false}
+          label={t("editLabel", { name })}
+        >
+          <PencilIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
+          {t("edit")}
+        </ButtonLink>
         <DeleteAddressForm addressId={address.id} name={name} />
+        {address.isDefault ? null : <SetDefaultForm addressId={address.id} name={name} />}
       </div>
     </li>
   );

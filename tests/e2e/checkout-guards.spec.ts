@@ -9,6 +9,7 @@ import {
   sameCustomerWindow,
   submitPlaceOrder,
   waitForHydration,
+  CONTINUE,
 } from "./helpers/checkout";
 import { expect, logIn, signUpAndVerify, test } from "./helpers/users";
 
@@ -23,7 +24,7 @@ test("an empty cart shows the empty state, and the cart page has no Checkout but
   await logIn(page, { email: account.email });
   await page.goto("/en/checkout");
   await expect(page.locator('[data-slot="checkout-empty"]')).toBeVisible();
-  await expect(page.locator('[data-slot="checkout-empty"]').getByRole("link")).toHaveAttribute("href", "/en/shop");
+  await expect(page.locator('[data-slot="checkout-empty"]').getByRole("link").first()).toHaveAttribute("href", "/en/shop");
   await page.goto("/en/cart");
   await expect(page.locator('[data-slot="cart-checkout"]')).toHaveCount(0);
 });
@@ -40,13 +41,13 @@ test("a cart changed after review is not ordered, and the summary refreshes", as
   const input = other.locator('[data-slot="cart-line"] [data-slot="quantity-input"]');
   await input.fill("3");
   await input.press("Enter");
-  await expect(other.locator('[data-slot="cart-summary"]')).toContainText("3 items");
+  await expect(other.locator('[data-slot="cart-opening-count"]')).toHaveText("3 items");
 
   await submitPlaceOrder(page);
   const error = page.locator('[data-slot="place-order-error"]');
   await expect(error).toContainText("Your cart changed");
   await expect(error).toContainText(nameOf("sunset-tulips"));
-  await expect(page.locator('[data-slot="order-summary"]')).toContainText("Quantity: 3");
+  await expect(page.locator('[data-slot="checkout-cart"]')).toContainText("Quantity: 3");
   await expect(page.locator('input[name="codConfirmed"]')).not.toBeChecked();
   expect(await findOrders(account.email)).toHaveLength(0);
 });
@@ -80,7 +81,7 @@ test("invalid fields are marked, values are kept and the first one is focused", 
   await customerWithCart(page, [["sunset-tulips", 1]]);
   await page.goto("/en/checkout");
   await fillCheckoutDetails(page, { recipientName: "", recipientPhone: "12ab" });
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
 
   await expect(field(page, "recipientName")).toHaveAttribute("aria-invalid", "true");
   await expect(field(page, "recipientName")).toBeFocused();

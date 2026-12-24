@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { makePhoto, signUpAdminAndLogIn } from "./helpers/admin";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
-import { waitForHydration } from "./helpers/checkout";
+import { expectFitsEveryWidth, waitForHydration } from "./helpers/checkout";
 import {
   cleanUpReviewProducts,
   insertReview,
@@ -69,7 +69,7 @@ async function publishAsStaff(browser: Browser, reviewId: string, photoDecisions
       .getByRole("radio", { name: decision, exact: true })
       .check();
   }
-  await admin.getByRole("button", { name: "Publish", exact: true }).click();
+  await admin.getByRole("button", { name: "Publish review", exact: true }).click();
   await expect(admin.getByText("The review is published.")).toBeVisible();
   await context.close();
 }
@@ -86,6 +86,8 @@ test.describe("write", () => {
     await expect(page).toHaveURL(new RegExp(`/en/reviews/${product.slug}$`));
     await waitForHydration(page);
     await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
+    await expect(page.getByRole("link", { name: "Cancel" })).toHaveAttribute("href", "/en/reviews");
 
     await chooseRating(page, 4);
     await page.getByLabel("Your review", { exact: true }).fill(BODY);
@@ -98,6 +100,8 @@ test.describe("write", () => {
     const item = page.locator('[data-slot="my-reviews-list"] li').first();
     await expect(item.locator('[data-slot="review-status"]')).toHaveText("Awaiting approval");
     await expect(item).toContainText(BODY);
+    await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
 
     const reviewId = await reviewIdFor(account.email, product.id);
     const [photo] = await sql<{ id: string }>("select id from review_photos where review_id = $1 order by position", [reviewId]);
@@ -110,7 +114,7 @@ test.describe("write", () => {
     expect(await productRating(product.id)).toEqual({ count: 0, sum: 0 });
     await page.goto(`/en/products/${product.slug}`);
     await expect(page.locator('[data-slot="rating-summary"]')).toHaveCount(0);
-    await expect(reviewsSection(page)).toContainText("No reviews yet.");
+    await expect(reviewsSection(page)).toContainText("No reviews yet");
   });
 
   test("the form works in Arabic", async ({ page }) => {
@@ -126,6 +130,8 @@ test.describe("write", () => {
     await page.getByLabel("رأيك", { exact: true }).fill("باقة رائعة جدًا وصلت في الموعد.");
     await page.getByRole("button", { name: "أرسل التقييم" }).click();
     await expect(page).toHaveURL(/\/ar\/reviews\?notice=submitted/);
+    await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
     await expect(page.locator('[data-slot="review-status"]').first()).toHaveText("بانتظار الموافقة");
   });
 
@@ -147,7 +153,7 @@ test.describe("write", () => {
     await chooseRating(page, 3);
     await page.getByLabel("Your review", { exact: true }).fill("a".repeat(2001));
     await page.getByRole("button", { name: "Send review" }).click();
-    await expect(page.getByText("Keep your review to 2000 characters or fewer.")).toBeVisible();
+    await expect(page.getByText("Keep your review to 2,000 characters or fewer.")).toBeVisible();
 
     // A GIF is refused in the browser; a fifth photo doesn't fit.
     await page.getByLabel("Photos (optional)").setInputFiles({
@@ -178,7 +184,7 @@ test.describe("write", () => {
 });
 
 test.describe("shopping", () => {
-  test("ratings and reviews show on cards, the product page and in JSON-LD", async ({ page, browser }) => {
+  test("ratings and reviews show on the product page and in JSON-LD, not on cards", async ({ page, browser }) => {
     const product = await reviewProduct();
     const writers = await Promise.all([0, 1, 2, 3].map((n) => insertReviewer(`Writer${n} Lastname`)));
     // Two published and one awaiting before the first visit; the third published one goes through
@@ -189,19 +195,18 @@ test.describe("shopping", () => {
     const third = await insertReview({ email: writers[3].email, productId: product.id, rating: 4, body: "Fresh and well wrapped.", status: "PENDING" });
     await publishAsStaff(browser, third.id);
 
-    // 13 / 3 → 4.3.
+    // Cards show no stars since 024 (clarification 1); the product page shows 13 / 3 → 4.3.
     for (const locale of ["en", "ar"] as const) {
       await page.goto(`/${locale}/shop?q=${encodeURIComponent(product.nameEn)}`);
-      const summary = productCard(page, product.slug).locator('[data-slot="rating-summary"]');
-      await expect(summary).toContainText("4.3");
-      await expect(summary).toContainText("(3)");
+      await expect(productCard(page, product.slug)).toBeVisible();
+      await expect(productCard(page, product.slug).locator('[data-slot="rating-summary"]')).toHaveCount(0);
+      await page.goto(`/${locale}/products/${product.slug}`);
+      await expect(page.locator('a[data-slot="rating-summary"]').first()).toContainText("4.3");
     }
-    await page.goto(`/en/shop?q=${encodeURIComponent(product.nameEn)}`);
-    await expect(productCard(page, product.slug).locator('[data-slot="rating-summary"] .sr-only')).toHaveText(
-      "Rated 4.3 out of 5, 3 reviews",
-    );
-
     await page.goto(`/en/products/${product.slug}`);
+    await expect(page.locator('a[data-slot="rating-summary"] .sr-only').first()).toHaveText("Rated 4.3 out of 5, 3 reviews");
+    await expect(page.locator('a[data-slot="rating-summary"]').first()).toContainText("3 reviews");
+
     await waitForHydration(page);
     await expect(page.locator('a[data-slot="rating-summary"]').first()).toHaveAttribute("href", "#reviews");
     const cards = reviewsSection(page).locator('[data-slot="review-card"]');
@@ -210,7 +215,7 @@ test.describe("shopping", () => {
     await expect(cards.first()).toContainText("Writer3 L.");
     await expect(reviewsSection(page)).not.toContainText("Still waiting for a decision.");
     // An Arabic review keeps its own direction on the English page.
-    const arabic = cards.nth(1).locator("bdi[dir='auto']");
+    const arabic = cards.nth(1).locator("p bdi[dir='auto']");
     expect(await arabic.evaluate((element) => getComputedStyle(element).direction)).toBe("rtl");
 
     // The photo opens in a dialog and Escape closes it.
@@ -255,6 +260,23 @@ test.describe("shopping", () => {
     await page.getByRole("link", { name: "See all 12 reviews" }).click();
     await expect(page).toHaveURL(new RegExp(`/en/products/${product.slug}/reviews$`));
     await expect(page.locator('[data-slot="review-card"]')).toHaveCount(10);
+    // The path, the summary and the way back (026 US6).
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Reviews of ${product.nameEn}`);
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("listitem")).toHaveCount(4);
+    const spread = page.locator('[data-slot="rating-spread"]');
+    await expect(spread.locator("li .sr-only")).toHaveText([
+      "5 stars: 12 reviews",
+      "4 stars: 0 reviews",
+      "3 stars: 0 reviews",
+      "2 stars: 0 reviews",
+      "1 star: 0 reviews",
+    ]);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expectNoSeriousA11yIssues(page);
+    await expect(page.getByRole("link", { name: `Back to ${product.nameEn}` })).toHaveAttribute(
+      "href",
+      `/en/products/${product.slug}`,
+    );
     await page.goto(`/en/products/${product.slug}/reviews?page=2`);
     await expect(page.locator('[data-slot="review-card"]')).toHaveCount(2);
     await page.goto(`/en/products/${product.slug}/reviews?page=9`);
@@ -320,7 +342,7 @@ test.describe("manage", () => {
 
     // The stale staff tab is refused.
     await staff.locator('[data-slot="moderation-photo"]').first().getByRole("radio", { name: "Approve", exact: true }).check();
-    await staff.getByRole("button", { name: "Publish", exact: true }).click();
+    await staff.getByRole("button", { name: "Publish review", exact: true }).click();
     await expect(staff.getByText("This review has already changed.", { exact: false })).toBeVisible();
     await staffContext.close();
 

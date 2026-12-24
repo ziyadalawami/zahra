@@ -8,6 +8,7 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import { getSession } from "@/lib/auth/session";
 import type { CancelOrderNotice, PaymentNotice } from "./actions";
 import { localizeOrder, localizeOrderTimeline } from "@/lib/checkout/localize-order";
+import { orderOpening } from "@/lib/checkout/order-opening";
 import { formatOrderNumber, parseOrderNumberParam } from "@/lib/checkout/order-rules";
 import { sendOrderConfirmationEmail } from "@/lib/checkout/order-email";
 import { readOrderForOwner } from "@/lib/checkout/order-store";
@@ -104,16 +105,21 @@ export default async function OrderPage({ params, searchParams }: PageProps) {
       : null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+    <>
       <CartCountReset placed={justPlaced} />
       <OrderConfirmation
         order={localizeOrder(row, locale)}
-        placed={justPlaced}
+        opening={orderOpening({
+          status: row.status,
+          placed: justPlaced,
+          returned: paymentNotice === "returned",
+          paymentStatus: row.paymentStatus,
+        })}
         timeline={localizeOrderTimeline(row)}
         notice={cancelNotice}
         paymentNotice={paymentNotice}
         reviewStatuses={reviewStatuses}
       />
-    </div>
+    </>
   );
 }

@@ -15,7 +15,8 @@ type ListingSummaryProps = {
  * active (as before). It counts every match, not just this page. The element stays mounted, so
  * the new range is announced after a client navigation (FR-012). With no matches it is kept
  * for screen readers only: the page's own empty message says it once on screen (brand round
- * 2026-11-27).
+ * 2026-11-27). The boards have no room for it beside the buttons on phones, so there it is only
+ * heard too (026).
  */
 export async function ListingSummary({ window, active }: ListingSummaryProps) {
   const t = await getTranslations("listing.summary");
@@ -37,7 +38,7 @@ export async function ListingSummary({ window, active }: ListingSummaryProps) {
     <p
       role="status"
       data-slot="result-count"
-      className={cn("text-base text-muted-foreground", window.total === 0 && "sr-only")}
+      className={cn("label-text sr-only text-muted-foreground", window.total > 0 && "lg:not-sr-only")}
     >
       {text}
     </p>

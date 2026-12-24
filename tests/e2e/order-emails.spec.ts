@@ -9,8 +9,9 @@ import {
   placeOrder,
   submitPlaceOrder,
   waitForHydration,
+  PLACE_ORDER,
 } from "./helpers/checkout";
-import { cancelAsCustomer, setOrderStatus } from "./helpers/orders";
+import { cancelAsCustomer, setOrderStatus, reviewStatusChange } from "./helpers/orders";
 import { countEmails, expectNoEmail, linkPath, waitForEmail } from "./helpers/outbox";
 import { expect, failingEmail, logIn, randomIp, signUpAndVerify, sql, test } from "./helpers/users";
 
@@ -90,7 +91,7 @@ test.describe("order confirmation (US1)", () => {
     await checkout(page, "en");
     await page.locator('input[name="codConfirmed"]').check();
     const started = Date.now();
-    await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+    await page.locator(PLACE_ORDER).click();
     await expect(page).toHaveURL(/\/orders\/[0-9A-Z]{8}\?placed=1$/);
     // The failing send is never awaited; the precise comparison is quickstart scenario 12.
     expect(Date.now() - started).toBeLessThan(5000);
@@ -183,8 +184,7 @@ test.describe("status emails (US2)", () => {
     // Stale: the order changes between the review step and the confirmation.
     await admin.goto(`/en/admin/orders/${orderNumber}`);
     await waitForHydration(admin);
-    await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Preparing", exact: true }).check();
-    await admin.getByRole("button", { name: "Change status" }).click();
+    await reviewStatusChange(admin, "Preparing");
     await expect(admin.locator('[data-slot="order-status-confirm"]')).toBeVisible();
     await sql("update orders set status = 'DELIVERED' where order_number = $1", [orderNumber]);
     const beforeStale = Date.now();
@@ -200,8 +200,10 @@ test.describe("status emails (US2)", () => {
   });
 });
 
-test("the email logo mark is served as a plain static image (US3)", async ({ request }) => {
-  const response = await request.get("/email/logo-mark.png");
-  expect(response.status()).toBe(200);
-  expect(response.headers()["content-type"]).toBe("image/png");
+test("the email logo marks are served as plain static images (US3, 024 T055)", async ({ request }) => {
+  for (const path of ["/email/logo-mark.png", "/email/logo-mark-foot.png"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers()["content-type"], path).toBe("image/png");
+  }
 });

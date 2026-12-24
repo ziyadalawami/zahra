@@ -37,6 +37,8 @@ export const INTL_FORMATS = {
      * bar on a phone (specs/022-admin-dashboard research R14).
      */
     chartDay: { month: "short", day: "numeric", numberingSystem: "latn" },
+    /** The days of the staff's delivery table: "Mon, Nov 23" (specs/029-admin-pages, board `AdminDelivery`). */
+    shortDay: { weekday: "short", month: "short", day: "numeric", numberingSystem: "latn" },
   },
 } as const satisfies Formats;
 
@@ -48,6 +50,11 @@ const DATE = INTL_FORMATS.dateTime;
 /** A whole number with Western digits and the language's grouping ("1,234"). */
 export function formatCount(format: LocaleFormatter, value: number): string {
   return format.number(value, INTL_FORMATS.number.latn);
+}
+
+/** A step's number from its place in the list ("01"). */
+export function formatStepNumber(format: LocaleFormatter, index: number): string {
+  return formatCount(format, index + 1).padStart(2, "0");
 }
 
 /** A number with exactly `digits` fraction digits ("4.5"), for rating averages. */
@@ -68,6 +75,11 @@ export function formatCalendarDay(format: LocaleFormatter, date: IsoDate): strin
 /** A calendar date under a chart bar ("Nov 23"), the same day whatever the viewer's time zone. */
 export function formatChartDay(format: LocaleFormatter, date: IsoDate): string {
   return format.dateTime(isoDateToUtcDate(date), { ...DATE.chartDay, timeZone: "UTC" });
+}
+
+/** A calendar date with its weekday, short enough for a narrow column ("Mon, Nov 23"). */
+export function formatShortDay(format: LocaleFormatter, date: IsoDate): string {
+  return format.dateTime(isoDateToUtcDate(date), { ...DATE.shortDay, timeZone: "UTC" });
 }
 
 /** A moment shown as a date in the given (store) time zone: order placed, joined, reviews. */

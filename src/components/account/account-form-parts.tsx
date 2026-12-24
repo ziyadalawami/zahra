@@ -1,10 +1,11 @@
 "use client";
 
-import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from "lucide-react";
+import { ArrowRightIcon, LoaderCircleIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * Small pieces shared by the account forms (specs/009-user-profile contracts/ui-account.md
@@ -19,7 +20,9 @@ export function AccountSubmitButton({
   name,
   value,
   ariaLabel,
-  size = "lg",
+  size = "default",
+  arrow = false,
+  className,
 }: {
   label: string;
   pendingLabel: string;
@@ -27,7 +30,10 @@ export function AccountSubmitButton({
   name?: string;
   value?: string;
   ariaLabel?: string;
-  size?: "lg" | "default" | "sm";
+  size?: "default" | "sm";
+  /** The boards' arrow after the words ("Send review"). */
+  arrow?: boolean;
+  className?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -40,10 +46,13 @@ export function AccountSubmitButton({
       aria-label={ariaLabel}
       disabled={pending}
       aria-busy={pending}
-      className="w-full whitespace-normal sm:w-auto sm:self-start"
+      className={cn("self-start whitespace-normal", className)}
     >
       {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
       {pending ? pendingLabel : label}
+      {arrow && !pending ? (
+        <ArrowRightIcon aria-hidden="true" strokeWidth={1.5} className="size-[18px] rtl:-scale-x-100" />
+      ) : null}
     </Button>
   );
 }
@@ -61,7 +70,6 @@ export function AccountFormError({ focusKey, children }: { focusKey: unknown; ch
   const ref = useFocusOnChange<HTMLDivElement>(focusKey);
   return (
     <Alert ref={ref} tabIndex={-1} role="alert" variant="destructive">
-      <CircleAlertIcon strokeWidth={1.25} aria-hidden="true" />
       <AlertDescription>{children}</AlertDescription>
     </Alert>
   );
@@ -71,9 +79,8 @@ export function AccountFormError({ focusKey, children }: { focusKey: unknown; ch
 export function AccountStatus({ focusKey, children }: { focusKey?: unknown; children: ReactNode }) {
   const ref = useFocusOnChange<HTMLDivElement>(focusKey);
   return (
-    <Alert ref={ref} tabIndex={-1} role="status" className="border-success/40">
-      <CircleCheckIcon strokeWidth={1.25} className="text-success" aria-hidden="true" />
-      <AlertDescription className="text-foreground">{children}</AlertDescription>
+    <Alert ref={ref} tabIndex={-1} role="status" variant="success">
+      <AlertDescription>{children}</AlertDescription>
     </Alert>
   );
 }

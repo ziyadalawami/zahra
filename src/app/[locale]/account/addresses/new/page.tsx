@@ -32,7 +32,11 @@ export default async function NewAddressPage({ params }: PageProps) {
   const count = await countSavedAddresses(session.user.id);
 
   return (
-    <AddressPageShell title={t("addressForm.addTitle")} description={t("addressForm.description")}>
+    <AddressPageShell
+      title={t.rich("addressForm.addHeading", { em: (chunks) => <em>{chunks}</em> })}
+      crumb={t("addressForm.addTitle")}
+      description={t("addressForm.description")}
+    >
       {canAddAddress(count) ? <SavedAddressForm defaults={{}} /> : <AddressLimitNotice />}
     </AddressPageShell>
   );

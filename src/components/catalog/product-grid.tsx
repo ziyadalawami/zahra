@@ -1,22 +1,25 @@
-import { ViewTransition } from "react";
+import { Fragment, ViewTransition, type ReactNode } from "react";
 import { ProductCard } from "@/components/catalog/product-card";
 import { ProductGridList } from "@/components/catalog/product-grid-list";
 import type { ProductCardView } from "@/lib/catalog/localize";
+import { SAME_DAY_TILE_AFTER } from "@/lib/catalog/shop-query";
 
 type ProductGridProps = {
   products: readonly ProductCardView[];
+  /** The shop's delivery tile, after the sixth product and two columns wide (026 research R7). */
+  tile?: ReactNode;
 };
 
 /** How many cards load their photo right away: the first row on a phone. */
 const EAGER_CARDS = 2;
 
 /**
- * Product cards in a grid: 2 columns on phones, 3 from `sm`, 4 from `lg`. When the results change
+ * Product cards in a grid: 2 columns on phones, 4 from 1024 px (`ProductGridList`). When the results change
  * (the key is the list of products shown), the old grid fades out through a view transition while
  * the new cards rise in (globals.css, "Shop grid"; design-motion 2026-11-29). Browsers without
  * view transitions simply swap the grid.
  */
-export function ProductGrid({ products }: ProductGridProps) {
+export function ProductGrid({ products, tile }: ProductGridProps) {
   return (
     <ViewTransition
       key={products.map((product) => product.slug).join(" ")}
@@ -27,9 +30,12 @@ export function ProductGrid({ products }: ProductGridProps) {
     >
       <ProductGridList>
         {products.map((product, index) => (
-          <li key={product.slug} className="min-w-0">
-            <ProductCard product={product} eager={index < EAGER_CARDS} />
-          </li>
+          <Fragment key={product.slug}>
+            <li className="min-w-0">
+              <ProductCard product={product} eager={index < EAGER_CARDS} />
+            </li>
+            {tile && index === SAME_DAY_TILE_AFTER - 1 ? <li className="col-span-2">{tile}</li> : null}
+          </Fragment>
         ))}
       </ProductGridList>
     </ViewTransition>

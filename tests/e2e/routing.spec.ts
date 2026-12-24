@@ -38,6 +38,8 @@ test.describe("not-found page (US5)", () => {
       "href",
       "/en",
     );
+    // The way on comes first (028 FR-033).
+    await expect(page.getByRole("main").getByRole("link")).toHaveText(["Go to the shop", "Back to home"]);
   });
 
   test("Arabic 404 is translated and right-to-left", async ({ page }) => {

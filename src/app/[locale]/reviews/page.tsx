@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
 import { z } from "zod";
 import { AccountStatus } from "@/components/account/account-form-parts";
 import { MyReviewsList } from "@/components/reviews/my-reviews-list";
@@ -43,7 +44,11 @@ export default async function MyReviewsPage({ params, searchParams }: PageProps)
 
   const [rows, ready] = await Promise.all([readMyReviews(session.user.id), readReadyToReview(session.user.id)]);
   const items = rows.map((row) => ({ review: toOwnReviewView(row), product: localizeReviewProduct(row.product, locale) }));
-  const readyProducts = ready.map((product) => localizeReviewProduct(product, locale));
+  const readyItems = ready.map(({ product, deliveredAt }) => ({
+    product: localizeReviewProduct(product, locale),
+    deliveredAt,
+  }));
+  const em = (chunks: ReactNode) => <em>{chunks}</em>;
 
   const query = await searchParams;
   const notice = noticeSchema.parse(query.notice);
@@ -59,23 +64,24 @@ export default async function MyReviewsPage({ params, searchParams }: PageProps)
   }
 
   return (
-    <AccountShell current="reviews" id="reviews-title" title={t("title")} body={t("description")}>
-      <div className="flex max-w-4xl flex-col gap-10">
-        {noticeText ? <AccountStatus focusKey={notice}>{noticeText}</AccountStatus> : null}
-
-        <section aria-labelledby="ready-heading" className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <h2 id="ready-heading" className="text-2xl text-foreground">
-              {t("readyHeading")}
-            </h2>
-            <p className="text-sm text-muted-foreground">{t("readyIntro")}</p>
-          </div>
-          <ReadyToReviewList products={readyProducts} />
+    <AccountShell current="reviews" id="reviews-title" title={t.rich("pageHeading", { em })} body={t("description")}>
+      {noticeText ? (
+        <div className="mb-8">
+          <AccountStatus focusKey={notice}>{noticeText}</AccountStatus>
+        </div>
+      ) : null}
+      <div className="flex flex-col gap-12 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-16">
+        <section aria-labelledby="ready-heading">
+          <h2 id="ready-heading" className="text-3xl leading-[1.55]">
+            {t.rich("readyHeading", { em })}
+          </h2>
+          <p className="mt-[6px] text-[15px] text-muted-foreground">{t("readyIntro")}</p>
+          <ReadyToReviewList items={readyItems} />
         </section>
 
-        <section aria-labelledby="mine-heading" className="flex flex-col gap-4">
-          <h2 id="mine-heading" className="text-2xl text-foreground">
-            {t("heading")}
+        <section aria-labelledby="mine-heading">
+          <h2 id="mine-heading" className="text-3xl leading-[1.55]">
+            {t.rich("heading", { em })}
           </h2>
           <MyReviewsList items={items} />
         </section>

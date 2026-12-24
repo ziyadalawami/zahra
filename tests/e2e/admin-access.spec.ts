@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import type { Page } from "@playwright/test";
 import { ageSessions, makeAdmin, removeAdmin, signUpAdminAndLogIn } from "./helpers/admin";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
-import { createOrdersFor } from "./helpers/checkout";
+import { createOrdersFor, sidewaysScroll } from "./helpers/checkout";
 import { createCoupon } from "./helpers/coupons";
 import { captureForm, replayForm } from "./helpers/replay";
 import { expect, logIn, PASSWORD, randomIp, signUp, signUpAndVerify, sql, test } from "./helpers/users";
@@ -90,7 +90,13 @@ test("every admin page refuses logged-out visitors and customers (SC-001)", asyn
   const paths = await adminPaths(orderNumber);
 
   await page.context().clearCookies();
+  /** The answer itself carries nothing of the admin pages: no frame, no number (specs/029-admin-pages SC-007). */
+  const expectNoFrame = async (path: string) => {
+    const body = await (await page.request.get(`/en${path}`, { maxRedirects: 0 })).text();
+    expect(body, path).not.toMatch(/admin-(frame|nav|nav-count|side-menu|foot)"/);
+  };
   for (const path of paths) {
+    await expectNoFrame(path);
     await page.goto(`/en${path}`);
     await expect(page, path).toHaveURL(/\/en\/login\?/);
     expect(new URL(page.url()).searchParams.get("reason"), path).toBe("admin");
@@ -99,6 +105,7 @@ test("every admin page refuses logged-out visitors and customers (SC-001)", asyn
 
   await logIn(page, { email: customer.email });
   for (const path of paths) {
+    await expectNoFrame(path);
     await page.goto(`/en${path}`);
     await expect(page, path).toHaveURL(/\/en$/);
   }
@@ -117,13 +124,13 @@ test("admins see the panel in both languages and the account menu link (US1-3, U
   // The first tab, Dashboard, is the panel's home (specs/022-admin-dashboard FR-001).
   await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
   for (const name of ["Orders", "Delivery", "Products", "Categories", "Occasions"]) {
-    await expect(nav.getByRole("link", { name })).toBeVisible();
+    await expect(nav.getByRole("link", { name: new RegExp(`^${name}`) })).toBeVisible();
   }
   await expectNoSeriousA11yIssues(page);
 
   await page.goto("/ar/admin");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("لوحة المعلومات");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(صباح|مساء) الخير، /);
   await expect(page.getByRole("navigation", { name: "أقسام الإدارة" })).toBeVisible();
   await expectNoSeriousA11yIssues(page);
 
@@ -217,7 +224,7 @@ test("a customer's forged admin change is refused and changes nothing (US1-7, SC
   // Read the real status form, as the admin sees it, then send it as a customer.
   await page.goto(`/en/admin/orders/${orderNumber}`);
   const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Delivered" }).check();
+  await form.getByLabel("New status").selectOption({ label: "Delivered" });
   const fields = await form.evaluate((element) =>
     Array.from(new FormData(element as HTMLFormElement).entries()).map(([name, value]) => [name, String(value)]),
   );
@@ -287,4 +294,84 @@ test("the role script grants, revokes and refuses as documented (FR-005)", async
     unverified.email.toLowerCase(),
   ]);
   expect(row.is_admin).toBe(false);
+});
+
+// specs/029-admin-pages US1 (FR-012–FR-015).
+const SECTIONS = [
+  ["Orders", "/admin/orders"],
+  ["Customers", "/admin/customers"],
+  ["Products", "/admin/products"],
+  ["Categories", "/admin/categories"],
+  ["Occasions", "/admin/occasions"],
+  ["Delivery", "/admin/delivery"],
+  ["Reviews", "/admin/reviews"],
+  ["Coupons", "/admin/coupons"],
+  ["Dashboard", "/admin"],
+] as const;
+
+for (const [device, viewport] of [
+  ["phone", { width: 390, height: 844 }],
+  ["desktop", { width: 1440, height: 900 }],
+] as const) {
+  test(`every section opens with one press and is marked, on a ${device} (029 US1)`, async ({ page }) => {
+    await signUpAdminAndLogIn(page);
+    await page.setViewportSize(viewport);
+    await page.goto("/en/admin");
+    const nav = page.getByRole("navigation", { name: "Admin sections" });
+    await expect(nav).toHaveCount(1);
+    for (const [name, path] of SECTIONS) {
+      await nav.getByRole("link", { name: new RegExp(`^${name}`) }).click();
+      await expect(page).toHaveURL(new RegExp(`/en${path}$`));
+      const current = nav.locator('[aria-current="page"]');
+      await expect(current).toHaveCount(1);
+      await expect(current).toContainText(name);
+      await expect(current).toBeInViewport();
+    }
+    // The shop's own header and footer stay outside.
+    await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+  });
+}
+
+test("the admin menu switches the language, keeps the filters, and logs out (029 US1)", async ({ page }) => {
+  const admin = await signUpAdminAndLogIn(page);
+  await createOrdersFor(admin.email, { pending: 1 });
+  await page.goto("/en/admin/orders?status=PENDING");
+  const menu = page.locator('[data-slot="admin-side-menu"]');
+  await expect(menu.locator('[data-slot="admin-nav-count"]').first()).toBeVisible();
+  await menu.getByRole("link", { name: "Switch to Arabic" }).click();
+  await expect(page).toHaveURL(/\/ar\/admin\/orders\?status=PENDING$/);
+  await menu.getByRole("button", { name: "تسجيل الخروج" }).click();
+  await expect(page).not.toHaveURL(/\/admin/);
+  await page.goto("/ar/admin/orders");
+  await expect(page).toHaveURL(/\/ar\/login\?/);
+});
+
+test("a missing order has no shop header; an unknown admin address keeps it (029 FR-012)", async ({ page }) => {
+  await signUpAdminAndLogIn(page);
+  await page.goto("/en/admin/orders/AAAA-AAAA");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  await expect(page.locator('[data-slot="admin-frame"]')).toHaveCount(0);
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
+  await page.goto("/en/admin/nothing");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Page not found");
+  await expect(page.getByRole("contentinfo")).toBeVisible();
+});
+
+test("no admin page scrolls sideways or has accessibility problems, in both languages (029 FR-010, FR-011)", async ({ page }) => {
+  test.setTimeout(300_000);
+  const admin = await signUpAdminAndLogIn(page);
+  const [orderNumber] = await createOrdersFor(admin.email, { pending: 1 });
+  const paths = (await adminPaths(orderNumber)).filter((path) => !path.startsWith("/admin/reviews/"));
+  for (const locale of ["en", "ar"] as const) {
+    for (const path of paths) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/${locale}${path}`);
+      await expectNoSeriousA11yIssues(page);
+      for (const width of [1024, 390, 320]) {
+        await page.setViewportSize({ width, height: 844 });
+        expect(await sidewaysScroll(page), `${locale}${path} at ${width}`).toBeLessThanOrEqual(0);
+      }
+      await expectNoSeriousA11yIssues(page);
+    }
+  }
 });

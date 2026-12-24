@@ -9,6 +9,8 @@ import { expect, sql, test } from "./helpers/users";
 const CARD = '[data-slot="product-card-link"]';
 const HOVER_PHOTO = '[data-slot="product-card-hover-photo"]';
 const CATEGORY_NAMES = ["All", "Bouquets", "Single flowers", "Plants", "Gift boxes"];
+/** A tab reads as its name, then its number of products ("Plants 3"). */
+const tabTexts = (names: readonly string[]) => names.map((name) => new RegExp(`^${name}\\s*\\d+`));
 const IN_ORDER = [...PRODUCT_SEEDS].sort((a, b) => a.position - b.position);
 
 function categoryNav(page: Page) {
@@ -41,7 +43,7 @@ test.describe("shop page (US1)", () => {
   test("shows the categories in order, with All current", async ({ page }) => {
     await page.goto("/en/shop");
     const links = categoryNav(page).getByRole("link");
-    await expect(links).toHaveText(CATEGORY_NAMES);
+    await expect(links).toHaveText(tabTexts(CATEGORY_NAMES));
     await expect(links.first()).toHaveAttribute("aria-current", "page");
     await expect(categoryNav(page).locator('[aria-current="page"]')).toHaveCount(1);
   });
@@ -52,7 +54,7 @@ test.describe("shop page (US1)", () => {
     await page.goto("/en/shop");
     await categoryNav(page).getByRole("link", { name: "Plants" }).click();
     await expect(page).toHaveURL(/\/en\/shop\/plants$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plants");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Plants, potted and ready");
 
     const rows = await sql<{ name_en: string }>(
       "select p.name_en from products p join categories c on c.id = p.category_id where c.slug = $1 order by p.position",
@@ -77,7 +79,7 @@ test.describe("shop page (US1)", () => {
   test("every category page lists at least three products", async ({ page }) => {
     for (const category of CATEGORY_SEEDS) {
       await page.goto(`/en/shop/${category.slug}`);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(category.nameEn);
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(`${category.nameEn}, `);
       expect(await page.locator(CARD).count()).toBeGreaterThanOrEqual(3);
     }
   });
@@ -98,24 +100,24 @@ test.describe("shop page (US1)", () => {
     await page.getByRole("heading", { level: 1 }).hover();
     await expect(photo).toHaveCSS("opacity", "0");
 
-    // The filter column comes before the results, which open with the category tabs (redesign
-    // 2026-11-25): Tab from the last filter field reaches the first tab, and from the last tab
-    // the "Sort by" select (specs/010-product-extras), then the first card.
-    await page.getByRole("complementary", { name: "Filters" }).getByLabel("Highest").focus();
-    await page.keyboard.press("Tab");
-    await expect(categoryNav(page).getByRole("link").first()).toBeFocused();
+    // The category tabs sit in the opening (026): Tab from the last one reaches "Filters", the
+    // "Sort by" select (specs/010-product-extras), then the first card.
     await categoryNav(page).getByRole("link").last().focus();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Filters" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("combobox", { name: "Sort by" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(card).toBeFocused();
     await expect(photo).toHaveCSS("opacity", "1");
-    // The wishlist heart (specs/016-wishlist), then the card's own "Add to cart" button
-    // (specs/006-shopping-cart R11) come right after its link.
+    // The wishlist heart (specs/016-wishlist) comes right after its link, then the basket
+    // on the price tag (026 FR-012a), then the next card's link.
     await page.keyboard.press("Tab");
     await expect(page.locator('[data-slot="product-card"]').first().locator('[data-slot="wishlist-heart-button"]')).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.locator('[data-slot="product-card"]').first().getByRole("button", { name: "Add to cart" })).toBeFocused();
+    await expect(page.locator('[data-slot="product-card"]').first().locator('[data-slot="card-add-button"]')).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator(CARD).nth(1)).toBeFocused();
   });
 
   test("on a touch device the second photo stays hidden and a tap opens the product", async ({
@@ -157,10 +159,10 @@ test.describe("shop page (US1)", () => {
     const page = await context.newPage();
     await page.goto("/en/shop");
     await expect(page.locator(CARD)).toHaveCount(PRODUCT_SEEDS.length);
-    await expect(categoryNav(page).getByRole("link")).toHaveText(CATEGORY_NAMES);
+    await expect(categoryNav(page).getByRole("link")).toHaveText(tabTexts(CATEGORY_NAMES));
     await categoryNav(page).getByRole("link", { name: "Bouquets" }).click();
     await expect(page).toHaveURL(/\/en\/shop\/bouquets$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bouquets");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bouquets, tied by hand");
     await context.close();
   });
 
@@ -169,12 +171,12 @@ test.describe("shop page (US1)", () => {
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator(`${CARD} h2`)).toHaveText(IN_ORDER.map((product) => product.nameAr));
     await expect(page.getByRole("navigation", { name: "فئات المنتجات" }).getByRole("link")).toHaveText(
-      ["الكل", ...CATEGORY_SEEDS.map((category) => category.nameAr)],
+      tabTexts(["الكل", ...CATEGORY_SEEDS.map((category) => category.nameAr)]),
     );
   });
 
   for (const locale of ["en", "ar"]) {
-    for (const width of [360, 1280]) {
+    for (const width of [320, 820, 1024, 1280]) {
       test(`/${locale}/shop has no horizontal scroll at ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`/${locale}/shop`);
@@ -185,6 +187,26 @@ test.describe("shop page (US1)", () => {
       });
     }
   }
+
+  test("the same-day tile shows on the plain first page only and opens the delivery times (026 FR-017)", async ({
+    page,
+  }) => {
+    const tile = page.locator('[data-slot="same-day-tile"]');
+    await page.goto("/en/shop");
+    await expect(tile).toHaveCount(1);
+    // Two columns wide, after the sixth product.
+    const items = page.locator('[data-slot="shop-results"] li:has([data-slot="product-card"], [data-slot="same-day-tile"])');
+    await expect(items.nth(6).locator('[data-slot="same-day-tile"]')).toBeVisible();
+    for (const path of ["/en/shop?sort=price-asc", "/en/shop?color=pink", "/en/shop/bouquets"]) {
+      await page.goto(path);
+      await expect(page.locator(CARD).first()).toBeVisible();
+      await expect(tile, path).toHaveCount(0);
+    }
+    await page.goto("/ar/shop");
+    await tile.getByRole("link").click();
+    await expect(page).toHaveURL(/\/ar\/about#delivery-times$/);
+    await expect(page.locator("#delivery-times")).toBeInViewport();
+  });
 
   test("an unknown category is a translated 404", async ({ page }) => {
     const response = await page.goto("/en/shop/nothing");

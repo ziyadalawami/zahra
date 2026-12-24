@@ -10,8 +10,9 @@ import {
   placeOrder,
   submitPlaceOrder,
   waitForHydration,
+  PLACE_ORDER,
 } from "./helpers/checkout";
-import { cancelAsCustomer } from "./helpers/orders";
+import { cancelAsCustomer, reviewStatusChange, type StatusName } from "./helpers/orders";
 import { expect, logIn, randomIp, signUpAndVerify, sql, test } from "./helpers/users";
 
 // specs/011-product-inventory US4 (FR-014–FR-019, SC-001, SC-002, research R3, R4, R7, tasks T040;
@@ -50,14 +51,11 @@ async function checkOut(page: Page): Promise<string> {
   return placeOrder(page);
 }
 
-type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "Cancelled";
-
 /** Changes an order's status in the admin panel; returns the confirmation's stock sentence. */
 async function changeStatus(orderNumber: string, to: StatusName): Promise<string | null> {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
-  await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: to, exact: true }).check();
-  await admin.getByRole("button", { name: "Change status" }).click();
+  await reviewStatusChange(admin, to);
   const confirm = admin.locator('[data-slot="order-status-confirm"]');
   await expect(confirm).toBeVisible();
   const note = confirm.locator('[data-slot="order-status-stock-note"]');
@@ -121,7 +119,7 @@ test("a shortage at Place order sends the customer to the cart and writes nothin
   // Someone else buys most of it meanwhile.
   await setStock(product.id, 1);
   await page.locator('input[name="codConfirmed"]').check();
-  await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+  await page.locator(PLACE_ORDER).click();
   await expect(page).toHaveURL(/\/en\/cart\?notice=stockChanged$/);
   await expect(page.locator('[data-slot="cart-stock-changed"]')).toContainText("Some items sold out or ran low");
   expect(await findOrders(email)).toHaveLength(0);
@@ -146,7 +144,7 @@ test("ten customers on the last unit: exactly one order (SC-001)", async ({ brow
   await Promise.all(
     pages.map(async (page) => {
       await page.locator('input[name="codConfirmed"]').check();
-      await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+      await page.locator(PLACE_ORDER).click();
     }),
   );
   await Promise.all(pages.map((page) => expect(page).toHaveURL(/\/(orders\/[0-9A-Z]{8}\?placed=1|cart\?notice=stockChanged)$/)));

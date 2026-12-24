@@ -12,8 +12,10 @@ import {
   placeOrder,
   submitPlaceOrder,
   waitForHydration,
+  CONTINUE,
 } from "./helpers/checkout";
 import { clearDeliveryDate, countSlotBookings, farDate, resetDeliverySettings, setSlot } from "./helpers/delivery";
+import { reviewStatusChange } from "./helpers/orders";
 import { expect, randomIp, sql, test } from "./helpers/users";
 
 // specs/012-delivery-slots-fee US2: a slot never takes more orders than its capacity (FR-004,
@@ -63,9 +65,7 @@ test("a full slot can't be chosen, and cancelling an order frees it", async ({ p
   const admin = await (await browser.newContext({ baseURL, extraHTTPHeaders: { "X-Forwarded-For": randomIp() } })).newPage();
   await signUpAdminAndLogIn(admin, "Admin Capacity");
   await admin.goto(`/en/admin/orders/${orderNumber}`);
-  const form = admin.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Cancelled" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await reviewStatusChange(admin, "Cancelled");
   await admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();
   await expect.poll(() => countSlotBookings(date, "MORNING")).toBe(0);
 
@@ -78,8 +78,7 @@ test("a full slot can't be chosen, and cancelling an order frees it", async ({ p
   await continueToReview(second.page);
   await placeOrder(second.page);
   await admin.reload();
-  await form.getByRole("radio", { name: "Pending" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await reviewStatusChange(admin, "Pending");
   await expect(admin.locator('[data-slot="order-status-over-capacity"]')).toContainText("1 of 1");
   await expectNoSeriousA11yIssues(admin);
   await admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();
@@ -112,8 +111,7 @@ test("a fully booked day is marked in the calendar and refused by the server", a
   );
   await page.goto("/en/checkout");
   await waitForHydration(page);
-  await page.locator('[data-slot="delivery-date-trigger"]').click();
-  const calendar = page.locator('[data-slot="calendar"]');
+  const calendar = page.locator('[data-slot="delivery-calendar"]');
   for (let step = 0; step < 4 && !(await calendar.locator(`[data-day="${date}"]:not([data-outside])`).count()); step += 1) {
     await calendar.getByRole("button", { name: "Next month" }).click();
   }
@@ -127,7 +125,7 @@ test("a fully booked day is marked in the calendar and refused by the server", a
   const noJs = await context.newPage();
   await noJs.goto("/en/checkout");
   await fillCheckoutDetails(noJs, { deliveryDate: date, deliverySlot: "evening" });
-  await noJs.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await noJs.locator(CONTINUE).click();
   await expect(noJs.locator('[data-slot="checkout-details"]')).toContainText("Every delivery time on this date is fully booked.");
   await context.close();
 });

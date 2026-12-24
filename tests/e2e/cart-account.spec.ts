@@ -5,7 +5,7 @@ import { expect, findUser, logIn, signUpAndVerify, sql, test } from "./helpers/u
 // specs/006-shopping-cart US4: guest carts, account carts and the merge at login (FR-024–FR-027,
 // research R6, R7).
 
-const BADGE = '[data-slot="cart-count"]';
+const BADGE = '[data-slot="header-cart"] [data-slot="count-badge"]';
 
 async function logOut(page: Page, name: string): Promise<void> {
   await page.getByRole("banner").getByRole("button", { name: `Account menu for ${name}` }).click();

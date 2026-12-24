@@ -4,7 +4,7 @@ import { expect, test } from "./helpers/users";
 // specs/006-shopping-cart US3: the header's item count (FR-021–FR-023, research R7).
 
 const LINK = '[data-slot="header-cart"]';
-const BADGE = '[data-slot="cart-count"]';
+const BADGE = '[data-slot="header-cart"] [data-slot="count-badge"]';
 
 test.describe("header cart count (US3)", () => {
   test("no badge on a fresh visit, and the link keeps its size when the count arrives", async ({ page }) => {
@@ -66,7 +66,7 @@ test.describe("header cart count (US3)", () => {
     await expect(page.locator(BADGE)).toHaveText("99+");
     await expect(page.locator(LINK)).toHaveAccessibleName("Cart, 100 items");
     await page.goto("/en/cart");
-    await expect(page.locator('[data-slot="cart-summary"]')).toContainText("100 items");
+    await expect(page.locator('[data-slot="cart-opening-count"]')).toHaveText("100 items");
   });
 
   test("another tab's change shows when this tab becomes visible again", async ({ page, context }) => {

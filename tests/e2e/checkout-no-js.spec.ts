@@ -8,6 +8,8 @@ import {
   field,
   fillCheckoutDetails,
   findOrders,
+  CONTINUE,
+  PLACE_ORDER,
 } from "./helpers/checkout";
 import { expect, randomIp, test } from "./helpers/users";
 
@@ -42,7 +44,7 @@ test("the whole checkout works without JavaScript", async ({ browser, baseURL })
 
   // A past date comes back with the range error, and the other values are kept.
   await fillCheckoutDetails(page, { deliveryDate: addDays(expectedEarliestDate(), -2) });
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page.getByText(/Choose a date from/)).toBeVisible();
   await expect(field(page, "addressStreet")).toHaveValue(DEFAULT_DETAILS.addressStreet);
 
@@ -50,9 +52,9 @@ test("the whole checkout works without JavaScript", async ({ browser, baseURL })
   await continueToReview(page);
 
   await page.locator('input[name="codConfirmed"]').check();
-  await page.locator('[data-slot="place-order"] button[type="submit"]').click();
+  await page.locator(PLACE_ORDER).click();
   await expect(page).toHaveURL(/\/en\/orders\/[0-9A-Z]{8}\?placed=1$/);
-  await expect(page.locator('[data-slot="order-status"]')).toHaveText("Pending");
+  await expect(page.locator('[data-slot="order-timeline"] li[data-step="PENDING"]')).toHaveAttribute("data-state", "current");
   expect(await findOrders(account.email)).toHaveLength(1);
   await context.close();
 });

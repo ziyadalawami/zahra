@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
+import { ADMIN_COLUMNS } from "@/components/admin/admin-panel";
 import { DeliveryBookingsTable } from "@/components/admin/delivery-bookings-table";
 import { DeliverySettingsForm } from "@/components/admin/delivery-settings-form";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -26,15 +28,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /** Delivery slots, their capacity and the fee, with the next seven days' bookings. */
 export default async function AdminDeliveryPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
-  await requireAdmin(locale, "/admin/delivery");
+  const session = await requireAdmin(locale, "/admin/delivery");
   const t = await getTranslations({ locale, namespace: "admin.delivery" });
   const config = await readDeliveryConfig();
   const today = storeDateTime(new Date(), env.STORE_TIME_ZONE).date;
   const days = await readDeliveryBookings(today);
   return (
-    <>
-      <AdminPageHeader title={t("title")} description={t("description")} />
-      <div className="flex flex-col gap-10">
+    <AdminPage section="delivery" userName={session.user.name}>
+      <AdminHeading title={t("title")} line={t("description")} />
+      <div className={ADMIN_COLUMNS}>
         <DeliverySettingsForm
           slots={config.slots.map(({ key, startMinute, endMinute, capacity, enabled }) => ({
             key,
@@ -48,6 +50,6 @@ export default async function AdminDeliveryPage({ params }: PageProps) {
         />
         <DeliveryBookingsTable days={days} slots={config.slots} />
       </div>
-    </>
+    </AdminPage>
   );
 }

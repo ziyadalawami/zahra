@@ -94,6 +94,8 @@ test.describe("password reset (US4)", () => {
     const before = Date.now() - 1000;
     await page.goto(link);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Choose a new password");
+    // The streamed page keeps a hidden copy for a moment while it loads; wait until it is gone.
+    await expect(page.getByText("At least 8 characters", { exact: true })).toHaveCount(1);
     await expect(page.getByText("At least 8 characters", { exact: true })).toBeVisible();
 
     // Mismatched passwords: an error, and both fields cleared (FR-025, FR-028).

@@ -4,7 +4,6 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { MAX_QUANTITY_PER_PRODUCT, QUANTITY_INPUT_MAX_LENGTH, parseQuantity } from "@/lib/cart/cart-limits";
-import { cn } from "@/lib/utils";
 
 type QuantityStepperProps = {
   /** The quantity it starts from (on the cart page, the line's saved quantity). */
@@ -16,11 +15,8 @@ type QuantityStepperProps = {
    * value submits on blur or Enter. Product page: the buttons only change the field.
    */
   submitOnChange: boolean;
-  /** Show the word "Quantity" above the control (product page). */
-  showLabel?: boolean;
   disabled?: boolean;
   invalid?: boolean;
-  className?: string;
 };
 
 /** Cart page: how long after the last tap on + or - the quantity is saved (behaviour review 2026-12-01). */
@@ -52,10 +48,8 @@ export function QuantityStepper({
   productName,
   inputId,
   submitOnChange,
-  showLabel = false,
   disabled = false,
   invalid = false,
-  className,
 }: QuantityStepperProps) {
   const t = useTranslations("cart.quantity");
   const [value, setValue] = useState(String(defaultValue));
@@ -117,12 +111,7 @@ export function QuantityStepper({
   }
 
   return (
-    <div ref={stepperRef} data-slot="quantity-stepper" className={cn("flex flex-col gap-2", className)}>
-      {showLabel ? (
-        <label htmlFor={inputId} className="label-text text-muted-foreground">
-          {t("visibleLabel")}
-        </label>
-      ) : null}
+    <div ref={stepperRef} data-slot="quantity-stepper" className="flex flex-col gap-2">
       <div className="inline-flex w-fit items-stretch overflow-hidden rounded-md border border-input bg-card">
         {submitOnChange ? (
           // Implicit submission (Enter in the field) uses the first submit button: this one, with no value.
@@ -155,7 +144,7 @@ export function QuantityStepper({
           aria-invalid={invalid || undefined}
           aria-label={t("label", { name: productName })}
           data-slot="quantity-input"
-          className="w-12 border-x border-input bg-transparent text-center text-base text-foreground tabular-nums aria-invalid:text-destructive"
+          className="w-9 bg-transparent text-center text-base font-medium text-foreground tabular-nums aria-invalid:text-destructive"
         />
         <button
           type={submitOnChange ? "submit" : "button"}

@@ -1,9 +1,9 @@
 "use client";
 
-import { TriangleAlertIcon } from "lucide-react";
 import Form from "next/form";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef } from "react";
+import { AdminField } from "@/components/admin/admin-field";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
@@ -48,7 +48,6 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
           data-error={error}
           className="outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <TriangleAlertIcon aria-hidden="true" strokeWidth={1.25} />
           <AlertTitle>{t("errors.title")}</AlertTitle>
           <AlertDescription>
             {t(`errors.${error}`)} {t("errors.showingDefault")}
@@ -57,37 +56,33 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
       ) : null}
       {/* noValidate: the server's translated messages (FR-004) replace the browser's own; `max` still
           greys out future days in the date picker. */}
-      <Form action="" noValidate data-slot="dashboard-custom-range" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <Form action="" noValidate data-slot="dashboard-custom-range" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="range" value="custom" />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={fromId} className="text-sm font-medium text-foreground">
-            {t("period.from")}
-          </label>
+        <AdminField id={fromId} label={t("period.from")} className="flex-1 lg:flex-none">
           <Input
+            size="sm"
             id={fromId}
             type="date"
             name="from"
             max={today}
             defaultValue={from}
             aria-invalid={error ? true : undefined}
-            className="sm:w-44"
+            className="lg:w-44"
           />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={toId} className="text-sm font-medium text-foreground">
-            {t("period.to")}
-          </label>
+        </AdminField>
+        <AdminField id={toId} label={t("period.to")} className="flex-1 lg:flex-none">
           <Input
+            size="sm"
             id={toId}
             type="date"
             name="to"
             max={today}
             defaultValue={to}
             aria-invalid={error ? true : undefined}
-            className="sm:w-44"
+            className="lg:w-44"
           />
-        </div>
-        <SubmitButton variant="outline" pendingLabel={t("period.applying")}>
+        </AdminField>
+        <SubmitButton variant="outline" size="sm" pendingLabel={t("period.applying")}>
           {t("period.apply")}
         </SubmitButton>
       </Form>

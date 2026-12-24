@@ -1,12 +1,14 @@
 "use client";
 
-import { ArrowDownIcon, ArrowUpIcon, LoaderCircleIcon, Trash2Icon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, ImagePlusIcon, LoaderCircleIcon, Trash2Icon } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { uploadProductPhotoAction, type PhotoUploadError } from "@/app/[locale]/admin/products/actions";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
+import { StatusPill } from "@/components/ui/status-pill";
 import { INITIAL_ADMIN_ACTION_STATE } from "@/lib/admin/action-state";
 import { resolveHoverIndex } from "@/lib/admin/photo-roles";
 import {
@@ -86,7 +88,7 @@ function hoverIndexFor(items: readonly PhotoItem[], hoverKey: string | null, mai
 /**
  * The product's photos (specs/008-admin-panel FR-008, FR-010, contracts/ui-admin.md; 010 FR-020
  * to FR-026, research R3): ordered cards with previews, text alternatives in both languages,
- * Move up/down and Remove buttons, and "Add photos", which checks, shrinks and uploads each file
+ * buttons to move a photo earlier or later and remove it, and the "Add photos" tile, which checks, shrinks and uploads each file
  * in turn (up to the photo limit). Each card has native "main" and "hover" radios that work with
  * and without JavaScript; with it, choosing a main moves that photo to the front, and the hover
  * moves to the next photo (announced) when its photo becomes the main or is removed. Without
@@ -215,52 +217,78 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
 
   return (
     <div id="product-photos" data-slot="photo-manager" className="flex flex-col gap-4" tabIndex={-1}>
-      <p id={`${baseId}-reminder`} className="rounded-md border border-border bg-secondary/40 p-3 text-sm text-foreground">
-        {t("reminder")}
-      </p>
-      <p className="text-sm text-muted-foreground">
-        {t("countHint", { min: MIN_PRODUCT_IMAGES, max: MAX_PRODUCT_IMAGES })}
-      </p>
+      <div className="-mt-3 text-[13px] leading-[1.45] text-muted-foreground">
+        <p>{t("countHint", { min: MIN_PRODUCT_IMAGES, max: MAX_PRODUCT_IMAGES })}</p>
+        <p>{t("reminder")}</p>
+      </div>
 
       {listError ? (
-        <p id="product-photos-error" role="alert" className="text-sm font-medium text-destructive">
+        <p id="product-photos-error" role="alert" className="text-[13px] font-medium text-destructive">
           {listError}
         </p>
       ) : null}
 
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-slot="photo-list">
+      <ol className="grid grid-cols-2 gap-x-[10px] gap-y-6 lg:grid-cols-4" data-slot="photo-list">
         {items.map((item, index) => {
           const n = index + 1;
           const errorEn = altErrors[`${index}.altEn`] ?? null;
           const errorAr = altErrors[`${index}.altAr`] ?? null;
           const tag = label(index);
           return (
-            <li key={item.key} data-slot="photo-card" className="flex flex-col gap-3 panel p-3">
+            <li key={item.key} data-slot="photo-card" className="relative flex min-w-0 flex-col gap-3">
               {item.imageId ? (
                 <input type="hidden" name={`photos[${index}].imageId`} value={item.imageId} />
               ) : (
                 <input type="hidden" name={`photos[${index}].fileId`} value={item.fileId ?? ""} />
               )}
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-medium text-foreground">{t("photoNumber", { n })}</span>
-                {tag ? (
-                  <span className="label-text text-primary" data-slot="photo-role">
-                    {tag}
-                  </span>
-                ) : null}
-              </div>
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-sm bg-muted">
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-md bg-photo-ground">
                 <Image
                   src={item.previewUrl}
                   alt={t("preview", { n })}
                   fill
                   unoptimized
-                  sizes="(min-width: 1024px) 20vw, (min-width: 640px) 40vw, 90vw"
+                  sizes="(min-width: 1024px) 20vw, 45vw"
                   className="object-cover"
                 />
               </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor={`product-photos-${index}-altEn`} className="text-sm text-foreground">
+              {tag ? (
+                <StatusPill kind={index === mainIndex ? "done" : "pending"} data-slot="photo-role" className="absolute start-2 top-2">
+                  {tag}
+                </StatusPill>
+              ) : null}
+              {hydrated ? (
+                <div className="-mt-[6px] flex gap-1">
+                  <IconButton
+                    type="button"
+                    id={`${item.key}-up`}
+                    aria-label={t("moveEarlier", { n })}
+                    disabled={index === 0}
+                    onClick={() => move(index, -1)}
+                  >
+                    <ChevronLeftIcon aria-hidden="true" strokeWidth={1.25} className="size-4 rtl:-scale-x-100" />
+                  </IconButton>
+                  <IconButton
+                    type="button"
+                    id={`${item.key}-down`}
+                    aria-label={t("moveLater", { n })}
+                    disabled={index === items.length - 1}
+                    onClick={() => move(index, 1)}
+                  >
+                    <ChevronRightIcon aria-hidden="true" strokeWidth={1.25} className="size-4 rtl:-scale-x-100" />
+                  </IconButton>
+                  <IconButton
+                    type="button"
+                    id={`${item.key}-remove`}
+                    aria-label={t("remove", { n })}
+                    onClick={() => remove(index)}
+                    className="ms-auto"
+                  >
+                    <Trash2Icon aria-hidden="true" strokeWidth={1.25} className="size-4" />
+                  </IconButton>
+                </div>
+              ) : null}
+              <div className="flex min-w-0 flex-col gap-[6px]">
+                <label htmlFor={`product-photos-${index}-altEn`} className="text-sm font-medium text-ink">
                   {t("altEn")}
                 </label>
                 <Input
@@ -270,17 +298,18 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
                   dir="ltr"
                   defaultValue={item.altEn}
                   maxLength={PHOTO_ALT_MAX * 2}
+                  size="sm"
                   aria-invalid={errorEn ? true : undefined}
                   aria-describedby={errorEn ? `product-photos-${index}-altEn-error` : undefined}
                 />
                 {errorEn ? (
-                  <p id={`product-photos-${index}-altEn-error`} className="text-sm font-medium text-destructive">
+                  <p id={`product-photos-${index}-altEn-error`} className="text-[13px] font-medium text-destructive">
                     {errorEn}
                   </p>
                 ) : null}
               </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor={`product-photos-${index}-altAr`} className="text-sm text-foreground">
+              <div className="flex min-w-0 flex-col gap-[6px]">
+                <label htmlFor={`product-photos-${index}-altAr`} className="text-sm font-medium text-ink">
                   {t("altAr")}
                 </label>
                 <Input
@@ -290,11 +319,12 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
                   dir="rtl"
                   defaultValue={item.altAr}
                   maxLength={PHOTO_ALT_MAX * 2}
+                  size="sm"
                   aria-invalid={errorAr ? true : undefined}
                   aria-describedby={errorAr ? `product-photos-${index}-altAr-error` : undefined}
                 />
                 {errorAr ? (
-                  <p id={`product-photos-${index}-altAr-error`} className="text-sm font-medium text-destructive">
+                  <p id={`product-photos-${index}-altAr-error`} className="text-[13px] font-medium text-destructive">
                     {errorAr}
                   </p>
                 ) : null}
@@ -313,7 +343,8 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
                     onChange={() => chooseMain(index)}
                     className="size-5 shrink-0 cursor-pointer accent-primary"
                   />
-                  {t("mainChoice", { n })}
+                  <span aria-hidden="true">{t("main")}</span>
+                  <span className="sr-only">{t("mainChoice", { n })}</span>
                 </label>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-foreground has-disabled:cursor-default has-disabled:text-muted-foreground">
                   <input
@@ -326,45 +357,11 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
                     onChange={() => setHoverKey(item.key)}
                     className="size-5 shrink-0 cursor-pointer accent-primary disabled:cursor-default"
                   />
-                  {t("hoverChoice", { n })}
+                  <span aria-hidden="true">{t("hover")}</span>
+                  <span className="sr-only">{t("hoverChoice", { n })}</span>
                 </label>
               </fieldset>
-              {hydrated ? (
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    id={`${item.key}-up`}
-                    aria-label={t("moveUp", { n })}
-                    disabled={index === 0}
-                    onClick={() => move(index, -1)}
-                  >
-                    <ArrowUpIcon aria-hidden="true" strokeWidth={1.25} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    id={`${item.key}-down`}
-                    aria-label={t("moveDown", { n })}
-                    disabled={index === items.length - 1}
-                    onClick={() => move(index, 1)}
-                  >
-                    <ArrowDownIcon aria-hidden="true" strokeWidth={1.25} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    id={`${item.key}-remove`}
-                    aria-label={t("remove", { n })}
-                    onClick={() => remove(index)}
-                  >
-                    <Trash2Icon aria-hidden="true" strokeWidth={1.25} />
-                  </Button>
-                </div>
-              ) : (
+              {hydrated ? null : (
                 <noscript>
                   <div className="flex flex-wrap items-end gap-4">
                     <label className="flex flex-col gap-1 text-sm text-foreground">
@@ -393,25 +390,27 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
             </li>
           );
         })}
+        {hydrated ? (
+          <li>
+            <label className="relative flex aspect-[4/5] cursor-pointer flex-col items-center justify-center gap-2 rounded-md border-[1.5px] border-dashed border-input bg-card text-sm text-ink transition-colors duration-150 hover:border-ink has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
+              <ImagePlusIcon aria-hidden="true" strokeWidth={1.25} className="size-6" />
+              {t("add")}
+              <input
+                ref={fileInputRef}
+                id={`${baseId}-add`}
+                type="file"
+                accept={ACCEPTED_PHOTO_MIME_TYPES}
+                multiple
+                data-slot="photo-add"
+                onChange={(event) => void addFiles(event.currentTarget.files)}
+                className="absolute inset-0 size-full cursor-pointer opacity-0"
+              />
+            </label>
+          </li>
+        ) : null}
       </ol>
 
-      {hydrated ? (
-        <div className="flex flex-col gap-2">
-          <label htmlFor={`${baseId}-add`} className="text-sm font-medium text-foreground">
-            {t("add")}
-          </label>
-          <input
-            ref={fileInputRef}
-            id={`${baseId}-add`}
-            type="file"
-            accept={ACCEPTED_PHOTO_MIME_TYPES}
-            multiple
-            data-slot="photo-add"
-            onChange={(event) => void addFiles(event.currentTarget.files)}
-            className="text-sm text-foreground file:me-3 file:min-h-11 file:rounded-md file:border file:border-border file:bg-card file:px-4 file:text-foreground"
-          />
-        </div>
-      ) : (
+      {hydrated ? null : (
         <noscript>
           <div className="flex flex-col gap-2 rounded-lg border border-dashed border-border p-4">
             <label htmlFor="product-photo-file" className="text-sm font-medium text-foreground">
@@ -422,7 +421,7 @@ export function PhotoManager({ initial, productId, listError, altErrors, uploadE
               type="file"
               name="photoFile"
               accept={ACCEPTED_PHOTO_MIME_TYPES}
-              className="text-sm text-foreground"
+              className="text-sm font-medium text-ink"
             />
             <p className="text-sm text-muted-foreground">{t("noScriptSizeHint", { maxMb: MAX_NO_SCRIPT_PHOTO_MB })}</p>
             <div>

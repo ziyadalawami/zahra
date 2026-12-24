@@ -1,96 +1,78 @@
 import { getTranslations } from "next-intl/server";
-import { BloomMark, SprigMark } from "@/components/brand/botanical-marks";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
-import { getDirection } from "@/i18n/locale-config";
-import { getTwinLocale } from "@/i18n/twin-translations";
+import { ArchMark } from "@/components/brand/arch-mark";
+import { ButtonLink } from "@/components/layout/button-link";
+import { SectionHeading } from "./section-heading";
+
+/** The string round the two knobs, crossed between them, with its loose end below. */
+const STRING_PATH =
+  "M 290 195 A 13 13 0 1 1 289.9 195 M 280 210 L 300 295 M 300 210 L 280 295 M 290 284 A 13 13 0 1 0 290.1 284 M 299.1 306.1 C 324.8 341.52, 301.6 356.36, 342.2 363.78";
 
 /**
- * The page's closing note (home redesign 2026-11-24): a sealed envelope that opens as the visitor
- * scrolls. The section stays on screen while the seal lifts, the flap folds back and the card
- * slides out with the message about the gift note customers can add at checkout
- * (specs/007-checkout). It is driven by scroll with CSS only (`.note-scroll` in globals.css), so
- * nothing waits for JavaScript. Without scroll-driven animations, with reduced motion, or while
- * the card's link has focus, the envelope is simply open with the card standing out of it.
+ * The page's last section (specs/025-home-and-story FR-018, research R8, board `Final`): the gift
+ * message customers can add at checkout (specs/007-checkout), shown as a card in a kraft envelope.
+ * The section holds still while the scroll opens it: the string slips off, the flap folds back and the
+ * card rises; scrolling back closes it. CSS only (globals.css, "Gift envelope"), so nothing waits
+ * for JavaScript, and it simply rests open with reduced motion, in browsers without scroll-driven
+ * animations, and while the keyboard is on the button.
  *
- * The envelope's paper layers are decorative and hidden from assistive tech; only the card is read.
- * Brand round 2026-11-27: no eyebrow above the card's heading, and the envelope is signed
- * "Zahra زهرة" like the logo.
+ * The envelope and its sample card are decoration, hidden from assistive tech.
  */
 export async function NoteBand() {
   const t = await getTranslations("home.note");
-  const tCommon = await getTranslations("common");
-  const twinLocale = await getTwinLocale();
-  const tTwin = await getTranslations({ locale: twinLocale, namespace: "common" });
   return (
     <section
       data-slot="home-note"
+      data-ground="dark"
       aria-labelledby="home-note-title"
-      className="note-scroll relative isolate overflow-clip bg-secondary/70"
+      className="gift-note skip-offscreen [--section-height:675px] overflow-x-clip bg-pomegranate text-paper"
     >
-      <div className="note-stage relative flex min-h-[calc(100svh-4rem)] items-center justify-center overflow-hidden px-4 py-16 sm:px-6">
-        <SprigMark className="absolute -start-12 top-10 -z-10 w-64 text-primary/15 sm:w-[26rem]" />
-        <SprigMark className="absolute -end-12 bottom-8 -z-10 w-64 rotate-180 text-primary/15 sm:w-[26rem]" />
-
-        <div className="note-envelope grid w-full max-w-[30rem]">
-          {/* The inside of the envelope, behind everything. */}
-          <div
-            aria-hidden="true"
-            className="note-back relative z-[1] col-start-1 row-start-1 h-(--env-h) self-end rounded-sm bg-muted shadow-soft"
-          />
-          {/* The flap: closed over the front at first, folded back behind the card once open. */}
-          <div
-            aria-hidden="true"
-            className="note-flap relative z-[2] col-start-1 row-start-1 mb-[calc(var(--env-h)*0.45)] h-[calc(var(--env-h)*0.55)] self-end drop-shadow-[0_1px_0_var(--border)]"
+      <div className="gift-stage page-wrap flex flex-col items-center py-16 lg:py-[72px]">
+        <SectionHeading
+          id="home-note-title"
+          title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
+          body={t("body")}
+          bodyClassName="lg:max-w-[520px]"
+          align="center"
+        />
+        <div aria-hidden="true" data-slot="gift-envelope" className="envelope relative aspect-[350/224] shrink-0">
+          <div className="absolute inset-0 rounded-[4px] bg-kraft-back" />
+          <div className="envelope-flap absolute inset-x-0 top-px z-1 h-[56%]">
+            <div className="envelope-flap-inside size-full bg-kraft-back [clip-path:polygon(0_100%,100%_100%,50%_0)]" />
+          </div>
+          <div className="envelope-card absolute inset-x-[6%] top-[10%] bottom-[8%] z-2 flex flex-col items-center rounded-[4px] bg-card p-[min(18px,5.1cqw)] text-center font-display font-light text-foreground">
+            <ArchMark height={24} className="text-primary" />
+            <p className="mt-2 text-[min(19px,5.4cqw)] leading-[1.35] lg:text-[min(25px,5.2cqw)]">
+              {t("sampleLine1")}
+              <br />
+              {t("sampleLine2")}
+            </p>
+            <p className="mt-2 text-[min(15px,4.3cqw)] leading-[1.4] text-muted-foreground lg:text-[min(18px,3.75cqw)]">
+              {t("sampleSign")}
+            </p>
+          </div>
+          <div className="absolute inset-0 z-3 rounded-[4px] bg-kraft [clip-path:polygon(0_0,50%_52%,100%_0,100%_100%,0_100%)]" />
+          <div className="envelope-flap envelope-flap-outside absolute inset-x-0 top-px z-4 h-[56%]">
+            <div className="size-full bg-kraft-fold [clip-path:polygon(0_0,100%_0,50%_100%)]" />
+          </div>
+          {/* Drawn at 580 wide, so its line is about 1.6 px at both sizes. */}
+          <svg
+            viewBox="0 0 580 371.2"
+            focusable="false"
+            className="envelope-string pointer-events-none absolute inset-0 z-5 size-full overflow-visible"
           >
-            <div className="size-full bg-background [clip-path:polygon(0_0,100%_0,50%_100%)]" />
-          </div>
-          {/* The card, cut off at the envelope's bottom edge while it is still inside. */}
-          <div className="note-pocket relative z-[3] col-start-1 row-start-1 flex items-end [clip-path:inset(-100vh_-50vw_3px_-50vw)]">
-            <div className="note-card mx-auto mb-[calc(var(--env-h)*0.18)] w-[92%] rounded-sm border border-border bg-card px-6 pt-10 pb-[calc(var(--env-h)*0.82+2rem)] text-center shadow-soft sm:px-10">
-              <div className="flex flex-col items-center">
-                <BloomMark className="size-7 text-primary" />
-                <h2
-                  id="home-note-title"
-                  className="mt-4 text-4xl leading-[1.15] text-foreground sm:text-5xl [&:lang(ar)]:leading-[1.4]"
-                >
-                  {t("title")}
-                </h2>
-                <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">{t("body")}</p>
-                <Button asChild size="lg" className="mt-7">
-                  <Link href="/shop" className="relative">
-                    {t("cta")}
-                    <PendingLinkIndicator />
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-          {/* The front of the envelope, with its V-shaped opening. */}
-          <div
-            aria-hidden="true"
-            className="note-front relative z-[4] col-start-1 row-start-1 h-(--env-h) self-end drop-shadow-[0_-1px_0_var(--border)]"
-          >
-            <div className="flex size-full flex-col items-center justify-end gap-3 rounded-b-sm bg-card pb-[calc(var(--env-h)*0.12)] [clip-path:polygon(0_0,50%_52%,100%_0,100%_100%,0_100%)]">
-              <span className="h-px w-16 bg-primary/30" />
-              {/* Signed like the logo: the name in the page's script, then the twin in rose. */}
-              <span className="flex items-baseline gap-1.5 font-display text-lg leading-none tracking-[-0.02em]">
-                <span className="font-normal text-foreground">{tCommon("logoWord")}</span>
-                <span lang={twinLocale} dir={getDirection(twinLocale)} className="font-light text-primary">
-                  {tTwin("logoWord")}
-                </span>
-              </span>
-            </div>
-          </div>
-          {/* The wax seal at the flap's tip. */}
-          <div
-            aria-hidden="true"
-            className="note-seal relative z-[6] col-start-1 row-start-1 mb-[calc(var(--env-h)*0.45-1.75rem)] grid size-14 place-items-center self-end justify-self-center rounded-full bg-primary text-primary-foreground shadow-soft"
-          >
-            <BloomMark className="size-7" />
-          </div>
+            <path
+              d={STRING_PATH}
+              fill="none"
+              strokeLinecap="round"
+              className="stroke-pomegranate stroke-[2.65] lg:stroke-[1.93]"
+            />
+          </svg>
+          <span className="envelope-knob envelope-knob-top top-[56%]" />
+          <span className="envelope-knob top-[80%]" />
         </div>
+        <ButtonLink href="/shop" variant="paper" className="mt-8 w-full max-w-[358px] lg:w-auto">
+          {t("cta")}
+        </ButtonLink>
       </div>
     </section>
   );

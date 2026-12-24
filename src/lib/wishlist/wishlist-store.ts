@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import { addItemInTx } from "@/lib/cart/cart-store";
+import { CARD_IMAGES } from "@/lib/catalog/queries";
 import type { Prisma } from "../../../generated/prisma/client";
 import { describeError, logWishlistEvent } from "./log";
 import { MAX_WISHLIST_ITEMS, classifyMove, decideSave, type MoveOutcome } from "./wishlist-rules";
@@ -32,7 +33,7 @@ export async function readSavedSlugs(userId: string): Promise<string[]> {
   return rows.map((row) => row.product.slug);
 }
 
-/** The wishlist page's rows, newest first (FR-011), with each product's main photo only. */
+/** The wishlist page's rows, newest first (FR-011), with what a shop card needs (028 research R8). */
 export async function readWishlist(userId: string) {
   return prisma.wishlistItem.findMany({
     where: { userId },
@@ -49,7 +50,12 @@ export async function readWishlist(userId: string) {
           stock: true,
           ratingCount: true,
           ratingSum: true,
-          images: { where: { position: 1 }, select: { path: true, altEn: true, altAr: true } },
+          category: { select: { nameEn: true, nameAr: true } },
+          images: {
+            where: CARD_IMAGES,
+            orderBy: { position: "asc" },
+            select: { path: true, altEn: true, altAr: true, isHover: true },
+          },
         },
       },
     },

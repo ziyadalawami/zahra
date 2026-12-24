@@ -137,6 +137,12 @@ test("a used coupon keeps its code, and its use count opens the orders, cancelle
   // Status filter and code search on the coupon list.
   await admin.goto(`/en/admin/coupons?status=disabled&q=${coupon.code}`);
   await expect(admin.locator('[data-slot="admin-coupon-row"]')).toHaveCount(0);
+  // A status is a link that keeps the search; the search keeps the status (specs/029-admin-pages FR-019).
+  await admin.getByRole("navigation", { name: "Status" }).getByRole("link", { name: "Active" }).click();
+  await expect(admin).toHaveURL(new RegExp(`q=${coupon.code}&status=active`));
+  await admin.locator("#coupon-search").fill(coupon.code.toLowerCase());
+  await admin.getByRole("button", { name: "Apply filters" }).click();
+  await expect(admin).toHaveURL(new RegExp(`status=active&q=${coupon.code}`, "i"));
   await admin.goto(`/ar/admin/coupons?status=active&q=${coupon.code}`);
   await expect(admin.locator('[data-slot="admin-coupon-row"]').first()).toContainText(coupon.code);
   await expectNoSeriousA11yIssues(admin);

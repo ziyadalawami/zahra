@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ShopView } from "@/components/catalog/shop-view";
 import { redirect } from "@/i18n/navigation";
-import { getOtherLocale } from "@/i18n/locale-config";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeCategory, localizeOccasion } from "@/lib/catalog/localize";
 import { getShopCategories, getShopOccasions } from "@/lib/catalog/queries";
@@ -16,6 +15,14 @@ import { buildPageMetadata } from "@/lib/page-metadata";
 type PageProps = {
   params: Promise<{ locale: string; categorySlug: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+/** The words after each category's name in its heading (specs/026-shop-and-product contracts/text.md). */
+const CATEGORY_HEADING_KEYS: Partial<Record<string, "bouquets" | "singleFlowers" | "plants" | "giftBoxes">> = {
+  bouquets: "bouquets",
+  "single-flowers": "singleFlowers",
+  plants: "plants",
+  "gift-boxes": "giftBoxes",
 };
 
 // Rendered per request, like `/shop`, so the other filters work from the address
@@ -63,18 +70,21 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   }
   const category = localizeCategory(current, locale);
   const t = await getTranslations({ locale, namespace: "shop" });
-  // The twin word is the category's own name in the other language (brand round 2026-11-27).
-  const twin = localizeCategory(current, getOtherLocale(locale)).name;
+  const headingKey = CATEGORY_HEADING_KEYS[category.slug];
+  // A category staff add later has no words of its own, so its name stands alone.
+  const heading = headingKey
+    ? t.rich(`categoryHeadings.${headingKey}`, { category: category.name, em: (chunks) => <em>{chunks}</em> })
+    : category.name;
 
   return (
     <ShopView
-      title={category.name}
+      heading={heading}
       intro={t("categoryDescription", { category: category.name })}
-      twin={twin}
+      crumbs={[{ href: "/shop", label: t("title") }, { label: category.name }]}
       categories={categories.map((item) => localizeCategory(item, locale))}
       occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))}
       currentCategorySlug={category.slug}
-      {...shop}
+      listing={shop}
     />
   );
 }

@@ -16,6 +16,8 @@ type ReviewPhotosProps = {
   /** Show each photo's approval state (the author's and staff's views). */
   showState?: boolean;
   stateLabels?: Partial<Record<ReviewPhotoView["state"], string>>;
+  /** `portrait`: the boards' 72 x 90 photos (026). */
+  look?: "square" | "portrait";
   className?: string;
 };
 
@@ -26,7 +28,7 @@ type ReviewPhotosProps = {
  * thumbnail. Images are `unoptimized`: the optimizer would fetch without the viewer's cookies and
  * keep its own copy after a take-down.
  */
-export function ReviewPhotos({ photos, name, showState = false, stateLabels = {}, className }: ReviewPhotosProps) {
+export function ReviewPhotos({ photos, name, showState = false, stateLabels = {}, look = "square", className }: ReviewPhotosProps) {
   const t = useTranslations("reviews.photo");
   const [open, setOpen] = useState<number | null>(null);
   if (photos.length === 0) return null;
@@ -45,13 +47,14 @@ export function ReviewPhotos({ photos, name, showState = false, stateLabels = {}
     <>
       <ul data-slot="review-photos" className={cn("flex flex-wrap gap-2", className)}>
         {photos.map((photo, index) => (
-          <li key={photo.id} className="flex flex-col gap-1">
+          <li key={photo.id} className={cn("flex flex-col gap-1", look === "portrait" && "w-[74px]")}>
             <a
               href={photo.fullPath}
               onClick={(event) => openPhoto(event, index)}
               aria-label={t("open", { number: index + 1, name })}
               className={cn(
-                "block overflow-hidden rounded-sm border border-border bg-muted transition-colors duration-150 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                "block w-fit overflow-hidden border border-border bg-muted transition-colors duration-150 hover:border-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                look === "portrait" ? "rounded-lg" : "rounded-sm",
                 photo.state === "REJECTED" && showState ? "opacity-60" : null,
               )}
             >
@@ -62,7 +65,7 @@ export function ReviewPhotos({ photos, name, showState = false, stateLabels = {}
                 height={photo.thumbHeight}
                 unoptimized
                 loading="lazy"
-                className="size-20 object-cover sm:size-24"
+                className={cn("object-cover", look === "portrait" ? "h-[90px] w-[72px]" : "size-20 lg:size-24")}
               />
             </a>
             {showState && stateLabels[photo.state] ? (

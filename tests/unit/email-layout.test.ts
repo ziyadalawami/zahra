@@ -94,6 +94,15 @@ describe.each(LOCALES)("renderEmailLayout (%s)", (locale) => {
     }
   });
 
+  it("reads without web-only CSS: no flex or grid, no loaded fonts, every font stack falls back (024 T057)", () => {
+    // Corners and the narrow-screen rules are extras; the layout itself is tables.
+    expect(email.html).not.toMatch(/display:\s*(flex|grid|inline-flex)/);
+    expect(email.html).not.toMatch(/@font-face|<link /);
+    for (const stack of email.html.match(/font-family: [^;"]+/g) ?? []) {
+      expect(stack).toMatch(/sans-serif$/);
+    }
+  });
+
   it("only uses the theme's colors", () => {
     const palette = new Set(Object.values(EMAIL_COLORS).map((hex) => hex.toLowerCase()));
     for (const hex of email.html.match(/#[0-9a-fA-F]{6}\b/g) ?? []) {

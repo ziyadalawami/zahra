@@ -1,11 +1,11 @@
 "use client";
 
-import { XIcon } from "lucide-react";
+import { CameraIcon, LoaderCircleIcon, Undo2Icon, XIcon } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { useHydrated } from "@/components/admin/use-hydrated";
-import { Button } from "@/components/ui/button";
+import { StatusPill } from "@/components/ui/status-pill";
 import { shrinkPhoto, type ShrinkError } from "@/lib/photos/shrink-photo";
 import type { ReviewPhotoView } from "@/lib/reviews/localize-review";
 import {
@@ -19,6 +19,7 @@ import {
   MIN_REVIEW_PHOTO_SHORT_SIDE,
   REVIEW_PHOTO_MAX_LONG_SIDE,
 } from "@/lib/reviews/review-photo-rules";
+import { cn } from "@/lib/utils";
 
 const ACCEPTED_TYPES = ACCEPTED_PHOTO_MIME_TYPES.split(",");
 
@@ -35,12 +36,19 @@ type ReviewPhotoPickerProps = {
   photoErrors: readonly string[];
 };
 
+/** A photo's place in the row, and the round button over its corner in a 44 px tap area. */
+const TILE = "relative h-[120px] w-24 overflow-hidden rounded-lg bg-photo-ground";
+const CORNER = "absolute -end-[2px] -top-[2px] grid size-11 cursor-pointer place-items-center rounded-full";
+const ROUND = "pointer-events-none grid size-8 place-items-center rounded-full bg-paper/92 text-ink";
+
 /**
- * Photos for a review (specs/017-product-reviews FR-005, research R8, contracts/ui-reviews.md
- * "ReviewPhotoPicker"). Current photos each have a native "Remove" checkbox. New photos go through
- * a file input. With JavaScript each file is checked and shrunk in the browser (long side 1600 px,
- * JPEG), previewed, and written into a hidden file input before the form is sent; the total is
- * held at four. Without JavaScript the plain input sends the files as chosen.
+ * Photos for a review (specs/017-product-reviews FR-005, research R8; 028 research R11), as tiles in
+ * one row. A photo already sent has a native "Remove" tick box, drawn as a round button: ticked, the
+ * photo fades and the cross turns into an undo sign, all in CSS. New photos go through a file input
+ * behind "Add photo". With JavaScript each file is checked and shrunk in the browser (long side
+ * 1600 px, JPEG), previewed, and written into a hidden file input before the form is sent; the total
+ * is held at four. Without JavaScript the plain input sends the files as chosen; it stands in a
+ * space as high as the tiles, so nothing moves when the page is ready.
  */
 export function ReviewPhotoPicker({ kept, name, error, photoErrors }: ReviewPhotoPickerProps) {
   const t = useTranslations("reviews");
@@ -121,94 +129,123 @@ export function ReviewPhotoPicker({ kept, name, error, photoErrors }: ReviewPhot
   const describedBy = [hintId, error || tooMany || photoErrors.length > 0 ? errorId : null].filter(Boolean).join(" ");
 
   return (
-    <div data-slot="review-photo-picker" className="flex flex-col gap-3">
-      <label htmlFor={inputId} className="text-sm font-medium text-foreground">
+    <div data-slot="review-photo-picker" className="flex min-w-0 flex-col gap-[6px]">
+      <label htmlFor={inputId} className="self-start font-display text-[22px] leading-[1.55]">
         {t("form.photosLabel")}
       </label>
-      <p id={hintId} className="text-sm text-muted-foreground">
+      <p id={hintId} className="text-[13px] leading-[1.45] text-muted-foreground">
         {t("form.photosHint", { max: MAX_REVIEW_PHOTOS, mb: MAX_REVIEW_PHOTO_MB })}
         {hydrated ? null : <> {t("form.noScriptPhotos", { mb: MAX_NO_SCRIPT_REVIEW_PHOTOS_MB })}</>}
       </p>
 
-      {kept.length > 0 ? (
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1 text-sm text-foreground">{t("form.keepLabel")}</legend>
-          <ul className="flex flex-wrap gap-3">
+      <div className="mt-2 flex flex-wrap gap-[10px]">
+        {kept.length > 0 ? (
+          <fieldset className="contents">
+            <legend className="sr-only">{t("form.keepLabel")}</legend>
             {kept.map((photo, index) => (
-              <li key={photo.id} className="flex flex-col gap-1">
+              <div key={photo.id} data-slot="kept-photo" className="group relative">
                 <input type="hidden" name="keepPhoto" value={photo.id} />
-                <Image
-                  src={photo.thumbPath}
-                  alt={t("photo.alt", { number: index + 1, name })}
-                  width={photo.thumbWidth}
-                  height={photo.thumbHeight}
-                  unoptimized
-                  className={`size-20 rounded-sm border border-border object-cover transition-opacity duration-150 ${removed.has(photo.id) ? "opacity-40" : ""}`}
-                />
-                <label className="flex min-h-11 items-center gap-2 text-sm text-foreground">
-                  <input
-                    type="checkbox"
-                    name="removePhoto"
-                    value={photo.id}
-                    className="size-4 accent-primary"
-                    onChange={(event) => {
-                      const next = new Set(removed);
-                      if (event.target.checked) next.add(photo.id);
-                      else next.delete(photo.id);
-                      setRemoved(next);
-                    }}
+                <div className={TILE}>
+                  <Image
+                    src={photo.thumbPath}
+                    alt={t("photo.alt", { number: index + 1, name })}
+                    width={photo.thumbWidth}
+                    height={photo.thumbHeight}
+                    unoptimized
+                    className="size-full object-cover transition-opacity duration-150 group-has-checked:opacity-35"
                   />
-                  {t("form.removePhoto", { number: index + 1 })}
-                </label>
+                </div>
+                <input
+                  type="checkbox"
+                  name="removePhoto"
+                  value={photo.id}
+                  aria-label={t("form.removePhoto", { number: index + 1 })}
+                  onChange={(event) => {
+                    const next = new Set(removed);
+                    if (event.target.checked) next.add(photo.id);
+                    else next.delete(photo.id);
+                    setRemoved(next);
+                  }}
+                  className={cn(CORNER, "appearance-none")}
+                />
+                <span aria-hidden="true" className={cn(ROUND, "absolute end-1 top-1")}>
+                  <XIcon strokeWidth={1.25} className="size-4 group-has-checked:hidden" />
+                  <Undo2Icon strokeWidth={1.25} className="hidden size-4 group-has-checked:block rtl:-scale-x-100" />
+                </span>
+              </div>
+            ))}
+          </fieldset>
+        ) : null}
+
+        {hydrated && chosen.length > 0 ? (
+          <ul className="contents">
+            {chosen.map((photo) => (
+              <li key={photo.key} data-slot="new-photo" className="relative">
+                <div className={TILE}>
+                  {/* A local preview (blob: URL); next/image cannot optimise it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={photo.preview} alt={photo.name} className="size-full object-cover" />
+                </div>
+                <button
+                  type="button"
+                  aria-label={t("form.removeNew", { name: photo.name })}
+                  onClick={() => setChosen((current) => current.filter((item) => item.key !== photo.key))}
+                  className={CORNER}
+                >
+                  <span className={ROUND}>
+                    <XIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
+                  </span>
+                </button>
+                <StatusPill kind="pending" className="absolute start-[6px] bottom-[6px] h-[22px] px-2 text-[11px]">
+                  {t("form.newPhoto")}
+                </StatusPill>
               </li>
             ))}
           </ul>
-        </fieldset>
-      ) : null}
+        ) : null}
 
-      {hydrated && chosen.length > 0 ? (
-        <ul className="flex flex-wrap gap-3">
-          {chosen.map((photo) => (
-            <li key={photo.key} className="relative">
-              {/* A local preview (blob: URL); next/image cannot optimise it. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.preview} alt={photo.name} className="size-20 rounded-sm border border-border object-cover" />
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                aria-label={t("form.removeNew", { name: photo.name })}
-                onClick={() => setChosen((current) => current.filter((item) => item.key !== photo.key))}
-                className="absolute -end-2 -top-2 size-8 rounded-full bg-card"
-              >
-                <XIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
-              </Button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      <input
-        id={inputId}
-        type="file"
-        name={hydrated ? undefined : "photos"}
-        multiple
-        accept={ACCEPTED_PHOTO_MIME_TYPES}
-        aria-describedby={describedBy}
-        aria-invalid={error ? true : undefined}
-        disabled={hydrated && (room === 0 || busy)}
-        onChange={hydrated ? choose : undefined}
-        className="text-sm text-foreground file:me-3 file:min-h-11 file:cursor-pointer file:rounded-sm file:border file:border-input file:bg-card file:px-4 file:text-foreground disabled:opacity-60"
-      />
+        <label
+          className={cn(
+            hydrated
+              ? "relative flex h-[120px] w-24 cursor-pointer flex-col items-center justify-center gap-[10px] rounded-lg border-[1.5px] border-dashed border-pomegranate/30 bg-card p-[10px] text-center text-[13px] font-medium leading-tight transition-colors duration-150 hover:border-primary has-disabled:cursor-default has-disabled:opacity-55 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+              : "flex h-[120px] min-w-0 items-start",
+          )}
+        >
+          {hydrated ? (
+            <>
+              {busy ? (
+                <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-6 animate-spin" />
+              ) : (
+                <CameraIcon aria-hidden="true" strokeWidth={1.25} className="size-6" />
+              )}
+              {t("form.addPhoto")}
+            </>
+          ) : null}
+          <input
+            id={inputId}
+            type="file"
+            name={hydrated ? undefined : "photos"}
+            multiple
+            accept={ACCEPTED_PHOTO_MIME_TYPES}
+            aria-describedby={describedBy}
+            aria-invalid={error ? true : undefined}
+            disabled={hydrated && (room === 0 || busy)}
+            onChange={hydrated ? choose : undefined}
+            className={
+              hydrated
+                ? "sr-only"
+                : "max-w-full text-sm text-foreground file:me-3 file:min-h-11 file:cursor-pointer file:rounded-md file:border file:border-input file:bg-card file:px-4 file:text-foreground"
+            }
+          />
+        </label>
+      </div>
       {hydrated ? <input ref={submitInput} type="file" name="photos" multiple hidden tabIndex={-1} aria-hidden="true" /> : null}
-      {hydrated ? (
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          {t("form.photoCount", { count: total, max: MAX_REVIEW_PHOTOS })}
-        </p>
-      ) : null}
+      <p className="label-text mt-[6px] min-h-[1lh] text-muted-foreground" aria-live="polite">
+        {hydrated ? t("form.photoCount", { count: total, max: MAX_REVIEW_PHOTOS }) : null}
+      </p>
 
       {error || tooMany || photoErrors.length > 0 || chosenErrors.length > 0 ? (
-        <ul id={errorId} className="flex flex-col gap-1 text-sm text-destructive" aria-live="polite">
+        <ul id={errorId} className="flex flex-col gap-1 text-[13px] text-destructive" aria-live="polite">
           {error ? <li>{error}</li> : null}
           {tooMany && !error ? <li>{t("errors.tooManyPhotos", { max: MAX_REVIEW_PHOTOS })}</li> : null}
           {photoErrors.map((message) => (

@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { createTempProduct, deleteTempProducts, signUpAdminAndLogIn } from "./helpers/admin";
 import { readStock, setStock } from "./helpers/cart";
 import { continueToReview, customerWithCart, fillCheckoutDetails, placeOrder, waitForHydration } from "./helpers/checkout";
-import { orderStatus, statusChanges } from "./helpers/orders";
+import { orderStatus, statusChanges, reviewStatusChange } from "./helpers/orders";
 import { expect, randomIp, test } from "./helpers/users";
 
 // specs/013-order-tracking-cancel SC-002, SC-003, research R4: the customer confirms a cancellation
@@ -46,8 +46,7 @@ for (let round = 1; round <= 3; round += 1) {
 
     await admin.goto(`/en/admin/orders/${orderNumber}`);
     await waitForHydration(admin);
-    await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Preparing", exact: true }).check();
-    await admin.getByRole("button", { name: "Change status" }).click();
+    await reviewStatusChange(admin, "Preparing");
     const adminConfirm = admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" });
     await expect(adminConfirm).toBeVisible();
 

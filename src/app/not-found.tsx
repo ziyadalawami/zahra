@@ -1,5 +1,8 @@
+import { ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { ErrorArch, ErrorScene } from "@/components/error-scene";
+import { Button } from "@/components/ui/button";
 import { routing } from "@/i18n/routing";
 import "./globals.css";
 
@@ -20,15 +23,25 @@ export default async function RootNotFound() {
   return (
     <html lang={FALLBACK_LOCALE} dir="ltr">
       <body className="min-h-dvh antialiased">
-        <main className="mx-auto w-full max-w-3xl px-4 py-20 sm:px-6">
-          <h1 className="text-4xl text-foreground sm:text-5xl">{t("title")}</h1>
-          <p className="mt-4 text-lg text-muted-foreground">{t("description")}</p>
-          <a
-            href={`/${FALLBACK_LOCALE}`}
-            className="label-text mt-8 inline-flex min-h-11 items-center rounded-md bg-primary px-6 text-primary-foreground transition-colors duration-150 hover:bg-secondary-foreground"
+        <main>
+          <ErrorScene
+            fullWindow
+            mark={<ErrorArch />}
+            label={t("eyebrow")}
+            title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
+            body={t("description")}
           >
-            {t("backHome")}
-          </a>
+            {/* Plain links: there is no locale layout here for the site's own `Link`. */}
+            <Button asChild variant="paper">
+              <a href={`/${FALLBACK_LOCALE}/shop`}>
+                {t("goToShop")}
+                <ArrowRightIcon aria-hidden="true" strokeWidth={1.5} className="size-[18px]" />
+              </a>
+            </Button>
+            <Button asChild variant="outline">
+              <a href={`/${FALLBACK_LOCALE}`}>{t("backHome")}</a>
+            </Button>
+          </ErrorScene>
         </main>
       </body>
     </html>

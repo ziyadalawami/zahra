@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { CouponEditorForm } from "@/components/admin/coupon-form";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { addDays } from "@/lib/checkout/delivery-date";
@@ -23,18 +22,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /** Create a coupon (specs/018-discount-coupons FR-018). */
 export default async function AdminNewCouponPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
-  await requireAdmin(locale, "/admin/coupons/new");
+  const session = await requireAdmin(locale, "/admin/coupons/new");
   const t = await getTranslations({ locale, namespace: "admin.coupons" });
   return (
-    <>
-      <Link
-        href="/admin/coupons"
-        className="text-link"
-      >
-        {t("back")}
-        <PendingLinkIndicator />
-      </Link>
-      <AdminPageHeader title={t("newTitle")} description={t("newDescription")} />
+    <AdminPage section="coupons" userName={session.user.name}>
+      <AdminHeading
+        back={{ href: "/admin/coupons", label: t("back") }}
+        title={t.rich("newHeading", { em: (chunks) => <em>{chunks}</em> })}
+        line={t("newDescription")}
+      />
       <CouponEditorForm
         initial={{
           code: "",
@@ -48,6 +44,6 @@ export default async function AdminNewCouponPage({ params }: PageProps) {
           perCustomerLimit: "1",
         }}
       />
-    </>
+    </AdminPage>
   );
 }

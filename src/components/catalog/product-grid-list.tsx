@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { PRODUCT_GRID } from "./product-grid-classes";
 
 /** True once the first page has hydrated: later grids arrive through navigation. */
 let hydrated = false;
@@ -20,7 +21,7 @@ export function ProductGridList({ children }: { children: ReactNode }) {
     <ul
       data-slot="product-grid"
       data-enter={hydrated ? "" : undefined}
-      className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10 lg:grid-cols-4"
+      className={PRODUCT_GRID}
     >
       {children}
     </ul>

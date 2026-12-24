@@ -1,0 +1,75 @@
+/* Copied verbatim from the canvas board DecidedLinks.dc.html (page "Decided details"; the page layout rules at the top only frame the samples) (canvas version 1797533085-b7f1, 2026-12-17).
+   Source of truth for 024 values (research R1). Do not edit; re-copy if the board changes. */
+body{margin:0;background:#FCF8F6}
+p{margin:0}
+.pg{container-type:inline-size;font-family:'IBM Plex Sans',sans-serif;background:#FCF8F6;color:#33282A;--ease:cubic-bezier(0.23,1,0.32,1);padding:40px 16px 64px;box-sizing:border-box}
+.d{font-family:'Alexandria',sans-serif;font-weight:300;letter-spacing:-0.025em;margin:0}
+.intro{max-width:760px}
+.intro h1{font-size:34px;line-height:1.1}
+.intro p{margin-top:14px;font-size:16px;line-height:1.55;color:#5E5250}
+.cols{margin-top:32px;display:grid;grid-template-columns:1fr;gap:32px}
+.lbl{font-size:13px;font-weight:500;letter-spacing:0.01em;color:#5E5250;margin-bottom:10px}
+.lbl.held{margin-top:24px}
+.ar .lbl{letter-spacing:0}
+.strip{border-radius:8px;padding:0 16px}
+.dark{background:#3A1E24;color:#FCF8F6;height:76px;display:flex;align-items:center}
+.light{margin-top:12px;background:linear-gradient(180deg,#FCF8F6,#F6E6E2);border:1px solid rgba(58,30,36,0.10);padding:16px 16px 20px}
+.row{display:flex;flex-wrap:wrap;column-gap:24px}
+.foot{column-gap:22px}
+.body{margin-top:12px;font-size:16px;line-height:1.55;max-width:46ch}
+.ar,.ar .body{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif}
+.spec{margin-top:56px;padding-top:28px;border-top:1px solid rgba(58,30,36,0.14)}
+.spec h2{font-size:28px;line-height:1.2}
+.spec dl{margin:20px 0 0;display:grid;grid-template-columns:1fr;gap:14px;max-width:880px}
+.spec dt{font-size:13px;font-weight:500;color:#A24A5B}
+.spec dd{margin:2px 0 0;font-size:15px;line-height:1.55;color:#33282A}
+@container (min-width: 900px){.pg{padding:56px 64px 80px}.intro h1{font-size:44px}.strip{padding-inline:24px}.light{padding:20px 24px 24px}.cols{grid-template-columns:1fr 1fr;gap:40px}.row{column-gap:40px}.foot{column-gap:32px}.spec dl{grid-template-columns:160px 1fr;column-gap:32px}.spec dd{margin:0}}
+
+/* ---------- Z3: the decided link style ---------- */
+a{color:inherit;-webkit-tap-highlight-color:transparent}
+a:focus-visible{outline:2px solid #A24A5B;outline-offset:4px;border-radius:4px}
+.dark a:focus-visible{outline-color:#E3B866}
+.nav{position:relative;font-family:'Alexandria',sans-serif;font-weight:300;font-size:17px;letter-spacing:-0.01em;text-decoration:none;height:44px;display:inline-flex;align-items:center;padding-inline-end:6px}
+.ar .nav{letter-spacing:0}
+.foot .nav{font-size:16px}
+.nav.solo{margin-top:6px;font-family:'IBM Plex Sans',sans-serif;font-weight:500;font-size:16px;letter-spacing:0}
+.ar .nav.solo{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif}
+
+/* links inside a sentence */
+.il{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:rgba(51,40,42,0.35);transition:text-decoration-color 200ms ease,color 200ms ease}
+.il:active{text-decoration-color:currentColor;color:#A24A5B}
+@media (hover:hover) and (pointer:fine){.il:hover{text-decoration-color:currentColor;color:#A24A5B}}
+
+/* the stem: grows from the start side, pinned at the tip end */
+.ln{position:absolute;inset-inline:0;bottom:3px;height:12px;overflow:hidden;color:rgba(252,248,246,0.85);
+  clip-path:inset(0 100% 0 0);transition:clip-path 180ms var(--ease)}
+[dir=rtl] .ln{clip-path:inset(0 0 0 100%)}
+.ar .ln{bottom:1px}
+.light .ln{color:#33282A}
+.ln svg{position:absolute;top:0;inset-inline-end:0;display:block;overflow:visible}
+[dir=rtl] .ln svg{transform:scaleX(-1)}
+
+/* the leaf and the blossom */
+.lf,.tip{transform-box:fill-box;opacity:0;transition:transform 140ms ease,opacity 120ms ease}
+.lf{transform-origin:0% 50%;transform:scale(.25);fill-opacity:.7}
+.tip{transform-origin:50% 50%;transform:scale(.3) rotate(-70deg)}
+.tip .eye{fill:#3A1E24}
+.light .tip .eye{fill:#FCF8F6}
+
+/* shown: the page you are on, a press, and (on a real pointer) hover */
+.nav[aria-current] .ln,.nav:active .ln,.nav.is-open .ln{clip-path:inset(0)}
+.nav[aria-current] .ln{color:#E3B866}
+.light .nav[aria-current] .ln{color:#A24A5B}
+.nav[aria-current] .lf,.nav[aria-current] .tip,.nav:active .lf,.nav:active .tip,.nav.is-open .lf,.nav.is-open .tip{transform:none;opacity:1}
+@media (hover:hover) and (pointer:fine){
+ .nav:hover .ln{clip-path:inset(0);transition-duration:340ms}
+ .nav:hover .lf{transform:none;opacity:1;transition:transform 260ms var(--ease) 400ms,opacity 200ms ease 400ms}
+ .nav:hover .tip{transform:none;opacity:1;transition:transform 300ms var(--ease) 380ms,opacity 200ms ease 380ms}
+}
+.nav:active .ln{transition-duration:340ms}
+
+@media (prefers-reduced-motion: reduce){
+ .ln,[dir=rtl] .ln{clip-path:none;opacity:0;transition:opacity 200ms ease}
+ .nav[aria-current] .ln,.nav:active .ln,.nav:hover .ln,.nav.is-open .ln{opacity:1}
+ .lf,.tip{transform:none!important;transition:opacity 200ms ease!important}
+}

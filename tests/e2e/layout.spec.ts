@@ -1,8 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-/** [path, label of the nav item that should be marked current (null = none)] */
+/**
+ * [path, label of the nav item that should be marked current (null = none)]. The header's main
+ * links are the board's four (024 contracts/pieces.md "Header"); the logo leads home, so the home
+ * page marks none of them.
+ */
 const PAGES: ReadonlyArray<readonly [string, string | null]> = [
-  ["/en", "Home"],
+  ["/en", null],
   ["/en/shop", "Shop"],
   ["/en/occasions", "Occasions"],
   ["/en/occasions/sympathy", "Occasions"],
@@ -60,7 +64,7 @@ test.describe("shared layout (US1)", () => {
 
     await page.getByRole("banner").getByRole("link", { name: "Log in" }).click();
     await expect(page).toHaveURL(/\/en\/login\?next=%2Fen%2Fcart$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Log in");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome back");
   });
 
   test("header is fully keyboard operable (SC-008, FR-019)", async ({ page }) => {
@@ -71,14 +75,12 @@ test.describe("shared layout (US1)", () => {
     const expectedOrder = [
       "Skip to main content",
       "Zahra Flowers",
-      "Home",
       "Shop",
       "Occasions",
       "About",
       "Contact",
-      "Search products",
-      "Search",
       "Switch to Arabic",
+      "Search",
       "Log in",
       "Cart",
     ];

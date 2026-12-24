@@ -3,22 +3,19 @@
 import { createContext, useContext, useTransition, type ReactNode, type TransitionStartFunction } from "react";
 import { cn } from "@/lib/utils";
 
-type ShopTransition = {
-  /** Starts a navigation that changes the shop results; the results show a pending state. */
-  startShopTransition: TransitionStartFunction;
-  isPending: boolean;
-};
+const ShopTransitionContext = createContext<TransitionStartFunction | null>(null);
 
-const ShopTransitionContext = createContext<ShopTransition | null>(null);
-
-/** For filter controls inside the shop; returns `null` when used outside `ShopResultsShell`. */
-export function useShopTransition(): ShopTransition | null {
-  return useContext(ShopTransitionContext);
+/**
+ * Starts a navigation that changes the shop results, which show a pending state. Outside
+ * `ShopResultsShell` (the style guide) it is a plain transition.
+ */
+export function useShopTransition(): TransitionStartFunction {
+  const shared = useContext(ShopTransitionContext);
+  const [, startLocalTransition] = useTransition();
+  return shared ?? startLocalTransition;
 }
 
 type ShopResultsShellProps = {
-  /** Controls that start transitions (filters); rendered as they are. */
-  controls?: ReactNode;
   /** The server-rendered results. */
   children: ReactNode;
   className?: string;
@@ -30,17 +27,16 @@ type ShopResultsShellProps = {
  * filter change is loading, the old results stay on screen, dimmed, marked `aria-busy`, with a
  * thin progress bar, instead of disappearing (constitution III).
  */
-export function ShopResultsShell({ controls, children, className }: ShopResultsShellProps) {
+export function ShopResultsShell({ children, className }: ShopResultsShellProps) {
   const [isPending, startShopTransition] = useTransition();
 
   return (
-    <ShopTransitionContext.Provider value={{ startShopTransition, isPending }}>
+    <ShopTransitionContext.Provider value={startShopTransition}>
       <div className={className}>
-        {controls}
         <div
           data-slot="shop-results"
           aria-busy={isPending || undefined}
-          className="relative min-w-0 flex-1"
+          className="relative"
         >
           <div
             aria-hidden="true"

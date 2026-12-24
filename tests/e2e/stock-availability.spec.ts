@@ -73,26 +73,29 @@ test("a sold-out product keeps its place in listings and shows the label everywh
     `/en/shop?q=${encodeURIComponent(product.nameEn)}`,
   ]) {
     await page.goto(path);
-    await expect(card(page).locator('[data-slot="stock-badge"]')).toHaveText("Out of stock");
-    await expect(card(page).locator('[data-slot="product-card-link"]')).toContainText(", out of stock");
-    const button = card(page).locator('[data-slot="add-to-cart-button"]');
-    await expect(button).toHaveText("Out of stock");
-    await expect(button).toBeDisabled();
-    await expect(button).toHaveAttribute("aria-disabled", "true");
+    // The card's kraft tag turns dark and says so in place of the price; it is part of the
+    // link's text, so the link says it too (024 "Kraft tag"). A sold-out card has no basket.
+    const tag = card(page).locator('[data-slot="kraft-tag"]');
+    await expect(tag).toHaveText("Sold out");
+    await expect(tag).toHaveAttribute("data-sold-out", "true");
+    await expect(card(page).locator('[data-slot="product-card-link"]')).toContainText("Sold out");
+    await expect(card(page).locator('[data-slot="card-add-button"]')).toHaveCount(0);
   }
 
   await page.goto(`/ar/shop?q=${encodeURIComponent(product.nameAr)}`);
-  await expect(card(page).locator('[data-slot="stock-badge"]')).toHaveText("نفد من المخزون");
+  await expect(card(page).locator('[data-slot="kraft-tag"]')).toHaveText("نفدت الكمية");
   await expectNoSeriousA11yIssues(page);
 
-  // The product page: label next to the price, no quantity control, the button disabled.
+  // The product page: the button says so and is disabled; no quantity control (026 FR-022).
   await page.goto(`/en/products/${product.slug}`);
-  await expect(page.locator('main [data-slot="stock-badge"]')).toHaveText("Out of stock");
   await expect(page.locator('[data-slot="add-to-cart"] [data-slot="quantity-input"]')).toHaveCount(0);
-  await expect(page.locator('[data-slot="add-to-cart-button"]')).toBeDisabled();
+  const button = page.locator('[data-slot="add-to-cart-button"]');
+  await expect(button).toHaveText("Sold out");
+  await expect(button).toBeDisabled();
+  await expect(button).toHaveAttribute("aria-disabled", "true");
   await expectNoSeriousA11yIssues(page);
   await page.goto(`/ar/products/${product.slug}`);
-  await expect(page.locator('main [data-slot="stock-badge"]')).toHaveText("نفد من المخزون");
+  await expect(button).toHaveText("نفدت الكمية");
   await expectNoSeriousA11yIssues(page);
 });
 
@@ -102,12 +105,12 @@ test("an add posted after the product sold out is refused, without JavaScript to
 }) => {
   await stockTo(20);
   const shopper = await noJsShopper(browser, baseURL);
-  await shopper.goto(`/en/shop?q=${encodeURIComponent(product.nameEn)}`);
-  await expect(card(shopper).locator('[data-slot="add-to-cart-button"]')).toBeEnabled();
+  await shopper.goto(`/en/products/${product.slug}`);
+  await expect(shopper.locator('[data-slot="add-to-cart-button"]')).toBeEnabled();
 
   // It sells out while the page is open.
   await setStock(product.id, 0);
-  await card(shopper).locator('[data-slot="add-to-cart-button"]').click();
+  await shopper.locator('[data-slot="add-to-cart-button"]').click();
   await expect(shopper.locator('[data-slot="add-to-cart-status"]')).toHaveText(
     "This product is out of stock, so it can't be added right now.",
   );
@@ -122,7 +125,7 @@ test("restocking makes the product addable again (US2-4)", async ({ page }) => {
 
   await stockTo(5);
   await page.goto(`/en/products/${product.slug}`);
-  await expect(page.locator('main [data-slot="stock-badge"]')).toHaveCount(0);
+  await expect(page.locator('[data-slot="add-to-cart-button"]')).toHaveText("Add to cart");
   await page.locator('[data-slot="cart-toasts"]').waitFor({ state: "attached" });
   await page.locator('[data-slot="add-to-cart-button"]').click();
   await expect(page.locator('[data-slot="cart-toast"]')).toContainText("added to your cart");

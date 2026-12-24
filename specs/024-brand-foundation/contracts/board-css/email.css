@@ -1,0 +1,43 @@
+/* Copied verbatim from the canvas board EmailOrder.dc.html (the part after the shared kit; EmailOrderAr is identical) (canvas version 1797533085-b7f1, 2026-12-17).
+   Source of truth for 024 values (research R1). Do not edit; re-copy if the board changes. */
+.pg{background:#F3ECE8}
+.gut{padding:28px 16px 40px}
+.mail{max-width:600px;margin:0 auto;background:#FFFDFB;border-radius:8px;overflow:hidden;box-shadow:0 1px 0 rgba(58,30,36,0.06)}
+.band{background:#3A1E24;color:#FCF8F6;text-align:center;padding:30px 24px 26px}
+.band .wm{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:12px;font-family:'Alexandria',sans-serif;font-size:26px;font-weight:400}
+.band .sub{margin-top:6px;font-size:12px;font-weight:500;color:#E3B866}
+.mull{height:6px;background:#5C303A}
+.body{padding:36px 32px 32px;font-size:16px;line-height:1.6;color:#33282A}
+.body h1{font-family:'Alexandria',sans-serif;font-weight:300;font-size:32px;line-height:1.2;margin:10px 0 14px;color:#33282A}
+.body h1 em{font-style:normal;color:#A24A5B;font-weight:400}
+.muted{color:#5E5250}
+.tagk{display:inline-flex;align-items:center;gap:8px;background:#D9BE94;color:#3A1E24;border-radius:6px;border-start-start-radius:3px;border-end-start-radius:3px;padding-block:6px;padding-inline:22px 12px;position:relative;font-size:14px;font-weight:500}
+.tagk::before{content:"";position:absolute;inset-inline-start:8px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:#3A1E24}
+.tagk b{font-family:'Alexandria',sans-serif;font-weight:400;font-size:15px}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 28px;border-radius:8px;background:#3A1E24;color:#FCF8F6;font-weight:500;text-decoration:none;margin-top:24px}
+.fb{margin-top:10px;font-size:13px;color:#5E5250}
+.fb a{color:#A24A5B;word-break:break-all}
+.sec{margin-top:34px}
+.sec h2{font-family:'Alexandria',sans-serif;font-weight:400;font-size:20px;margin:0 0 6px}
+.rows{border-top:1px solid rgba(58,30,36,0.14)}
+.row{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid rgba(58,30,36,0.14);font-size:15px}
+.row .l{color:#5E5250}
+.item{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(58,30,36,0.14);font-size:15px}
+.item .n{font-family:'Alexandria',sans-serif;font-weight:300;font-size:17px;display:block;color:#33282A}
+.tot{display:flex;justify-content:space-between;padding:7px 0;font-size:15px}
+.tot.big{font-weight:600;font-size:18px;padding-top:12px;margin-top:6px;border-top:1px solid rgba(58,30,36,0.22)}
+.paynote{margin-top:28px;background:#F1E3CC;border-radius:8px;padding:16px 18px;font-size:15px}
+.paynote b{display:block;font-weight:600;margin-bottom:2px}
+.gift{margin-top:14px;background:#FFFDFB;border:1px dashed rgba(162,74,91,0.55);border-radius:8px;padding:18px 18px 18px;font-size:15px}
+.gift b{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:6px;color:#A24A5B}
+.gift p{margin:0;font-family:'Alexandria',sans-serif;font-weight:300;font-size:18px;line-height:1.45;color:#33282A}
+.sign{margin-top:30px}
+.foot{background:#F7EEEB;text-align:center;padding:26px 24px 30px;font-size:13px;color:#5E5250;line-height:1.6}
+.foot .tl{font-family:'Alexandria',sans-serif;font-weight:300;font-size:19px;color:#33282A;margin:10px 0 8px}
+.foot .tl em{font-style:normal;color:#A24A5B}
+.foot a{color:#A24A5B}
+.phone-meta{max-width:600px;margin:0 auto 14px;font-size:13px;color:#5E5250;display:flex;gap:10px;align-items:baseline}
+.phone-meta b{color:#33282A;font-weight:600}
+@container (max-width: 520px){.gut{padding:12px 0 24px}.mail{border-radius:0}.body{padding:28px 20px 26px}.body h1{font-size:28px}.row{grid-template-columns:1fr;gap:0}.phone-meta{padding:0 16px}}
+[dir=rtl] .pg,.pg[dir=rtl]{font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif}
+.pg[dir=rtl] *{letter-spacing:0 !important}

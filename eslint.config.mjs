@@ -38,6 +38,8 @@ const eslintConfig = defineConfig([
     ".agents/**",
     ".claude/**",
     ".taste-skill/**",
+    // Board CSS and script copied verbatim from the design canvas as a spec contract, not code.
+    "specs/**/board-css/**",
   ]),
 ]);
 

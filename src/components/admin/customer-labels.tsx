@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
+import { StatusPill } from "@/components/ui/status-pill";
 
 type CustomerLabelsProps = { isAdmin: boolean; emailVerified: boolean };
 
@@ -8,9 +8,9 @@ export async function CustomerLabels({ isAdmin, emailVerified }: CustomerLabelsP
   if (!isAdmin && emailVerified) return null;
   const t = await getTranslations("admin.customers.labels");
   return (
-    <span data-slot="customer-labels" className="inline-flex flex-wrap gap-1">
-      {isAdmin ? <Badge variant="muted">{t("staff")}</Badge> : null}
-      {emailVerified ? null : <Badge variant="warning">{t("unverified")}</Badge>}
+    <span data-slot="customer-labels" className="inline-flex flex-wrap gap-[6px]">
+      {isAdmin ? <StatusPill kind="out">{t("staff")}</StatusPill> : null}
+      {emailVerified ? null : <StatusPill kind="neutral">{t("unverified")}</StatusPill>}
     </span>
   );
 }

@@ -22,13 +22,14 @@
     "login": "Log in",
     "mainNavigation": "Main navigation",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "breadcrumb": "Breadcrumb"
   },
   "languageSwitch": {
     "switchTo": "Switch to Arabic",
-    "short": {
-      "en": "EN",
-      "ar": "عربي"
+    "names": {
+      "en": "English",
+      "ar": "العربية"
     }
   },
   "footer": {
@@ -49,7 +50,6 @@
     },
     "gallery": {
       "title": "Made for <em>your moments</em>",
-      "twin": "Moments",
       "photos": {
         "bicycle": "A wrapped bunch of pink and peach tulips in the wicker basket of a mint bicycle on a cobbled lane",
         "gardenBench": "A wicker basket of freshly cut lilac and white stock on a wooden garden bench, a few loose stems beside it",
@@ -61,19 +61,19 @@
     },
     "featured": {
       "title": "Our picks <em>this week</em>",
-      "twin": "Picks",
       "viewAll": "See all products",
-      "body": "Our favourites this week, tied by hand and delivered on the day you choose."
+      "body": "Our favourites from the studio right now."
     },
     "occasions": {
       "title": "Shop by <em>occasion</em>",
-      "twin": "Occasions",
       "body": "From the happiest day to a quiet thank-you, find flowers that say it for you.",
-      "viewAll": "See all occasions"
+      "viewAll": "See all occasions",
+      "shopThese": "Shop these flowers",
+      "namesLabel": "Occasions"
     },
     "steps": {
       "title": "How a bouquet <em>is made</em>",
-      "twin": "How it works",
+      "body": "Every bouquet follows the same four steps in our studio.",
       "items": {
         "pick": {
           "title": "Chosen fresh",
@@ -95,9 +95,12 @@
       "cta": "Read our story"
     },
     "note": {
-      "title": "Your words, on a card",
-      "body": "Add a gift message at checkout and we will tuck it in on a card. Send to anyone, on the day you choose.",
-      "cta": "Choose a bouquet"
+      "title": "Your words, <em>on a card</em>",
+      "body": "Add a gift message at checkout and we will tuck it in on a card.",
+      "cta": "Choose a bouquet",
+      "sampleLine1": "Welcome to your new home.",
+      "sampleLine2": "Fill it with flowers.",
+      "sampleSign": "Love, Omar"
     }
   },
   "shop": {
@@ -109,8 +112,25 @@
     "empty": "There are no products in the shop yet. Please check back soon.",
     "emptyCategory": "There is nothing in this category yet.",
     "backToAll": "See all products",
-    "twin": "Shop",
-    "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose."
+    "intro": "Bouquets, single stems and plants, tied by hand and delivered on the day you choose.",
+    "heading": "Shop <em>flowers and plants</em>",
+    "categoryHeadings": {
+      "bouquets": "{category}, <em>tied by hand</em>",
+      "singleFlowers": "{category}, <em>stem by stem</em>",
+      "plants": "{category}, <em>potted and ready</em>",
+      "giftBoxes": "{category}, <em>ready to give</em>"
+    },
+    "tabCount": ", {count, plural, one {{count, number, latn} product} other {{count, number, latn} products}}",
+    "fewMatches": {
+      "title": "{count, plural, one {One product left with these filters} other {{count, number, latn} products left with these filters}}",
+      "body": "Remove a filter to see more.",
+      "clear": "Clear all filters"
+    },
+    "sameDay": {
+      "label": "Same-day delivery",
+      "title": "{hours, plural, one {Order one hour before a slot} other {Order {hours, number, latn} hours before a slot}}, <em>it arrives today</em>",
+      "link": "See delivery times"
+    }
   },
   "occasions": {
     "title": "Occasions",
@@ -131,6 +151,21 @@
       "thankYou": "A wrapped bouquet of peach and coral roses with eucalyptus on a kitchen table beside a blank folded card",
       "sympathy": "White lilies and white roses in a simple vase on a quiet side table by a window",
       "justBecause": "A loose bunch of peach, pink and yellow garden flowers in a pitcher on a sunny windowsill, a few petals fallen beside it"
+    },
+    "headings": {
+      "wedding": "Flowers for <em>a wedding</em>",
+      "newHome": "Flowers for <em>a new home</em>",
+      "graduation": "Flowers for <em>graduation</em>",
+      "newBaby": "Flowers for <em>a new baby</em>",
+      "getWellSoon": "Flowers to say <em>get well soon</em>",
+      "thankYou": "Flowers to say <em>thank you</em>",
+      "sympathy": "Flowers for <em>sympathy</em>",
+      "justBecause": "Flowers <em>just because</em>"
+    },
+    "others": "Other <em>occasions</em>",
+    "close": {
+      "title": "No reason <em>at all?</em>",
+      "body": "Browse everything in the studio, from a single stem to a full basket."
     }
   },
   "search": {
@@ -139,7 +174,16 @@
     "submit": "Search",
     "open": "Search",
     "chip": "Search: {query}",
-    "noResults": "No products match “{query}”. Try another word or clear the search."
+    "noResults": "No products match “{query}”. Try another word or clear the search.",
+    "close": "Close search",
+    "resultCount": "{count, plural, one {{count, number, latn} product} other {{count, number, latn} products}}",
+    "searching": "Searching…",
+    "noMatch": "Nothing matches “{query}”. Try another word, or start from an occasion.",
+    "failed": "We can't show results here right now. Press Enter to search the shop.",
+    "seeAll": "See all results",
+    "recent": "Recent searches",
+    "clearRecent": "Clear",
+    "byOccasion": "Shop by occasion"
   },
   "filters": {
     "open": "Filters",
@@ -148,7 +192,7 @@
     "apply": "Apply filters",
     "showCount": "{count, plural, =0 {No products to show} one {Show {count, number, latn} product} other {Show {count, number, latn} products}}",
     "occasion": "Occasion",
-    "color": "Color",
+    "color": "Colour",
     "price": "Price",
     "priceMin": "Lowest",
     "priceMax": "Highest",
@@ -196,16 +240,13 @@
       "blue": "Blue",
       "green": "Green"
     },
-    "outOfStock": "Out of stock",
-    "outOfStockSuffix": ", out of stock"
+    "soldOut": "Sold out"
   },
   "product": {
-    "backToCategory": "Back to {category}",
-    "descriptionHeading": "About this product",
     "deliveryLabel": "Delivery and payment",
     "delivery": {
       "slots": "Delivered in the morning, afternoon or evening slot you choose",
-      "sameDay": "Same-day delivery when you order {hours, number, latn} hours before a slot starts",
+      "sameDay": "Same-day delivery when you order {hours, plural, one {one hour} other {{hours, number, latn} hours}} before a slot starts",
       "payment": "Pay by card, or in cash when it arrives"
     },
     "gallery": {
@@ -215,10 +256,15 @@
       "previous": "Previous photo",
       "next": "Next photo",
       "strip": "Product photos, swipe or use the arrow keys"
+    },
+    "occasions": "For",
+    "related": {
+      "title": "You may <em>also like</em>",
+      "seeAll": "See all in {category}"
     }
   },
   "flowerInfo": {
-    "title": "Flower info",
+    "title": "Flower <em>info</em>",
     "scentLabel": "Scent",
     "scent": {
       "none": "No scent",
@@ -226,8 +272,8 @@
       "medium": "Medium",
       "strong": "Strong"
     },
-    "meaningLabel": "Meaning",
-    "careLabel": "Care tips",
+    "meaningLabel": "What it says",
+    "careLabel": "Caring for them",
     "lifespanLabel": "How long it lasts",
     "lifespan": {
       "single": {
@@ -247,13 +293,12 @@
   "about": {
     "title": "About us",
     "description": "Zahra is a flower studio that chooses stems fresh, ties every bouquet by hand and delivers on the day you choose.",
-    "twin": "Our story",
     "heading": "A flower studio where every bouquet is <em>tied by hand</em>",
-    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick. Simple, seasonal, and made to be remembered.",
+    "body": "We choose every stem for its colour and scent, tie each bouquet in our studio, and send it on the day you pick, with your words on a card.",
     "heroAlt": "Peach garden roses, butter-yellow ranunculus and eucalyptus laid along a wooden table, with a spool of ribbon and scissors",
     "journey": {
       "title": "From the market <em>to their door</em>",
-      "twin": "How it works",
+      "body": "Four steps, the same for every order, from a single stem to a full basket.",
       "steps": {
         "source": {
           "title": "Chosen at the market",
@@ -285,7 +330,7 @@
         "arrives": "Arrives",
         "orderBy": "Order today by"
       },
-      "ahead": "Book any day up to {days, number, latn} days ahead, until {date}."
+      "body": "Book any day up to {days, plural, one {{days, number, latn} day} other {{days, number, latn} days}} ahead. Same-day orders close {hours, plural, one {one hour} other {{hours, number, latn} hours}} before each slot starts."
     },
     "close": {
       "title": "Find flowers <em>for someone</em>",
@@ -297,9 +342,9 @@
   "contact": {
     "title": "Contact us",
     "description": "Email the Zahra flower studio about an order, a delivery or flowers for an occasion.",
-    "twin": "Contact",
     "heading": "Questions about an order? <em>Write to us</em>",
     "body": "Send a note about an order, a delivery, or flowers for an occasion, and the studio will reply by email.",
+    "waysLabel": "Ways to reach us",
     "emailLabel": "Email",
     "emailButton": "Email the studio",
     "phoneLabel": "Phone",
@@ -311,7 +356,6 @@
     "photoAlt": "A posy of coral, blush and peach sweet peas tied with a cream ribbon, lying beside a sealed envelope on a sage linen tablecloth",
     "help": {
       "title": "Quick <em>answers</em>",
-      "twin": "Answers",
       "body": "Most questions about an order can be answered from its own page.",
       "myOrders": "Go to My orders",
       "items": {
@@ -344,6 +388,7 @@
     "heading": "Your details, <em>handled with care</em>",
     "body": "What we collect when you shop with us, why we need it, and who helps us look after it.",
     "updated": "Last updated {date}",
+    "contentsLabel": "On this page",
     "sections": {
       "demo": {
         "title": "A demonstration store",
@@ -367,7 +412,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "We use only the cookies the store needs: one keeps you logged in, one keeps a guest's cart, one remembers the language you chose, and a short-lived one finishes a Google login. None of them track you."
+        "body": "We use only the cookies the store needs: one keeps you logged in, one keeps a guest's cart, one remembers the language you chose, and a short-lived one finishes a Google login. None of them track you. Your recent searches are kept on your own device, not with us, and you can clear them in the search panel."
       },
       "keep": {
         "title": "Keeping and removing your details",
@@ -380,6 +425,7 @@
     "description": "Your shopping cart.",
     "headerLabel": "Cart, {count, plural, one {{count, number, latn} item} other {{count, number, latn} items}}",
     "add": "Add to cart",
+    "addNamed": "Add {name} to cart",
     "adding": "Adding…",
     "toast": {
       "added": "{name} added to your cart",
@@ -392,7 +438,6 @@
       "stockCapped": "Only {available, number, latn} of {name} available. Your cart now has {available, number, latn}."
     },
     "quantity": {
-      "visibleLabel": "Quantity",
       "label": "Quantity of {name}",
       "decrease": "Decrease quantity of {name}",
       "increase": "Increase quantity of {name}"
@@ -400,12 +445,12 @@
     "line": {
       "remove": "Remove {name}",
       "removeShort": "Remove",
-      "unitPrice": "Price",
       "lineTotal": "Total",
       "listLabel": "Products in your cart",
       "onlyAvailable": "Only {available, number, latn} available",
       "fitToStock": "Change to {available, number, latn}",
-      "outOfStock": "Out of stock. Remove it to check out."
+      "outOfStock": "Out of stock. Remove it to check out.",
+      "meta": "{category} · <price>price</price> each"
     },
     "summary": {
       "title": "Summary",
@@ -418,12 +463,14 @@
       "deliveryFee": "Delivery fee",
       "freeDelivery": "Free delivery",
       "discount": "Discount (<code>code</code>)",
-      "discountAmount": "−<amount>amount</amount>"
+      "discountAmount": "−<amount>amount</amount>",
+      "waysToPay": "Pay by card or in cash on delivery"
     },
     "empty": {
-      "title": "Your cart is empty",
+      "title": "Your cart is <em>empty</em>",
       "body": "Browse the shop and add the flowers you love.",
-      "shop": "Go to the shop"
+      "shop": "Go to the shop",
+      "occasions": "Shop by occasion"
     },
     "notices": {
       "title": "About your cart",
@@ -441,21 +488,21 @@
       "tooManyCarts": "Too many new carts were started from this connection. Please try again in an hour.",
       "unexpected": "Something went wrong and your cart was not changed. Please try again.",
       "outOfStock": "This product is out of stock, so it can't be added right now."
-    }
+    },
+    "heading": "Your <em>cart</em>",
+    "giftBand": "Add a gift message at checkout and we write it on a card that travels with the flowers.",
+    "continueShopping": "Continue shopping"
   },
   "wishlist": {
     "meta": {
       "title": "My wishlist",
       "description": "Products you saved for later."
     },
-    "title": "My wishlist",
     "count": "{count, plural, =0 {No products saved} one {{count, number, latn} product saved} other {{count, number, latn} products saved}}",
     "listLabel": "Saved products",
     "heart": {
       "save": "Save {name} to wishlist",
-      "remove": "Remove {name} from wishlist",
-      "saveLabel": "Save to wishlist",
-      "savedLabel": "Saved to wishlist"
+      "remove": "Remove {name} from wishlist"
     },
     "status": {
       "saved": "{name} was saved to your wishlist.",
@@ -471,7 +518,7 @@
     "removeNamed": "Remove {name} from wishlist",
     "removing": "Removing…",
     "empty": {
-      "title": "Your wishlist is empty",
+      "title": "Your wishlist is <em>empty</em>",
       "body": "Press the heart on any bouquet or plant to save it here for later.",
       "shop": "Browse the shop"
     },
@@ -490,13 +537,14 @@
       "limitReached": "Your cart already has the most of this product you can add, so it stays in your wishlist.",
       "notSaved": "This product is no longer in your wishlist.",
       "unexpected": "Something went wrong. Please try again."
-    }
+    },
+    "heading": "My <em>wishlist</em>"
   },
   "notFound": {
     "eyebrow": "Error 404",
     "heading": "Page <em>not found</em>",
     "title": "Page not found",
-    "description": "Sorry, we could not find the page you were looking for.",
+    "description": "Sorry, we could not find the page you were looking for. This bud hasn't opened yet.",
     "backHome": "Back to home",
     "goToShop": "Go to the shop"
   },
@@ -505,9 +553,10 @@
     "body": "We couldn't load this page. Please try again.",
     "retry": "Try again",
     "backHome": "Back to home",
-    "connectionTitle": "We couldn't reach the store",
+    "connectionTitle": "We couldn't reach <em>the store</em>",
     "connectionBody": "The connection dropped, so we can't confirm whether your last action went through. Check your connection, then look at My orders before trying again.",
-    "myOrders": "My orders"
+    "myOrders": "My orders",
+    "heading": "Something <em>went wrong</em>"
   },
   "connection": {
     "toastTitle": "You're offline",
@@ -517,7 +566,6 @@
   },
   "auth": {
     "loading": "Loading…",
-    "eyebrow": "Your account",
     "fields": {
       "name": "Name",
       "email": "Email",
@@ -550,31 +598,35 @@
     "signUp": {
       "title": "Create an account",
       "description": "Create your Zahra Flowers account.",
-      "heading": "Create an account",
+      "heading": "Create an <em>account</em>",
       "submit": "Create account",
       "pending": "Creating account…",
       "haveAccount": "Already have an account?",
       "logIn": "Log in",
-      "resetPassword": "Reset your password"
+      "resetPassword": "Reset your password",
+      "lead": "Keep your orders, addresses and wishlist in one place."
     },
     "checkEmail": {
-      "heading": "Check your email",
-      "sentTo": "We sent a link to {email}. Open it to verify your email address.",
-      "backToLogin": "Back to log in"
+      "heading": "Check your <em>email</em>",
+      "sentTo": "We sent a link to <address>{email}</address>. Open it to verify your email address.",
+      "backToLogin": "Back to log in",
+      "lead": "One more step, then you're in.",
+      "spamTip": "Can't find it? Look in your spam folder, or send it again."
     },
     "verifyEmail": {
       "title": "Verify your email",
       "description": "Confirm your email address.",
-      "verifiedHeading": "Your email is verified",
+      "verifiedHeading": "Your email is <em>verified</em>",
       "verifiedBody": "Your account is ready. You can now log in.",
-      "alreadyVerifiedHeading": "Already verified",
+      "alreadyVerifiedHeading": "Already <em>verified</em>",
       "alreadyVerifiedBody": "This email address is already verified. You can log in.",
-      "expiredHeading": "Link expired",
+      "expiredHeading": "Link <em>expired</em>",
       "expiredBody": "This link has expired. We can send you a new one.",
-      "invalidHeading": "Link not valid",
+      "invalidHeading": "Link <em>not valid</em>",
       "invalidBody": "This link has expired or is no longer valid. Enter your email address and we'll send you a new one.",
       "logIn": "Log in",
-      "backToLogin": "Back to log in"
+      "backToLogin": "Back to log in",
+      "browseShop": "Browse the shop"
     },
     "resendVerification": {
       "submit": "Resend email",
@@ -586,7 +638,7 @@
     "login": {
       "title": "Log in",
       "description": "Log in to your account.",
-      "heading": "Log in",
+      "heading": "Welcome <em>back</em>",
       "submit": "Log in",
       "pending": "Logging in…",
       "forgotPassword": "Forgot your password?",
@@ -600,29 +652,30 @@
         "account": "Please log in to see your account.",
         "wishlist": "Please log in to save products to your wishlist.",
         "reviews": "Please log in to review products you have received."
-      }
+      },
+      "lead": "Your orders, addresses and saved flowers, in one place."
     },
     "forgotPassword": {
       "title": "Forgot your password",
       "description": "Get a link to choose a new password.",
-      "heading": "Forgot your password?",
+      "heading": "Forgot your <em>password?</em>",
       "intro": "Enter your email address and we'll send you a link to choose a new password.",
       "submit": "Send reset link",
       "pending": "Sending…",
-      "sentHeading": "Check your email",
-      "sentBody": "If an account exists for {email}, we've sent a link to reset the password.",
+      "sentHeading": "Check your <em>email</em>",
+      "sentBody": "If an account exists for <address>{email}</address>, we've sent a link to reset the password.",
       "backToLogin": "Back to log in"
     },
     "resetPassword": {
       "title": "Choose a new password",
       "description": "Choose a new password for your account.",
-      "heading": "Choose a new password",
+      "heading": "Choose a new <em>password</em>",
       "submit": "Change password",
       "pending": "Changing password…",
-      "changedHeading": "Password changed",
+      "changedHeading": "Password <em>changed</em>",
       "changedBody": "Your password has been changed. You can now log in with your new password.",
       "logIn": "Log in",
-      "invalidHeading": "Link not valid",
+      "invalidHeading": "Link <em>not valid</em>",
       "requestNew": "Request a new link"
     },
     "google": {
@@ -692,7 +745,7 @@
     "orderConfirmation": {
       "subject": "Order {orderNumber} confirmed",
       "preheader": "Delivery on {date}. Total {total}.",
-      "heading": "Thank you for your order",
+      "heading": "Thank you for <em>your order</em>",
       "intro": "We've received your order {orderNumber}, placed on {date}. Here are the details.",
       "deliveryTitle": "Delivery",
       "recipientLabel": "Recipient",
@@ -709,7 +762,8 @@
       "reason": "You're receiving this because you placed order {orderNumber} at {storeName}.",
       "paidOnline": "Paid online by card. Nothing to pay on delivery.",
       "discountLabel": "Discount ({code})",
-      "discountAmount": "−{amount}"
+      "discountAmount": "−{amount}",
+      "orderTag": "Order"
     },
     "orderStatus": {
       "orderLabel": "Order number",
@@ -776,24 +830,29 @@
     "sections": {
       "colors": "Colors",
       "typography": "Typography",
-      "spacing": "Spacing and corners",
+      "spacing": "Corners",
       "buttons": "Buttons",
       "fields": "Form fields",
       "alerts": "Alerts",
       "connection": "Connection",
       "cards": "Cards",
       "productCard": "Product card",
+      "kraftTag": "Kraft tag",
       "listing": "Sorting, pages and gallery",
       "flowerInfo": "Flower facts panel",
       "productColors": "Product colors",
       "sheet": "Side panel",
       "cart": "Cart",
       "checkout": "Checkout",
+      "account": "Account, login and errors",
       "brand": "Logo",
-      "stock": "Stock",
       "dialog": "Dialog",
       "googleLogin": "Google login",
-      "dashboard": "Admin dashboard"
+      "dashboard": "Admin dashboard",
+      "iconButtons": "Icon buttons",
+      "links": "Links",
+      "pageOpening": "Page opening",
+      "adminPages": "Admin pages"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -802,86 +861,97 @@
       "state": "States"
     },
     "colors": {
-      "background": "Cream",
-      "card": "Petal white",
-      "muted": "Linen",
+      "background": "Paper",
+      "card": "Card",
+      "muted": "Photo ground",
       "secondary": "Blush",
-      "accent": "Sage mist",
-      "border": "Soft edge",
-      "foreground": "Moss ink",
-      "mutedForeground": "Bark",
+      "accent": "Sage",
+      "kraftLight": "Light kraft",
+      "blushSoft": "Soft blush",
+      "photoGround": "Photo ground",
+      "emailPage": "Email page",
+      "emailFoot": "Email footer",
+      "border": "Line",
+      "foreground": "Ink",
+      "mutedForeground": "Muted ink",
       "secondaryForeground": "Deep rose",
-      "accentForeground": "Fern",
+      "accentForeground": "Ink on sage",
+      "cardForeground": "Ink on card",
+      "popover": "Menu",
+      "popoverForeground": "Ink on menu",
+      "ink": "Ink",
+      "pomegranate": "Pomegranate",
+      "pomegranateHover": "Pomegranate, hover",
+      "mullion": "Window bar",
+      "paper": "Paper",
+      "gold": "Gold",
+      "kraft": "Kraft",
+      "studioDark": "Studio dark",
+      "kraftBack": "Kraft, inside",
+      "kraftFold": "Kraft, folded",
+      "drawingLeaf": "Leaf in drawings",
+      "drawingPetal": "Petal in drawings",
       "primary": "Rose",
       "primaryForeground": "On rose",
-      "leaf": "Leaf",
       "input": "Field edge",
       "ring": "Focus ring",
       "destructive": "Error",
       "success": "Success",
-      "warning": "Warning"
+      "warning": "Warning",
+      "sky": "Sky",
+      "skyForeground": "Text on sky",
+      "sage": "Sage",
+      "stone": "Stone",
+      "fieldOff": "Field that can't change"
     },
     "typefaces": "Typefaces",
     "typeScale": "Type scale",
     "fontRoles": {
       "display": "Headings",
-      "body": "Body text",
-      "twin": "Twin word"
+      "body": "Body text"
     },
     "scripts": {
       "latin": "English",
       "arabic": "Arabic"
     },
     "type": {
-      "displayXl": "Display XL",
-      "displayLg": "Display L",
-      "heading": "Heading",
-      "subheading": "Subheading",
-      "bodyLg": "Body L",
+      "h1": "Page title",
+      "h2": "Section title",
+      "h3": "Small title",
+      "lead": "Lead",
       "body": "Body",
-      "small": "Small",
-      "caption": "Caption"
+      "label": "Label"
     },
-    "spacingScale": "Spacing scale",
-    "spacingValue": "{step} · {px} px",
     "radiusScale": "Corner radius",
     "radius": {
-      "sm": "Small · buttons, fields",
-      "md": "Medium · alerts",
-      "lg": "Large · cards, menus",
-      "xl": "Extra large",
-      "xxl": "Largest",
-      "full": "Round · dots"
+      "md": "8 px · buttons, fields, cards, photos",
+      "full": "Round · dots, icon buttons"
     },
     "buttonVariants": {
-      "default": "Primary",
-      "secondary": "Secondary",
+      "default": "Pomegranate",
+      "paper": "Paper",
       "outline": "Outline",
       "ghost": "Ghost",
-      "link": "Link",
-      "destructive": "Destructive"
+      "destructive": "Delete"
     },
     "buttonSizes": {
-      "sm": "Small",
       "default": "Default",
-      "lg": "Large",
-      "icon": "Icon"
+      "sm": "Small",
+      "full": "Full width"
     },
     "buttonStates": {
       "disabled": "Disabled",
-      "loading": "Loading…"
+      "loading": "Loading…",
+      "focused": "Focused"
     },
-    "variantsHeading": "Variants",
     "sizesHeading": "Sizes",
     "statesHeading": "States",
     "sampleButton": "Shop flowers",
-    "iconButton": "Next",
     "connectionSamples": {
       "toast": "Toast when a form isn't sent offline",
       "notice": "Offline notice"
     },
     "textLinks": {
-      "heading": "Text links",
       "action": "Back to the shop",
       "sentence": "Added to your cart. <link>View cart</link>"
     },
@@ -935,7 +1005,7 @@
       "lineNote": "A cart line: photo, name, price, quantity, line total and remove."
     },
     "checkoutSample": {
-      "openCalendar": "Open the calendar",
+      "progressNote": "Order progress",
       "statusNote": "Order status and limit notice",
       "summaryNote": "Order summary with sample details",
       "recipientName": "Layla Haddad",
@@ -944,15 +1014,8 @@
       "city": "Riyadh",
       "giftMessage": "Thinking of you today!\nWith love from all of us"
     },
-    "brandNote": "The five-petal flower, seen from the side and a little above, beside the name in both scripts. In the header it is a bud that opens on hover; elsewhere it is shown open.",
+    "brandNote": "The arch: a window with a flowering sprig cut out of it, beside the name in both scripts. In the header its buds open while the pointer is on the logo; elsewhere it is shown open.",
     "occasionPhotos": "Occasion photos",
-    "stockSample": {
-      "badgesNote": "Badges: muted for sold-out products, warning for low stock, destructive outline for out of stock in the admin panel.",
-      "low": "Low stock",
-      "out": "Out of stock",
-      "alertNote": "The warning alert, used on the cart when items need attention.",
-      "cardNote": "The second product card above shows the out-of-stock state."
-    },
     "dialogSample": {
       "open": "Open the dialog",
       "close": "Close the dialog",
@@ -965,6 +1028,30 @@
       "pickerNote": "Period picker, normal and with a refused custom range",
       "chartNote": "Orders placed per day: 7 days, 30 days and a period without orders",
       "listsNote": "Top products, orders by status and stock alerts, filled and empty"
+    },
+    "accentSample": "Flowers for <em>every day</em>",
+    "onDark": "On pomegranate",
+    "onLight": "On paper",
+    "pageFrame": "Page frame",
+    "pageFrameNote": "Content stays inside the frame: 16 px from the edges on phones, 64 px from 1024 px wide, 1440 px at most.",
+    "arrowButton": "Shop the bouquets",
+    "iconButtons": {
+      "search": "Search",
+      "basket": "Basket, {count, plural, one {{count, number, latn} item} other {{count, number, latn} items}}"
+    },
+    "linkSamples": {
+      "header": "Header links",
+      "footer": "Footer links",
+      "single": "A link on its own",
+      "inline": "A link in a sentence"
+    },
+    "adminSample": {
+      "menu": "Side menu, for wide screens",
+      "bar": "Top bar and sections, for phones",
+      "name": "Layla",
+      "controls": "Switch and filter links",
+      "list": "A list: table on wide screens, cards on phones",
+      "history": "History"
     }
   },
   "checkout": {
@@ -975,7 +1062,8 @@
     "steps": {
       "label": "Checkout steps",
       "details": "Details",
-      "review": "Review"
+      "review": "Review",
+      "done": "Completed"
     },
     "recipient": {
       "heading": "Who receives the flowers",
@@ -995,7 +1083,6 @@
     "date": {
       "heading": "When",
       "label": "Delivery date",
-      "choose": "Choose a date",
       "hintClosed": "Same-day delivery has closed for today. The earliest date is tomorrow.",
       "calendarLabel": "Delivery date calendar",
       "previousMonth": "Previous month",
@@ -1009,7 +1096,8 @@
       "heading": "Gift card",
       "label": "Gift message (optional)",
       "hint": "We'll write it on a card that goes with the flowers.",
-      "remaining": "{count, plural, one {{count, number, latn} character left} other {{count, number, latn} characters left}}"
+      "remaining": "{count, plural, one {{count, number, latn} character left} other {{count, number, latn} characters left}}",
+      "placeholder": "Write your message"
     },
     "submit": "Continue to summary",
     "submitting": "Saving…",
@@ -1019,21 +1107,18 @@
       "total": "Total"
     },
     "summary": {
-      "heading": "Order summary",
-      "products": "Products",
       "deliverTo": "Deliver to",
       "deliveryDate": "Delivery date",
       "giftMessage": "Gift message",
       "noGiftMessage": "No gift message",
-      "payment": "Payment",
-      "cashOnDelivery": "Cash on delivery",
-      "editDetails": "Edit details"
+      "editDetails": "Edit details",
+      "delivery": "Delivery"
     },
     "payment": {
       "recipientPays": "The recipient pays {total} in cash to the courier when the flowers arrive.",
       "buyerPays": "You pay {total} in cash to the courier when the flowers arrive.",
       "testModeNotice": "Test mode: no real money is taken. Use a test card.",
-      "methodLegend": "How would you like to pay?",
+      "methodLegend": "How would you like <em>to pay?</em>",
       "card": "Pay now by card",
       "cashOption": "Cash on delivery",
       "cardNote": "You'll pay {total} now on a secure payment page.",
@@ -1051,9 +1136,10 @@
     "placeOrder": "Place order",
     "placing": "Placing your order…",
     "empty": {
-      "title": "Your cart is empty",
+      "title": "Your cart is <em>empty</em>",
       "message": "Add some flowers to your cart before checking out.",
-      "shopLink": "Go to the shop"
+      "shopLink": "Go to the shop",
+      "occasions": "Shop by occasion"
     },
     "limits": {
       "title": "You can't place another order right now",
@@ -1133,7 +1219,6 @@
     },
     "placeOrderAndPay": "Place order and pay",
     "coupon": {
-      "heading": "Coupon code",
       "label": "Coupon code",
       "apply": "Apply",
       "applying": "Checking…",
@@ -1163,8 +1248,11 @@
         "usedUp": "it has been used up.",
         "alreadyUsed": "you've already used it.",
         "belowMinimum": "it needs an order of at least {minimum}. Add {shortfall} more to use it."
-      }
-    }
+      },
+      "notAdded": "We saved your details, but this code wasn't added. Continue without it, or try another one."
+    },
+    "detailsHeading": "Where should the flowers <em>go?</em>",
+    "reviewHeading": "Review your <em>order</em>"
   },
   "delivery": {
     "slots": {
@@ -1183,9 +1271,10 @@
     "deliveryOn": "Delivery {date}",
     "total": "Total",
     "empty": {
-      "title": "No orders yet",
+      "title": "No orders <em>yet</em>",
       "message": "When you place an order, it will appear here.",
-      "shopLink": "Go to the shop"
+      "shopLink": "Go to the shop",
+      "occasions": "Shop by occasion"
     },
     "status": {
       "label": "Status",
@@ -1219,7 +1308,9 @@
       "error": "Something went wrong and your order wasn't cancelled. Please try again.",
       "tooLatePreparing": "We're already preparing this order, so it can no longer be cancelled online.",
       "tooLateOnTheWay": "This order is on its way, so it can no longer be cancelled online.",
-      "contactLink": "Contact us"
+      "contactLink": "Contact us",
+      "intro": "While your order is pending you can still cancel it.",
+      "introPaid": "While your order is pending you can still cancel it. We'll refund your card payment."
     },
     "notice": {
       "cancelled": "Your order has been cancelled.",
@@ -1227,11 +1318,10 @@
       "notCancellable": "This order can no longer be cancelled online: it's now {status}. Please contact us."
     },
     "confirmation": {
-      "placedTitle": "Thank you, your order is placed",
+      "placedTitle": "Thank you, your order is <em>placed</em>",
       "title": "Order {number}",
       "description": "Your order details.",
       "number": "Order number",
-      "numberHint": "Keep this number: the courier may ask for it.",
       "status": "Status",
       "deliveryDate": "Delivery date",
       "deliverTo": "Deliver to",
@@ -1241,7 +1331,10 @@
       "total": "Total",
       "payment": "Payment",
       "backToShop": "Continue shopping",
-      "myOrders": "My orders"
+      "myOrders": "My orders",
+      "placedLead": "We'll email you as it moves along. Keep this number: the courier may ask for it.",
+      "heading": "Order <em>{number}</em>",
+      "delivery": "Delivery"
     },
     "line": {
       "quantity": "Quantity: {count}"
@@ -1299,17 +1392,18 @@
       "yours": "Your review: {status}",
       "yoursFor": "Your review of {product}: {status}"
     },
-    "couponLine": "Coupon <code>code</code> · −{amount}"
+    "couponLine": "Coupon <code>code</code> · −{amount}",
+    "heading": "My <em>orders</em>",
+    "number": "Order <number>{orderNumber}</number>",
+    "count": "{count, plural, one {Showing {count, number, latn} order} other {Showing all {count, number, latn} orders}}"
   },
   "admin": {
     "meta": {
       "title": "Admin panel",
       "description": "Manage the store's orders and catalog."
     },
-    "panelTitle": "Admin panel",
     "nav": {
       "label": "Admin sections",
-      "home": "Overview",
       "dashboard": "Dashboard",
       "orders": "Orders",
       "customers": "Customers",
@@ -1321,7 +1415,6 @@
       "coupons": "Coupons"
     },
     "home": {
-      "title": "Admin panel",
       "attention": "Needs attention",
       "stock": {
         "outOfStock": "{count, plural, one {{count, number, latn} product out of stock} other {{count, number, latn} products out of stock}}",
@@ -1340,8 +1433,6 @@
       "editNamed": "Edit {name}",
       "back": "Back",
       "required": "Required",
-      "englishLabel": "English",
-      "arabicLabel": "Arabic",
       "forbidden": "Your account can't make changes in the admin panel.",
       "genericError": "Something went wrong and nothing was saved. Please try again.",
       "notFound": "This item no longer exists.",
@@ -1383,29 +1474,35 @@
       "pagination": {
         "label": "Pages",
         "page": "Page {page} of {count}",
-        "previous": "Previous page",
-        "next": "Next page"
+        "previous": "Previous",
+        "next": "Next"
       },
       "detail": {
         "title": "Order {number}",
         "backToList": "All orders",
-        "placedAt": "Placed",
         "customer": "Customer",
         "customerName": "Name",
         "customerEmail": "Email",
         "history": "Status history",
-        "historyEmpty": "The status hasn't been changed yet.",
         "historyEntry": "{from} → {to}",
         "changedBy": "by {name}",
         "changedByUnknown": "by a removed account",
         "changedByCustomer": "by the customer",
         "changedBySystem": "automatically: not paid in time",
-        "viewCustomer": "View customer {name}"
+        "viewCustomer": "View customer {name}",
+        "heading": "Order <em>{number}</em>",
+        "placedOn": "Placed {date}",
+        "historyPlaced": "Placed",
+        "historyPaid": "Paid by card",
+        "delivery": "Delivery",
+        "deliveryDay": "Date",
+        "deliveryTime": "Time",
+        "phone": "Phone",
+        "address": "Address",
+        "notes": "Notes"
       },
       "statusForm": {
-        "legend": "Change status to",
-        "current": "Current status: {status}",
-        "submit": "Change status",
+        "submit": "Review change",
         "confirmTitle": "Change the status?",
         "confirmBody": "Change order <number>{orderNumber}</number> from {from} to {to}?",
         "confirm": "Yes, change it",
@@ -1423,7 +1520,11 @@
         "emailed": "The customer was emailed.",
         "notEmailed": "No email was sent.",
         "unpaidCardWarning": "This order hasn't been paid online yet.",
-        "restoreAsCashWarning": "This order wasn't paid online. Restoring it makes it a cash-on-delivery order, and the courier collects {total}."
+        "restoreAsCashWarning": "This order wasn't paid online. Restoring it makes it a cash-on-delivery order, and the courier collects {total}.",
+        "title": "Change the status",
+        "lead": "In the next step you choose whether to email the customer.",
+        "newStatus": "New status",
+        "choose": "Choose a status"
       },
       "filters": {
         "date": "Delivery date",
@@ -1434,7 +1535,10 @@
         "paymentAny": "Any",
         "coupon": "Coupon code",
         "couponChip": "Coupon: <code>code</code>",
-        "removeCoupon": "Remove the coupon filter"
+        "removeCoupon": "Remove the coupon filter",
+        "more": "More filters",
+        "clearMore": "Clear these filters",
+        "apply": "Apply filters"
       },
       "payment": {
         "title": "Payment",
@@ -1476,7 +1580,8 @@
             "expired": "Expired",
             "cancelled": "Cancelled"
           }
-        }
+        },
+        "refunded": "Refunded"
       },
       "couponRestore": {
         "overTotal": "This order used the coupon <code>code</code>, which has no uses left. Restoring it goes over the coupon's total limit; the order keeps its discount.",
@@ -1491,7 +1596,6 @@
       "add": "Add product",
       "newTitle": "Add a product",
       "newDescription": "New products appear last in the shop.",
-      "editTitle": "Edit {name}",
       "backToList": "All products",
       "viewInShop": "View in the shop",
       "listLabel": "Products",
@@ -1523,8 +1627,7 @@
       "form": {
         "sections": {
           "names": "Names and description",
-          "address": "Web address",
-          "priceCategory": "Price and category",
+          "priceCategory": "Price, category and stock",
           "occasionsColors": "Occasions and colors",
           "flowerInfo": "Flower info",
           "photos": "Photos"
@@ -1576,7 +1679,6 @@
         "create": "Add product"
       },
       "delete": {
-        "title": "Delete this product",
         "warning": "It disappears from the shop at once. Carts that hold it show a notice; past orders keep their copy.",
         "submit": "Delete product",
         "confirmTitle": "Delete the product?",
@@ -1594,10 +1696,10 @@
         "filterAll": "All",
         "filterLow": "Low stock",
         "filterOut": "Out of stock",
-        "levelLow": "Low stock",
-        "levelOut": "Out of stock",
-        "inline": "Stock: {count, number, latn}"
-      }
+        "levelOut": "Out of stock"
+      },
+      "editHeading": "Edit <em>{name}</em>",
+      "newHeading": "Add a <em>product</em>"
     },
     "photos": {
       "title": "Photos",
@@ -1606,10 +1708,7 @@
       "uploaded": "{name} is added.",
       "main": "Main photo",
       "hover": "Hover photo",
-      "photoNumber": "Photo {n}",
       "preview": "Photo {n} preview",
-      "moveUp": "Move photo {n} up",
-      "moveDown": "Move photo {n} down",
       "remove": "Remove photo {n}",
       "altEn": "Description in English",
       "altAr": "Description in Arabic",
@@ -1631,7 +1730,9 @@
       "hoverChoice": "Use photo {n} as the hover photo",
       "rolesLegend": "Main and hover photos",
       "hoverMoved": "Photo {n} is now the hover photo.",
-      "skipped": "{count, plural, one {{count, number, latn} photo was not added} other {{count, number, latn} photos were not added}}: a product can have at most {max}."
+      "skipped": "{count, plural, one {{count, number, latn} photo was not added} other {{count, number, latn} photos were not added}}: a product can have at most {max}.",
+      "moveEarlier": "Move photo {n} earlier",
+      "moveLater": "Move photo {n} later"
     },
     "errors": {
       "required": "Fill in this field.",
@@ -1666,20 +1767,20 @@
       "description": "The four product groups. Names can be changed; the groups and their web addresses are fixed.",
       "listLabel": "Categories",
       "productCount": "{count, plural, =0 {No products} one {{count, number, latn} product} other {{count, number, latn} products}}",
-      "editTitle": "Edit {name}",
       "backToList": "All categories",
       "slugReadOnly": "Web address (can't be changed)",
-      "saved": "The category is saved. The shop shows the new name on the next visit."
+      "saved": "The category is saved. The shop shows the new name on the next visit.",
+      "editHeading": "Edit <em>{name}</em>"
     },
     "occasions": {
       "title": "Occasions",
-      "description": "The eight occasions. Names and descriptions can be changed; the occasions and their web addresses are fixed.",
+      "description": "The eight occasions customers shop by. You can change their names and lines in both languages.",
       "listLabel": "Occasions",
-      "productCount": "{count, plural, =0 {No products} one {{count, number, latn} product} other {{count, number, latn} products}}",
-      "editTitle": "Edit {name}",
       "backToList": "All occasions",
       "slugReadOnly": "Web address (can't be changed)",
-      "saved": "The occasion is saved. The shop shows the new text on the next visit."
+      "saved": "The occasion is saved. The shop shows the new text on the next visit.",
+      "editHeading": "Edit <em>{name}</em>",
+      "edit": "Edit text"
     },
     "catalogText": {
       "nameEn": "Name in English",
@@ -1725,23 +1826,14 @@
     "reviews": {
       "title": "Reviews",
       "intro": "Check customer reviews and photos before they appear in the store.",
-      "detailTitle": "Review of {product}",
       "tabsLabel": "Review status",
       "tabs": {
         "pending": "Awaiting approval",
         "published": "Published",
-        "rejected": "Rejected"
-      },
-      "columns": {
-        "product": "Product",
-        "rating": "Rating",
-        "review": "Review",
-        "photos": "Photos",
-        "reviewer": "Reviewer",
-        "date": "Date"
+        "rejected": "Rejected",
+        "pendingCount": "Awaiting approval ({count, number, latn})"
       },
       "photosCount": "{count, plural, =0 {No photos} one {{count, number, latn} photo} other {{count, number, latn} photos}}",
-      "open": "Open the review of {product}",
       "empty": {
         "pending": "No reviews are waiting for approval.",
         "published": "No published reviews yet.",
@@ -1749,7 +1841,6 @@
       },
       "detail": {
         "back": "All reviews",
-        "product": "Product",
         "viewInStore": "View in the store",
         "editProduct": "Edit product",
         "rating": "Rating",
@@ -1758,12 +1849,12 @@
         "displayName": "Shown publicly as {name}",
         "submitted": "Submitted",
         "published": "Published",
-        "status": "Status",
         "reason": "Reason",
         "photos": "Photos",
         "noPhotos": "No photos.",
         "history": "Decisions",
-        "noHistory": "No decisions yet."
+        "noHistory": "No decisions yet.",
+        "decision": "Decision"
       },
       "contentRuleWarning": "The text may break the content rules: it mentions \"{term}\". Check it before publishing.",
       "photoLegend": "Photo {number}",
@@ -1779,9 +1870,9 @@
         "personalInformation": "Personal information",
         "spam": "Spam or advertising"
       },
-      "publish": "Publish",
-      "reject": "Reject",
-      "takeDown": "Take down",
+      "publish": "Publish review",
+      "reject": "Reject review",
+      "takeDown": "Take down review",
       "updatePhotos": "Save photo decisions",
       "pending": "Saving…",
       "history": {
@@ -1804,15 +1895,16 @@
         "reasonRequired": "Choose a reason.",
         "transitionNotAllowed": "That action isn't available for this review any more.",
         "unexpected": "Something went wrong. Please try again."
-      }
+      },
+      "detailHeading": "Review of <em>{product}</em>",
+      "count": "{count, plural, one {{count, number, latn} review} other {{count, number, latn} reviews}}"
     },
     "coupons": {
       "title": "Coupons",
       "description": "Discount codes customers enter at checkout.",
       "new": "New coupon",
       "newTitle": "New coupon",
-      "newDescription": "Customers enter the code on the checkout summary.",
-      "editTitle": "Coupon {code}",
+      "newDescription": "Customers enter the code at checkout.",
       "editDescription": "Changes apply to orders placed from now on. Placed orders keep their discount.",
       "back": "All coupons",
       "empty": "No coupons yet. Create one to offer a discount.",
@@ -1871,7 +1963,11 @@
         "create": "Create coupon",
         "save": "Save changes",
         "lockedWhenUsed": "Orders have used this coupon, so its code and type can't change.",
-        "usesSoFar": "Used by {uses} of {limit} orders so far."
+        "usesSoFar": "Used by {uses} of {limit} orders so far.",
+        "sections": {
+          "code": "Code and discount",
+          "limits": "Limits"
+        }
       },
       "errors": {
         "codeFormat": "Enter 3 to 32 letters, numbers or hyphens.",
@@ -1901,7 +1997,12 @@
         "saved": "Your changes are saved.",
         "enabled": "The coupon is enabled.",
         "disabled": "The coupon is disabled."
-      }
+      },
+      "newHeading": "New <em>coupon</em>",
+      "editHeading": "Coupon <em>{code}</em>",
+      "count": "{count, plural, one {{count, number, latn} coupon} other {{count, number, latn} coupons}}",
+      "cardMin": "<discount></discount> · orders from <amount></amount>",
+      "cardUses": "Used {uses} of {limit} · until {date}"
     },
     "customers": {
       "title": "Customers",
@@ -1957,7 +2058,9 @@
       "languages": {
         "en": "English",
         "ar": "العربية"
-      }
+      },
+      "since": "Customer since {date}",
+      "cardLine": "Joined {date} · {orders}"
     },
     "dashboard": {
       "periodLabel": "{range} · {from} – {to}",
@@ -2015,7 +2118,19 @@
         "note": "Stock right now",
         "stockCount": "{count, plural, =0 {None left} one {{count, number, latn} left} other {{count, number, latn} left}}",
         "empty": "Stock is fine: no product is low or out of stock."
-      }
+      },
+      "greeting": {
+        "morning": "Good morning, <em>{name}</em>",
+        "afternoon": "Good afternoon, <em>{name}</em>",
+        "evening": "Good evening, <em>{name}</em>"
+      },
+      "lead": "How the shop is doing, {date}."
+    },
+    "frame": {
+      "tag": "Admin",
+      "backToStore": "Back to the store",
+      "loggedInAs": "Logged in as <name></name>",
+      "pendingOrders": "{count, plural, one {{count, number, latn} pending} other {{count, number, latn} pending}}"
     }
   },
   "account": {
@@ -2064,7 +2179,8 @@
       "submit": "Save address",
       "submitting": "Saving…",
       "cancel": "Cancel",
-      "back": "Back to my account"
+      "addHeading": "Add an <em>address</em>",
+      "editHeading": "Edit <em>address</em>"
     },
     "notices": {
       "addressAdded": "The address was added.",
@@ -2075,7 +2191,7 @@
       "limit": "You already have {max} saved addresses. Delete one to add another."
     },
     "password": {
-      "heading": "Change password",
+      "heading": "Password",
       "description": "Enter your current password, then a new one. You'll be logged out on your other devices.",
       "current": "Current password",
       "new": "New password",
@@ -2087,15 +2203,15 @@
       "googleOnly": "You log in with Google. To also log in with your email and a password, set one. We'll email you a link.",
       "setPassword": "Set a password",
       "setPasswordPending": "Sending the link…",
-      "linkSent": "We sent a link to {email}. It works for {hours, plural, one {{hours, number, latn} hour} other {{hours, number, latn} hours}}.",
-      "setHeading": "Password"
+      "linkSent": "We sent a link to {email}. It works for {hours, plural, one {{hours, number, latn} hour} other {{hours, number, latn} hours}}."
     },
     "errors": {
       "unexpected": "Something went wrong. Please try again.",
       "passwordUnchanged": "Choose a password different from your current one.",
       "currentPasswordWrong": "Your current password is incorrect.",
       "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {{minutes, number, latn} minute} other {{minutes, number, latn} minutes}}."
-    }
+    },
+    "pageHeading": "My <em>account</em>"
   },
   "payments": {
     "productName": "Zahra Flowers order {orderNumber}",
@@ -2143,13 +2259,14 @@
       "notAboutProduct": "it isn't about this product.",
       "offensiveLanguage": "it contains offensive language.",
       "personalInformation": "it contains personal information.",
-      "spam": "it looks like spam or advertising."
+      "spam": "it looks like spam or advertising.",
+      "editAgain": "Edit it to send it again."
     },
     "section": {
       "heading": "Reviews",
-      "empty": "No reviews yet.",
+      "empty": "No reviews yet",
       "seeAll": "{count, plural, one {See {count, number, latn} review} other {See all {count, number, latn} reviews}}",
-      "allHeading": "Reviews of {product}",
+      "allHeading": "Reviews of <em>{product}</em>",
       "backToProduct": "Back to {product}"
     },
     "prompt": {
@@ -2177,17 +2294,17 @@
       "stateRejected": "Not approved"
     },
     "form": {
-      "title": "Review {product}",
-      "editTitle": "Edit your review of {product}",
+      "title": "Review <em>{product}</em>",
+      "editTitle": "Edit your review of <em>{product}</em>",
       "intro": "Your review will appear on the product page once our team has checked it.",
       "ratingLegend": "Your rating",
       "bodyLabel": "Your review",
-      "bodyHint": "Between {min} and {max} characters. Say what you liked, how it looked and how long it lasted.",
-      "count": "{count} / {max}",
+      "bodyHint": "Between {min, number, latn} and {max, number, latn} characters. Say what you liked, how it looked and how long it lasted.",
+      "count": "{count, number, latn} / {max, number, latn}",
       "photosLabel": "Photos (optional)",
-      "photosHint": "Up to {max} photos of the bouquet you received, JPEG, PNG or WebP, up to {mb} MB each. Please don't show faces or religious content: photos that do can't be published.",
+      "photosHint": "Up to {max, number, latn} photos of the bouquet you received, JPEG, PNG or WebP, up to {mb} MB each. Please don't show faces or religious content: photos that do can't be published.",
       "noScriptPhotos": "Without JavaScript, all photos together must be under {mb} MB.",
-      "photoCount": "{count} of {max} photos",
+      "photoCount": "{count} of {max, number, latn} photos",
       "keepLabel": "Your current photos",
       "removePhoto": "Remove photo {number}",
       "removeNew": "Remove {name}",
@@ -2201,14 +2318,18 @@
       "ineligibleTitle": "You can't review this product yet",
       "ineligibleBody": "Only customers who received {product} can review it. You can write a review once an order with it has been delivered.",
       "backToProduct": "Back to {product}",
-      "myReviewsLink": "My reviews",
-      "namedPhotoError": "<name></name>: {message}"
+      "namedPhotoError": "<name></name>: {message}",
+      "crumbWrite": "Write a review",
+      "crumbEdit": "Edit your review",
+      "addPhoto": "Add photo",
+      "newPhoto": "New",
+      "cancel": "Cancel"
     },
     "errors": {
       "ratingRequired": "Choose a rating from 1 to 5 stars.",
       "bodyTooShort": "Write at least {min} characters.",
-      "bodyTooLong": "Keep your review to {max} characters or fewer.",
-      "tooManyPhotos": "You can add up to {max} photos. Remove some and try again.",
+      "bodyTooLong": "Keep your review to {max, number, latn} characters or fewer.",
+      "tooManyPhotos": "You can add up to {max, number, latn} photos. Remove some and try again.",
       "photoType": "Use a JPEG, PNG or WebP photo.",
       "photoTooLarge": "This photo is larger than {mb} MB. Choose a smaller one.",
       "photoTooSmall": "This photo is too small. Use one at least {px} pixels on its shorter side.",
@@ -2221,9 +2342,9 @@
     "mine": {
       "title": "My reviews",
       "description": "Reviews you've written, and products you can review.",
-      "heading": "Your reviews",
+      "heading": "Your <em>reviews</em>",
       "empty": "You haven't written any reviews yet.",
-      "readyHeading": "Ready to review",
+      "readyHeading": "Ready to <em>review</em>",
       "readyIntro": "Products from your delivered orders.",
       "readyEmpty": "Nothing to review right now. Products from delivered orders appear here.",
       "readyWrite": "Write a review",
@@ -2235,7 +2356,9 @@
         "submittedGeneric": "Thank you! Your review will appear once we've checked it.",
         "deleted": "Your review was deleted.",
         "missing": "That review no longer exists."
-      }
+      },
+      "pageHeading": "My <em>reviews</em>",
+      "deliveredOn": "Delivered {date}"
     },
     "delete": {
       "button": "Delete review",
@@ -2244,6 +2367,15 @@
       "confirm": "Delete review",
       "keep": "Keep it",
       "pending": "Deleting…"
-    }
+    },
+    "spread": {
+      "label": "Rating summary",
+      "outOf": "out of 5",
+      "stars": "{stars, plural, one {{stars, number, latn} star} other {{stars, number, latn} stars}}",
+      "row": "{stars}: {count}",
+      "count": "{count, plural, one {{count, number, latn} review} other {{count, number, latn} reviews}}"
+    },
+    "newestFirst": "Newest first",
+    "crumb": "Reviews"
   }
 }

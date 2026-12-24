@@ -122,6 +122,7 @@ export async function readCartRows(owner: CartOwner): Promise<CartRowsInput | nu
               nameAr: true,
               priceMinor: true,
               stock: true,
+              category: { select: { nameEn: true, nameAr: true } },
               images: { orderBy: { position: "asc" }, take: 1, select: { path: true, altEn: true, altAr: true } },
             },
           },

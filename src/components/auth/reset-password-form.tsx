@@ -1,15 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { resetPasswordAction } from "@/app/[locale]/(auth)/reset-password/[token]/actions";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/layout/button-link";
 import { useSession } from "@/lib/auth/auth-client";
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "@/lib/auth/field-limits";
-import { AUTH_LINK_CLASSES, AuthPanel } from "./auth-panel";
+import { AuthFrame, ResultTick } from "./auth-frame";
 import { FormAlert } from "./form-alert";
 import { PasswordField } from "./password-field";
-import { ResetLinkInvalidPanel } from "./reset-link-invalid-panel";
+import { ResetLinkInvalid } from "./reset-link-invalid";
 import { SubmitButton } from "./submit-button";
 import { useAuthAction } from "./use-auth-action";
 import { useErrorText } from "./use-error-text";
@@ -31,18 +31,24 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     if (state.status === "success") void refetch();
   }, [state, refetch]);
 
+  const em = (chunks: ReactNode) => <em>{chunks}</em>;
+
   if (state.status === "success") {
     return (
-      <AuthPanel role="status" heading={t("resetPassword.changedHeading")} body={t("resetPassword.changedBody")}>
-        <Link href="/login" className={AUTH_LINK_CLASSES}>
+      <AuthFrame result="heading" heading={t.rich("resetPassword.changedHeading", { em })}>
+        <ResultTick />
+        <p className="text-center">{t("resetPassword.changedBody")}</p>
+        <ButtonLink href="/login" className="mt-6 w-full">
           {t("resetPassword.logIn")}
-        </Link>
-      </AuthPanel>
+        </ButtonLink>
+      </AuthFrame>
     );
   }
 
   const error = state.status === "error" ? state : null;
-  if (error?.formError === "linkInvalid") return <ResetLinkInvalidPanel />;
+  if (error?.formError === "linkInvalid") {
+    return <ResetLinkInvalid result="heading" />;
+  }
 
   const fieldError = (field: "password" | "confirmPassword") => {
     const key = error?.fieldErrors?.[field];
@@ -50,11 +56,12 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   };
 
   return (
-    <AuthPanel heading={t("resetPassword.heading")}>
-      {error?.formError ? <FormAlert focusKey={state.nonce} message={errorText(error.formError)} /> : null}
+    <AuthFrame heading={t.rich("resetPassword.heading", { em })}>
+      {error?.formError ? (
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError)} />
+      ) : null}
 
-      <form action={formAction} className="flex flex-col gap-5" noValidate>
-
+      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="token" value={token} />
         <PasswordField
@@ -77,6 +84,6 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
         />
         <SubmitButton label={t("resetPassword.submit")} pendingLabel={t("resetPassword.pending")} />
       </form>
-    </AuthPanel>
+    </AuthFrame>
   );
 }

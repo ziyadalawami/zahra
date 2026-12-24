@@ -1,18 +1,18 @@
+import { PlusIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AdminCouponTable } from "@/components/admin/admin-coupon-table";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { CouponListFilters } from "@/components/admin/coupon-list-filters";
 import { PaginationLinks } from "@/components/admin/pagination-links";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/layout/button-link";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { listCoupons } from "@/lib/coupons/coupon-admin-store";
 import { parseCouponListQuery } from "@/lib/coupons/coupon-schemas";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -31,9 +31,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /** The coupon list (specs/018-discount-coupons FR-018, contracts/routes.md "Admin pages"). */
 export default async function AdminCouponsPage({ params, searchParams }: PageProps) {
   const locale = await resolveLocale(params);
-  await requireAdmin(locale, "/admin/coupons");
+  const session = await requireAdmin(locale, "/admin/coupons");
   // Lapsed card orders stop counting as uses before the counts are read (research R2).
-  await sweepOverduePayments("render");
+  await sweepForAdminPage();
   const t = await getTranslations({ locale, namespace: "admin.coupons" });
   const query = parseCouponListQuery(await searchParams);
   const result = await listCoupons(query);
@@ -42,24 +42,23 @@ export default async function AdminCouponsPage({ params, searchParams }: PagePro
   if (query.q) kept.q = query.q;
 
   return (
-    <>
-      <AdminPageHeader
+    <AdminPage section="coupons" userName={session.user.name}>
+      <AdminHeading
         title={t("title")}
-        description={t("description")}
+        line={t("description")}
         actions={
-          <Button asChild>
-            <Link href="/admin/coupons/new" className="relative">
-              {t("new")}
-              <PendingLinkIndicator />
-            </Link>
-          </Button>
+          <ButtonLink href="/admin/coupons/new" arrow={false}>
+            <PlusIcon aria-hidden="true" strokeWidth={1.25} className="size-[18px]" />
+            {t("new")}
+          </ButtonLink>
         }
       />
-      <div className="flex flex-col gap-4">
-        <CouponListFilters query={query} />
-        <AdminCouponTable rows={result.rows} filtered={Boolean(query.status || query.q)} />
-        <PaginationLinks pathname="/admin/coupons" page={result.page} pageCount={result.pageCount} query={kept} />
-      </div>
-    </>
+      <CouponListFilters query={query} />
+      <p className="label-text mb-[10px] text-muted-foreground" data-slot="admin-coupon-count">
+        {t("count", { count: result.total })}
+      </p>
+      <AdminCouponTable rows={result.rows} filtered={Boolean(query.status || query.q)} />
+      <PaginationLinks pathname="/admin/coupons" page={result.page} pageCount={result.pageCount} query={kept} />
+    </AdminPage>
   );
 }

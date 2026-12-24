@@ -31,9 +31,24 @@ export default async function OrdersPage({ params }: PageProps) {
   const orders = (await listOrders(session.user.id)).map(localizeOrderListItem);
 
   return (
-    <AccountShell current="orders" id="orders-title" title={t("title")} body={t("description")}>
-      {/* The list keeps a readable width; the empty message is centred on the page. */}
-      {orders.length === 0 ? <OrdersEmpty /> : <div className="max-w-4xl"><OrderList orders={orders} /></div>}
+    <AccountShell
+      current="orders"
+      id="orders-title"
+      title={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
+      body={t("description")}
+      frame={orders.length === 0 ? null : undefined}
+    >
+      {orders.length === 0 ? (
+        <OrdersEmpty />
+      ) : (
+        <div className="max-w-[960px]">
+          <OrderList orders={orders} />
+          {/* The page shows every order, so the line counts them. */}
+          <p data-slot="order-count" className="label-text mt-6 text-center text-muted-foreground">
+            {t("count", { count: orders.length })}
+          </p>
+        </div>
+      )}
     </AccountShell>
   );
 }

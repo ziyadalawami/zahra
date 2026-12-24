@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeSearchText } from "@/lib/catalog/search-text";
+import { findMatch, normalizeSearchText } from "@/lib/catalog/search-text";
 
 // specs/005-shop-discovery FR-012, research R4.
 
@@ -34,5 +34,34 @@ describe("normalizeSearchText", () => {
 
   it("leaves symbols as plain characters", () => {
     expect(normalizeSearchText("50% <b>_x")).toBe("50% <b>_x");
+  });
+});
+
+// specs/026-shop-and-product research R9: which part of the name the search panel marks.
+describe("findMatch", () => {
+  const marked = (name: string, query: string) => {
+    const match = findMatch(name, query);
+    return match && name.slice(match.start, match.end);
+  };
+
+  it("finds the search whatever its case, and inside a word", () => {
+    expect(findMatch("Tulip Carnival", "tulip")).toEqual({ start: 0, end: 5 });
+    expect(marked("Sunset Tulips", "TULIP")).toBe("Tulip");
+  });
+
+  it("marks Arabic words written with marks, tatweel or other letter forms", () => {
+    expect(marked("باقة تُولِيب زاهية", "توليب")).toBe("تُولِيب");
+    expect(marked("ورـــد أحمر", "ورد احمر")).toBe("ورـــد أحمر");
+    expect(marked("وردة", "ورده")).toBe("وردة");
+  });
+
+  it("reads repeated spaces as one", () => {
+    expect(marked("Blush  Rose Posy", "blush rose")).toBe("Blush  Rose");
+    expect(marked("Blush Rose Posy", "  rose   posy ")).toBe("Rose Posy");
+  });
+
+  it("finds nothing when the match is only in the other language, or the search is empty", () => {
+    expect(findMatch("Tulip Carnival", "توليب")).toBeNull();
+    expect(findMatch("Tulip Carnival", "  ")).toBeNull();
   });
 });

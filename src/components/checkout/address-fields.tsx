@@ -20,7 +20,7 @@ type TextFieldProps = {
 export function TextField({ label, name, field, hint, inputRef, ...inputProps }: TextFieldProps) {
   const hintId = hint ? `${field.id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-[6px]">
       <Label htmlFor={field.id}>{label}</Label>
       <Input
         ref={inputRef}
@@ -32,7 +32,7 @@ export function TextField({ label, name, field, hint, inputRef, ...inputProps }:
         {...inputProps}
       />
       {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="text-[13px] text-muted-foreground">
           {hint}
         </p>
       ) : null}
@@ -44,7 +44,7 @@ export function TextField({ label, name, field, hint, inputRef, ...inputProps }:
 export function TextAreaField({ label, name, field, hint }: { label: string; name: string; field: FieldState; hint?: string }) {
   const hintId = hint ? `${field.id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-[6px]">
       <Label htmlFor={field.id}>{label}</Label>
       <Textarea
         id={field.id}
@@ -56,7 +56,7 @@ export function TextAreaField({ label, name, field, hint }: { label: string; nam
         aria-describedby={[hintId, field.error ? field.errorId : undefined].filter(Boolean).join(" ") || undefined}
       />
       {hint ? (
-        <p id={hintId} className="text-sm text-muted-foreground">
+        <p id={hintId} className="text-[13px] text-muted-foreground">
           {hint}
         </p>
       ) : null}

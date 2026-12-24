@@ -6,43 +6,44 @@ import { HeaderAccount } from "./header-account";
 import { HeaderSearchToggle } from "./header-search-toggle";
 import { LanguageSwitch } from "./language-switch";
 import { MainNav } from "./main-nav";
+import { MenuFoot } from "./menu-foot";
 import { MobileMenu } from "./mobile-menu";
-import { SearchBox } from "./search-box";
+import { SearchOccasions } from "./search-occasions";
 
 /**
- * Shared header (FR-002). Order in LTR: logo, nav, search, language switch, account (login link
- * or account menu), cart (with its item count, specs/006-shopping-cart US3), menu button. Below `xl` the search is an icon that opens a search row
- * under the header (specs/005-shop-discovery FR-010). The whole row mirrors in RTL through logical utilities.
+ * The shared header (FR-002; specs/024-brand-foundation research R7, contracts/pieces.md
+ * "Header"): a pomegranate bar, 60px tall on phones and 76px from 1024px, that stays at the top
+ * while scrolling (D-05). Phones: the logo, then search, basket and the menu button. From 1024px:
+ * a three-column grid with the logo, the four main links in the middle and, at the end, the
+ * language link, search, account and basket. The whole row mirrors in RTL through logical
+ * utilities. The search panel, the account menu and the phone menu open from it.
  */
 export async function SiteHeader() {
   return (
-    // The frosted background lives on a pseudo-element: a backdrop-filter on the header itself
-    // would become the containing block of the mobile menu's fixed panel and squash it.
-    <header className="sticky top-0 z-40 border-b border-border/70 before:absolute before:inset-0 before:-z-10 before:bg-background/90 before:backdrop-blur-md">
+    <header data-ground="dark" className="sticky top-0 z-40 bg-pomegranate">
       {/* At the top of the sticky header, so it stays in view while scrolling (specs/023-offline-forms US3). */}
       <OfflineNotice />
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-2 px-4 lg:gap-5">
-        <Link href="/" className="group me-auto inline-flex min-h-11 shrink-0 items-center rounded-sm lg:me-0">
-          <SiteLogo variant="inline" />
+      <div data-slot="header-row" className="relative flex h-[60px] items-center justify-between ps-4 pe-[6px] lg:grid lg:h-[76px] lg:grid-cols-[1fr_auto_1fr] lg:ps-16 lg:pe-[52px]">
+        <Link href="/" data-slot="logo-link" className="inline-flex h-11 shrink-0 items-center justify-self-start">
+          <SiteLogo />
         </Link>
 
-        <MainNav className="hidden flex-1 justify-center lg:flex" />
+        <MainNav className="hidden lg:flex" />
 
-        <SearchBox variant="inline" inputId="header-search" className="hidden xl:flex" />
-
-        <div className="hidden items-center gap-2 lg:flex">
-          <LanguageSwitch />
-          <HeaderAccount variant="inline" />
+        <div className="flex items-center justify-end">
+          <LanguageSwitch className="me-3 hidden lg:inline-flex" />
+          <HeaderSearchToggle>
+            <SearchOccasions />
+          </HeaderSearchToggle>
+          <div className="hidden lg:flex">
+            <HeaderAccount variant="inline" />
+          </div>
+          <HeaderCartLink />
+          <MobileMenu className="lg:hidden">
+            <HeaderAccount variant="panel" />
+            <MenuFoot />
+          </MobileMenu>
         </div>
-
-        <HeaderSearchToggle className="xl:hidden" />
-
-        <HeaderCartLink />
-
-        <MobileMenu className="lg:hidden">
-          <LanguageSwitch />
-          <HeaderAccount variant="panel" />
-        </MobileMenu>
       </div>
     </header>
   );

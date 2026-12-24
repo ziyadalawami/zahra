@@ -14,6 +14,7 @@ import {
   placeOrder,
   setDeliveryDate,
   waitForHydration,
+  CONTINUE,
 } from "./helpers/checkout";
 import { clearDeliveryDate, farDate, resetDeliverySettings, setSlot } from "./helpers/delivery";
 import { expect, randomIp, sql, test } from "./helpers/users";
@@ -68,7 +69,7 @@ test("a missing or forged slot is refused and everything else is kept", async ({
   await page.evaluate(() => {
     for (const input of document.querySelectorAll<HTMLInputElement>('input[name="deliverySlot"]')) input.checked = false;
   });
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page.locator(slotGroup)).toContainText("This field is required.");
   await expect(page.locator(slotGroup)).toBeFocused();
   await expect(field(page, "recipientName")).toHaveValue(details.recipientName);
@@ -79,7 +80,7 @@ test("a missing or forged slot is refused and everything else is kept", async ({
     const input = document.querySelector<HTMLInputElement>('input[name="deliverySlot"]:checked');
     if (input) input.value = "night";
   });
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page.locator(slotGroup)).toContainText("This field is required.");
   await expect(page).toHaveURL(/\/en\/checkout$/);
 });
@@ -99,7 +100,7 @@ test("the chosen slot reaches the review, the order page, My orders and the admi
   // "Edit details" keeps the slot.
   await page.goto("/en/checkout");
   await expect(page.locator('input[name="deliverySlot"][value="afternoon"]')).toBeChecked();
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page).toHaveURL(/\/en\/checkout\/review$/);
 
   const orderNumber = await placeOrder(page);
@@ -110,11 +111,13 @@ test("the chosen slot reaches the review, the order page, My orders and the admi
   expect(order.slot_end_minute).toBe(960);
 
   await page.goto("/en/orders");
-  await expect(page.locator('[data-slot="order-card"]').first()).toContainText("Afternoon");
+  // My orders names the day; the time is on the order's own page (028 FR-017).
+  await expect(page.locator('[data-slot="order-card"]').first()).toContainText("Delivery");
+  await expect(page.locator('[data-slot="order-card"]').first()).not.toContainText("Afternoon");
 
   const admin = await adminPage(browser, baseURL);
   await admin.goto(`/en/admin/orders/${orderNumber}`);
-  await expect(admin.locator('[data-slot="order-delivery-date"]')).toContainText("Afternoon");
+  await expect(admin.locator('[data-slot="order-delivery-time"]')).toContainText("Afternoon");
   await admin.context().close();
 });
 
@@ -157,11 +160,11 @@ test("without JavaScript the radios work and a slot switched off meanwhile is re
   await page.goto("/en/checkout");
   await fillCheckoutDetails(page, { deliverySlot: "morning" });
   await setSlot("MORNING", { enabled: false });
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page.locator(slotGroup)).toContainText("This time isn't offered.");
 
   await page.locator('input[name="deliverySlot"][value="evening"]').check();
-  await page.locator('[data-slot="checkout-details"] button[type="submit"]').click();
+  await page.locator(CONTINUE).click();
   await expect(page).toHaveURL(/\/en\/checkout\/review$/);
   await expect(page.locator("main")).toContainText("Evening");
   expect(await findOrders(account.email)).toHaveLength(0);

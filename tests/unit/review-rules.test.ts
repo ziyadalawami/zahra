@@ -7,6 +7,8 @@ import {
   ratingSummary,
   reviewBodyLength,
   reviewerDisplayName,
+  ratingSpread,
+  spreadTotal,
 } from "@/lib/reviews/review-rules";
 
 describe("ratingSummary (specs/017-product-reviews FR-018, FR-019, research R2)", () => {
@@ -81,5 +83,22 @@ describe("decideReviewSubmission (FR-009a)", () => {
   it("refuses the 11th", () => {
     expect(decideReviewSubmission(10)).toEqual({ ok: false, error: "tooManySubmissions" });
     expect(decideReviewSubmission(25)).toEqual({ ok: false, error: "tooManySubmissions" });
+  });
+});
+
+describe("ratingSpread (026 research R16)", () => {
+  it("gives five rows from 5 stars to 1, with 0 where nobody rated so", () => {
+    expect(ratingSpread([{ rating: 4, count: 2 }, { rating: 5, count: 7 }, { rating: 1, count: 1 }])).toEqual([
+      { stars: 5, count: 7 },
+      { stars: 4, count: 2 },
+      { stars: 3, count: 0 },
+      { stars: 2, count: 0 },
+      { stars: 1, count: 1 },
+    ]);
+    expect(ratingSpread([]).map((row) => row.count)).toEqual([0, 0, 0, 0, 0]);
+  });
+
+  it("adds up to the total", () => {
+    expect(spreadTotal(ratingSpread([{ rating: 3, count: 4 }, { rating: 2, count: 9 }]))).toBe(13);
   });
 });

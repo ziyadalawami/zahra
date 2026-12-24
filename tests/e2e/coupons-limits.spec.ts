@@ -1,8 +1,8 @@
 import type { Browser, Page } from "@playwright/test";
 import { signUpAdminAndLogIn } from "./helpers/admin";
-import { continueToReview, customerWithCart, fillCheckoutDetails, placeOrder, submitPlaceOrder, waitForHydration } from "./helpers/checkout";
+import { PLACE_ORDER, continueToReview, customerWithCart, fillCheckoutDetails, placeOrder, submitPlaceOrder, waitForHydration } from "./helpers/checkout";
 import { applyCode, couponError, couponOrders, createCoupon, discountRow, insertCouponOrder, updateCoupon } from "./helpers/coupons";
-import { cancelAsCustomer, orderStatus } from "./helpers/orders";
+import { cancelAsCustomer, orderStatus, reviewStatusChange } from "./helpers/orders";
 import { chooseCard, makeOverdue, runExpiry } from "./helpers/payments";
 import { expect, randomIp, test } from "./helpers/users";
 
@@ -74,7 +74,7 @@ test("an unpaid card order gives the use back once overdue, swept or not", async
   const swept = await createCoupon({ usageLimit: 1 });
   const payer = await customerOnReview(browser, baseURL, swept.code);
   await chooseCard(payer.page);
-  await payer.page.locator('[data-slot="place-order"] button[type="submit"]').click();
+  await payer.page.locator(PLACE_ORDER).click();
   await expect(payer.page).toHaveURL(/\/payments\/test-gateway\//);
   const [cardOrder] = await couponOrders(swept.code);
   await makeOverdue(cardOrder.order_number);
@@ -97,8 +97,7 @@ test("restoring a cancelled order over the limit warns staff, and the list shows
   await signUpAdminAndLogIn(page);
   await page.goto(`/en/admin/orders/${cancelled}`);
   await waitForHydration(page);
-  await page.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Pending", exact: true }).check();
-  await page.getByRole("button", { name: "Change status" }).click();
+  await reviewStatusChange(page, "Pending");
   await expect(page.locator('[data-slot="order-status-coupon-restore"]')).toContainText(coupon.code);
   await expect(page.locator('[data-slot="order-status-coupon-restore"]')).toContainText("no uses left");
   await page.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();

@@ -72,7 +72,7 @@ test("staff publish a review", async ({ browser, baseURL }) => {
   const page = await noJsPage(browser, baseURL, (jsPage) => signUpAdminAndLogIn(jsPage));
   await page.goto(`/en/admin/reviews/${review.id}`);
   await page.locator('[data-slot="moderation-photo"]').getByRole("radio", { name: "Approve", exact: true }).check();
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Publish review", exact: true }).click();
   await expect(page.getByText("The review is published.")).toBeVisible();
   expect(await reviewRow(review.id)).toMatchObject({ status: "PUBLISHED" });
 });

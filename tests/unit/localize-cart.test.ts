@@ -15,6 +15,7 @@ function line(slug: string, quantity: number, stock: number, priceMinor = 1000):
       nameAr: `اسم ${slug}`,
       priceMinor,
       stock,
+      category: { nameEn: "Bouquets", nameAr: "باقات" },
       images: [{ path: `/images/${slug}.jpg`, altEn: "Photo", altAr: "صورة" }],
     },
   };
@@ -55,6 +56,12 @@ describe("localizeCart availability", () => {
     expect(cart.totalQuantity).toBe(5);
     expect(cart.totalMinor).toBe(4000);
     expect(cart.lines.map((l) => l.quantity)).toEqual([3, 2]);
+  });
+
+  it("names the category in the page's language, never the other one (027 research R5)", () => {
+    const input = rows([line("a", 1, 5)]);
+    expect(localizeCart(input, "en").lines[0].categoryName).toBe("Bouquets");
+    expect(localizeCart(input, "ar").lines[0].categoryName).toBe("باقات");
   });
 
   it("an empty cart needs no attention", () => {

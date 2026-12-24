@@ -77,10 +77,9 @@ test("the product list shows stock, level badges, and filters by level (US5-2, U
 }) => {
   await signUpAdminAndLogIn(page);
   await page.goto("/en/admin/products");
-  await expect(row(page, out.slug).locator('[data-slot="admin-product-stock"]')).toHaveText("0");
   await expect(row(page, out.slug).locator('[data-slot="admin-stock-level"]')).toHaveText("Out of stock");
-  await expect(row(page, low.slug).locator('[data-slot="admin-product-stock"]')).toHaveText("5");
-  await expect(row(page, low.slug).locator('[data-slot="admin-stock-level"]')).toHaveText("Low stock");
+  await expect(row(page, low.slug).locator('[data-slot="admin-stock-level"]')).toHaveText("5 left");
+  await expect(row(page, plenty.slug).locator('[data-slot="admin-product-stock"]')).toHaveText("6");
   await expect(row(page, plenty.slug).locator('[data-slot="admin-stock-level"]')).toHaveCount(0);
 
   await page.goto("/en/admin/products?stock=low");

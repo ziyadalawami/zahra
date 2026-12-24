@@ -42,6 +42,8 @@ type BilingualProductCard = {
   ratingCount: number;
   ratingSum: number;
   images: readonly BilingualImage[];
+  /** The product's category; only its name in the page's language reaches the card (024 data-model §4). */
+  category: { nameEn: string; nameAr: string };
 };
 
 type BilingualFlowerInfo = {
@@ -61,6 +63,8 @@ type BilingualProductDetail = BilingualProductCard &
     descriptionEn: string;
     descriptionAr: string;
     category: BilingualCategory;
+    /** In the occasions' own order. */
+    occasions: readonly { occasion: Pick<BilingualOccasion, "slug" | "nameEn" | "nameAr"> }[];
   };
 
 export type CategoryView = { slug: string; name: string };
@@ -82,6 +86,8 @@ export type ProductCardView = {
   inStock: boolean;
   /** Published reviews only; null when there are none (specs/017-product-reviews FR-019). */
   rating: RatingSummaryView | null;
+  /** The product's category name in the page's language, never the other language (024 data-model §4). */
+  categoryName: string;
 };
 
 export type FlowerInfoView = {
@@ -101,6 +107,8 @@ export type ProductDetailView = {
   /** False when the product is out of stock (specs/011-product-inventory FR-006, FR-009). */
   inStock: boolean;
   category: CategoryView;
+  /** The occasions it suits, in their fixed order (026 FR-024). */
+  occasions: { slug: string; name: string }[];
   images: ImageView[];
   flowerInfo: FlowerInfoView;
   /** Published reviews only; null when there are none (specs/017-product-reviews FR-020). */
@@ -165,43 +173,7 @@ export function localizeProductCard(
     hoverImage: hover ? localizeImage(hover, locale) : null,
     inStock: !isOutOfStock(product.stock),
     rating: ratingSummary(product.ratingSum, product.ratingCount),
-  };
-}
-
-/** One saved product on the wishlist page (specs/016-wishlist data-model.md). */
-export type WishlistItemView = {
-  slug: string;
-  name: string;
-  priceMinor: number;
-  /** Never the count (specs/011-product-inventory FR-009). */
-  inStock: boolean;
-  /** The main photo; null only if a product somehow has none. */
-  mainImage: ImageView | null;
-  /** Published reviews only (specs/017-product-reviews FR-019). */
-  rating: RatingSummaryView | null;
-};
-
-type BilingualWishlistProduct = {
-  slug: string;
-  nameEn: string;
-  nameAr: string;
-  priceMinor: number;
-  stock: number;
-  ratingCount: number;
-  ratingSum: number;
-  /** The main photo only (position 1). */
-  images: readonly BilingualImage[];
-};
-
-export function localizeWishlistItem(product: BilingualWishlistProduct, locale: AppLocale): WishlistItemView {
-  const [main] = product.images;
-  return {
-    slug: product.slug,
-    name: pick(locale, product.nameEn, product.nameAr),
-    priceMinor: product.priceMinor,
-    inStock: !isOutOfStock(product.stock),
-    mainImage: main ? localizeImage(main, locale) : null,
-    rating: ratingSummary(product.ratingSum, product.ratingCount),
+    categoryName: pick(locale, product.category.nameEn, product.category.nameAr),
   };
 }
 
@@ -230,6 +202,7 @@ export function localizeProductDetail(
     priceMinor: product.priceMinor,
     inStock: !isOutOfStock(product.stock),
     category: localizeCategory(product.category, locale),
+    occasions: product.occasions.map(({ occasion }) => ({ slug: occasion.slug, name: localizeName(occasion, locale) })),
     images: product.images.map((image) => localizeImage(image, locale)),
     flowerInfo: localizeFlowerInfo(product, locale),
     rating: ratingSummary(product.ratingSum, product.ratingCount),

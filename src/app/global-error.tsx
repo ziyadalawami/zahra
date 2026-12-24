@@ -1,8 +1,9 @@
 "use client";
 
+import { CircleAlertIcon } from "lucide-react";
 import { createTranslator } from "next-intl";
-import { useEffect, useState } from "react";
-import { PageSection } from "@/components/page-section";
+import { useEffect, useState, type ReactNode } from "react";
+import { ErrorRing, ErrorScene } from "@/components/error-scene";
 import { Button } from "@/components/ui/button";
 import { getDirection } from "@/i18n/locale-config";
 import { routing, type AppLocale } from "@/i18n/routing";
@@ -13,7 +14,7 @@ type GlobalErrorProps = {
   retry: () => void;
 };
 
-type ErrorPageText = { title: string; body: string; retry: string; backHome: string };
+type ErrorPageText = { title: string; heading: ReactNode; body: string; retry: string; backHome: string };
 
 /** The locale from the address, as the proxy sets it (`/en/...` or `/ar/...`). */
 function localeFromPath(): AppLocale {
@@ -47,7 +48,13 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
         if (cancelled) return;
         const t = createTranslator({ locale: current, messages: module.default, namespace: "errorPage" });
         setLocale(current);
-        setText({ title: t("title"), body: t("body"), retry: t("retry"), backHome: t("backHome") });
+        setText({
+          title: t("title"),
+          heading: t.rich("heading", { em: (chunks) => <em>{chunks}</em> }),
+          body: t("body"),
+          retry: t("retry"),
+          backHome: t("backHome"),
+        });
       },
     );
     return () => {
@@ -62,14 +69,24 @@ export default function GlobalError({ error, retry }: GlobalErrorProps) {
           <>
             <title>{text.title}</title>
             <main>
-              <PageSection role="alert" title={text.title} body={text.body}>
-                <Button type="button" onClick={() => retry()}>
+              <ErrorScene
+                role="alert"
+                fullWindow
+                mark={
+                  <ErrorRing>
+                    <CircleAlertIcon strokeWidth={1.25} />
+                  </ErrorRing>
+                }
+                title={text.heading}
+                body={text.body}
+              >
+                <Button type="button" variant="paper" onClick={() => retry()}>
                   {text.retry}
                 </Button>
                 <Button asChild variant="outline">
                   <a href={`/${locale}`}>{text.backHome}</a>
                 </Button>
-              </PageSection>
+              </ErrorScene>
             </main>
           </>
         ) : null}
