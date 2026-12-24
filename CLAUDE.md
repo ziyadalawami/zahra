@@ -147,7 +147,7 @@ The 2026-11 storefront and admin redesign (branch `site-redesign`, merged) has n
 - **Images:** `sharp` 0.35.5 (pinned)
 - **Payments:** `stripe` 23.2.0 (pinned), used only in `src/lib/payments/stripe-gateway.ts`
 - **Testing and linting:** Vitest ^5.1.0, Playwright ^1.65.0 (Chromium only) with `@axe-core/playwright`, ESLint 9 with `eslint-config-next`
-- **Hosting:** Vercel (`vercel-build` runs `prisma migrate deploy && next build`)
+- **Hosting:** Vercel (`vercel-build` runs `prisma migrate deploy && next build`; Turbopack's build cache is off in `next.config.ts`, because it can ship old CSS)
 
 ## Environment
 
