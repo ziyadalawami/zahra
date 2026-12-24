@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/app/icon.svg" width="76" alt="Zahra flower mark">
+<img src="src/app/icon.svg" width="76" alt="Zahra logo: an arched window with a flowering sprig">
 
 # Zahra زهرة
 
@@ -13,7 +13,7 @@ with every page written in both languages and Arabic laid out right to left.
 
 <br>
 
-<img src="docs/screenshots/home-en.jpg" alt="Zahra home page in English: a florist's studio full of flowers by a sunlit window, with the heading 'Bouquets tied by hand, delivered on your day'">
+<img src="docs/screenshots/home-en.jpg" alt="Zahra home page in English: a florist's studio full of flowers seen through a dark window frame, with the heading 'Bouquets tied by hand, delivered on your day'">
 
 </div>
 
@@ -53,7 +53,7 @@ the Arabic site mirrors the whole layout right to left, and the logo pairs the t
 |                 English                 |                 العربية                 |
 | :-------------------------------------: | :-------------------------------------: |
 | ![Home page](docs/screenshots/home-en.jpg) | ![الصفحة الرئيسية](docs/screenshots/home-ar.jpg) |
-| ![Shop with filters](docs/screenshots/shop-en.jpg) | ![المتجر مع عوامل التصفية](docs/screenshots/shop-ar.jpg) |
+| ![Shop page](docs/screenshots/shop-en.jpg) | ![صفحة المتجر](docs/screenshots/shop-ar.jpg) |
 | ![Product page](docs/screenshots/product-en.jpg) | ![صفحة المنتج](docs/screenshots/product-ar.jpg) |
 | ![Occasions](docs/screenshots/occasions-en.jpg) | ![المناسبات](docs/screenshots/occasions-ar.jpg) |
 | ![Order tracking](docs/screenshots/order-en.jpg) | ![تتبع الطلب](docs/screenshots/order-ar.jpg) |
@@ -107,7 +107,7 @@ the Arabic site mirrors the whole layout right to left, and the logo pairs the t
 
 - Accessible, search-friendly in both languages, and secure by default (server-side checks, rate
   limits, secure cookies)
-- Calm motion that respects "reduce motion", and a logo flower that opens when you point at it
+- Calm motion that respects "reduce motion", and a logo whose buds open when you point at it
 
 ## Tech stack
 
@@ -126,14 +126,14 @@ the Arabic site mirrors the whole layout right to left, and the logo pairs the t
 
 ## How it's built
 
-- **Spec first.** Each of the 22 features has its own specification, plan, research notes and
+- **Spec first.** Each of the 29 features has its own specification, plan, research notes and
   contracts in [`specs/`](specs/), written with [Spec Kit](https://github.com/github/spec-kit)
   before any code. The project's principles live in
   [`.specify/memory/constitution.md`](.specify/memory/constitution.md).
 - **Business rules are pure functions.** Prices, stock, delivery slots, coupons and order statuses
   are plain, unit-tested modules; database writes sit apart in their own store files. Every price is
   an integer amount of the smallest currency unit, added up in one place.
-- **Well tested.** Over 1,200 unit tests and over 500 end-to-end tests in a real browser, covering
+- **Well tested.** Over 1,700 unit tests and over 700 end-to-end tests in a real browser, covering
   checkout, payments, stock races, both languages and accessibility.
 - **Guard tests keep the rules.** The checks fail on text written straight into the code, on a
   translation that exists in only one language, on left/right CSS that would break Arabic, and on
