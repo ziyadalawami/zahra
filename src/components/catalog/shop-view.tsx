@@ -112,7 +112,7 @@ export async function ShopView({
               data-slot={active ? "shop-no-results" : "shop-empty"}
               className="mx-auto flex max-w-xl flex-col items-center gap-6 pt-16 pb-10 text-center"
             >
-              <p className="type-lead text-muted-foreground">
+              <p className="type-lead max-w-full break-words text-muted-foreground">
                 {active
                   ? query.qDisplay
                     ? tSearch("noResults", { query: query.qDisplay })

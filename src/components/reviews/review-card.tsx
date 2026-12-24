@@ -32,7 +32,7 @@ export function ReviewCard({ review, headingLevel: Heading = "h3" }: ReviewCardP
         <bdi dir="auto">{review.body}</bdi>
       </p>
       <ReviewPhotos photos={review.photos} name={review.displayName} look="portrait" />
-      <Heading className="label-text text-muted-foreground">
+      <Heading className="label-text break-words text-muted-foreground">
         <bdi dir="auto">{review.displayName}</bdi>
       </Heading>
     </article>
