@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ResetLinkInvalidPanel } from "@/components/auth/reset-link-invalid-panel";
+import { ResetLinkInvalid } from "@/components/auth/reset-link-invalid";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { isResetTokenUsable } from "@/lib/auth/reset-token";
@@ -28,6 +28,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ResetPasswordPage({ params }: PageProps) {
   await resolveLocale(params);
   const { token } = await params;
-  if (!(await isResetTokenUsable(token))) return <ResetLinkInvalidPanel />;
+  if (!(await isResetTokenUsable(token))) return <ResetLinkInvalid />;
   return <ResetPasswordForm token={token} />;
 }

@@ -101,7 +101,7 @@ export default async function ProductReviewsPage({ params, searchParams }: PageP
           </div>
           <div id="results" data-slot="reviews-list" className="flex scroll-mt-24 flex-col gap-4">
             {reviews.map((review) => (
-              <ReviewCard key={review.id} review={review} look="panel" headingLevel="h2" />
+              <ReviewCard key={review.id} review={review} headingLevel="h2" />
             ))}
           </div>
           <ListingPagination basePath={`/products/${product.slug}/reviews`} query={EMPTY_QUERY} window={window} />

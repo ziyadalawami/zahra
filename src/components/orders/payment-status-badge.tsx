@@ -1,33 +1,26 @@
-import { BanknoteIcon, CircleAlertIcon, CircleCheckIcon, ClockIcon, type LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { StatusPill, type StatusKind } from "@/components/ui/status-pill";
 import type { PaymentMethodValue, PaymentStatusValue } from "@/lib/payments/payment-rules";
-import { cn } from "@/lib/utils";
 
-/**
- * An order's payment status as an icon and a word, never color alone (specs/015-card-payments
- * contracts/ui.md). An unpaid cash order reads "Pay on delivery", not "Waiting for payment".
- */
-type Look = { Icon: LucideIcon; className: string; key: "unpaid" | "cashDue" | "paid" | "failed" };
+type Look = { kind: StatusKind; key: "unpaid" | "cashDue" | "paid" | "failed" };
 
 function look(method: PaymentMethodValue, status: PaymentStatusValue): Look {
-  if (status === "PAID") return { Icon: CircleCheckIcon, className: "border-success/40 text-success", key: "paid" };
-  if (status === "FAILED") return { Icon: CircleAlertIcon, className: "border-destructive text-destructive", key: "failed" };
-  if (method === "CASH_ON_DELIVERY") return { Icon: BanknoteIcon, className: "border-border text-foreground", key: "cashDue" };
-  return { Icon: ClockIcon, className: "border-warning/40 text-foreground", key: "unpaid" };
+  if (status === "PAID") return { kind: "done", key: "paid" };
+  if (status === "FAILED") return { kind: "failed", key: "failed" };
+  if (method === "CASH_ON_DELIVERY") return { kind: "neutral", key: "cashDue" };
+  return { kind: "pending", key: "unpaid" };
 }
 
+/**
+ * An order's payment status in words, never colour alone (specs/015-card-payments contracts/ui.md,
+ * 028 research R3). An unpaid cash order reads "Pay on delivery", not "Waiting for payment".
+ */
 export async function PaymentStatusBadge({ method, status }: { method: PaymentMethodValue; status: PaymentStatusValue }) {
   const t = await getTranslations("orders.payment.status");
-  const { Icon, className, key } = look(method, status);
+  const { kind, key } = look(method, status);
   return (
-    <span
-      data-slot="payment-status"
-      data-status={status}
-      data-method={method}
-      className={cn("inline-flex items-center gap-1.5 rounded-sm border bg-card px-2.5 py-1 text-sm font-medium", className)}
-    >
-      <Icon strokeWidth={1.25} className="size-4" aria-hidden="true" />
+    <StatusPill kind={kind} data-slot="payment-status" data-status={status} data-method={method}>
       {t(key)}
-    </span>
+    </StatusPill>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { LoaderCircleIcon } from "lucide-react";
+import { ArrowRightIcon, LoaderCircleIcon } from "lucide-react";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 /**
  * Small pieces shared by the account forms (specs/009-user-profile contracts/ui-account.md
@@ -20,6 +21,8 @@ export function AccountSubmitButton({
   value,
   ariaLabel,
   size = "default",
+  arrow = false,
+  className,
 }: {
   label: string;
   pendingLabel: string;
@@ -28,6 +31,9 @@ export function AccountSubmitButton({
   value?: string;
   ariaLabel?: string;
   size?: "default" | "sm";
+  /** The boards' arrow after the words ("Send review"). */
+  arrow?: boolean;
+  className?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -40,10 +46,13 @@ export function AccountSubmitButton({
       aria-label={ariaLabel}
       disabled={pending}
       aria-busy={pending}
-      className="w-full whitespace-normal sm:w-auto sm:self-start"
+      className={cn("self-start whitespace-normal", className)}
     >
       {pending ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
       {pending ? pendingLabel : label}
+      {arrow && !pending ? (
+        <ArrowRightIcon aria-hidden="true" strokeWidth={1.5} className="size-[18px] rtl:-scale-x-100" />
+      ) : null}
     </Button>
   );
 }

@@ -240,7 +240,6 @@
       "blue": "Blue",
       "green": "Green"
     },
-    "outOfStock": "Out of stock",
     "soldOut": "Sold out"
   },
   "product": {
@@ -499,7 +498,6 @@
       "title": "My wishlist",
       "description": "Products you saved for later."
     },
-    "title": "My wishlist",
     "count": "{count, plural, =0 {No products saved} one {{count, number, latn} product saved} other {{count, number, latn} products saved}}",
     "listLabel": "Saved products",
     "heart": {
@@ -520,7 +518,7 @@
     "removeNamed": "Remove {name} from wishlist",
     "removing": "Removing…",
     "empty": {
-      "title": "Your wishlist is empty",
+      "title": "Your wishlist is <em>empty</em>",
       "body": "Press the heart on any bouquet or plant to save it here for later.",
       "shop": "Browse the shop"
     },
@@ -539,13 +537,14 @@
       "limitReached": "Your cart already has the most of this product you can add, so it stays in your wishlist.",
       "notSaved": "This product is no longer in your wishlist.",
       "unexpected": "Something went wrong. Please try again."
-    }
+    },
+    "heading": "My <em>wishlist</em>"
   },
   "notFound": {
     "eyebrow": "Error 404",
     "heading": "Page <em>not found</em>",
     "title": "Page not found",
-    "description": "Sorry, we could not find the page you were looking for.",
+    "description": "Sorry, we could not find the page you were looking for. This bud hasn't opened yet.",
     "backHome": "Back to home",
     "goToShop": "Go to the shop"
   },
@@ -554,9 +553,10 @@
     "body": "We couldn't load this page. Please try again.",
     "retry": "Try again",
     "backHome": "Back to home",
-    "connectionTitle": "We couldn't reach the store",
+    "connectionTitle": "We couldn't reach <em>the store</em>",
     "connectionBody": "The connection dropped, so we can't confirm whether your last action went through. Check your connection, then look at My orders before trying again.",
-    "myOrders": "My orders"
+    "myOrders": "My orders",
+    "heading": "Something <em>went wrong</em>"
   },
   "connection": {
     "toastTitle": "You're offline",
@@ -566,7 +566,6 @@
   },
   "auth": {
     "loading": "Loading…",
-    "eyebrow": "Your account",
     "fields": {
       "name": "Name",
       "email": "Email",
@@ -599,31 +598,35 @@
     "signUp": {
       "title": "Create an account",
       "description": "Create your Zahra Flowers account.",
-      "heading": "Create an account",
+      "heading": "Create an <em>account</em>",
       "submit": "Create account",
       "pending": "Creating account…",
       "haveAccount": "Already have an account?",
       "logIn": "Log in",
-      "resetPassword": "Reset your password"
+      "resetPassword": "Reset your password",
+      "lead": "Keep your orders, addresses and wishlist in one place."
     },
     "checkEmail": {
-      "heading": "Check your email",
-      "sentTo": "We sent a link to {email}. Open it to verify your email address.",
-      "backToLogin": "Back to log in"
+      "heading": "Check your <em>email</em>",
+      "sentTo": "We sent a link to <address>{email}</address>. Open it to verify your email address.",
+      "backToLogin": "Back to log in",
+      "lead": "One more step, then you're in.",
+      "spamTip": "Can't find it? Look in your spam folder, or send it again."
     },
     "verifyEmail": {
       "title": "Verify your email",
       "description": "Confirm your email address.",
-      "verifiedHeading": "Your email is verified",
+      "verifiedHeading": "Your email is <em>verified</em>",
       "verifiedBody": "Your account is ready. You can now log in.",
-      "alreadyVerifiedHeading": "Already verified",
+      "alreadyVerifiedHeading": "Already <em>verified</em>",
       "alreadyVerifiedBody": "This email address is already verified. You can log in.",
-      "expiredHeading": "Link expired",
+      "expiredHeading": "Link <em>expired</em>",
       "expiredBody": "This link has expired. We can send you a new one.",
-      "invalidHeading": "Link not valid",
+      "invalidHeading": "Link <em>not valid</em>",
       "invalidBody": "This link has expired or is no longer valid. Enter your email address and we'll send you a new one.",
       "logIn": "Log in",
-      "backToLogin": "Back to log in"
+      "backToLogin": "Back to log in",
+      "browseShop": "Browse the shop"
     },
     "resendVerification": {
       "submit": "Resend email",
@@ -635,7 +638,7 @@
     "login": {
       "title": "Log in",
       "description": "Log in to your account.",
-      "heading": "Log in",
+      "heading": "Welcome <em>back</em>",
       "submit": "Log in",
       "pending": "Logging in…",
       "forgotPassword": "Forgot your password?",
@@ -649,29 +652,30 @@
         "account": "Please log in to see your account.",
         "wishlist": "Please log in to save products to your wishlist.",
         "reviews": "Please log in to review products you have received."
-      }
+      },
+      "lead": "Your orders, addresses and saved flowers, in one place."
     },
     "forgotPassword": {
       "title": "Forgot your password",
       "description": "Get a link to choose a new password.",
-      "heading": "Forgot your password?",
+      "heading": "Forgot your <em>password?</em>",
       "intro": "Enter your email address and we'll send you a link to choose a new password.",
       "submit": "Send reset link",
       "pending": "Sending…",
-      "sentHeading": "Check your email",
-      "sentBody": "If an account exists for {email}, we've sent a link to reset the password.",
+      "sentHeading": "Check your <em>email</em>",
+      "sentBody": "If an account exists for <address>{email}</address>, we've sent a link to reset the password.",
       "backToLogin": "Back to log in"
     },
     "resetPassword": {
       "title": "Choose a new password",
       "description": "Choose a new password for your account.",
-      "heading": "Choose a new password",
+      "heading": "Choose a new <em>password</em>",
       "submit": "Change password",
       "pending": "Changing password…",
-      "changedHeading": "Password changed",
+      "changedHeading": "Password <em>changed</em>",
       "changedBody": "Your password has been changed. You can now log in with your new password.",
       "logIn": "Log in",
-      "invalidHeading": "Link not valid",
+      "invalidHeading": "Link <em>not valid</em>",
       "requestNew": "Request a new link"
     },
     "google": {
@@ -840,6 +844,7 @@
       "sheet": "Side panel",
       "cart": "Cart",
       "checkout": "Checkout",
+      "account": "Account, login and errors",
       "brand": "Logo",
       "dialog": "Dialog",
       "googleLogin": "Google login",
@@ -891,7 +896,12 @@
       "ring": "Focus ring",
       "destructive": "Error",
       "success": "Success",
-      "warning": "Warning"
+      "warning": "Warning",
+      "sky": "Sky",
+      "skyForeground": "Text on sky",
+      "sage": "Sage",
+      "stone": "Stone",
+      "fieldOff": "Field that can't change"
     },
     "typefaces": "Typefaces",
     "typeScale": "Type scale",
@@ -1252,9 +1262,10 @@
     "deliveryOn": "Delivery {date}",
     "total": "Total",
     "empty": {
-      "title": "No orders yet",
+      "title": "No orders <em>yet</em>",
       "message": "When you place an order, it will appear here.",
-      "shopLink": "Go to the shop"
+      "shopLink": "Go to the shop",
+      "occasions": "Shop by occasion"
     },
     "status": {
       "label": "Status",
@@ -1372,7 +1383,10 @@
       "yours": "Your review: {status}",
       "yoursFor": "Your review of {product}: {status}"
     },
-    "couponLine": "Coupon <code>code</code> · −{amount}"
+    "couponLine": "Coupon <code>code</code> · −{amount}",
+    "heading": "My <em>orders</em>",
+    "number": "Order <number>{orderNumber}</number>",
+    "count": "{count, plural, one {Showing {count, number, latn} order} other {Showing all {count, number, latn} orders}}"
   },
   "admin": {
     "meta": {
@@ -2137,7 +2151,8 @@
       "submit": "Save address",
       "submitting": "Saving…",
       "cancel": "Cancel",
-      "back": "Back to my account"
+      "addHeading": "Add an <em>address</em>",
+      "editHeading": "Edit <em>address</em>"
     },
     "notices": {
       "addressAdded": "The address was added.",
@@ -2148,7 +2163,7 @@
       "limit": "You already have {max} saved addresses. Delete one to add another."
     },
     "password": {
-      "heading": "Change password",
+      "heading": "Password",
       "description": "Enter your current password, then a new one. You'll be logged out on your other devices.",
       "current": "Current password",
       "new": "New password",
@@ -2160,15 +2175,15 @@
       "googleOnly": "You log in with Google. To also log in with your email and a password, set one. We'll email you a link.",
       "setPassword": "Set a password",
       "setPasswordPending": "Sending the link…",
-      "linkSent": "We sent a link to {email}. It works for {hours, plural, one {{hours, number, latn} hour} other {{hours, number, latn} hours}}.",
-      "setHeading": "Password"
+      "linkSent": "We sent a link to {email}. It works for {hours, plural, one {{hours, number, latn} hour} other {{hours, number, latn} hours}}."
     },
     "errors": {
       "unexpected": "Something went wrong. Please try again.",
       "passwordUnchanged": "Choose a password different from your current one.",
       "currentPasswordWrong": "Your current password is incorrect.",
       "tooManyAttempts": "Too many attempts. Try again in {minutes, plural, one {{minutes, number, latn} minute} other {{minutes, number, latn} minutes}}."
-    }
+    },
+    "pageHeading": "My <em>account</em>"
   },
   "payments": {
     "productName": "Zahra Flowers order {orderNumber}",
@@ -2216,7 +2231,8 @@
       "notAboutProduct": "it isn't about this product.",
       "offensiveLanguage": "it contains offensive language.",
       "personalInformation": "it contains personal information.",
-      "spam": "it looks like spam or advertising."
+      "spam": "it looks like spam or advertising.",
+      "editAgain": "Edit it to send it again."
     },
     "section": {
       "heading": "Reviews",
@@ -2250,17 +2266,17 @@
       "stateRejected": "Not approved"
     },
     "form": {
-      "title": "Review {product}",
-      "editTitle": "Edit your review of {product}",
+      "title": "Review <em>{product}</em>",
+      "editTitle": "Edit your review of <em>{product}</em>",
       "intro": "Your review will appear on the product page once our team has checked it.",
       "ratingLegend": "Your rating",
       "bodyLabel": "Your review",
-      "bodyHint": "Between {min} and {max} characters. Say what you liked, how it looked and how long it lasted.",
-      "count": "{count} / {max}",
+      "bodyHint": "Between {min, number, latn} and {max, number, latn} characters. Say what you liked, how it looked and how long it lasted.",
+      "count": "{count, number, latn} / {max, number, latn}",
       "photosLabel": "Photos (optional)",
-      "photosHint": "Up to {max} photos of the bouquet you received, JPEG, PNG or WebP, up to {mb} MB each. Please don't show faces or religious content: photos that do can't be published.",
+      "photosHint": "Up to {max, number, latn} photos of the bouquet you received, JPEG, PNG or WebP, up to {mb} MB each. Please don't show faces or religious content: photos that do can't be published.",
       "noScriptPhotos": "Without JavaScript, all photos together must be under {mb} MB.",
-      "photoCount": "{count} of {max} photos",
+      "photoCount": "{count} of {max, number, latn} photos",
       "keepLabel": "Your current photos",
       "removePhoto": "Remove photo {number}",
       "removeNew": "Remove {name}",
@@ -2274,14 +2290,18 @@
       "ineligibleTitle": "You can't review this product yet",
       "ineligibleBody": "Only customers who received {product} can review it. You can write a review once an order with it has been delivered.",
       "backToProduct": "Back to {product}",
-      "myReviewsLink": "My reviews",
-      "namedPhotoError": "<name></name>: {message}"
+      "namedPhotoError": "<name></name>: {message}",
+      "crumbWrite": "Write a review",
+      "crumbEdit": "Edit your review",
+      "addPhoto": "Add photo",
+      "newPhoto": "New",
+      "cancel": "Cancel"
     },
     "errors": {
       "ratingRequired": "Choose a rating from 1 to 5 stars.",
       "bodyTooShort": "Write at least {min} characters.",
-      "bodyTooLong": "Keep your review to {max} characters or fewer.",
-      "tooManyPhotos": "You can add up to {max} photos. Remove some and try again.",
+      "bodyTooLong": "Keep your review to {max, number, latn} characters or fewer.",
+      "tooManyPhotos": "You can add up to {max, number, latn} photos. Remove some and try again.",
       "photoType": "Use a JPEG, PNG or WebP photo.",
       "photoTooLarge": "This photo is larger than {mb} MB. Choose a smaller one.",
       "photoTooSmall": "This photo is too small. Use one at least {px} pixels on its shorter side.",
@@ -2294,9 +2314,9 @@
     "mine": {
       "title": "My reviews",
       "description": "Reviews you've written, and products you can review.",
-      "heading": "Your reviews",
+      "heading": "Your <em>reviews</em>",
       "empty": "You haven't written any reviews yet.",
-      "readyHeading": "Ready to review",
+      "readyHeading": "Ready to <em>review</em>",
       "readyIntro": "Products from your delivered orders.",
       "readyEmpty": "Nothing to review right now. Products from delivered orders appear here.",
       "readyWrite": "Write a review",
@@ -2308,7 +2328,9 @@
         "submittedGeneric": "Thank you! Your review will appear once we've checked it.",
         "deleted": "Your review was deleted.",
         "missing": "That review no longer exists."
-      }
+      },
+      "pageHeading": "My <em>reviews</em>",
+      "deliveredOn": "Delivered {date}"
     },
     "delete": {
       "button": "Delete review",

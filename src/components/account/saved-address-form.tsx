@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect } from "react";
 import { createAddressAction, updateAddressAction } from "@/app/[locale]/account/actions";
 import { TextAreaField, TextField } from "@/components/checkout/address-fields";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/layout/button-link";
 import { INITIAL_ACCOUNT_ACTION_STATE, type AccountActionState } from "@/lib/account/action-state";
 import { SAVED_ADDRESS_LIMIT } from "@/lib/account/address-rules";
 import { ADDRESS_LABEL_MAX, type SavedAddressField } from "@/lib/account/address-schema";
@@ -92,7 +92,7 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="flex flex-col gap-6">
+    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="panel flex flex-col gap-5 p-7">
       <input type="hidden" name="locale" value={locale} />
       {addressId ? <input type="hidden" name="addressId" value={addressId} /> : null}
 
@@ -104,8 +104,10 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
 
       <TextField label={t("addressForm.label")} name="label" field={field("label")} hint={t("addressForm.labelHint")} dir="auto" />
 
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-5 font-display text-xl text-foreground">{tCheckout("recipient.heading")}</legend>
+      <hr className="border-border" />
+
+      <fieldset className="grid min-w-0 gap-5 lg:grid-cols-2 lg:gap-4">
+        <legend className="sr-only">{tCheckout("recipient.heading")}</legend>
         <TextField label={tCheckout("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" dir="auto" />
         <TextField
           label={tCheckout("recipient.phone")}
@@ -119,8 +121,8 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
         />
       </fieldset>
 
-      <fieldset className="flex flex-col gap-5">
-        <legend className="mb-5 font-display text-xl text-foreground">{tCheckout("address.heading")}</legend>
+      <fieldset className="flex min-w-0 flex-col gap-5">
+        <legend className="sr-only">{tCheckout("address.heading")}</legend>
         <TextField
           label={tCheckout("address.street")}
           name="addressStreet"
@@ -128,21 +130,18 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
           autoComplete="address-line1"
           dir="auto"
         />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2 lg:gap-4">
           <TextField label={tCheckout("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" dir="auto" />
           <TextField label={tCheckout("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" dir="auto" />
         </div>
         <TextAreaField label={tCheckout("address.notes")} name="addressNotes" field={field("addressNotes")} hint={tCheckout("address.notesHint")} />
       </fieldset>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-wrap gap-[10px] pt-1">
         <AccountSubmitButton label={t("addressForm.submit")} pendingLabel={t("addressForm.submitting")} />
-        <Link
-          href="/account#addresses"
-          className="text-link justify-center px-3"
-        >
+        <ButtonLink href="/account#addresses" variant="outline" arrow={false}>
           {t("addressForm.cancel")}
-        </Link>
+        </ButtonLink>
       </div>
     </form>
   );

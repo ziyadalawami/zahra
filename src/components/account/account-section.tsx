@@ -1,25 +1,32 @@
+import type { ReactNode } from "react";
+
 type AccountSectionProps = {
   id: string;
   heading: string;
   description?: string;
-  children: React.ReactNode;
+  /** Beside the heading: "Add address". */
+  action?: ReactNode;
+  children: ReactNode;
 };
 
 /**
- * One section of the account page (specs/009-user-profile FR-001, contracts/ui-account.md
- * "AccountSection"): an anchored, labelled region the address actions link back to.
+ * One panel of the account page (specs/009-user-profile FR-001, boards `.acc-sec`): an anchored,
+ * labelled region that the section list and the address actions link to.
  */
-export function AccountSection({ id, heading, description, children }: AccountSectionProps) {
+export function AccountSection({ id, heading, description, action, children }: AccountSectionProps) {
   const headingId = `${id}-heading`;
   return (
-    <section id={id} aria-labelledby={headingId} className="flex scroll-mt-24 flex-col gap-6 border-t border-border pt-10 first:border-t-0 first:pt-0">
-      <div className="flex flex-col gap-2">
-        <h2 id={headingId} className="font-display text-2xl text-foreground sm:text-3xl">
-          {heading}
-        </h2>
-        {description ? <p className="text-muted-foreground">{description}</p> : null}
+    <section id={id} aria-labelledby={headingId} className="panel p-6 lg:p-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 id={headingId} className="text-[28px] break-words">
+            {heading}
+          </h2>
+          {description ? <p className="mt-[6px] max-w-[60ch] text-[15px] text-muted-foreground">{description}</p> : null}
+        </div>
+        {action}
       </div>
-      {children}
+      <div className="mt-5">{children}</div>
     </section>
   );
 }

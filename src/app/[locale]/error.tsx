@@ -1,10 +1,11 @@
 "use client";
 
+import { CircleAlertIcon, WifiOffIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
-import { PageSection } from "@/components/page-section";
+import { useEffect, type ReactNode } from "react";
+import { ErrorRing, ErrorScene } from "@/components/error-scene";
+import { ButtonLink } from "@/components/layout/button-link";
 import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
 import { isConnectionError } from "@/lib/connection/connection-rules";
 
 type ErrorPageProps = {
@@ -32,27 +33,47 @@ export default function LocaleError({ error, retry }: ErrorPageProps) {
     );
   }, [error, connection]);
 
+  const em = (chunks: ReactNode) => <em>{chunks}</em>;
+
   if (connection) {
     return (
-      <PageSection role="alert" title={t("connectionTitle")} body={t("connectionBody")}>
-        <Button type="button" onClick={() => retry()}>
+      <ErrorScene
+        role="alert"
+        mark={
+          <ErrorRing>
+            <WifiOffIcon strokeWidth={1.25} />
+          </ErrorRing>
+        }
+        title={t.rich("connectionTitle", { em })}
+        body={t("connectionBody")}
+      >
+        <ButtonLink href="/orders" variant="paper">
+          {t("myOrders")}
+        </ButtonLink>
+        <Button type="button" variant="outline" onClick={() => retry()}>
           {t("retry")}
         </Button>
-        <Button asChild variant="outline">
-          <Link href="/orders">{t("myOrders")}</Link>
-        </Button>
-      </PageSection>
+      </ErrorScene>
     );
   }
 
   return (
-    <PageSection role="alert" title={t("title")} body={t("body")}>
-      <Button type="button" onClick={() => retry()}>
+    <ErrorScene
+      role="alert"
+      mark={
+        <ErrorRing>
+          <CircleAlertIcon strokeWidth={1.25} />
+        </ErrorRing>
+      }
+      title={t.rich("heading", { em })}
+      body={t("body")}
+    >
+      <Button type="button" variant="paper" onClick={() => retry()}>
         {t("retry")}
       </Button>
-      <Button asChild variant="outline">
-        <Link href="/">{t("backHome")}</Link>
-      </Button>
-    </PageSection>
+      <ButtonLink href="/" variant="outline" arrow={false}>
+        {t("backHome")}
+      </ButtonLink>
+    </ErrorScene>
   );
 }

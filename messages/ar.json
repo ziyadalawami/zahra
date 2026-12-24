@@ -240,7 +240,6 @@
       "blue": "أزرق",
       "green": "أخضر"
     },
-    "outOfStock": "نفد من المخزون",
     "soldOut": "نفدت الكمية"
   },
   "product": {
@@ -499,7 +498,6 @@
       "title": "قائمة أمنياتي",
       "description": "المنتجات التي حفظتها لوقت لاحق."
     },
-    "title": "قائمة أمنياتي",
     "count": "{count, plural, =0 {لا توجد منتجات محفوظة} one {منتج واحد محفوظ} two {منتجان محفوظان} few {{count, number, latn} منتجات محفوظة} many {{count, number, latn} منتجًا محفوظًا} other {{count, number, latn} منتج محفوظ}}",
     "listLabel": "المنتجات المحفوظة",
     "heart": {
@@ -520,7 +518,7 @@
     "removeNamed": "أزل {name} من قائمة الأمنيات",
     "removing": "جارٍ الإزالة…",
     "empty": {
-      "title": "قائمة أمنياتك فارغة",
+      "title": "قائمة أمنياتك <em>فارغة</em>",
       "body": "اضغط على القلب في أي باقة أو نبتة لتحفظها هنا لوقت لاحق.",
       "shop": "تصفّح المتجر"
     },
@@ -539,13 +537,14 @@
       "limitReached": "لديك بالفعل أكبر كمية يمكن إضافتها من هذا المنتج في سلتك، لذا سيبقى في قائمة أمنياتك.",
       "notSaved": "هذا المنتج لم يعد في قائمة أمنياتك.",
       "unexpected": "حدث خطأ ما. يُرجى المحاولة مرة أخرى."
-    }
+    },
+    "heading": "قائمة <em>أمنياتي</em>"
   },
   "notFound": {
     "eyebrow": "خطأ 404",
     "heading": "الصفحة <em>غير موجودة</em>",
     "title": "الصفحة غير موجودة",
-    "description": "عذراً، لم نتمكن من العثور على الصفحة التي تبحث عنها.",
+    "description": "عذرًا، لم نتمكن من العثور على الصفحة التي تبحث عنها. هذا البرعم لم يتفتّح بعد.",
     "backHome": "العودة إلى الرئيسية",
     "goToShop": "تصفح المتجر"
   },
@@ -554,9 +553,10 @@
     "body": "تعذّر تحميل هذه الصفحة. يُرجى المحاولة مرة أخرى.",
     "retry": "حاول مرة أخرى",
     "backHome": "العودة إلى الرئيسية",
-    "connectionTitle": "تعذّر الوصول إلى المتجر",
+    "connectionTitle": "تعذّر الوصول إلى <em>المتجر</em>",
     "connectionBody": "انقطع الاتصال، لذا لا يمكننا التأكد من إتمام آخر خطوة قمت بها. تحقق من اتصالك، ثم راجع طلباتي قبل المحاولة مرة أخرى.",
-    "myOrders": "طلباتي"
+    "myOrders": "طلباتي",
+    "heading": "حدث <em>خطأ ما</em>"
   },
   "connection": {
     "toastTitle": "أنت غير متصل بالإنترنت",
@@ -566,7 +566,6 @@
   },
   "auth": {
     "loading": "جارٍ التحميل…",
-    "eyebrow": "حسابك",
     "fields": {
       "name": "الاسم",
       "email": "البريد الإلكتروني",
@@ -599,31 +598,35 @@
     "signUp": {
       "title": "إنشاء حساب",
       "description": "أنشئ حسابك في زهرة للزهور.",
-      "heading": "إنشاء حساب",
+      "heading": "إنشاء <em>حساب</em>",
       "submit": "إنشاء الحساب",
       "pending": "جارٍ إنشاء الحساب…",
       "haveAccount": "لديك حساب بالفعل؟",
       "logIn": "تسجيل الدخول",
-      "resetPassword": "إعادة تعيين كلمة المرور"
+      "resetPassword": "إعادة تعيين كلمة المرور",
+      "lead": "احتفظ بطلباتك وعناوينك وقائمة أمنياتك في مكان واحد."
     },
     "checkEmail": {
-      "heading": "تحقّق من بريدك الإلكتروني",
-      "sentTo": "أرسلنا رابطاً إلى {email}. افتحه لتأكيد بريدك الإلكتروني.",
-      "backToLogin": "العودة إلى تسجيل الدخول"
+      "heading": "تحقّق من <em>بريدك الإلكتروني</em>",
+      "sentTo": "أرسلنا رابطاً إلى <address>{email}</address>. افتحه لتأكيد بريدك الإلكتروني.",
+      "backToLogin": "العودة إلى تسجيل الدخول",
+      "lead": "خطوة واحدة ويصبح حسابك جاهزًا.",
+      "spamTip": "لم تجد الرسالة؟ ابحث في مجلد الرسائل غير المرغوب فيها، أو أعد إرسالها."
     },
     "verifyEmail": {
       "title": "تأكيد البريد الإلكتروني",
       "description": "أكّد عنوان بريدك الإلكتروني.",
-      "verifiedHeading": "تم تأكيد بريدك الإلكتروني",
+      "verifiedHeading": "تم <em>تأكيد بريدك الإلكتروني</em>",
       "verifiedBody": "حسابك جاهز. يمكنك الآن تسجيل الدخول.",
-      "alreadyVerifiedHeading": "تم التأكيد مسبقاً",
+      "alreadyVerifiedHeading": "تم التأكيد <em>مسبقًا</em>",
       "alreadyVerifiedBody": "هذا البريد الإلكتروني مؤكَّد بالفعل. يمكنك تسجيل الدخول.",
-      "expiredHeading": "انتهت صلاحية الرابط",
+      "expiredHeading": "انتهت <em>صلاحية الرابط</em>",
       "expiredBody": "انتهت صلاحية هذا الرابط. يمكننا إرسال رابط جديد إليك.",
-      "invalidHeading": "الرابط غير صالح",
+      "invalidHeading": "الرابط <em>غير صالح</em>",
       "invalidBody": "انتهت صلاحية هذا الرابط أو لم يعد صالحاً. أدخل بريدك الإلكتروني وسنرسل إليك رابطاً جديداً.",
       "logIn": "تسجيل الدخول",
-      "backToLogin": "العودة إلى تسجيل الدخول"
+      "backToLogin": "العودة إلى تسجيل الدخول",
+      "browseShop": "تصفّح المتجر"
     },
     "resendVerification": {
       "submit": "إعادة إرسال الرسالة",
@@ -635,7 +638,7 @@
     "login": {
       "title": "تسجيل الدخول",
       "description": "سجّل الدخول إلى حسابك.",
-      "heading": "تسجيل الدخول",
+      "heading": "أهلًا <em>بعودتك</em>",
       "submit": "تسجيل الدخول",
       "pending": "جارٍ تسجيل الدخول…",
       "forgotPassword": "نسيت كلمة المرور؟",
@@ -649,29 +652,30 @@
         "account": "يُرجى تسجيل الدخول لعرض حسابك.",
         "wishlist": "يُرجى تسجيل الدخول لحفظ المنتجات في قائمة أمنياتك.",
         "reviews": "يُرجى تسجيل الدخول لتقييم المنتجات التي استلمتها."
-      }
+      },
+      "lead": "طلباتك وعناوينك وأزهارك المحفوظة في مكان واحد."
     },
     "forgotPassword": {
       "title": "نسيت كلمة المرور",
       "description": "احصل على رابط لاختيار كلمة مرور جديدة.",
-      "heading": "نسيت كلمة المرور؟",
+      "heading": "نسيت <em>كلمة المرور؟</em>",
       "intro": "أدخل بريدك الإلكتروني وسنرسل إليك رابطاً لاختيار كلمة مرور جديدة.",
       "submit": "إرسال رابط إعادة التعيين",
       "pending": "جارٍ الإرسال…",
-      "sentHeading": "تحقّق من بريدك الإلكتروني",
-      "sentBody": "إذا كان هناك حساب مسجّل بالبريد {email}، فقد أرسلنا إليه رابطاً لإعادة تعيين كلمة المرور.",
+      "sentHeading": "تحقّق من <em>بريدك الإلكتروني</em>",
+      "sentBody": "إذا كان هناك حساب مسجّل بالبريد <address>{email}</address>، فقد أرسلنا إليه رابطاً لإعادة تعيين كلمة المرور.",
       "backToLogin": "العودة إلى تسجيل الدخول"
     },
     "resetPassword": {
       "title": "اختر كلمة مرور جديدة",
       "description": "اختر كلمة مرور جديدة لحسابك.",
-      "heading": "اختر كلمة مرور جديدة",
+      "heading": "اختر <em>كلمة مرور جديدة</em>",
       "submit": "تغيير كلمة المرور",
       "pending": "جارٍ تغيير كلمة المرور…",
-      "changedHeading": "تم تغيير كلمة المرور",
+      "changedHeading": "تم <em>تغيير كلمة المرور</em>",
       "changedBody": "تم تغيير كلمة المرور. يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.",
       "logIn": "تسجيل الدخول",
-      "invalidHeading": "الرابط غير صالح",
+      "invalidHeading": "الرابط <em>غير صالح</em>",
       "requestNew": "اطلب رابطاً جديداً"
     },
     "google": {
@@ -840,6 +844,7 @@
       "sheet": "لوحة جانبية",
       "cart": "السلة",
       "checkout": "إتمام الطلب",
+      "account": "الحساب والدخول والأخطاء",
       "brand": "الشعار",
       "dialog": "نافذة حوار",
       "googleLogin": "تسجيل الدخول عبر Google",
@@ -891,7 +896,12 @@
       "ring": "حلقة التركيز",
       "destructive": "خطأ",
       "success": "نجاح",
-      "warning": "تحذير"
+      "warning": "تحذير",
+      "sky": "أزرق فاتح",
+      "skyForeground": "نص على الأزرق الفاتح",
+      "sage": "أخضر مريمي",
+      "stone": "رمادي حجري",
+      "fieldOff": "حقل لا يمكن تغييره"
     },
     "typefaces": "الخطوط المستخدمة",
     "typeScale": "أحجام النص",
@@ -1252,9 +1262,10 @@
     "deliveryOn": "التوصيل {date}",
     "total": "الإجمالي",
     "empty": {
-      "title": "لا توجد طلبات بعد",
+      "title": "لا توجد طلبات <em>بعد</em>",
       "message": "ستظهر طلباتك هنا عندما تقدّم طلبًا.",
-      "shopLink": "اذهب إلى المتجر"
+      "shopLink": "اذهب إلى المتجر",
+      "occasions": "تسوّق حسب المناسبة"
     },
     "status": {
       "label": "الحالة",
@@ -1372,7 +1383,10 @@
       "yours": "تقييمك: {status}",
       "yoursFor": "تقييمك لـ {product}: {status}"
     },
-    "couponLine": "القسيمة <code>code</code> · −{amount}"
+    "couponLine": "القسيمة <code>code</code> · −{amount}",
+    "heading": "<em>طلباتي</em>",
+    "number": "الطلب <number>{orderNumber}</number>",
+    "count": "{count, plural, zero {لا توجد طلبات} one {عرض طلب واحد} two {عرض طلبين} few {عرض {count, number, latn} طلبات} many {عرض {count, number, latn} طلبًا} other {عرض {count, number, latn} طلب}}"
   },
   "admin": {
     "meta": {
@@ -2137,7 +2151,8 @@
       "submit": "حفظ العنوان",
       "submitting": "جارٍ الحفظ…",
       "cancel": "إلغاء",
-      "back": "العودة إلى حسابي"
+      "addHeading": "إضافة <em>عنوان</em>",
+      "editHeading": "تعديل <em>العنوان</em>"
     },
     "notices": {
       "addressAdded": "تمت إضافة العنوان.",
@@ -2148,7 +2163,7 @@
       "limit": "لديك {max} عناوين محفوظة بالفعل. احذف عنوانًا لإضافة عنوان جديد."
     },
     "password": {
-      "heading": "تغيير كلمة المرور",
+      "heading": "كلمة المرور",
       "description": "أدخل كلمة المرور الحالية ثم كلمة المرور الجديدة. سيتم تسجيل خروجك من أجهزتك الأخرى.",
       "current": "كلمة المرور الحالية",
       "new": "كلمة المرور الجديدة",
@@ -2160,15 +2175,15 @@
       "googleOnly": "تسجّل الدخول عبر Google. لتتمكن أيضاً من تسجيل الدخول ببريدك الإلكتروني وكلمة مرور، عيّن كلمة مرور، وسنرسل إليك رابطاً بالبريد الإلكتروني.",
       "setPassword": "تعيين كلمة مرور",
       "setPasswordPending": "جارٍ إرسال الرابط…",
-      "linkSent": "أرسلنا رابطاً إلى {email}. يعمل لمدة {hours, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {{hours, number, latn} ساعات} many {{hours, number, latn} ساعة} other {{hours, number, latn} ساعة}}.",
-      "setHeading": "كلمة المرور"
+      "linkSent": "أرسلنا رابطاً إلى {email}. يعمل لمدة {hours, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {{hours, number, latn} ساعات} many {{hours, number, latn} ساعة} other {{hours, number, latn} ساعة}}."
     },
     "errors": {
       "unexpected": "حدث خطأ ما. يُرجى المحاولة مرة أخرى.",
       "passwordUnchanged": "اختر كلمة مرور مختلفة عن كلمة المرور الحالية.",
       "currentPasswordWrong": "كلمة المرور الحالية غير صحيحة.",
       "tooManyAttempts": "محاولات كثيرة جداً. حاول مرة أخرى بعد {minutes, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {{minutes, number, latn} دقائق} many {{minutes, number, latn} دقيقة} other {{minutes, number, latn} دقيقة}}."
-    }
+    },
+    "pageHeading": "<em>حسابي</em>"
   },
   "payments": {
     "productName": "طلب زهرة للزهور {orderNumber}",
@@ -2216,7 +2231,8 @@
       "notAboutProduct": "لا يتعلق بهذا المنتج.",
       "offensiveLanguage": "يحتوي على كلمات مسيئة.",
       "personalInformation": "يحتوي على معلومات شخصية.",
-      "spam": "يبدو رسالة مزعجة أو إعلانًا."
+      "spam": "يبدو رسالة مزعجة أو إعلانًا.",
+      "editAgain": "عدّله لإرساله مرة أخرى."
     },
     "section": {
       "heading": "التقييمات",
@@ -2250,17 +2266,17 @@
       "stateRejected": "غير مقبولة"
     },
     "form": {
-      "title": "تقييم {product}",
-      "editTitle": "تعديل تقييمك لـ {product}",
+      "title": "تقييم <em>{product}</em>",
+      "editTitle": "تعديل تقييمك لـ <em>{product}</em>",
       "intro": "سيظهر تقييمك في صفحة المنتج بعد أن يراجعه فريقنا.",
       "ratingLegend": "تقييمك",
       "bodyLabel": "رأيك",
-      "bodyHint": "بين {min} و{max} حرفًا. اذكر ما أعجبك، وكيف بدت الباقة، وكم دامت.",
-      "count": "{count} / {max}",
+      "bodyHint": "بين {min, number, latn} و{max, number, latn} حرفًا. اذكر ما أعجبك، وكيف بدت الباقة، وكم دامت.",
+      "count": "{count, number, latn} / {max, number, latn}",
       "photosLabel": "صور (اختياري)",
-      "photosHint": "حتى {max} صور للباقة التي استلمتها، بصيغة JPEG أو PNG أو WebP، وحتى {mb} ميغابايت لكل صورة. يُرجى عدم إظهار الوجوه أو المحتوى الديني: لا يمكن نشر الصور التي تُظهرها.",
+      "photosHint": "حتى {max, number, latn} صور للباقة التي استلمتها، بصيغة JPEG أو PNG أو WebP، وحتى {mb} ميغابايت لكل صورة. يُرجى عدم إظهار الوجوه أو المحتوى الديني: لا يمكن نشر الصور التي تُظهرها.",
       "noScriptPhotos": "دون JavaScript يجب أن يقل حجم الصور كلها معًا عن {mb} ميغابايت.",
-      "photoCount": "{count} من {max} صور",
+      "photoCount": "{count} من {max, number, latn} صور",
       "keepLabel": "صورك الحالية",
       "removePhoto": "أزل الصورة {number}",
       "removeNew": "أزل {name}",
@@ -2274,14 +2290,18 @@
       "ineligibleTitle": "لا يمكنك تقييم هذا المنتج بعد",
       "ineligibleBody": "لا يمكن تقييم {product} إلا للعملاء الذين استلموه. يمكنك كتابة تقييم بعد توصيل طلب يحتوي عليه.",
       "backToProduct": "العودة إلى {product}",
-      "myReviewsLink": "تقييماتي",
-      "namedPhotoError": "<name></name>: {message}"
+      "namedPhotoError": "<name></name>: {message}",
+      "crumbWrite": "اكتب تقييمًا",
+      "crumbEdit": "عدّل تقييمك",
+      "addPhoto": "أضف صورة",
+      "newPhoto": "جديدة",
+      "cancel": "إلغاء"
     },
     "errors": {
       "ratingRequired": "اختر تقييمًا من نجمة إلى 5 نجوم.",
       "bodyTooShort": "اكتب {min} أحرف على الأقل.",
-      "bodyTooLong": "اجعل تقييمك في حدود {max} حرف أو أقل.",
-      "tooManyPhotos": "يمكنك إضافة {max} صور كحد أقصى. أزل بعضها وحاول مجددًا.",
+      "bodyTooLong": "اجعل تقييمك في حدود {max, number, latn} حرف أو أقل.",
+      "tooManyPhotos": "يمكنك إضافة {max, number, latn} صور كحد أقصى. أزل بعضها وحاول مجددًا.",
       "photoType": "استخدم صورة بصيغة JPEG أو PNG أو WebP.",
       "photoTooLarge": "حجم هذه الصورة أكبر من {mb} ميغابايت. اختر صورة أصغر.",
       "photoTooSmall": "هذه الصورة صغيرة جدًا. استخدم صورة لا يقل ضلعها الأقصر عن {px} بكسل.",
@@ -2294,9 +2314,9 @@
     "mine": {
       "title": "تقييماتي",
       "description": "التقييمات التي كتبتها، والمنتجات التي يمكنك تقييمها.",
-      "heading": "تقييماتك",
+      "heading": "<em>تقييماتك</em>",
       "empty": "لم تكتب أي تقييم بعد.",
-      "readyHeading": "جاهزة للتقييم",
+      "readyHeading": "جاهزة <em>للتقييم</em>",
       "readyIntro": "منتجات من طلباتك التي تم توصيلها.",
       "readyEmpty": "لا شيء للتقييم الآن. تظهر هنا المنتجات من الطلبات التي تم توصيلها.",
       "readyWrite": "اكتب تقييمًا",
@@ -2308,7 +2328,9 @@
         "submittedGeneric": "شكرًا لك! سيظهر تقييمك بعد مراجعته.",
         "deleted": "حُذف تقييمك.",
         "missing": "هذا التقييم لم يعد موجودًا."
-      }
+      },
+      "pageHeading": "<em>تقييماتي</em>",
+      "deliveredOn": "تم التوصيل في {date}"
     },
     "delete": {
       "button": "احذف التقييم",

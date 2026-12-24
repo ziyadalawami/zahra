@@ -1,6 +1,6 @@
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
 import { addFromProductPage } from "./helpers/cart";
-import { createOrdersFor, customerWithCart } from "./helpers/checkout";
+import { createOrdersFor, customerWithCart, expectFitsEveryWidth } from "./helpers/checkout";
 import { expect, logIn, PASSWORD, signUpAndVerify, sql, test } from "./helpers/users";
 
 // specs/007-checkout US5: a read-only "My orders" page (FR-024, FR-024a).
@@ -57,6 +57,27 @@ test("a new customer sees the empty state", async ({ page }) => {
   const empty = page.locator('[data-slot="orders-empty"]');
   await expect(empty).toContainText("No orders yet");
   await expect(empty.getByRole("link", { name: "Go to the shop" })).toHaveAttribute("href", "/en/shop");
+  await expect(empty.getByRole("link", { name: "Shop by occasion" })).toHaveAttribute("href", "/en/occasions");
+});
+
+test("an order shows three photos at most, a stand-in for a deleted product, and no delivery time", async ({ page }) => {
+  const account = await newCustomer(page);
+  const [number] = await createOrdersFor(account.email, { placedToday: 1 });
+  const slugs = ["sunset-tulips", null, "tulip-carnival", "blush-rose-posy"];
+  for (const [position, slug] of slugs.entries()) {
+    await sql(
+      `insert into order_items (id, order_id, product_id, name_en, name_ar, unit_price_minor, quantity, position)
+       select gen_random_uuid()::text, o.id, (select id from products where slug = $2), 'Flowers', 'زهور', 1000, 1, $3
+         from orders o where o.order_number = $1`,
+      [number, slug, position],
+    );
+  }
+  await page.goto("/en/orders");
+  const card = page.locator('[data-slot="order-card"]');
+  await expect(card.locator('[data-slot="order-photos"] > *')).toHaveCount(3);
+  await expect(card.locator('[data-slot="order-photos"] img')).toHaveCount(2);
+  await expect(card).not.toContainText(/Morning|Afternoon|Evening/);
+  await expect(page.locator('[data-slot="order-count"]')).toHaveText("Showing 1 order");
 });
 
 test("a logged-out visit goes to login with a note and comes back", async ({ page }) => {
@@ -93,6 +114,7 @@ test.describe("My orders accessibility", () => {
       await page.goto(`/${locale}/orders`);
       await expect(page.locator('[data-slot="order-card"]')).toHaveCount(1);
       await expectNoSeriousA11yIssues(page);
+      await expectFitsEveryWidth(page);
     });
   }
 });

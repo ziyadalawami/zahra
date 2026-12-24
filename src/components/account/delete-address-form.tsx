@@ -48,7 +48,8 @@ export function DeleteAddressForm({ addressId, name }: { addressId: string; name
         name="intent"
         value="review"
         variant="ghost"
-        size="default"
+        size="sm"
+        className="text-muted-foreground"
       />
       {state.status === "error" ? <AccountFormError focusKey={state.nonce}>{t("errors.unexpected")}</AccountFormError> : null}
     </form>
@@ -76,14 +77,14 @@ function ConfirmStep({
       <p ref={questionRef} tabIndex={-1} role="alert" className="font-medium text-foreground">
         {t("addresses.deleteQuestion", { name })}
       </p>
-      <div className="flex flex-col gap-2 sm:flex-row">
+      <div className="flex flex-wrap gap-2">
         <AccountSubmitButton
           label={t("addresses.deleteConfirm")}
           pendingLabel={t("addresses.deleting")}
           name="intent"
           value="confirm"
           variant="destructive"
-          size="default"
+          size="sm"
         />
         <AccountSubmitButton
           label={t("addresses.deleteKeep")}
@@ -91,7 +92,7 @@ function ConfirmStep({
           name="intent"
           value="keep"
           variant="outline"
-          size="default"
+          size="sm"
         />
       </div>
     </form>

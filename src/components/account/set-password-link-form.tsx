@@ -37,16 +37,14 @@ export function SetPasswordLinkForm({ email }: { email: string }) {
   }
 
   return (
-    <form action={formAction} className="flex flex-col gap-6" data-slot="set-password-link">
+    <form action={formAction} className="flex flex-col gap-[18px]" data-slot="set-password-link">
       <input type="hidden" name="locale" value={locale} />
-      <p className="leading-relaxed text-muted-foreground">{t("password.googleOnly")}</p>
+      <p className="text-[15px] text-muted-foreground">{t("password.googleOnly")}</p>
       {state.status === "success" ? (
         <AccountStatus focusKey={state.nonce}>{t("password.linkSent", { email, hours: LINK_HOURS })}</AccountStatus>
       ) : null}
       {state.status === "error" ? <AccountFormError focusKey={state.nonce}>{errorText()}</AccountFormError> : null}
-      <div>
-        <AccountSubmitButton label={t("password.setPassword")} pendingLabel={t("password.setPasswordPending")} />
-      </div>
+      <AccountSubmitButton label={t("password.setPassword")} pendingLabel={t("password.setPasswordPending")} variant="outline" />
     </form>
   );
 }

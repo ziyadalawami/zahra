@@ -28,6 +28,10 @@ export const COLOR_TOKENS = [
   { name: "photo-ground", labelKey: "photoGround", value: "#EADFD3", group: "surface" },
   { name: "email-page", labelKey: "emailPage", value: "#F3ECE8", group: "surface" },
   { name: "email-foot", labelKey: "emailFoot", value: "#F7EEEB", group: "surface" },
+  { name: "sky", labelKey: "sky", value: "#E3E8F0", group: "surface" },
+  { name: "sage", labelKey: "sage", value: "#DCE5D3", group: "surface" },
+  { name: "stone", labelKey: "stone", value: "#ECE6E4", group: "surface" },
+  { name: "field-off", labelKey: "fieldOff", value: "#F4EFEA", group: "surface" },
   { name: "border", labelKey: "border", value: "rgba(58, 30, 36, 0.14)", group: "surface" },
   { name: "foreground", labelKey: "foreground", value: "#33282A", group: "text" },
   { name: "muted-foreground", labelKey: "mutedForeground", value: "#5E5250", group: "text" },
@@ -36,6 +40,7 @@ export const COLOR_TOKENS = [
   { name: "card-foreground", labelKey: "cardForeground", value: "#33282A", group: "text" },
   { name: "popover", labelKey: "popover", value: "#FFFDFB", group: "surface" },
   { name: "popover-foreground", labelKey: "popoverForeground", value: "#33282A", group: "text" },
+  { name: "sky-foreground", labelKey: "skyForeground", value: "#34455E", group: "text" },
   { name: "ink", labelKey: "ink", value: "#33282A", group: "text" },
   { name: "pomegranate", labelKey: "pomegranate", value: "#3A1E24", group: "brand" },
   { name: "pomegranate-hover", labelKey: "pomegranateHover", value: "#4A2830", group: "brand" },
@@ -127,10 +132,15 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   // 027: the summary tag, the notices' grounds and the gift card's border on its envelope.
   { foreground: "destructive", background: "kraft-light", minRatio: TEXT_CONTRAST },
   { foreground: "success", background: "kraft-light", minRatio: TEXT_CONTRAST },
-  { foreground: "destructive", background: "secondary", minRatio: NON_TEXT_CONTRAST },
   { foreground: "warning", background: "secondary", minRatio: NON_TEXT_CONTRAST },
-  { foreground: "warning", background: "kraft-light", minRatio: NON_TEXT_CONTRAST },
   { foreground: "muted-foreground", background: "kraft", minRatio: NON_TEXT_CONTRAST },
+  // 028: the status labels, and the email that can't be changed.
+  { foreground: "warning", background: "kraft-light", minRatio: TEXT_CONTRAST },
+  { foreground: "destructive", background: "secondary", minRatio: TEXT_CONTRAST },
+  { foreground: "sky-foreground", background: "sky", minRatio: TEXT_CONTRAST },
+  { foreground: "success", background: "sage", minRatio: TEXT_CONTRAST },
+  { foreground: "muted-foreground", background: "stone", minRatio: TEXT_CONTRAST },
+  { foreground: "muted-foreground", background: "field-off", minRatio: TEXT_CONTRAST },
 ];
 
 /** The kit's type styles (contracts/pieces.md "Type"), largest first. `key` names the label. */

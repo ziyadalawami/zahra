@@ -1,5 +1,6 @@
 import { addAddressViaUi, fillAddressForm, insertAddresses, listAddresses, SAMPLE_ADDRESS } from "./helpers/account";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
+import { expectFitsEveryWidth } from "./helpers/checkout";
 import { expect, logIn, signUpAndVerify, test } from "./helpers/users";
 
 // specs/009-user-profile US2: saved addresses on the account page (FR-009–FR-014, SC-003, SC-004).
@@ -145,9 +146,11 @@ test("the address pages have no serious accessibility issues in English and Arab
   for (const locale of ["en", "ar"] as const) {
     await page.goto(`/${locale}/account`);
     await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
     await page.goto(`/${locale}/account/addresses/new`);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     await expectNoSeriousA11yIssues(page);
+    await expectFitsEveryWidth(page);
   }
 
   // During a delete confirmation.

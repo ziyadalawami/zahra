@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AUTH_LINK_CLASSES, AuthPanel } from "@/components/auth/auth-panel";
+import type { ReactNode } from "react";
+import { AuthFrame, ResultTick } from "@/components/auth/auth-frame";
+import { BackToLogin } from "@/components/auth/back-to-login";
 import { ResendVerificationForm } from "@/components/auth/resend-verification-form";
-import { Link } from "@/i18n/navigation";
+import { ButtonLink } from "@/components/layout/button-link";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { verifyEmailToken } from "@/lib/auth/verify";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -32,43 +34,40 @@ export default async function VerifyEmailPage({ params }: PageProps) {
   const t = await getTranslations({ locale, namespace: "auth.verifyEmail" });
   const result = await verifyEmailToken(token);
 
-  const loginLink = (labelKey: "logIn" | "backToLogin") => (
-    <Link href="/login" className={AUTH_LINK_CLASSES}>
-      {t(labelKey)}
-    </Link>
-  );
+  const em = (chunks: ReactNode) => <em>{chunks}</em>;
 
   switch (result.kind) {
     case "verified":
+    case "alreadyVerified": {
+      const verified = result.kind === "verified";
       return (
-        <AuthPanel heading={t("verifiedHeading")} body={t("verifiedBody")}>
-          {loginLink("logIn")}
-        </AuthPanel>
+        <AuthFrame heading={t.rich(verified ? "verifiedHeading" : "alreadyVerifiedHeading", { em })}>
+          <ResultTick />
+          <p className="text-center">{t(verified ? "verifiedBody" : "alreadyVerifiedBody")}</p>
+          <ButtonLink href="/login" className="mt-6 w-full">
+            {t("logIn")}
+          </ButtonLink>
+          <ButtonLink href="/shop" variant="outline" arrow={false} className="mt-[10px] w-full">
+            {t("browseShop")}
+          </ButtonLink>
+        </AuthFrame>
       );
-    case "alreadyVerified":
-      return (
-        <AuthPanel heading={t("alreadyVerifiedHeading")} body={t("alreadyVerifiedBody")}>
-          {loginLink("logIn")}
-        </AuthPanel>
-      );
+    }
     case "expired":
+    case "invalid": {
+      const expired = result.kind === "expired";
       return (
-        <AuthPanel heading={t("expiredHeading")} body={t("expiredBody")}>
+        <AuthFrame heading={t.rich(expired ? "expiredHeading" : "invalidHeading", { em })}>
+          <p className="mb-[18px]">{t(expired ? "expiredBody" : "invalidBody")}</p>
           <ResendVerificationForm
-            email={result.email}
+            email={expired ? result.email : undefined}
             showEmailField
             submitLabelKey="submitNewLink"
             variant="primary"
           />
-          {loginLink("backToLogin")}
-        </AuthPanel>
+          <BackToLogin label={t("backToLogin")} />
+        </AuthFrame>
       );
-    case "invalid":
-      return (
-        <AuthPanel heading={t("invalidHeading")} body={t("invalidBody")}>
-          <ResendVerificationForm showEmailField submitLabelKey="submitNewLink" variant="primary" />
-          {loginLink("backToLogin")}
-        </AuthPanel>
-      );
+    }
   }
 }

@@ -63,7 +63,7 @@ export function ProfileForm({ defaults, email }: ProfileFormProps) {
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="flex flex-col gap-6">
+    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="flex flex-col gap-[18px]">
       <input type="hidden" name="locale" value={locale} />
 
       {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("details.saved")}</AccountStatus> : null}
@@ -73,12 +73,18 @@ export function ProfileForm({ defaults, email }: ProfileFormProps) {
 
       <TextField label={t("details.name")} name="name" field={field("name")} autoComplete="name" dir="auto" />
 
-      <div className="flex flex-col gap-2">
+      {/* Never a field (009 FR-006): plain text in the look of one that is switched off. */}
+      <div className="flex flex-col gap-[6px]">
         <span className="text-sm font-medium text-foreground">{t("details.email")}</span>
-        <span dir="ltr" className="text-start break-all text-foreground">
-          {email}
+        <span
+          data-slot="account-email"
+          className="flex min-h-[52px] items-center rounded-md border border-input bg-field-off px-[14px] py-3 text-muted-foreground"
+        >
+          <bdi dir="ltr" className="break-all">
+            {email}
+          </bdi>
         </span>
-        <span className="text-sm text-muted-foreground">{t("details.emailHint")}</span>
+        <span className="text-[13px] leading-[1.45] text-muted-foreground">{t("details.emailHint")}</span>
       </div>
 
       <TextField

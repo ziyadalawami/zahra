@@ -38,7 +38,11 @@ export default async function EditAddressPage({ params }: PageProps) {
   const t = await getTranslations({ locale, namespace: "account" });
 
   return (
-    <AddressPageShell title={t("addressForm.editTitle")} description={t("addressForm.description")}>
+    <AddressPageShell
+      title={t.rich("addressForm.editHeading", { em: (chunks) => <em>{chunks}</em> })}
+      crumb={t("addressForm.editTitle")}
+      description={t("addressForm.description")}
+    >
       <SavedAddressForm
         addressId={address.id}
         defaults={{

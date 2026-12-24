@@ -9,10 +9,10 @@ import { SavedAddressCard } from "./saved-address-card";
 export async function SavedAddressList({ addresses }: { addresses: SavedAddress[] }) {
   const t = await getTranslations("account.addresses");
   if (addresses.length === 0) {
-    return <p className="text-muted-foreground">{t("empty")}</p>;
+    return <p className="text-[15px] text-muted-foreground">{t("empty")}</p>;
   }
   return (
-    <ul aria-label={t("listLabel")} className="flex flex-col gap-4">
+    <ul aria-label={t("listLabel")} className="grid gap-3 lg:grid-cols-2">
       {addresses.map((address) => (
         <SavedAddressCard key={address.id} address={address} />
       ))}

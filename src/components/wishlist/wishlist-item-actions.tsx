@@ -2,8 +2,9 @@
 
 import { LoaderCircleIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useActionState, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useActionState, useCallback, useEffect, useRef } from "react";
 import { moveToCartAction, removeFromWishlistAction } from "@/app/[locale]/wishlist/actions";
+import { useHydrated } from "@/components/admin/use-hydrated";
 import { useCart } from "@/components/cart/cart-provider";
 import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -12,12 +13,6 @@ import { useHideRow } from "./wishlist-item-row";
 import { useWishlist } from "./wishlist-provider";
 
 type ItemProps = { productSlug: string; productName: string };
-
-const subscribeNothing = () => () => {};
-
-function useHydrated(): boolean {
-  return useSyncExternalStore(subscribeNothing, () => true, () => false);
-}
 
 /**
  * Handles one answer of a wishlist page action once hydrated: the header count, the hearts and
@@ -61,7 +56,7 @@ function useAnswer(
 
 /**
  * "Move to cart" (FR-012–FR-014): one unit into the cart and out of the wishlist. Disabled and
- * labelled "Out of stock" for sold-out products, like the cart button (the server refuses anyway).
+ * labelled "Sold out", like the tag, when nothing is left (the server refuses anyway).
  */
 export function MoveToCartForm({ productSlug, productName, available }: ItemProps & { available: boolean }) {
   const t = useTranslations("wishlist");
@@ -77,16 +72,19 @@ export function MoveToCartForm({ productSlug, productName, available }: ItemProp
       <input type="hidden" name="enhanced" value={hydrated ? "1" : ""} />
       <Button
         type="submit"
+        size="sm"
+        full
         disabled={isPending || !available}
         aria-disabled={!available || undefined}
         aria-busy={isPending || undefined}
         aria-label={available ? t("moveNamed", { name: productName }) : undefined}
         data-slot="wishlist-move-button"
+        className="aria-disabled:opacity-45"
       >
         {isPending ? (
           <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="size-5 animate-spin" />
         ) : null}
-        {!available ? tCatalog("outOfStock") : isPending ? t("moving") : t("move")}
+        {!available ? tCatalog("soldOut") : isPending ? t("moving") : t("move")}
       </Button>
     </form>
   );
@@ -117,10 +115,13 @@ export function RemoveFromWishlistForm({ productSlug, productName }: ItemProps) 
       <Button
         type="submit"
         variant="ghost"
+        size="sm"
+        full
         disabled={isPending}
         aria-busy={isPending || undefined}
         aria-label={t("removeNamed", { name: productName })}
         data-slot="wishlist-remove-button"
+        className="text-muted-foreground"
       >
         {isPending ? t("removing") : t("remove")}
       </Button>

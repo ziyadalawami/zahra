@@ -30,6 +30,7 @@ import {
 } from "./order-rules";
 import type { CheckoutChanges } from "./action-state";
 import { orderTotals } from "./order-pricing";
+import { ORDER_LIST_PHOTOS } from "./localize-order";
 
 /**
  * Checkout drafts and orders (specs/007-checkout data-model.md "Store functions", research R1,
@@ -544,16 +545,18 @@ export async function listOrders(userId: string) {
       status: true,
       currency: true,
       totalMinor: true,
-      discountMinor: true,
-      couponCode: true,
       deliveryDate: true,
-      deliverySlot: true,
-      slotStartMinute: true,
-      slotEndMinute: true,
       placedAt: true,
       paymentMethod: true,
       paymentStatus: true,
       paymentDeadline: true,
+      items: {
+        orderBy: { position: "asc" },
+        take: ORDER_LIST_PHOTOS,
+        select: {
+          product: { select: { images: { where: { position: 1 }, select: { path: true } } } },
+        },
+      },
     },
   });
 }

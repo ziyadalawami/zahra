@@ -24,8 +24,10 @@ type GoogleLoginSectionProps = GoogleLoginOptions & {
 export function GoogleLoginSection({ from, next, wishlistProduct, error }: GoogleLoginSectionProps) {
   const t = useTranslations("auth.google.errors");
   return (
-    <div className="flex flex-col gap-6">
-      {error ? <FormAlert focusKey={error} message={t(error)} /> : null}
+    <div>
+      {error ? (
+        <FormAlert className="mb-5" focusKey={error} message={t(error)} />
+      ) : null}
       <GoogleLoginButton from={from} next={next} wishlistProduct={wishlistProduct} />
       <AuthDivider />
     </div>

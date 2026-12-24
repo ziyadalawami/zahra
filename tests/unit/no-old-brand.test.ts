@@ -46,6 +46,14 @@ const REMOVED_COMPONENTS: { name: string; removed: boolean; task: string }[] = [
   { name: "popover-content", removed: true, task: "027 T029" },
   { name: "ADDRESS_SOURCE_INPUT_ID", removed: true, task: "027 T029" },
   { name: "SAVE_ADDRESS_ROW_ID", removed: true, task: "027 T029" },
+  // specs/028-account-auth-errors T031: the old login panel, error page and wishlist card.
+  { name: "AuthPanel", removed: true, task: "028 T031" },
+  { name: "AUTH_HEADING_CLASSES", removed: true, task: "028 T031" },
+  { name: "AUTH_LINK_CLASSES", removed: true, task: "028 T031" },
+  { name: "ResetLinkInvalidPanel", removed: true, task: "028 T031" },
+  { name: "PageSection", removed: true, task: "028 T031" },
+  { name: "localizeWishlistItem", removed: true, task: "028 T031" },
+  { name: "WishlistItemView", removed: true, task: "028 T031" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

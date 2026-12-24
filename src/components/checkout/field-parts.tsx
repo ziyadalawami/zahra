@@ -1,3 +1,4 @@
+import { XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { CheckoutFormError } from "@/lib/checkout/action-state";
 import { MAX_ORDERS_PER_DAY, MAX_OPEN_ORDERS } from "@/lib/checkout/order-limits";
@@ -15,8 +16,9 @@ export type FieldState = {
 export function FieldError({ id, error }: { id: string; error: string | null }) {
   if (!error) return null;
   return (
-    <p id={id} className="text-[13px] font-medium text-destructive">
-      {error}
+    <p id={id} className="flex items-center gap-[6px] text-[13px] text-destructive">
+      <XIcon aria-hidden="true" strokeWidth={1.25} className="size-4 shrink-0" />
+      <span className="min-w-0 break-words">{error}</span>
     </p>
   );
 }

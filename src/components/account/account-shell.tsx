@@ -1,45 +1,36 @@
 import type { ReactNode } from "react";
-import { getTranslations } from "next-intl/server";
-import { CategoryNav } from "@/components/catalog/category-nav";
+import { AccountNav, type AccountPage } from "@/components/account/account-nav";
 import { PageOpening } from "@/components/layout/page-opening";
-
-/** The four account pages, in the account menu's order. */
-export const ACCOUNT_PAGES = ["account", "orders", "wishlist", "reviews"] as const;
-export type AccountPage = (typeof ACCOUNT_PAGES)[number];
 
 type AccountShellProps = {
   current: AccountPage;
   /** Id of the `<h1>`. */
   id: string;
-  title: string;
+  /** An `<em>` in it is the accent word. */
+  title: ReactNode;
   /** One line under the heading. */
   body?: string;
   /** `data-slot` of that line (the wishlist count). */
   bodySlot?: string;
+  /** The frame of the content; an empty page brings its own (`null`). */
+  frame?: string | null;
   children: ReactNode;
 };
 
 /**
- * The frame of My account, My orders, My wishlist and My reviews (redesign 2026-11-25; 024
- * "Page opening"): the dark `PageOpening` with the page's heading and line, then a row of links
- * between the four pages (under the band until their own redesign, differences D-06) (the shop's `CategoryNav` in its quiet look, so it scrolls the same), then the page's content on
- * the same edges as the header.
+ * The frame of My account, My orders, My wishlist and My reviews (specs/028-account-auth-errors
+ * FR-009, FR-013): the dark `PageOpening` with the page's heading, its line and the links between
+ * the four pages, then the page's content on the same edges as the header.
  */
-export async function AccountShell({ current, id, title, body, bodySlot, children }: AccountShellProps) {
-  const t = await getTranslations("accountMenu");
+export function AccountShell({ current, id, title, body, bodySlot, frame = "page-wrap pt-10 pb-24", children }: AccountShellProps) {
   return (
     <>
-      <PageOpening id={id} title={title} lead={body} leadSlot={bodySlot} />
-      <div className="mx-auto w-full max-w-6xl px-4 pt-6 pb-16 lg:pt-8 sm:px-6 sm:pb-24">
-        <CategoryNav
-          label={t("pagesLabel")}
-          basePath=""
-          categories={ACCOUNT_PAGES.map((slug) => ({ slug, name: t(slug) }))}
-          currentSlug={current}
-          look="quiet"
-        />
-        <div className="mt-10 sm:mt-12">{children}</div>
-      </div>
+      <PageOpening id={id} title={title} lead={body} leadSlot={bodySlot}>
+        <div data-slot="opening-tabs" className="mt-[26px]">
+          <AccountNav current={current} />
+        </div>
+      </PageOpening>
+      {frame === null ? children : <div className={frame}>{children}</div>}
     </>
   );
 }

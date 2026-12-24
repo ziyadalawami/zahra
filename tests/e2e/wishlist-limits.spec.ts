@@ -66,9 +66,9 @@ test("a sold-out product can be saved, stays listed and can't be moved", async (
   await expect(pageHeart(page)).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => savedSlugs(account.email)).toEqual([product.slug]);
 
-  // FR-014: listed with "Out of stock", and "Move to cart" is unavailable.
+  // FR-014: listed with "Sold out", and "Move to cart" is unavailable.
   await page.goto("/en/wishlist");
-  await expect(row(page, product.slug)).toContainText("Out of stock");
+  await expect(row(page, product.slug)).toContainText("Sold out");
   await expect(row(page, product.slug).locator('[data-slot="wishlist-move-button"]')).toBeDisabled();
 
   // Back in stock: the button returns.

@@ -32,7 +32,7 @@ export function GoogleLoginButton({ from, next, wishlistProduct }: GoogleLoginBu
   const error = state.status === "error" ? state : null;
 
   return (
-    <form action={formAction} className="flex flex-col gap-4" data-slot="google-login">
+    <form action={formAction} className="flex flex-col gap-5" data-slot="google-login">
       {error?.formError ? (
         <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)} />
       ) : null}
@@ -60,24 +60,25 @@ type GoogleButtonViewProps = {
 
 /**
  * The Google button's look, shared by the form and `/style-guide` (contracts/ui.md): the auth
- * card's large button, theme tokens only, Google's mark unaltered, and a label that wraps rather
- * than clips on narrow phones.
+ * card's full-width button (boards `.gbtn`), theme tokens only, Google's mark unaltered, and a label
+ * that wraps rather than clips on narrow phones.
  */
 export function GoogleButtonView({ label, pendingLabel, pending = false, type = "submit" }: GoogleButtonViewProps) {
   return (
     <Button
       type={type}
       variant="outline"
+      full
       disabled={pending}
       aria-busy={pending}
-      className="w-full gap-3 border-border bg-card px-6 whitespace-normal text-foreground [&:lang(ar)]:normal-case hover:border-primary/50 hover:bg-secondary hover:text-secondary-foreground disabled:cursor-not-allowed"
+      className="gap-3 bg-card whitespace-normal"
     >
       {pending ? (
-        <Spinner className="size-[18px]" />
+        <Spinner className="size-5" />
       ) : (
         // A static brand file, not a content image: next/image would add nothing here.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={GOOGLE_MARK_SRC} alt={""} width={18} height={18} className="size-[18px] shrink-0" />
+        <img src={GOOGLE_MARK_SRC} alt={""} width={20} height={20} className="size-5 shrink-0" />
       )}
       <span>{pending ? pendingLabel : label}</span>
     </Button>

@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { sidewaysScroll } from "./helpers/checkout";
 import { tabTo } from "./helpers/keyboard";
 import { linkPath, waitForEmail } from "./helpers/outbox";
 import { PASSWORD, expect, logIn, signUp, signUpAndVerify, test, uniqueEmail } from "./helpers/users";
@@ -7,7 +8,7 @@ const LOCALES = [
   { locale: "en", dir: "ltr" },
   { locale: "ar", dir: "rtl" },
 ] as const;
-const WIDTHS = [320, 768, 1280];
+const WIDTHS = [320, 820, 1024, 1280];
 const ENGLISH_UI_WORDS = ["Log in", "Password", "Email", "Create account"];
 
 /** Requests a reset link for `email` and returns its token. */
@@ -19,10 +20,6 @@ async function resetToken(page: Page, email: string): Promise<string> {
   await expect(page.getByRole("main").getByRole("status")).toBeVisible();
   const path = linkPath(await waitForEmail(email, "passwordReset", { after: before }));
   return path.split("/").pop() ?? "";
-}
-
-async function horizontalOverflow(page: Page): Promise<number> {
-  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 }
 
 test.describe("auth pages in both languages (SC-005, SC-008)", () => {
@@ -41,7 +38,7 @@ test.describe("auth pages in both languages (SC-005, SC-008)", () => {
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         for (const width of WIDTHS) {
           await page.setViewportSize({ width, height: 800 });
-          expect(await horizontalOverflow(page), `${locale}${path} at ${width}px`).toBeLessThanOrEqual(0);
+          expect(await sidewaysScroll(page), `${locale}${path} at ${width}px`).toBeLessThanOrEqual(0);
         }
       }
     }

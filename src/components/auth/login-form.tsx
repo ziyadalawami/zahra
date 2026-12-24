@@ -1,14 +1,16 @@
 "use client";
 
 import type { LoginReason } from "@/lib/auth/login-reason";
+import { LockIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { loginAction } from "@/app/[locale]/(auth)/login/actions";
+import { TextLink } from "@/components/layout/text-link";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useSession } from "@/lib/auth/auth-client";
 import { PASSWORD_MAX_LENGTH } from "@/lib/auth/field-limits";
-import { AUTH_HEADING_CLASSES, AUTH_LINK_CLASSES } from "./auth-panel";
+import { AuthFrame, CardFoot } from "./auth-frame";
 import { FormAlert } from "./form-alert";
 import { FormField } from "./form-field";
 import { GoogleLoginSection, type GoogleLoginOptions } from "./google-login-section";
@@ -56,19 +58,15 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
     return key ? errorText(key) : undefined;
   };
   const forgotPasswordLink = (
-    <Link href="/forgot-password" className={AUTH_LINK_CLASSES}>
+    <TextLink kind="single" href="/forgot-password" className="self-start text-[15px]">
       {t("login.forgotPassword")}
-    </Link>
+    </TextLink>
   );
 
   return (
-    <div className="flex flex-col gap-6">
-      <h1 className={AUTH_HEADING_CLASSES}>
-        {t("login.heading")}
-      </h1>
-
+    <AuthFrame heading={t.rich("login.heading", { em: (chunks) => <em>{chunks}</em> })} lead={t("login.lead")}>
       {reason ? (
-        <Alert role="status" data-slot="login-reason">
+        <Alert role="status" data-slot="login-reason" icon={LockIcon} className="mb-5">
           <AlertDescription>{t(`login.reasons.${reason}`)}</AlertDescription>
         </Alert>
       ) : null}
@@ -76,7 +74,7 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
       {google ? <GoogleLoginSection from="login" next={next} wishlistProduct={wishlistProduct} error={google.error} /> : null}
 
       {error?.formError ? (
-        <FormAlert focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
+        <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)}>
           {error.formError === "invalidCredentials" || error.formError === "tooManyAttempts"
             ? forgotPasswordLink
             : null}
@@ -86,8 +84,7 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
         </FormAlert>
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-5" noValidate>
-
+      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="next" value={next} />
         {wishlistProduct ? <input type="hidden" name="wishlistProduct" value={wishlistProduct} /> : null}
@@ -110,18 +107,16 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
           maxLength={PASSWORD_MAX_LENGTH}
           error={fieldError("password")}
         />
+        {forgotPasswordLink}
         <SubmitButton label={t("login.submit")} pendingLabel={t("login.pending")} />
       </form>
 
-      <div className="flex flex-col gap-1 border-t border-border pt-4">
-        {forgotPasswordLink}
-        <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground">
-          <span>{t("login.newHere")}</span>
-          <Link href="/signup" className={AUTH_LINK_CLASSES}>
-            {t("login.createAccount")}
-          </Link>
-        </p>
-      </div>
-    </div>
+      <CardFoot>
+        {t("login.newHere")}{" "}
+        <TextLink kind="inline" href="/signup" className="font-medium">
+          {t("login.createAccount")}
+        </TextLink>
+      </CardFoot>
+    </AuthFrame>
   );
 }

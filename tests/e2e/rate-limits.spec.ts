@@ -28,7 +28,7 @@ test("a device can send 5 sign-ups an hour; the 6th is refused and sends nothing
     const response = await replayForm(page.request, form, {
       extra: { name: "Rana", email: uniqueEmail("limit-signup"), password: "flowers-123" },
     });
-    expect(await response.text()).toContain("Check your email");
+    expect(await response.text()).toContain("Check your <em>email</em>");
   }
 
   const sixth = uniqueEmail("limit-signup-6");
@@ -47,7 +47,7 @@ test("a device can send 5 reset requests in 15 minutes, for any addresses; the a
   const { page, form } = await noJsForm(browser, { baseURL, path: "/en/forgot-password", ip: randomIp() });
   for (const email of [known, uniqueEmail("r1"), uniqueEmail("r2"), uniqueEmail("r3"), uniqueEmail("r4")]) {
     const response = await replayForm(page.request, form, { extra: { email } });
-    expect(await response.text()).toContain("Check your email");
+    expect(await response.text()).toContain("Check your <em>email</em>");
   }
 
   const knownTwo = (await insertReviewer("Known two")).email;

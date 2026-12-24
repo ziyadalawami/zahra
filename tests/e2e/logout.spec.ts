@@ -31,6 +31,15 @@ test.describe("log out (US3)", () => {
     await expect(accountButton(page, name)).toHaveCount(0);
   });
 
+  test("\"Log out\" on My account does the same (028 FR-014)", async ({ page }) => {
+    const { email } = await signUpAndVerify(page);
+    await logIn(page, { email });
+    await page.goto("/en/account");
+    await page.locator("#log-out").getByRole("button", { name: "Log out" }).click();
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(loginLink(page)).toBeVisible();
+  });
+
   test("logging out in Arabic goes to the Arabic Home page", async ({ page }) => {
     const { email, name } = await signUpAndVerify(page);
     await logIn(page, { email });

@@ -49,6 +49,12 @@
   --kraft-fold: #D3B585;
   --drawing-leaf: #D3DBC8;
   --drawing-petal: #E8B9B6;
+  /* 028: the status labels' grounds, and a field that can't be changed. */
+  --sky: #E3E8F0;
+  --sky-foreground: #34455E;
+  --sage: #DCE5D3;
+  --stone: #ECE6E4;
+  --field-off: #F4EFEA;
 
   /* The page frame (kit .wrap): 1440 px wide at most, 16 px sides, 64 px from 1024 px. */
   --wrap-max: 1440px;
@@ -131,6 +137,11 @@
   --color-kraft-fold: var(--kraft-fold);
   --color-drawing-leaf: var(--drawing-leaf);
   --color-drawing-petal: var(--drawing-petal);
+  --color-sky: var(--sky);
+  --color-sky-foreground: var(--sky-foreground);
+  --color-sage: var(--sage);
+  --color-stone: var(--stone);
+  --color-field-off: var(--field-off);
 
   /* One corner, 8 px, on every frame (024 FR-010, SC-003): pages not yet rebuilt that still ask
      for a smaller or larger step get the same corner. */
@@ -1975,7 +1986,8 @@ html[data-page-behind] {
   scrollbar-width: none;
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: 3.75rem;
+  /* Clear of the arrow (44px) and the fade beside it (24px). */
+  scroll-padding-inline: 4.5rem;
 }
 .category-tabs::-webkit-scrollbar {
   display: none;

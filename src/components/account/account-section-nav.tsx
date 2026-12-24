@@ -1,39 +1,58 @@
-import { ChevronRightIcon, KeyRoundIcon, MapPinIcon, UserRoundIcon } from "lucide-react";
-import { getTranslations } from "next-intl/server";
+"use client";
 
-const SECTIONS = [
-  { id: "details", icon: UserRoundIcon },
-  { id: "addresses", icon: MapPinIcon },
-  { id: "password", icon: KeyRoundIcon },
-] as const;
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+
+const SECTIONS = ["details", "addresses", "password", "log-out"] as const;
+type SectionId = (typeof SECTIONS)[number];
+
+/** A section is being read once its top has passed this part of the window. */
+const READING_LINE = 0.4;
+
+function sectionBeingRead(): SectionId {
+  const line = window.innerHeight * READING_LINE;
+  const passed = SECTIONS.filter((id) => {
+    const section = document.getElementById(id);
+    return section !== null && section.getBoundingClientRect().top <= line;
+  });
+  return passed.at(-1) ?? SECTIONS[0];
+}
 
 /**
- * The My account page's contents (redesign 2026-11-25): one row per section (personal details,
- * saved addresses, change password), each a plain link to its `#id`, so the sections further
- * down are found at a glance and work without JavaScript. On wide screens it stays in view beside
- * the forms; on phones it sits above them. A Google-only account's password row reads "Password",
- * like its section (specs/021-google-login FR-022).
+ * The My account page's contents, beside its panels from `lg` only (specs/028-account-auth-errors
+ * FR-014, research R5, boards `.sec-nav`). It stays in view and marks the section being read. The
+ * links are plain `#id` links; without JavaScript the mark stays on the first one.
  */
-export async function AccountSectionNav({ passwordSet = true }: { passwordSet?: boolean }) {
-  const t = await getTranslations("account");
+export function AccountSectionNav() {
+  const t = useTranslations("account");
+  const tMenu = useTranslations("accountMenu");
+  const [current, setCurrent] = useState<SectionId>(SECTIONS[0]);
+
+  useEffect(() => {
+    const update = () => setCurrent(sectionBeingRead());
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
-    <nav aria-label={t("sectionsLabel")} className="lg:sticky lg:top-[calc(6rem+var(--offline-notice-height,0px))]">
-      <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-card">
-        {SECTIONS.map(({ id, icon: Icon }) => (
+    <nav
+      aria-label={t("sectionsLabel")}
+      className="sticky top-[calc(var(--header-h)+var(--offline-notice-height,0px)+24px)]"
+    >
+      <ul>
+        {SECTIONS.map((id) => (
           <li key={id}>
             <a
               href={`#${id}`}
-              className="group flex min-h-14 items-center gap-3 px-4 text-foreground transition-colors duration-150 hover:text-primary"
+              aria-current={id === current ? "true" : undefined}
+              className="flex min-h-11 items-center border-s-2 border-pomegranate/14 ps-4 text-[15px] text-foreground no-underline transition-colors duration-150 hover:text-primary aria-[current=true]:border-primary aria-[current=true]:font-medium aria-[current=true]:text-primary"
             >
-              <Icon aria-hidden="true" strokeWidth={1.25} className="size-5 shrink-0 text-primary" />
-              <span className="flex-1">
-                {id === "password" && !passwordSet ? t("password.setHeading") : t(`${id}.heading`)}
-              </span>
-              <ChevronRightIcon
-                aria-hidden="true"
-                strokeWidth={1.25}
-                className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5"
-              />
+              {id === "log-out" ? tMenu("logOut") : t(`${id}.heading`)}
             </a>
           </li>
         ))}
