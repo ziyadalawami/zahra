@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AdminCatalogList } from "@/components/admin/admin-catalog-list";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { listAdminOccasions } from "@/lib/admin/catalog-text-store";
@@ -20,12 +21,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /** The eight occasions with their product counts (specs/008-admin-panel US6-3, FR-016). */
 export default async function AdminOccasionsPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
-  await requireAdmin(locale, "/admin/occasions");
+  const session = await requireAdmin(locale, "/admin/occasions");
   const t = await getTranslations({ locale, namespace: "admin.occasions" });
   return (
-    <>
-      <AdminPageHeader title={t("title")} description={t("description")} />
+    <AdminPage section="occasions" userName={session.user.name}>
+      <AdminHeading title={t("title")} line={t("description")} />
       <AdminCatalogList kind="occasions" rows={await listAdminOccasions()} />
-    </>
+    </AdminPage>
   );
 }

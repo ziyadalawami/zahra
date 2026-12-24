@@ -1,36 +1,45 @@
+import { DOT_BEFORE } from "@/components/ui/dot-before";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
-import { PaymentStatusBadge } from "@/components/orders/payment-status-badge";
-import { Badge } from "@/components/ui/badge";
-import { Link } from "@/i18n/navigation";
 import type { AdminOrderRow } from "@/lib/admin/order-admin-store";
 import { utcDateToIsoDate } from "@/lib/checkout/delivery-date";
-import { formatDate, formatDeliveryDate } from "@/lib/locale-format";
-import { orderDiscount, orderSlot } from "@/lib/checkout/localize-order";
-import { CouponLine } from "@/components/orders/coupon-line";
+import { slotParam } from "@/lib/checkout/delivery-slots";
+import { orderSlot } from "@/lib/checkout/localize-order";
 import { formatOrderNumber } from "@/lib/checkout/order-rules";
 import { env } from "@/lib/env";
+import { formatDate, formatDeliveryDate } from "@/lib/locale-format";
+import { AdminCard, AdminCardList } from "./admin-card";
+import { AdminPaymentLabel } from "./admin-payment-label";
+import { AdminTable } from "./admin-table";
+import { AdminTableLink } from "./admin-table-link";
+import { cn } from "@/lib/utils";
 
 type AdminOrderTableProps = {
   rows: readonly AdminOrderRow[];
   /** True when a status filter or search is active, for the empty message. */
   filtered: boolean;
+  /** A customer's own orders: number, placed, total and status only. */
+  short?: boolean;
 };
 
+const COLUMNS = ["number", "placed", "delivery", "recipient", "total", "status", "payment"] as const;
+const SHORT_COLUMNS = ["number", "placed", "total", "status"] as const;
+
 /**
- * The order list (specs/008-admin-panel FR-018, contracts/ui-admin.md): a table on wide screens,
- * stacked cards on phones. Every row links to the order's page.
+ * The order list (specs/008-admin-panel FR-018, 029 FR-018, FR-022, board `AdminOrders`): a table
+ * from 1024 px, cards on phones. The payment is one label; its method and the coupon are on the
+ * order's own page.
  */
-export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) {
+export async function AdminOrderTable({ rows, filtered, short = false }: AdminOrderTableProps) {
   const t = await getTranslations("admin.orders");
+  const tSlots = await getTranslations("delivery.slots");
   const format = await getFormatter();
 
   if (rows.length === 0) {
     return (
-      <p role="status" className="panel p-6 text-muted-foreground">
+      <p role="status" className={cn("text-muted-foreground", short ? "pb-3" : "panel p-6")}>
         {filtered ? t("emptyFiltered") : t("empty")}
       </p>
     );
@@ -38,119 +47,92 @@ export async function AdminOrderTable({ rows, filtered }: AdminOrderTableProps) 
 
   const items = rows.map((row) => ({
     ...row,
-    displayNumber: formatOrderNumber(row.orderNumber),
+    number: (
+      <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
+        {formatOrderNumber(row.orderNumber)}
+      </bdi>
+    ),
     placed: formatDate(format, row.placedAt, env.STORE_TIME_ZONE),
     delivery: formatDeliveryDate(format, utcDateToIsoDate(row.deliveryDate)),
     slot: orderSlot(row),
-    discount: orderDiscount(row),
+    total: <Price amountMinor={row.totalMinor} currency={row.currency} />,
   }));
-
-  // The method, its status and a refund still owed (specs/015-card-payments FR-021, FR-022).
-  const payment = (item: (typeof items)[number]) => (
-    <span data-slot="admin-order-payment" className="flex flex-wrap items-center gap-2">
-      <span className="text-foreground">{item.paymentMethod === "CARD" ? t("payment.method.card") : t("payment.method.cashOnDelivery")}</span>
-      <PaymentStatusBadge method={item.paymentMethod} status={item.paymentStatus} />
-      {item.refundState === "NEEDED" ? (
-        <Badge variant="destructive-outline" data-slot="refund-needed">
-          {t("payment.refundNeeded")}
-        </Badge>
-      ) : null}
-    </span>
-  );
-
-  const numberLink = (item: (typeof items)[number]) => (
-    <Link
-      href={`/admin/orders/${item.orderNumber}`}
-      className="text-link"
-    >
-      <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
-        {item.displayNumber}
-      </bdi>
-      <PendingLinkIndicator />
-    </Link>
-  );
+  const columns = short ? SHORT_COLUMNS : COLUMNS;
 
   return (
     <div data-slot="admin-order-list">
-      {/* Phones: cards. */}
-      <ul aria-label={t("listLabel")} className="flex flex-col gap-3 md:hidden">
+      <AdminCardList label={t("listLabel")}>
         {items.map((item) => (
-          <li
-            key={item.id}
-            data-slot="admin-order-row"
-            data-order-number={item.orderNumber}
-            className="flex flex-col gap-2 panel p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {numberLink(item)}
-              <OrderStatusBadge status={item.status} />
-            </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="text-muted-foreground">{t("columns.recipient")}</dt>
-              <dd className="break-words text-foreground">
-                <bdi>{item.recipientName}</bdi>
-              </dd>
-              <dt className="text-muted-foreground">{t("columns.placed")}</dt>
-              <dd className="text-foreground">{item.placed}</dd>
-              <dt className="text-muted-foreground">{t("columns.delivery")}</dt>
-              <dd className="flex flex-col text-foreground">
-                <span>{item.delivery}</span>
-                <DeliverySlotText slot={item.slot} className="text-muted-foreground" />
-              </dd>
-              <dt className="text-muted-foreground">{t("columns.total")}</dt>
-              <dd className="flex flex-col text-foreground">
-                <Price amountMinor={item.totalMinor} currency={item.currency} />
-                <CouponLine discount={item.discount} currency={item.currency} />
-              </dd>
-              <dt className="text-muted-foreground">{t("columns.payment")}</dt>
-              <dd>{payment(item)}</dd>
-            </dl>
+          <li key={item.id} data-slot="admin-order-row" data-order-number={item.orderNumber}>
+            <AdminCard href={`/admin/orders/${item.orderNumber}`}>
+              <span className="flex justify-between gap-2 font-medium">
+                {item.number}
+                {item.total}
+              </span>
+              <span className="label-text mt-1 block break-words text-muted-foreground">
+                {short ? (
+                  item.placed
+                ) : (
+                  <>
+                    {item.delivery}
+                    {item.slot ? <span className={DOT_BEFORE}>{tSlots(slotParam(item.slot.key))}</span> : null}
+                    {/* The dot stays outside the name: inside, it would follow the name's own direction. */}
+                    <span className={DOT_BEFORE}>
+                      <bdi>{item.recipientName}</bdi>
+                    </span>
+                  </>
+                )}
+              </span>
+              <span className="mt-[10px] flex flex-wrap gap-[6px]">
+                <OrderStatusBadge status={item.status} />
+                {short ? null : <AdminPaymentLabel order={item} />}
+              </span>
+            </AdminCard>
           </li>
         ))}
-      </ul>
+      </AdminCardList>
 
-      {/* Wide screens: a table. */}
-      <div className="hidden overflow-x-auto panel md:block">
-        <table className="w-full text-start text-sm">
-          <caption className="sr-only">{t("listLabel")}</caption>
-          <thead className="border-b border-border text-muted-foreground">
-            <tr>
-              {(["number", "placed", "delivery", "recipient", "total", "payment", "status"] as const).map((column) => (
-                <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
-                  {t(`columns.${column}`)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {items.map((item) => (
-              <tr key={item.id} data-slot="admin-order-row" data-order-number={item.orderNumber}>
-                <td className="px-4 py-1">{numberLink(item)}</td>
-                <td className="px-4 py-3 text-foreground">{item.placed}</td>
-                <td className="px-4 py-3 text-foreground">
-                  <span className="flex flex-col">
-                    <span>{item.delivery}</span>
-                    <DeliverySlotText slot={item.slot} className="text-sm text-muted-foreground" />
-                  </span>
-                </td>
-                <td className="max-w-56 px-4 py-3 break-words text-foreground">
-                  <bdi>{item.recipientName}</bdi>
-                </td>
-                <td className="px-4 py-3 text-foreground">
-                  <span className="flex flex-col">
-                    <Price amountMinor={item.totalMinor} currency={item.currency} />
-                    <CouponLine discount={item.discount} currency={item.currency} />
-                  </span>
-                </td>
-                <td className="px-4 py-3">{payment(item)}</td>
-                <td className="px-4 py-3">
-                  <OrderStatusBadge status={item.status} />
-                </td>
-              </tr>
+      <AdminTable label={t("listLabel")} bare={short}>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column} scope="col">
+                {t(`columns.${column}`)}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id} data-slot="admin-order-row" data-order-number={item.orderNumber}>
+              <td>
+                <AdminTableLink href={`/admin/orders/${item.orderNumber}`}>{item.number}</AdminTableLink>
+              </td>
+              <td className="whitespace-nowrap">{item.placed}</td>
+              {short ? null : (
+                <>
+                  <td>
+                    {item.delivery}
+                    <DeliverySlotText slot={item.slot} className="block text-[13px] text-muted-foreground" />
+                  </td>
+                  <td className="max-w-48 break-words">
+                    <bdi>{item.recipientName}</bdi>
+                  </td>
+                </>
+              )}
+              <td className="whitespace-nowrap">{item.total}</td>
+              <td>
+                <OrderStatusBadge status={item.status} />
+              </td>
+              {short ? null : (
+                <td>
+                  <AdminPaymentLabel order={item} />
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </AdminTable>
     </div>
   );
 }

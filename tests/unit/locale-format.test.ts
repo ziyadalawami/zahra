@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatCalendarDay,
   formatChartDay,
+  formatShortDay,
   formatCount,
   formatDate,
   formatDateTime,
@@ -42,6 +43,7 @@ describe("Western digits in Arabic", () => {
     ["formatDeliveryDate", () => formatDeliveryDate(ar, "2026-11-23")],
     ["formatCalendarDay", () => formatCalendarDay(ar, "2026-11-23")],
     ["formatChartDay", () => formatChartDay(ar, "2026-11-23")],
+    ["formatShortDay", () => formatShortDay(ar, "2026-11-23")],
     ["formatDate", () => formatDate(ar, MOMENT, "Asia/Riyadh")],
     ["formatDateTime", () => formatDateTime(ar, MOMENT, "Asia/Riyadh")],
     ["formatTime", () => formatTime(ar, MOMENT, "Asia/Riyadh")],
@@ -91,6 +93,7 @@ describe("each date kind", () => {
     expect(formatTime(en, MOMENT, "UTC")).toBe("2:05 PM");
     expect(formatYear(en, MOMENT, "UTC")).toBe("2026");
     expect(formatChartDay(en, "2026-11-23")).toBe("Nov 23");
+    expect(formatShortDay(en, "2026-11-23")).toBe("Mon, Nov 23");
   });
 
   it("formats in Arabic", () => {

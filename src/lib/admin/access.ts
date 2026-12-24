@@ -3,6 +3,7 @@ import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { getSession } from "@/lib/auth/session";
 import { adminAccess, type AdminAccess } from "./access-rules";
+import { readAdminCounts } from "./admin-counts";
 import { logAdminEvent } from "./log";
 
 /**
@@ -58,6 +59,9 @@ export async function requireAdmin(locale: AppLocale, returnPath: string): Promi
     logRefusal(refused, session);
     return redirectAway(refused, locale, returnPath);
   }
+  // The menu's numbers start here, beside the page's own reads, and the frame waits for them
+  // (specs/029-admin-pages research R3). A page that stops early leaves no unhandled failure.
+  readAdminCounts().catch(() => undefined);
   return session;
 }
 

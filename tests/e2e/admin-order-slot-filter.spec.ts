@@ -73,9 +73,10 @@ test("the order list filters by delivery date and slot, with and without JavaScr
   });
   const noJs = await context.newPage();
   await noJs.goto("/en/admin/orders");
+  await noJs.getByText("More filters").click();
   await noJs.locator("#order-date").fill(date);
   await noJs.locator("#order-slot").selectOption("evening");
-  await noJs.locator('[data-slot="order-list-filters"] button[type="submit"]').click();
+  await noJs.getByRole("button", { name: "Apply filters" }).click();
   await expect(noJs).toHaveURL(new RegExp(`date=${date}.*slot=evening`));
   await expect(noJs.locator('[data-slot="admin-order-list"] table tbody tr')).toHaveCount(1);
   await context.close();

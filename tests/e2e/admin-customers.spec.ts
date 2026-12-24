@@ -77,7 +77,7 @@ test.describe("list", () => {
     await page.getByRole("link", { name: "Highest spending" }).click();
     await expect(page).toHaveURL(new RegExp(`/en/admin/customers\\?q=${tag}&sort=spent$`));
     expect((await rowEmails(page))[0]).toBe(accounts.a);
-    await expect(page.getByRole("link", { name: "Highest spending" })).toHaveAttribute("aria-current", "true");
+    await expect(page.getByRole("link", { name: "Highest spending" })).toHaveAttribute("aria-current", "page");
 
     await page.getByRole("link", { name: "Most orders" }).click();
     await expect(page).toHaveURL(/sort=orders/);

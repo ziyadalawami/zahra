@@ -113,6 +113,7 @@ export const CONTRAST_PAIRS: readonly ContrastPair[] = [
   { foreground: "paper", background: "ink", minRatio: TEXT_CONTRAST },
   { foreground: "paper", alpha: 0.7, background: "pomegranate", minRatio: TEXT_CONTRAST },
   { foreground: "paper", alpha: 0.72, background: "pomegranate", minRatio: TEXT_CONTRAST },
+  { foreground: "paper", alpha: 0.78, background: "pomegranate", minRatio: TEXT_CONTRAST },
   { foreground: "paper", alpha: 0.8, background: "pomegranate", minRatio: TEXT_CONTRAST },
   { foreground: "paper", alpha: 0.82, background: "pomegranate", minRatio: TEXT_CONTRAST },
   { foreground: "paper", alpha: 0.86, background: "pomegranate", minRatio: TEXT_CONTRAST },

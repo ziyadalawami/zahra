@@ -1,10 +1,11 @@
 import Form from "next/form";
 import { useLocale, useTranslations } from "next-intl";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { TextLink } from "@/components/layout/text-link";
 import { Input } from "@/components/ui/input";
-import { getPathname, Link } from "@/i18n/navigation";
+import { getPathname } from "@/i18n/navigation";
 import { CUSTOMER_SORTS, type CustomerSort } from "@/lib/admin/customer-rules";
-import { cn } from "@/lib/utils";
+import { AdminField } from "./admin-field";
+import { FilterLinks } from "./filter-links";
 import { SubmitButton } from "./submit-button";
 
 type CustomerListFiltersProps = {
@@ -16,9 +17,6 @@ type CustomerListFiltersProps = {
   queryTooLong: boolean;
   maxLength: number;
 };
-
-const SORT_LINK_CLASSES =
-  "label-text relative inline-flex min-h-11 items-center rounded-md border px-4 transition-colors duration-150";
 
 /**
  * Search by name or email and the three sort orders (specs/019-admin-customers-formatting FR-008–
@@ -33,74 +31,56 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
   const sortQuery = sort === "joined" ? {} : { sort };
 
   return (
-    <div data-slot="customer-list-filters" className="flex flex-col gap-4 panel p-4 sm:p-6">
+    <div data-slot="customer-list-filters" className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+      <FilterLinks
+        label={t("sort.label")}
+        links={CUSTOMER_SORTS.map((option) => ({
+          key: option,
+          href: {
+            pathname: "/admin/customers",
+            query: { ...(q ? { q } : {}), ...(option === "joined" ? {} : { sort: option }) },
+          },
+          label: t(`sort.${option}`),
+          current: option === sort,
+        }))}
+      />
       {/* Its own name, so screen readers can tell it from the header's search (UX audit
           2026-11-30, axe "landmark-unique"). */}
-      <Form action={getPathname({ locale, href: "/admin/customers" })} role="search" aria-label={t("search.region")} className="flex flex-col gap-2">
-        <label htmlFor="customer-search" className="text-sm font-medium text-foreground">
-          {t("search.label")}
-        </label>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Input
-            size="sm"
-            id="customer-search"
-            type="search"
-            name="q"
-            defaultValue={rawQ ?? ""}
-            placeholder={t("search.placeholder")}
-            autoComplete="off"
-            spellCheck={false}
-            aria-invalid={queryTooLong || undefined}
-            aria-describedby={queryTooLong ? "customer-search-error" : undefined}
-            className="sm:max-w-md"
-          />
-          {sort === "joined" ? null : <input type="hidden" name="sort" value={sort} />}
-          <SubmitButton pendingLabel={tCommon("searching")}>{t("search.submit")}</SubmitButton>
-          {rawQ ? (
-            <Link
-              href={{ pathname: "/admin/customers", query: sortQuery }}
-              className="text-link text-sm"
-            >
-              {t("search.clear")}
-              <PendingLinkIndicator />
-            </Link>
-          ) : null}
-        </div>
-        {queryTooLong ? (
-          <p id="customer-search-error" role="alert" className="text-sm text-destructive">
-            {t("errors.queryTooLong", { max: maxLength })}
-          </p>
+      <Form
+        key={`${rawQ ?? ""}/${sort}`}
+        action={getPathname({ locale, href: "/admin/customers" })}
+        role="search"
+        aria-label={t("search.region")}
+        className="w-full lg:w-[420px] lg:shrink-0"
+      >
+        {sort === "joined" ? null : <input type="hidden" name="sort" value={sort} />}
+        <AdminField
+          id="customer-search"
+          label={t("search.label")}
+          error={queryTooLong ? t("errors.queryTooLong", { max: maxLength }) : null}
+        >
+          <div className="flex gap-2">
+            <Input
+              id="customer-search"
+              type="search"
+              name="q"
+              defaultValue={rawQ ?? ""}
+              placeholder={t("search.placeholder")}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={queryTooLong || undefined}
+              aria-describedby={queryTooLong ? "customer-search-error" : undefined}
+              className="flex-1"
+            />
+            <SubmitButton pendingLabel={tCommon("searching")}>{t("search.submit")}</SubmitButton>
+          </div>
+        </AdminField>
+        {rawQ ? (
+          <TextLink kind="inline" href={{ pathname: "/admin/customers", query: sortQuery }} className="mt-2 text-sm font-medium">
+            {t("search.clear")}
+          </TextLink>
         ) : null}
       </Form>
-
-      <nav aria-label={t("sort.label")}>
-        <ul className="flex flex-wrap gap-2">
-          {CUSTOMER_SORTS.map((option) => {
-            const current = option === sort;
-            return (
-              <li key={option}>
-                <Link
-                  href={{
-                    pathname: "/admin/customers",
-                    query: { ...(q ? { q } : {}), ...(option === "joined" ? {} : { sort: option }) },
-                  }}
-                  aria-current={current ? "true" : undefined}
-                  data-slot="customer-sort"
-                  className={cn(
-                    SORT_LINK_CLASSES,
-                    current
-                      ? "border-primary bg-secondary text-foreground"
-                      : "border-border bg-card text-foreground hover:border-primary hover:text-primary",
-                  )}
-                >
-                  {t(`sort.${option}`)}
-                  <PendingLinkIndicator />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
     </div>
   );
 }

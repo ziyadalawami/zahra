@@ -68,7 +68,7 @@ test("the list shows products, and name search and the category filter narrow it
   await expect(row).toContainText(product.nameEn);
   await expect(row).toContainText(formatPrice(2500));
   await expect(row).toContainText("Not featured");
-  await expect(row.getByRole("img")).toBeVisible();
+  await expect(row.locator("img")).toBeVisible();
 
   const filters = page.locator('[data-slot="product-list-filters"]');
   await filters.getByLabel("Product name").fill(product.nameAr);
@@ -223,10 +223,10 @@ test("photos can be moved and removed with the keyboard (FR-026)", async ({ page
   await signUpAdminAndLogIn(page);
   await openEdit(page, product.id);
   await expect(photoCard(page, 0).getByLabel("Description in English")).toHaveValue("Photo 1");
-  await page.getByRole("button", { name: "Move photo 2 up" }).focus();
+  await page.getByRole("button", { name: "Move photo 2 earlier" }).focus();
   await page.keyboard.press("Enter");
   await expect(photoCard(page, 0).getByLabel("Description in English")).toHaveValue("Photo 2");
-  await expect(page.getByRole("button", { name: "Move photo 1 down" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Move photo 1 later" })).toBeFocused();
   await addPhotos(page, [await jpeg("third.jpg")]);
   await page.getByRole("button", { name: "Remove photo 3" }).focus();
   await page.keyboard.press("Enter");
@@ -287,8 +287,8 @@ test("an admin adds a product with uploaded photos; it is last in the shop and c
     const ratio = await preview.evaluate((image: HTMLImageElement) => image.naturalWidth / image.naturalHeight);
     expect(ratio).toBeCloseTo(0.8, 2);
   }
-  await page.getByRole("button", { name: "Move photo 3 up" }).click();
-  await page.getByRole("button", { name: "Move photo 2 up" }).click();
+  await page.getByRole("button", { name: "Move photo 3 earlier" }).click();
+  await page.getByRole("button", { name: "Move photo 2 earlier" }).click();
   for (let index = 0; index < 3; index += 1) {
     await photoCard(page, index).getByLabel("Description in English").fill(`New photo ${index + 1}`);
     await photoCard(page, index).getByLabel("Description in Arabic").fill(`صورة جديدة ${index + 1}`);
@@ -387,7 +387,7 @@ test("an admin deletes a product; carts show a notice and orders keep the line (
   await expect(stalePage.getByRole("alert").filter({ hasText: "This product was deleted while you were editing it" })).toBeVisible();
   expect(await productBySlug(product.slug)).toBeNull();
   await stalePage.getByRole("button", { name: "Delete product" }).click();
-  await expect(stalePage.locator('[data-slot="delete-product"]')).toContainText("This product was deleted");
+  await expect(stalePage.locator('[data-slot="save-bar"]')).toContainText("This product was deleted");
 
   // Storefront.
   const response = await guestPage.goto(`/en/products/${product.slug}`);
@@ -405,4 +405,31 @@ test("an admin deletes a product; carts show a notice and orders keep the line (
   await expect(admin.locator('[data-slot="order-line"]')).toContainText(product.nameEn);
   await guest.close();
   await admin.context().close();
+});
+
+// specs/029-admin-pages US4 (FR-031).
+test("Cancel saves nothing, Enter saves, and a double press on Save sends once (029 US4)", async ({ page }) => {
+  const product = await createTempProduct();
+  createdIds.push(product.id);
+  await signUpAdminAndLogIn(page);
+  await page.goto(`/en/admin/products/${product.id}`);
+  const name = page.getByLabel("Name in English");
+  await name.fill("Never saved");
+  await page.getByRole("link", { name: "Cancel" }).click();
+  await expect(page).toHaveURL(/\/en\/admin\/products$/);
+  expect(await productBySlug(product.slug)).toMatchObject({ name_en: product.nameEn, version: 1 });
+
+  await page.goto(`/en/admin/products/${product.id}`);
+  await waitForHydration(page);
+  await name.fill(`${product.nameEn} entered`);
+  await name.press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "The product is saved" })).toBeVisible();
+  expect(await productBySlug(product.slug)).toMatchObject({ name_en: `${product.nameEn} entered`, version: 2 });
+
+  await page.goto(`/en/admin/products/${product.id}`);
+  await waitForHydration(page);
+  await name.fill(`${product.nameEn} twice`);
+  await page.getByRole("button", { name: "Save product" }).dblclick();
+  await expect(page.getByRole("status").filter({ hasText: "The product is saved" })).toBeVisible();
+  expect(await productBySlug(product.slug)).toMatchObject({ name_en: `${product.nameEn} twice`, version: 3 });
 });

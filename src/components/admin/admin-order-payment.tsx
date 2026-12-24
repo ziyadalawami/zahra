@@ -7,6 +7,8 @@ import type { OrderPaymentView } from "@/lib/checkout/localize-order";
 import { env } from "@/lib/env";
 import { formatStorePrice } from "@/lib/money";
 import type { PaymentAttemptStatusValue } from "@/lib/payments/payment-rules";
+import { AdminDetails } from "./admin-details";
+import { AdminPanel } from "./admin-panel";
 import { MarkRefundedForm } from "./mark-refunded-form";
 
 export type AdminPaymentAttempt = {
@@ -53,42 +55,35 @@ export async function AdminOrderPayment({
   const amountMismatch = payment.status !== "PAID" && attempts.some((attempt) => attempt.status === "SUCCEEDED");
 
   return (
-    <section
-      aria-labelledby="admin-order-payment"
-      data-slot="admin-order-payment-panel"
-      className="flex flex-col gap-4 panel p-4 sm:p-6"
-    >
-      <h2 id="admin-order-payment" className="font-display text-2xl text-foreground">
-        {t("title")}
-      </h2>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-        <dt className="text-muted-foreground">{t("methodLabel")}</dt>
-        <dd className="text-foreground">{payment.method === "CARD" ? t("method.card") : t("method.cashOnDelivery")}</dd>
-        <dt className="text-muted-foreground">{t("statusLabel")}</dt>
+    <AdminPanel id="admin-order-payment" title={t("title")} slot="admin-order-payment-panel">
+      <AdminDetails>
+        <dt>{t("methodLabel")}</dt>
+        <dd>{payment.method === "CARD" ? t("method.card") : t("method.cashOnDelivery")}</dd>
+        <dt>{t("statusLabel")}</dt>
         <dd>
           <PaymentStatusBadge method={payment.method} status={payment.status} />
         </dd>
         {payment.paidAt ? (
           <>
-            <dt className="text-muted-foreground">{t("paidAt")}</dt>
-            <dd className="text-foreground">{time(payment.paidAt)}</dd>
+            <dt>{t("paidAt")}</dt>
+            <dd>{time(payment.paidAt)}</dd>
           </>
         ) : null}
         {payment.reference ? (
           <>
-            <dt className="text-muted-foreground">{t("reference")}</dt>
-            <dd data-slot="payment-reference" className="break-all font-mono text-foreground select-all">
+            <dt>{t("reference")}</dt>
+            <dd data-slot="payment-reference" className="text-sm break-all tabular-nums select-all">
               <bdi dir="ltr">{payment.reference}</bdi>
             </dd>
           </>
         ) : null}
         {payment.deadline && payment.status !== "PAID" ? (
           <>
-            <dt className="text-muted-foreground">{t("deadline")}</dt>
-            <dd className="text-foreground">{time(payment.deadline)}</dd>
+            <dt>{t("deadline")}</dt>
+            <dd>{time(payment.deadline)}</dd>
           </>
         ) : null}
-      </dl>
+      </AdminDetails>
 
       {amountMismatch ? (
         <Alert variant="destructive" data-slot="payment-amount-mismatch">
@@ -111,7 +106,7 @@ export async function AdminOrderPayment({
       ) : null}
 
       {attempts.length > 0 ? (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" tabIndex={0} aria-label={t("attempts.title")}>
           <table data-slot="payment-attempts" className="w-full text-start text-sm">
             <caption className="mb-2 text-start font-medium text-foreground">{t("attempts.title")}</caption>
             <thead className="border-b border-border text-muted-foreground">
@@ -147,6 +142,6 @@ export async function AdminOrderPayment({
           </table>
         </div>
       ) : null}
-    </section>
+    </AdminPanel>
   );
 }

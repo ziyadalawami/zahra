@@ -3,12 +3,15 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { saveCouponAction, type CouponFormActionData } from "@/app/[locale]/admin/coupons/actions";
+import { ButtonLink } from "@/components/layout/button-link";
+import { ChipRadio } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
 import type { CouponKindValue } from "@/lib/coupons/coupon-rules";
 import type { CouponInputErrorKey, CouponInputField } from "@/lib/coupons/coupon-schemas";
-import { cn } from "@/lib/utils";
+import { AdminField } from "./admin-field";
 import { AdminNotice } from "./admin-notice";
+import { AdminPanel } from "./admin-panel";
 import { SubmitButton } from "./submit-button";
 
 type State = AdminActionState<CouponFormActionData>;
@@ -65,10 +68,12 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
     const error = fieldErrors[name];
     const describedBy = [hint ? `${inputId(name)}-hint` : null, error ? `${inputId(name)}-error` : null].filter(Boolean).join(" ");
     return (
-      <div className="flex flex-col gap-2">
-        <label htmlFor={inputId(name)} className="text-sm font-medium text-foreground">
-          {label}
-        </label>
+      <AdminField
+        id={inputId(name)}
+        label={label}
+        hint={hint}
+        error={error ? <span data-slot="coupon-field-error">{t(`errors.${error}`)}</span> : null}
+      >
         {input({
           id: inputId(name),
           name,
@@ -76,23 +81,13 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
           "aria-invalid": error ? true : undefined,
           "aria-describedby": describedBy || undefined,
         })}
-        {hint ? (
-          <p id={`${inputId(name)}-hint`} className="text-sm text-muted-foreground">
-            {hint}
-          </p>
-        ) : null}
-        {error ? (
-          <p id={`${inputId(name)}-error`} data-slot="coupon-field-error" className="text-sm font-medium text-destructive">
-            {t(`errors.${error}`)}
-          </p>
-        ) : null}
-      </div>
+      </AdminField>
     );
   }
 
   // Plain text inputs for `field` (a helper called inside its render callbacks, not a component).
   const text = (props: FieldProps, extra: Partial<ComponentProps<typeof Input>> = {}) => (
-    <Input type="text" dir="ltr" autoComplete="off" className="sm:max-w-56" {...props} {...extra} />
+    <Input type="text" dir="ltr" autoComplete="off" className="text-start" {...props} {...extra} />
   );
 
   return (
@@ -101,7 +96,7 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
       action={formAction}
       noValidate
       data-slot="coupon-editor"
-      className="group/kind flex max-w-2xl flex-col gap-6"
+      className="group/kind flex max-w-[880px] flex-col gap-4"
     >
       <input type="hidden" name="locale" value={locale} />
       {coupon ? (
@@ -117,9 +112,9 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
         </AdminNotice>
       ) : null}
 
-      <div className="flex flex-col gap-6 panel p-4 sm:p-6">
+      <AdminPanel id="coupon-section-code" title={t("form.sections.code")}>
         {locked ? (
-          <p data-slot="coupon-locked" className="text-sm text-muted-foreground">
+          <p data-slot="coupon-locked" className="text-[15px] text-muted-foreground">
             {t("form.lockedWhenUsed")}
           </p>
         ) : null}
@@ -132,66 +127,62 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
             spellCheck={false}
             maxLength={64}
             readOnly={locked}
-            className="sm:max-w-xs read-only:bg-muted"
+            className="text-start tracking-[0.04em] read-only:bg-muted"
             {...props}
           />
         ))}
 
-        <fieldset className="flex flex-col gap-3" aria-describedby={fieldErrors.kind ? `${inputId("kind")}-error` : undefined}>
-          <legend className="mb-2 text-sm font-medium text-foreground">{t("form.kind")}</legend>
+        <fieldset className="min-w-0" aria-describedby={fieldErrors.kind ? `${inputId("kind")}-error` : undefined}>
+          <legend className="mb-2 text-sm font-medium text-ink">{t("form.kind")}</legend>
           {locked ? <input type="hidden" name="kind" value={kind} /> : null}
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap gap-2">
             {(["PERCENTAGE", "FIXED_AMOUNT"] as const).map((option) => (
-              <label
+              <ChipRadio
                 key={option}
-                className={cn(
-                  "flex min-h-11 items-center gap-3 rounded-md border border-input bg-card px-4 text-foreground",
-                  "has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:focus-visible]:border-primary",
-                  locked ? "opacity-70" : "cursor-pointer",
-                )}
+                id={option === kind ? inputId("kind") : `${inputId("kind")}-other`}
+                name={locked ? "kindLocked" : "kind"}
+                value={option}
+                defaultChecked={option === kind}
+                disabled={locked}
+                data-kind={option === "FIXED_AMOUNT" ? "fixed" : "percentage"}
               >
-                <input
-                  type="radio"
-                  name={locked ? "kindLocked" : "kind"}
-                  value={option}
-                  id={option === kind ? inputId("kind") : undefined}
-                  defaultChecked={option === kind}
-                  disabled={locked}
-                  data-kind={option === "FIXED_AMOUNT" ? "fixed" : "percentage"}
-                  className="size-4 shrink-0 accent-primary"
-                />
                 {option === "PERCENTAGE" ? t("form.percentage") : t("form.fixedAmount")}
-              </label>
+              </ChipRadio>
             ))}
           </div>
           {fieldErrors.kind ? (
-            <p id={`${inputId("kind")}-error`} className="text-sm font-medium text-destructive">
+            <p id={`${inputId("kind")}-error`} className="mt-[6px] text-[13px] font-medium text-destructive">
               {t(`errors.${fieldErrors.kind}`)}
             </p>
           ) : null}
         </fieldset>
 
         {/* Shown while "Percentage" is chosen (a CSS `:has()` rule, so no JavaScript needed). */}
-        <div data-slot="coupon-percentage-fields" className="flex flex-col gap-6 group-has-[[data-kind=fixed]:checked]/kind:hidden">
-          {field("percent", t("form.percent"), t("form.percentHint"), (props) => text(props, { inputMode: "numeric", className: "sm:max-w-32" }))}
+        <div data-slot="coupon-percentage-fields" className="grid grid-cols-1 gap-[18px] lg:grid-cols-2 lg:gap-5 group-has-[[data-kind=fixed]:checked]/kind:hidden">
+          {field("percent", t("form.percent"), t("form.percentHint"), (props) => text(props, { inputMode: "numeric" }))}
           {field("maxDiscount", t("form.maxDiscount"), t("form.maxDiscountHint"), (props) => text(props, { inputMode: "decimal" }))}
         </div>
-        <div data-slot="coupon-fixed-fields" className="hidden flex-col gap-6 group-has-[[data-kind=fixed]:checked]/kind:flex">
+        <div data-slot="coupon-fixed-fields" className="hidden grid-cols-1 gap-[18px] lg:grid-cols-2 lg:gap-5 group-has-[[data-kind=fixed]:checked]/kind:grid">
           {field("amount", t("form.amount"), t("form.amountHint"), (props) => text(props, { inputMode: "decimal" }))}
         </div>
+      </AdminPanel>
 
-        {field("minOrder", t("form.minOrder"), t("form.minOrderHint"), (props) => text(props, { inputMode: "decimal" }))}
-        {field("expiresOn", t("form.expiresOn"), t("form.expiresOnHint"), (props) => (
-          <Input type="date" className="sm:max-w-56" {...props} />
-        ))}
-        <div className="grid gap-6 sm:grid-cols-2">
-          {field("usageLimit", t("form.usageLimit"), t("form.usageLimitHint"), (props) => text(props, { inputMode: "numeric", className: "sm:max-w-40" }))}
-          {field("perCustomerLimit", t("form.perCustomerLimit"), null, (props) => text(props, { inputMode: "numeric", className: "sm:max-w-40" }))}
+      <AdminPanel id="coupon-section-limits" title={t("form.sections.limits")}>
+        <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2 lg:gap-5">
+          {field("minOrder", t("form.minOrder"), t("form.minOrderHint"), (props) => text(props, { inputMode: "decimal" }))}
+          {field("expiresOn", t("form.expiresOn"), t("form.expiresOnHint"), (props) => (
+            <Input type="date" {...props} />
+          ))}
+          {field("usageLimit", t("form.usageLimit"), t("form.usageLimitHint"), (props) => text(props, { inputMode: "numeric" }))}
+          {field("perCustomerLimit", t("form.perCustomerLimit"), null, (props) => text(props, { inputMode: "numeric" }))}
         </div>
-      </div>
+      </AdminPanel>
 
-      <div>
+      <div className="flex flex-wrap gap-[10px]">
         <SubmitButton pendingLabel={tCommon("saving")}>{coupon ? t("form.save") : t("form.create")}</SubmitButton>
+        <ButtonLink href="/admin/coupons" variant="outline" arrow={false}>
+          {tCommon("cancel")}
+        </ButtonLink>
       </div>
     </form>
   );

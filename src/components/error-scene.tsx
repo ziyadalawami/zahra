@@ -16,6 +16,8 @@ type ErrorSceneProps = {
   role?: "alert";
   /** Fill the whole window: the pages without a header and footer. */
   fullWindow?: boolean;
+  /** No soft entrance: the admin pages, which have none (specs/029-admin-pages FR-003). */
+  still?: boolean;
 };
 
 /**
@@ -23,7 +25,7 @@ type ErrorSceneProps = {
  * heading, a line and the ways on, centred on pomegranate. It reads no translations and draws no
  * links of its own, so the pages outside the locale layout use it too.
  */
-export function ErrorScene({ mark, label, title, body, children, role, fullWindow = false }: ErrorSceneProps) {
+export function ErrorScene({ mark, label, title, body, children, role, fullWindow = false, still = false }: ErrorSceneProps) {
   return (
     <section
       role={role}
@@ -34,7 +36,7 @@ export function ErrorScene({ mark, label, title, body, children, role, fullWindo
         fullWindow ? "min-h-dvh" : "min-h-[720px] lg:min-h-[780px]",
       )}
     >
-      <div className="hero-enter flex w-full flex-col items-center">
+      <div className={cn("flex w-full flex-col items-center", !still && "hero-enter")}>
         {mark}
         {label ? <p className="label-text mt-7 text-paper/78">{label}</p> : null}
         <h1 className={cn("type-h1 max-w-[14ch] break-words text-paper [&:lang(ar)]:leading-[1.3]", label ? "mt-2" : "mt-7")}>

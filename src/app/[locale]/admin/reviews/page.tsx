@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
-import { AdminReviewTable, AdminReviewTabs } from "@/components/admin/admin-review-table";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
+import { AdminReviewFilters, AdminReviewTable } from "@/components/admin/admin-review-table";
 import { PaginationLinks } from "@/components/admin/pagination-links";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
+import { readAdminCounts } from "@/lib/admin/admin-counts";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { listForAdmin } from "@/lib/reviews/review-moderation-store";
 import { parseAdminReviewQuery } from "@/lib/reviews/review-schemas";
@@ -34,16 +36,19 @@ export default async function AdminReviewsPage({ params, searchParams }: PagePro
   const { tab, page } = parseAdminReviewQuery(await searchParams);
   const kept: Record<string, string> = tab === "pending" ? {} : { status: tab };
   const search = new URLSearchParams({ ...kept, ...(page > 1 ? { page: String(page) } : {}) }).toString();
-  await requireAdmin(locale, `/admin/reviews${search ? `?${search}` : ""}`);
+  const session = await requireAdmin(locale, `/admin/reviews${search ? `?${search}` : ""}`);
   const t = await getTranslations({ locale, namespace: "admin.reviews" });
-  const result = await listForAdmin({ status: TAB_STATUS[tab], page });
+  const [result, { reviewsAwaiting }] = await Promise.all([listForAdmin({ status: TAB_STATUS[tab], page }), readAdminCounts()]);
 
   return (
-    <>
-      <AdminPageHeader title={t("title")} description={t("intro")} />
-      <AdminReviewTabs current={tab} />
+    <AdminPage section="reviews" userName={session.user.name}>
+      <AdminHeading title={t("title")} line={t("intro")} />
+      <AdminReviewFilters current={tab} awaiting={reviewsAwaiting} />
+      <p className="label-text mb-[10px] text-muted-foreground" data-slot="admin-review-count">
+        {t("count", { count: result.total })}
+      </p>
       <AdminReviewTable rows={result.rows} tab={tab} />
       <PaginationLinks pathname="/admin/reviews" page={result.page} pageCount={result.pageCount} query={kept} />
-    </>
+    </AdminPage>
   );
 }

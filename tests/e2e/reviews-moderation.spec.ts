@@ -48,12 +48,12 @@ test("the overview counts awaiting reviews; publishing with one photo rejected s
   await waitForHydration(page);
 
   // Publishing needs a decision on every photo.
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Publish review", exact: true }).click();
   await expect(page.getByText("Approve or reject every photo before publishing.")).toBeVisible();
 
   await photoChoice(page, 0, "Approve").check();
   await photoChoice(page, 1, "Reject").check();
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Publish review", exact: true }).click();
   await expect(page.getByText("The review is published.")).toBeVisible();
   expect(await productRating(product.id)).toEqual({ count: 1, sum: 4 });
 
@@ -78,10 +78,10 @@ test("rejecting with a reason is shown to the author; taking down recounts", asy
   await signUpAdminAndLogIn(page);
   await page.goto(`/en/admin/reviews/${rejected.id}`);
   await waitForHydration(page);
-  await page.getByRole("button", { name: "Reject", exact: true }).click();
+  await page.getByRole("button", { name: "Reject review", exact: true }).click();
   await expect(page.getByText("Choose a reason.")).toBeVisible();
   await page.getByLabel("Reason (for rejecting or taking down)").selectOption("SPAM");
-  await page.getByRole("button", { name: "Reject", exact: true }).click();
+  await page.getByRole("button", { name: "Reject review", exact: true }).click();
   await expect(page.getByText("The review was rejected.")).toBeVisible();
   expect(await reviewRow(rejected.id)).toMatchObject({ status: "REJECTED", reject_reason: "SPAM" });
 
@@ -99,7 +99,7 @@ test("rejecting with a reason is shown to the author; taking down recounts", asy
   await page.goto(`/en/admin/reviews/${published.id}`);
   await waitForHydration(page);
   await page.getByLabel("Reason (for rejecting or taking down)").selectOption("OFFENSIVE_LANGUAGE");
-  await page.getByRole("button", { name: "Take down", exact: true }).click();
+  await page.getByRole("button", { name: "Take down review", exact: true }).click();
   await expect(page.getByText("The review was taken down.")).toBeVisible();
   expect(await productRating(product.id)).toEqual({ count: 0, sum: 0 });
   await expect(page.locator('[data-slot="review-history"]')).toContainText("Taken down by");
@@ -118,12 +118,26 @@ test("a second staff decision on the same version is refused", async ({ page }) 
   await waitForHydration(second);
   await expectNoSeriousA11yIssues(second);
 
-  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await page.getByRole("button", { name: "Publish review", exact: true }).click();
   await expect(page.getByText("The review is published.")).toBeVisible();
   await second.getByLabel("السبب (للرفض أو الإزالة)").selectOption("SPAM");
-  await second.getByRole("button", { name: "ارفض", exact: true }).click();
+  await second.getByRole("button", { name: "رفض التقييم", exact: true }).click();
   await expect(second.getByText("تغيّر هذا التقييم بالفعل.", { exact: false })).toBeVisible();
   expect(await reviewRow(review.id)).toMatchObject({ status: "PUBLISHED" });
+});
+
+test("the list warns when a religious holiday is named late in a long review (029 FR-033)", async ({ page }) => {
+  const product = await reviewProduct();
+  const long = `${"Lovely flowers that stayed fresh for days. ".repeat(12)}We gave them to my aunt at Christmas.`;
+  const named = await insertReview({ email: (await insertReviewer("Huda")).email, productId: product.id, rating: 5, body: long });
+  const plain = await insertReview({ email: (await insertReviewer("Sami")).email, productId: product.id, rating: 5, body: "Lovely flowers." });
+  await signUpAdminAndLogIn(page);
+  await page.goto("/en/admin/reviews");
+  const warning = (id: string) => page.locator(`[data-review-id="${id}"] [data-slot="review-content-warning"]`);
+  await expect(warning(named.id)).toContainText(/christmas/i);
+  await expect(warning(plain.id)).toHaveCount(0);
+  await page.goto(`/en/admin/reviews/${named.id}`);
+  await expect(page.locator('[data-slot="content-rule-warning"]')).toBeVisible();
 });
 
 test("customers and guests can't reach moderation", async ({ page, browser }) => {

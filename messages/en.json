@@ -851,7 +851,8 @@
       "dashboard": "Admin dashboard",
       "iconButtons": "Icon buttons",
       "links": "Links",
-      "pageOpening": "Page opening"
+      "pageOpening": "Page opening",
+      "adminPages": "Admin pages"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -1043,6 +1044,14 @@
       "footer": "Footer links",
       "single": "A link on its own",
       "inline": "A link in a sentence"
+    },
+    "adminSample": {
+      "menu": "Side menu, for wide screens",
+      "bar": "Top bar and sections, for phones",
+      "name": "Layla",
+      "controls": "Switch and filter links",
+      "list": "A list: table on wide screens, cards on phones",
+      "history": "History"
     }
   },
   "checkout": {
@@ -1393,10 +1402,8 @@
       "title": "Admin panel",
       "description": "Manage the store's orders and catalog."
     },
-    "panelTitle": "Admin panel",
     "nav": {
       "label": "Admin sections",
-      "home": "Overview",
       "dashboard": "Dashboard",
       "orders": "Orders",
       "customers": "Customers",
@@ -1408,7 +1415,6 @@
       "coupons": "Coupons"
     },
     "home": {
-      "title": "Admin panel",
       "attention": "Needs attention",
       "stock": {
         "outOfStock": "{count, plural, one {{count, number, latn} product out of stock} other {{count, number, latn} products out of stock}}",
@@ -1427,8 +1433,6 @@
       "editNamed": "Edit {name}",
       "back": "Back",
       "required": "Required",
-      "englishLabel": "English",
-      "arabicLabel": "Arabic",
       "forbidden": "Your account can't make changes in the admin panel.",
       "genericError": "Something went wrong and nothing was saved. Please try again.",
       "notFound": "This item no longer exists.",
@@ -1470,29 +1474,35 @@
       "pagination": {
         "label": "Pages",
         "page": "Page {page} of {count}",
-        "previous": "Previous page",
-        "next": "Next page"
+        "previous": "Previous",
+        "next": "Next"
       },
       "detail": {
         "title": "Order {number}",
         "backToList": "All orders",
-        "placedAt": "Placed",
         "customer": "Customer",
         "customerName": "Name",
         "customerEmail": "Email",
         "history": "Status history",
-        "historyEmpty": "The status hasn't been changed yet.",
         "historyEntry": "{from} → {to}",
         "changedBy": "by {name}",
         "changedByUnknown": "by a removed account",
         "changedByCustomer": "by the customer",
         "changedBySystem": "automatically: not paid in time",
-        "viewCustomer": "View customer {name}"
+        "viewCustomer": "View customer {name}",
+        "heading": "Order <em>{number}</em>",
+        "placedOn": "Placed {date}",
+        "historyPlaced": "Placed",
+        "historyPaid": "Paid by card",
+        "delivery": "Delivery",
+        "deliveryDay": "Date",
+        "deliveryTime": "Time",
+        "phone": "Phone",
+        "address": "Address",
+        "notes": "Notes"
       },
       "statusForm": {
-        "legend": "Change status to",
-        "current": "Current status: {status}",
-        "submit": "Change status",
+        "submit": "Review change",
         "confirmTitle": "Change the status?",
         "confirmBody": "Change order <number>{orderNumber}</number> from {from} to {to}?",
         "confirm": "Yes, change it",
@@ -1510,7 +1520,11 @@
         "emailed": "The customer was emailed.",
         "notEmailed": "No email was sent.",
         "unpaidCardWarning": "This order hasn't been paid online yet.",
-        "restoreAsCashWarning": "This order wasn't paid online. Restoring it makes it a cash-on-delivery order, and the courier collects {total}."
+        "restoreAsCashWarning": "This order wasn't paid online. Restoring it makes it a cash-on-delivery order, and the courier collects {total}.",
+        "title": "Change the status",
+        "lead": "In the next step you choose whether to email the customer.",
+        "newStatus": "New status",
+        "choose": "Choose a status"
       },
       "filters": {
         "date": "Delivery date",
@@ -1521,7 +1535,10 @@
         "paymentAny": "Any",
         "coupon": "Coupon code",
         "couponChip": "Coupon: <code>code</code>",
-        "removeCoupon": "Remove the coupon filter"
+        "removeCoupon": "Remove the coupon filter",
+        "more": "More filters",
+        "clearMore": "Clear these filters",
+        "apply": "Apply filters"
       },
       "payment": {
         "title": "Payment",
@@ -1563,7 +1580,8 @@
             "expired": "Expired",
             "cancelled": "Cancelled"
           }
-        }
+        },
+        "refunded": "Refunded"
       },
       "couponRestore": {
         "overTotal": "This order used the coupon <code>code</code>, which has no uses left. Restoring it goes over the coupon's total limit; the order keeps its discount.",
@@ -1578,7 +1596,6 @@
       "add": "Add product",
       "newTitle": "Add a product",
       "newDescription": "New products appear last in the shop.",
-      "editTitle": "Edit {name}",
       "backToList": "All products",
       "viewInShop": "View in the shop",
       "listLabel": "Products",
@@ -1610,8 +1627,7 @@
       "form": {
         "sections": {
           "names": "Names and description",
-          "address": "Web address",
-          "priceCategory": "Price and category",
+          "priceCategory": "Price, category and stock",
           "occasionsColors": "Occasions and colors",
           "flowerInfo": "Flower info",
           "photos": "Photos"
@@ -1663,7 +1679,6 @@
         "create": "Add product"
       },
       "delete": {
-        "title": "Delete this product",
         "warning": "It disappears from the shop at once. Carts that hold it show a notice; past orders keep their copy.",
         "submit": "Delete product",
         "confirmTitle": "Delete the product?",
@@ -1681,10 +1696,10 @@
         "filterAll": "All",
         "filterLow": "Low stock",
         "filterOut": "Out of stock",
-        "levelLow": "Low stock",
-        "levelOut": "Out of stock",
-        "inline": "Stock: {count, number, latn}"
-      }
+        "levelOut": "Out of stock"
+      },
+      "editHeading": "Edit <em>{name}</em>",
+      "newHeading": "Add a <em>product</em>"
     },
     "photos": {
       "title": "Photos",
@@ -1693,10 +1708,7 @@
       "uploaded": "{name} is added.",
       "main": "Main photo",
       "hover": "Hover photo",
-      "photoNumber": "Photo {n}",
       "preview": "Photo {n} preview",
-      "moveUp": "Move photo {n} up",
-      "moveDown": "Move photo {n} down",
       "remove": "Remove photo {n}",
       "altEn": "Description in English",
       "altAr": "Description in Arabic",
@@ -1718,7 +1730,9 @@
       "hoverChoice": "Use photo {n} as the hover photo",
       "rolesLegend": "Main and hover photos",
       "hoverMoved": "Photo {n} is now the hover photo.",
-      "skipped": "{count, plural, one {{count, number, latn} photo was not added} other {{count, number, latn} photos were not added}}: a product can have at most {max}."
+      "skipped": "{count, plural, one {{count, number, latn} photo was not added} other {{count, number, latn} photos were not added}}: a product can have at most {max}.",
+      "moveEarlier": "Move photo {n} earlier",
+      "moveLater": "Move photo {n} later"
     },
     "errors": {
       "required": "Fill in this field.",
@@ -1753,20 +1767,20 @@
       "description": "The four product groups. Names can be changed; the groups and their web addresses are fixed.",
       "listLabel": "Categories",
       "productCount": "{count, plural, =0 {No products} one {{count, number, latn} product} other {{count, number, latn} products}}",
-      "editTitle": "Edit {name}",
       "backToList": "All categories",
       "slugReadOnly": "Web address (can't be changed)",
-      "saved": "The category is saved. The shop shows the new name on the next visit."
+      "saved": "The category is saved. The shop shows the new name on the next visit.",
+      "editHeading": "Edit <em>{name}</em>"
     },
     "occasions": {
       "title": "Occasions",
-      "description": "The eight occasions. Names and descriptions can be changed; the occasions and their web addresses are fixed.",
+      "description": "The eight occasions customers shop by. You can change their names and lines in both languages.",
       "listLabel": "Occasions",
-      "productCount": "{count, plural, =0 {No products} one {{count, number, latn} product} other {{count, number, latn} products}}",
-      "editTitle": "Edit {name}",
       "backToList": "All occasions",
       "slugReadOnly": "Web address (can't be changed)",
-      "saved": "The occasion is saved. The shop shows the new text on the next visit."
+      "saved": "The occasion is saved. The shop shows the new text on the next visit.",
+      "editHeading": "Edit <em>{name}</em>",
+      "edit": "Edit text"
     },
     "catalogText": {
       "nameEn": "Name in English",
@@ -1812,23 +1826,14 @@
     "reviews": {
       "title": "Reviews",
       "intro": "Check customer reviews and photos before they appear in the store.",
-      "detailTitle": "Review of {product}",
       "tabsLabel": "Review status",
       "tabs": {
         "pending": "Awaiting approval",
         "published": "Published",
-        "rejected": "Rejected"
-      },
-      "columns": {
-        "product": "Product",
-        "rating": "Rating",
-        "review": "Review",
-        "photos": "Photos",
-        "reviewer": "Reviewer",
-        "date": "Date"
+        "rejected": "Rejected",
+        "pendingCount": "Awaiting approval ({count, number, latn})"
       },
       "photosCount": "{count, plural, =0 {No photos} one {{count, number, latn} photo} other {{count, number, latn} photos}}",
-      "open": "Open the review of {product}",
       "empty": {
         "pending": "No reviews are waiting for approval.",
         "published": "No published reviews yet.",
@@ -1836,7 +1841,6 @@
       },
       "detail": {
         "back": "All reviews",
-        "product": "Product",
         "viewInStore": "View in the store",
         "editProduct": "Edit product",
         "rating": "Rating",
@@ -1845,12 +1849,12 @@
         "displayName": "Shown publicly as {name}",
         "submitted": "Submitted",
         "published": "Published",
-        "status": "Status",
         "reason": "Reason",
         "photos": "Photos",
         "noPhotos": "No photos.",
         "history": "Decisions",
-        "noHistory": "No decisions yet."
+        "noHistory": "No decisions yet.",
+        "decision": "Decision"
       },
       "contentRuleWarning": "The text may break the content rules: it mentions \"{term}\". Check it before publishing.",
       "photoLegend": "Photo {number}",
@@ -1866,9 +1870,9 @@
         "personalInformation": "Personal information",
         "spam": "Spam or advertising"
       },
-      "publish": "Publish",
-      "reject": "Reject",
-      "takeDown": "Take down",
+      "publish": "Publish review",
+      "reject": "Reject review",
+      "takeDown": "Take down review",
       "updatePhotos": "Save photo decisions",
       "pending": "Saving…",
       "history": {
@@ -1891,7 +1895,9 @@
         "reasonRequired": "Choose a reason.",
         "transitionNotAllowed": "That action isn't available for this review any more.",
         "unexpected": "Something went wrong. Please try again."
-      }
+      },
+      "detailHeading": "Review of <em>{product}</em>",
+      "count": "{count, plural, one {{count, number, latn} review} other {{count, number, latn} reviews}}"
     },
     "coupons": {
       "title": "Coupons",
@@ -1899,7 +1905,6 @@
       "new": "New coupon",
       "newTitle": "New coupon",
       "newDescription": "Customers enter the code at checkout.",
-      "editTitle": "Coupon {code}",
       "editDescription": "Changes apply to orders placed from now on. Placed orders keep their discount.",
       "back": "All coupons",
       "empty": "No coupons yet. Create one to offer a discount.",
@@ -1958,7 +1963,11 @@
         "create": "Create coupon",
         "save": "Save changes",
         "lockedWhenUsed": "Orders have used this coupon, so its code and type can't change.",
-        "usesSoFar": "Used by {uses} of {limit} orders so far."
+        "usesSoFar": "Used by {uses} of {limit} orders so far.",
+        "sections": {
+          "code": "Code and discount",
+          "limits": "Limits"
+        }
       },
       "errors": {
         "codeFormat": "Enter 3 to 32 letters, numbers or hyphens.",
@@ -1988,7 +1997,12 @@
         "saved": "Your changes are saved.",
         "enabled": "The coupon is enabled.",
         "disabled": "The coupon is disabled."
-      }
+      },
+      "newHeading": "New <em>coupon</em>",
+      "editHeading": "Coupon <em>{code}</em>",
+      "count": "{count, plural, one {{count, number, latn} coupon} other {{count, number, latn} coupons}}",
+      "cardMin": "<discount></discount> · orders from <amount></amount>",
+      "cardUses": "Used {uses} of {limit} · until {date}"
     },
     "customers": {
       "title": "Customers",
@@ -2044,7 +2058,9 @@
       "languages": {
         "en": "English",
         "ar": "العربية"
-      }
+      },
+      "since": "Customer since {date}",
+      "cardLine": "Joined {date} · {orders}"
     },
     "dashboard": {
       "periodLabel": "{range} · {from} – {to}",
@@ -2102,7 +2118,19 @@
         "note": "Stock right now",
         "stockCount": "{count, plural, =0 {None left} one {{count, number, latn} left} other {{count, number, latn} left}}",
         "empty": "Stock is fine: no product is low or out of stock."
-      }
+      },
+      "greeting": {
+        "morning": "Good morning, <em>{name}</em>",
+        "afternoon": "Good afternoon, <em>{name}</em>",
+        "evening": "Good evening, <em>{name}</em>"
+      },
+      "lead": "How the shop is doing, {date}."
+    },
+    "frame": {
+      "tag": "Admin",
+      "backToStore": "Back to the store",
+      "loggedInAs": "Logged in as <name></name>",
+      "pendingOrders": "{count, plural, one {{count, number, latn} pending} other {{count, number, latn} pending}}"
     }
   },
   "account": {

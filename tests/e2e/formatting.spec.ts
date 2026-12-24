@@ -14,11 +14,11 @@ const ARABIC_INDIC = /[٠-٩۰-۹]/;
 const NUMERIC_DATE = /\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/;
 const ARABIC_DATE = /\d{1,2} (يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) \d{4}/;
 
-/** The header and main text of an Arabic page, checked for digits and numeric dates. */
+/** All the visible text of an Arabic page, its header or staff menu included, checked for digits and numeric dates. */
 async function arabicPageText(page: Page, path: string): Promise<string> {
   await page.goto(path);
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-  const text = `${await page.getByRole("banner").innerText()}\n${await page.locator("main").innerText()}`;
+  const text = await page.locator("body").innerText();
   expect(text, path).not.toMatch(ARABIC_INDIC);
   expect(text, path).not.toMatch(NUMERIC_DATE);
   return text;

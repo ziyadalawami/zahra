@@ -54,6 +54,12 @@ const REMOVED_COMPONENTS: { name: string; removed: boolean; task: string }[] = [
   { name: "PageSection", removed: true, task: "028 T031" },
   { name: "localizeWishlistItem", removed: true, task: "028 T031" },
   { name: "WishlistItemView", removed: true, task: "028 T031" },
+  // specs/029-admin-pages T033: the old admin row and heading, the shadcn badge, the quiet tabs.
+  { name: '/admin-nav"', removed: true, task: "029 T033" },
+  { name: "AdminPageHeader", removed: true, task: "029 T033" },
+  { name: "badgeVariants", removed: true, task: "029 T033" },
+  { name: "@utility text-link {", removed: true, task: "029 T033" },
+  { name: 'look="quiet"', removed: true, task: "029 T033" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

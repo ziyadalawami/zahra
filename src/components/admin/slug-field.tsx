@@ -35,8 +35,8 @@ export function SlugField({ id, defaultValue, savedSlug, englishName, error, err
   const describedBy = [hintId, changed ? warningId : null, error ? errorId : null].filter(Boolean).join(" ");
 
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-sm font-medium text-foreground">
+    <div className="flex min-w-0 flex-col gap-[6px]">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {t("fields.slug")}
       </label>
       <Input
@@ -53,17 +53,17 @@ export function SlugField({ id, defaultValue, savedSlug, englishName, error, err
         aria-describedby={describedBy}
         className="text-start"
       />
-      <p id={hintId} className="text-sm text-muted-foreground">
+      <p id={hintId} className="text-[13px] leading-[1.45] text-muted-foreground">
         {t("hints.slug", { min: SLUG_MIN_LENGTH, max: SLUG_MAX_LENGTH })}
         {hydrated ? null : <span className="block">{t("slugNoScriptHint")}</span>}
       </p>
       {changed ? (
-        <p id={warningId} data-slot="slug-change-warning" className="text-sm font-medium text-warning">
+        <p id={warningId} data-slot="slug-change-warning" className="text-[13px] font-medium text-warning">
           {t("slugChangeWarning")}
         </p>
       ) : null}
       {error ? (
-        <p id={errorId} className="text-sm font-medium text-destructive">
+        <p id={errorId} className="text-[13px] font-medium text-destructive">
           {error}
         </p>
       ) : null}

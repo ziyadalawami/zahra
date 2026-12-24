@@ -11,6 +11,7 @@ import { presetPeriod } from "@/lib/admin/dashboard-period";
 import { averageOrderMinor, fillStatuses, type DayCount } from "@/lib/admin/dashboard-rules";
 import { localizeName } from "@/lib/catalog/localize";
 import { addDays, datesBetween } from "@/lib/checkout/delivery-date";
+import { CATEGORY_SEEDS } from "../../../prisma/seed-data/categories";
 import { PRODUCT_SEEDS } from "../../../prisma/seed-data/products";
 
 /** A fixed "today", so the samples never change with the date. */
@@ -33,6 +34,11 @@ export async function DashboardSample({ locale }: { locale: AppLocale }) {
   const t = await getTranslations({ locale, namespace: "styleGuide.dashboardSample" });
   const [first, second, third] = PRODUCT_SEEDS;
   const name = (index: number) => localizeName(PRODUCT_SEEDS[index], locale);
+  const photo = (index: number) => PRODUCT_SEEDS[index].images[0].path;
+  const category = (index: number) => {
+    const seed = CATEGORY_SEEDS.find(({ slug }) => slug === PRODUCT_SEEDS[index].categorySlug);
+    return seed ? localizeName(seed, locale) : null;
+  };
   // A very large total, to show it never overflows its card (spec Edge Cases "Large numbers").
   const salesMinor = 123_456_789;
   const paidOrders = 1284;
@@ -72,10 +78,10 @@ export async function DashboardSample({ locale }: { locale: AppLocale }) {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <DashboardTopProducts
             products={[
-              { productId: "sample-1", name: name(0), units: 42, amountMinor: first.priceMinor * 42 },
-              { productId: "sample-2", name: name(1), units: 31, amountMinor: second.priceMinor * 31 },
+              { productId: "sample-1", name: name(0), category: category(0), photo: photo(0), units: 42, amountMinor: first.priceMinor * 42 },
+              { productId: "sample-2", name: name(1), category: category(1), photo: photo(1), units: 31, amountMinor: second.priceMinor * 31 },
               // A product deleted since it was sold: no link.
-              { productId: null, name: name(2), units: 12, amountMinor: third.priceMinor * 12 },
+              { productId: null, name: name(2), category: null, photo: null, units: 12, amountMinor: third.priceMinor * 12 },
             ]}
           />
           <DashboardStatusCounts
@@ -93,9 +99,9 @@ export async function DashboardSample({ locale }: { locale: AppLocale }) {
           outOfStock={1}
           lowStock={2}
           alerts={[
-            { productId: "sample-3", name: name(3), stock: 0 },
-            { productId: "sample-4", name: name(4), stock: 2 },
-            { productId: "sample-5", name: name(2), stock: 5 },
+            { productId: "sample-3", name: name(3), stock: 0, photo: photo(3) },
+            { productId: "sample-4", name: name(4), stock: 2, photo: photo(4) },
+            { productId: "sample-5", name: name(2), stock: 5, photo: photo(2) },
           ]}
         />
         <DashboardStockAlerts outOfStock={0} lowStock={0} alerts={[]} />

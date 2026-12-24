@@ -32,6 +32,7 @@ import { SummaryTag } from "@/components/checkout/summary-tag";
 import { OrderTimeline } from "@/components/orders/order-timeline";
 import { OrderSummary } from "@/components/checkout/order-summary";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
+import { AdminSample } from "@/components/style-guide/admin-sample";
 import { CartSample } from "@/components/style-guide/cart-sample";
 import { CheckoutSample } from "@/components/style-guide/checkout-sample";
 import { DashboardSample } from "@/components/style-guide/dashboard-sample";
@@ -760,6 +761,10 @@ export default async function StyleGuidePage({ params }: PageProps) {
       {/* specs/022-admin-dashboard contracts/ui.md */}
       <StyleGuideSection id="dashboard" title={t("sections.dashboard")}>
         <DashboardSample locale={locale} />
+      </StyleGuideSection>
+
+      <StyleGuideSection id="admin-pages" title={t("sections.adminPages")}>
+        <AdminSample products={SAMPLE_PRODUCTS.map((product) => localizeProductCard(product, locale))} />
       </StyleGuideSection>
     </div>
   );

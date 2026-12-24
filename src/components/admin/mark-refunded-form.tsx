@@ -44,13 +44,13 @@ function MarkRefundedSteps({ orderId, orderNumber, total, onCancel }: MarkRefund
         role="group"
         aria-labelledby={headingId}
         data-slot="mark-refunded-confirm"
-        className="flex flex-col gap-3 rounded-md border border-border bg-background p-4"
+        className="flex flex-col gap-3 rounded-md border border-primary p-4 shadow-[0_0_0_1px_var(--primary)]"
       >
-        <h3 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className="font-display text-xl text-foreground">
+        <h3 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className="text-[19px] leading-[1.3] text-ink">
           {t("confirmTitle")}
         </h3>
         <p className="text-foreground">{t("confirmBody", { total })}</p>
-        <form action={formAction} className="flex flex-wrap gap-3">
+        <form action={formAction} className="flex flex-col gap-[10px] lg:flex-row lg:flex-wrap">
           {hidden}
           <SubmitButton name="intent" value="confirm" pendingLabel={tCommon("confirming")}>
             {t("confirm")}

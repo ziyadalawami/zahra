@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { AdminHeading } from "@/components/admin/admin-heading";
 import { AdminOrderDetail } from "@/components/admin/admin-order-detail";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminPage } from "@/components/admin/admin-page";
+import { AdminPaymentLabel } from "@/components/admin/admin-payment-label";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
+import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { readAdminOrder } from "@/lib/admin/order-admin-store";
+import { orderHistory } from "@/lib/admin/order-history";
 import { localizeOrder } from "@/lib/checkout/localize-order";
 import { formatOrderNumber, parseOrderNumberParam } from "@/lib/checkout/order-rules";
+import { env } from "@/lib/env";
+import { formatDateTime } from "@/lib/locale-format";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string; orderNumber: string }> };
@@ -35,44 +39,54 @@ export default async function AdminOrderPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const { orderNumber } = await params;
   const parsed = parseOrderNumberParam(orderNumber);
-  await requireAdmin(locale, parsed ? `/admin/orders/${parsed}` : "/admin/orders");
+  const session = await requireAdmin(locale, parsed ? `/admin/orders/${parsed}` : "/admin/orders");
   if (!parsed) notFound();
   const row = await readAdminOrder(parsed);
   if (!row) notFound();
 
   const t = await getTranslations({ locale, namespace: "admin.orders" });
+  const format = await getFormatter({ locale });
   const order = localizeOrder(row, locale);
 
   return (
-    <>
-      <Link
-        href="/admin/orders"
-        className="text-link"
-      >
-        {t("detail.backToList")}
-        <PendingLinkIndicator />
-      </Link>
-      <AdminPageHeader title={t("detail.title", { number: order.displayNumber })} />
-      <OrderStatusForm
-        orderId={row.id}
-        orderNumber={row.orderNumber}
-        displayNumber={order.displayNumber}
-        status={row.status}
+    <AdminPage section="orders" userName={session.user.name}>
+      <AdminHeading
+        back={{ href: "/admin/orders", label: t("detail.backToList") }}
+        title={t.rich("detail.heading", {
+          number: order.displayNumber,
+          em: (chunks) => (
+            <em>
+              <bdi dir="ltr" className="whitespace-nowrap tabular-nums">
+                {chunks}
+              </bdi>
+            </em>
+          ),
+        })}
+        line={t("detail.placedOn", { date: formatDateTime(format, order.placedAt, env.STORE_TIME_ZONE) })}
+        labels={
+          <>
+            <span data-slot="admin-order-status" className="contents">
+              <OrderStatusBadge status={order.status} />
+            </span>
+            <AdminPaymentLabel order={row} />
+          </>
+        }
       />
       <AdminOrderDetail
         orderId={row.id}
         order={order}
         attempts={row.paymentAttempts}
         customer={row.user}
-        history={row.statusChanges.map((change) => ({
-          id: change.id,
-          fromStatus: change.fromStatus,
-          toStatus: change.toStatus,
-          changedAt: change.changedAt,
-          actor: change.actor,
-          adminName: change.changedBy?.name ?? null,
-        }))}
+        history={orderHistory(row)}
+        statusForm={
+          <OrderStatusForm
+            orderId={row.id}
+            orderNumber={row.orderNumber}
+            displayNumber={order.displayNumber}
+            status={row.status}
+          />
+        }
       />
-    </>
+    </AdminPage>
   );
 }

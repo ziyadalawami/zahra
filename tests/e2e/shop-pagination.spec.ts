@@ -9,6 +9,7 @@ import {
   refreshCatalogCache,
   type TempListingProduct,
 } from "./helpers/listing";
+import { reviewStatusChange } from "./helpers/orders";
 import { ALL_SLUGS, cardSlugs, openFilters, showProducts } from "./helpers/shop";
 import { randomIp, sql } from "./helpers/users";
 
@@ -192,9 +193,7 @@ test("most popular ranks by units in non-cancelled orders of the last 90 days (U
   // Cancelling through the admin panel also expires the cached ranking (research R8).
   const panel = admin.page;
   await panel.goto(`/en/admin/orders/${cancelled}`);
-  const form = panel.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Cancelled" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await reviewStatusChange(panel, "Cancelled");
   await panel.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();
   await expect(panel.getByRole("status").filter({ hasText: "The status is now Cancelled" })).toBeVisible();
 

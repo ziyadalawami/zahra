@@ -69,7 +69,7 @@ async function publishAsStaff(browser: Browser, reviewId: string, photoDecisions
       .getByRole("radio", { name: decision, exact: true })
       .check();
   }
-  await admin.getByRole("button", { name: "Publish", exact: true }).click();
+  await admin.getByRole("button", { name: "Publish review", exact: true }).click();
   await expect(admin.getByText("The review is published.")).toBeVisible();
   await context.close();
 }
@@ -342,7 +342,7 @@ test.describe("manage", () => {
 
     // The stale staff tab is refused.
     await staff.locator('[data-slot="moderation-photo"]').first().getByRole("radio", { name: "Approve", exact: true }).check();
-    await staff.getByRole("button", { name: "Publish", exact: true }).click();
+    await staff.getByRole("button", { name: "Publish review", exact: true }).click();
     await expect(staff.getByText("This review has already changed.", { exact: false })).toBeVisible();
     await staffContext.close();
 

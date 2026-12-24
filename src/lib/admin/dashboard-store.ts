@@ -32,7 +32,7 @@ import {
  */
 
 export type SalesSummary = { salesMinor: number; paidOrders: number; averageMinor: number };
-export type StockAlert = { productId: string; name: string; stock: number };
+export type StockAlert = { productId: string; name: string; stock: number; photo: string | null };
 export type StockAlerts = { alerts: StockAlert[]; outOfStock: number; lowStock: number };
 export type { DayCount, StatusCount, TopProduct };
 
@@ -64,6 +64,9 @@ const count = z
 function placedOnWhere(period: DashboardPeriod) {
   return { gte: isoDateToUtcDate(period.from), lte: isoDateToUtcDate(period.to) };
 }
+
+/** A product's main photo, for the rows (specs/029-admin-pages). */
+const FIRST_PHOTO = { orderBy: { position: "asc" }, take: 1, select: { path: true } } as const;
 
 /** Total sales, paid orders and average order value (FR-008–FR-010). */
 export async function readSalesSummary(period: DashboardPeriod): Promise<SalesSummary> {
@@ -138,7 +141,16 @@ export async function readTopProducts(period: DashboardPeriod, locale: AppLocale
   const lines = rows.map((row) => topLineSchema.parse(row));
   const ids = lines.flatMap((line) => (line.product_id ? [line.product_id] : []));
   const products = ids.length
-    ? await prisma.product.findMany({ where: { id: { in: ids } }, select: { id: true, nameEn: true, nameAr: true } })
+    ? await prisma.product.findMany({
+        where: { id: { in: ids } },
+        select: {
+          id: true,
+          nameEn: true,
+          nameAr: true,
+          category: { select: { nameEn: true, nameAr: true } },
+          images: FIRST_PHOTO,
+        },
+      })
     : [];
   const current = new Map(products.map((product) => [product.id, product]));
 
@@ -148,7 +160,14 @@ export async function readTopProducts(period: DashboardPeriod, locale: AppLocale
     const name = product
       ? localizeName(product, locale)
       : localizeName({ nameEn: line.name_en ?? "", nameAr: line.name_ar ?? "" }, locale);
-    return { productId: product ? product.id : null, name, units: line.units, amountMinor: line.amount };
+    return {
+      productId: product ? product.id : null,
+      name,
+      category: product ? localizeName(product.category, locale) : null,
+      photo: product?.images[0]?.path ?? null,
+      units: line.units,
+      amountMinor: line.amount,
+    };
   });
   // Collation for sorting names, not formatting (019's helpers cover formatting).
   const collator = new Intl.Collator(locale);
@@ -165,7 +184,7 @@ export async function readStockAlerts(locale: AppLocale): Promise<StockAlerts> {
       where: { stock: { lte: LOW_STOCK_THRESHOLD } },
       orderBy: [{ stock: "asc" }, { position: "asc" }],
       take: DASHBOARD_LIST_LIMIT,
-      select: { id: true, nameEn: true, nameAr: true, stock: true },
+      select: { id: true, nameEn: true, nameAr: true, stock: true, images: FIRST_PHOTO },
     }),
     countStockLevels(),
   ]);
@@ -174,6 +193,7 @@ export async function readStockAlerts(locale: AppLocale): Promise<StockAlerts> {
       productId: product.id,
       name: localizeName(product, locale),
       stock: product.stock,
+      photo: product.images[0]?.path ?? null,
     })),
     ...levels,
   };

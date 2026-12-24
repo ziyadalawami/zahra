@@ -11,7 +11,7 @@ import {
   waitForHydration,
   PLACE_ORDER,
 } from "./helpers/checkout";
-import { cancelAsCustomer, setOrderStatus } from "./helpers/orders";
+import { cancelAsCustomer, setOrderStatus, reviewStatusChange } from "./helpers/orders";
 import { countEmails, expectNoEmail, linkPath, waitForEmail } from "./helpers/outbox";
 import { expect, failingEmail, logIn, randomIp, signUpAndVerify, sql, test } from "./helpers/users";
 
@@ -184,8 +184,7 @@ test.describe("status emails (US2)", () => {
     // Stale: the order changes between the review step and the confirmation.
     await admin.goto(`/en/admin/orders/${orderNumber}`);
     await waitForHydration(admin);
-    await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Preparing", exact: true }).check();
-    await admin.getByRole("button", { name: "Change status" }).click();
+    await reviewStatusChange(admin, "Preparing");
     await expect(admin.locator('[data-slot="order-status-confirm"]')).toBeVisible();
     await sql("update orders set status = 'DELIVERED' where order_number = $1", [orderNumber]);
     const beforeStale = Date.now();

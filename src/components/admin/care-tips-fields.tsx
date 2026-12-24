@@ -39,8 +39,8 @@ export function CareTipsFields({ en, ar, errorEn, errorAr }: CareTipsFieldsProps
 
   return (
     <fieldset id="product-careTips" className="flex flex-col gap-3">
-      <legend className="mb-1 text-sm font-medium text-foreground">{t("fields.careTips")}</legend>
-      <p id="product-careTips-hint" className="text-sm text-muted-foreground">
+      <legend className="mb-[6px] text-sm font-medium text-ink">{t("fields.careTips")}</legend>
+      <p id="product-careTips-hint" className="text-[13px] leading-[1.45] text-muted-foreground">
         {t("hints.careTips", { min: MIN_CARE_TIPS, max: MAX_CARE_TIPS, length: CARE_TIP_MAX })}
       </p>
       <ol className="flex flex-col gap-4">
@@ -49,9 +49,9 @@ export function CareTipsFields({ en, ar, errorEn, errorAr }: CareTipsFieldsProps
           const describedEn = ["product-careTips-hint", errorEn ? errorIdEn : null].filter(Boolean).join(" ");
           const describedAr = ["product-careTips-hint", errorAr ? errorIdAr : null].filter(Boolean).join(" ");
           return (
-            <li key={index} data-slot="care-tip-pair" className="grid gap-3 md:grid-cols-2">
-              <div className="flex flex-col gap-1">
-                <label htmlFor={`product-careTipsEn-${index}`} className="text-sm text-foreground">
+            <li key={index} data-slot="care-tip-pair" className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-5">
+              <div className="flex min-w-0 flex-col gap-[6px]">
+                <label htmlFor={`product-careTipsEn-${index}`} className="text-sm font-medium text-ink">
                   {t("fields.careTipEn", { n })}
                 </label>
                 <Input
@@ -65,8 +65,8 @@ export function CareTipsFields({ en, ar, errorEn, errorAr }: CareTipsFieldsProps
                   aria-describedby={describedEn}
                 />
               </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor={`product-careTipsAr-${index}`} className="text-sm text-foreground">
+              <div className="flex min-w-0 flex-col gap-[6px]">
+                <label htmlFor={`product-careTipsAr-${index}`} className="text-sm font-medium text-ink">
                   {t("fields.careTipAr", { n })}
                 </label>
                 <Input
@@ -89,6 +89,7 @@ export function CareTipsFields({ en, ar, errorEn, errorAr }: CareTipsFieldsProps
           <Button
             type="button"
             variant="outline"
+            size="sm"
             onClick={() => {
               setCount((value) => Math.min(MAX_CARE_TIPS, value + 1));
               requestAnimationFrame(() => document.getElementById(`product-careTipsEn-${count}`)?.focus());
@@ -100,12 +101,12 @@ export function CareTipsFields({ en, ar, errorEn, errorAr }: CareTipsFieldsProps
         </div>
       ) : null}
       {errorEn ? (
-        <p id={errorIdEn} className="text-sm font-medium text-destructive">
+        <p id={errorIdEn} className="text-[13px] font-medium text-destructive">
           {errorEn}
         </p>
       ) : null}
       {errorAr ? (
-        <p id={errorIdAr} className="text-sm font-medium text-destructive">
+        <p id={errorIdAr} className="text-[13px] font-medium text-destructive">
           {errorAr}
         </p>
       ) : null}

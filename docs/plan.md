@@ -41,7 +41,7 @@ word, the basket icon.
 - [x] **028 account-auth-errors.** My account, orders, wishlist, reviews, write a review, their
       empty pages, log in, sign up, password pages, 404, the connection error. Boards:
       `account/`, `auth/`, `errors/`, `arabic/ArOrders*`.
-- [ ] **029 admin.** All admin pages. Boards: `admin/`.
+- [x] **029 admin.** All admin pages. Boards: `admin/`.
 - [ ] **🎬 Animation round (once, after 029).** Until then the site's existing motion stays as it is.
       `/find-animation-opportunities`, then `/animate`, then `/review-animations`. Places to look:
       - Home and About: hero entrance, occasion strip, the "how a bouquet is made" steps
