@@ -1,8 +1,6 @@
 import { getTranslations } from "next-intl/server";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
+import { FilterLinks } from "@/components/admin/filter-links";
 import type { DashboardPeriod, DashboardRange, PeriodErrorKey } from "@/lib/admin/dashboard-period";
-import { cn } from "@/lib/utils";
 import { DashboardCustomRangeForm } from "./dashboard-custom-range-form";
 
 /** The message key (`admin.dashboard.period.*`) that names each period. */
@@ -14,10 +12,6 @@ export const RANGE_LABEL_KEYS = {
 } as const satisfies Record<DashboardRange, string>;
 
 const RANGES = ["today", "7d", "30d", "custom"] as const satisfies readonly DashboardRange[];
-
-/** The same chips as the customer list's sort links (specs/019 contracts/ui-customers.md). */
-const PILL_CLASSES =
-  "label-text relative inline-flex min-h-11 items-center rounded-md border px-4 transition-[color,border-color,translate] duration-150 hover:-translate-y-px motion-reduce:hover:translate-y-0";
 
 type PeriodPickerProps = {
   period: DashboardPeriod;
@@ -36,37 +30,17 @@ export async function DashboardPeriodPicker({ period, error, typed, today }: Per
   const fields = typed ?? { from: period.from, to: period.to };
 
   return (
-    <div
-      data-slot="dashboard-period-picker"
-      className="flex flex-col gap-4 panel p-4 sm:p-6 xl:flex-row xl:items-end xl:justify-between"
-    >
-      <nav aria-label={t("groupLabel")}>
-        <ul className="flex flex-wrap gap-2">
-          {RANGES.map((range) => {
-            const current = range === period.kind;
-            const query = range === "custom" ? { range, from: period.from, to: period.to } : { range };
-            return (
-              <li key={range}>
-                <Link
-                  href={{ pathname: "/admin", query }}
-                  aria-current={current ? "page" : undefined}
-                  data-slot="dashboard-range"
-                  data-range={range}
-                  className={cn(
-                    PILL_CLASSES,
-                    current
-                      ? "border-primary bg-secondary text-foreground"
-                      : "border-border bg-card text-foreground hover:border-primary hover:text-primary",
-                  )}
-                >
-                  {t(RANGE_LABEL_KEYS[range])}
-                  <PendingLinkIndicator />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+    <div data-slot="dashboard-period-picker" className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-end lg:justify-between">
+      <FilterLinks
+        label={t("groupLabel")}
+        linkSlot="dashboard-range"
+        links={RANGES.map((range) => ({
+          key: range,
+          href: { pathname: "/admin", query: range === "custom" ? { range, from: period.from, to: period.to } : { range } },
+          label: t(RANGE_LABEL_KEYS[range]),
+          current: range === period.kind,
+        }))}
+      />
       {/* Keyed by the shown dates, so the fields follow a preset chosen after a soft navigation. */}
       <DashboardCustomRangeForm
         key={`${fields.from}/${fields.to}/${error ?? ""}`}

@@ -180,7 +180,7 @@ test.describe("the worked example", () => {
     await signUpAdminAndLogIn(page);
     await openRange(page, worked.days, "ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("لوحة المعلومات");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^(صباح|مساء) الخير، /);
     await expect(card(page, "totalSales")).toHaveText(formatPrice(21000, "ar"));
     await expect(card(page, "paidOrders")).toHaveText("3");
     await expect(page.locator('[data-slot="dashboard-card"][data-card="paidOrders"]')).toContainText(
@@ -215,7 +215,7 @@ test.describe("the worked example", () => {
         orders,
       );
     }
-    // Only the busiest day is labelled on the chart.
+    // The busiest day has its own mark; a week shows every day's number (specs/029-admin-pages).
     await expect(page.locator('[data-slot="dashboard-chart-peak"]')).toHaveCount(1);
     await expect(page.locator('[data-slot="dashboard-chart-peak"]')).toHaveText("2");
 
@@ -353,7 +353,10 @@ test("an empty period shows the empty states (FR-019, US4-6)", async ({ page }) 
 test("each preset is one click away and stays in the address (US2-1, US2-4, SC-003)", async ({ page }) => {
   await signUpAdminAndLogIn(page);
   await page.goto("/en/admin");
-  const range = (name: string) => page.locator(`[data-slot="dashboard-range"][data-range="${name}"]`);
+  // The page greets by name; the browser title still names the page (specs/029-admin-pages FR-023).
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Good (morning, |afternoon, |evening, )\S/);
+  await expect(page).toHaveTitle(/^Dashboard/);
+  const range = (name: string) => page.locator(`[data-slot="dashboard-range"][data-value="${name}"]`);
   const bars = page.locator('[data-slot="dashboard-chart-bar"]');
   await expect(range("7d")).toHaveAttribute("aria-current", "page");
   await expect(bars).toHaveCount(7);
@@ -374,7 +377,7 @@ test("each preset is one click away and stays in the address (US2-1, US2-4, SC-0
   await expect(range("30d")).toHaveAttribute("aria-current", "page");
   const shared = await page.context().newPage();
   await shared.goto(page.url());
-  await expect(shared.locator('[data-slot="dashboard-range"][data-range="30d"]')).toHaveAttribute(
+  await expect(shared.locator('[data-slot="dashboard-range"][data-value="30d"]')).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -392,7 +395,7 @@ test("a custom range covers both ends; a refused one says what to fix (US2-2, US
   await form.getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/range=custom&from=2026-11-01&to=2026-11-15/);
   await expect(bars).toHaveCount(15);
-  await expect(page.locator('[data-slot="dashboard-range"][data-range="custom"]')).toHaveAttribute(
+  await expect(page.locator('[data-slot="dashboard-range"][data-value="custom"]')).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -436,7 +439,7 @@ test("a custom range covers both ends; a refused one says what to fix (US2-2, US
   for (const query of ["range=bogus", `range=${"x".repeat(80)}`, "range=custom&from=x&to=2026-01-01"]) {
     const response = await page.goto(`/en/admin?${query}`);
     expect(response?.status(), query).toBe(200);
-    await expect(page.locator('[data-slot="dashboard-range"][data-range="7d"]')).toHaveAttribute(
+    await expect(page.locator('[data-slot="dashboard-range"][data-value="7d"]')).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -452,7 +455,7 @@ test("choosing a period works without JavaScript (US2-5)", async ({ page, browse
   const noJs = await context.newPage();
   try {
     await noJs.goto("/en/admin");
-    await noJs.locator('[data-slot="dashboard-range"][data-range="today"]').click();
+    await noJs.locator('[data-slot="dashboard-range"][data-value="today"]').click();
     await expect(noJs).toHaveURL(/\/en\/admin\?range=today$/);
     await expect(noJs.locator('[data-slot="dashboard-chart-bar"]')).toHaveCount(1);
 

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { AdminReviewDetail } from "@/components/admin/admin-review-detail";
+import { ReviewStatusBadge } from "@/components/reviews/review-status-badge";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { localizeReviewProduct } from "@/lib/catalog/localize";
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function AdminReviewPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const { id } = await params;
-  await requireAdmin(locale, `/admin/reviews/${id}`);
+  const session = await requireAdmin(locale, `/admin/reviews/${id}`);
   if (!ID_PATTERN.test(id)) notFound();
   const review = await readForAdmin(id);
   if (!review) notFound();
@@ -34,9 +36,13 @@ export default async function AdminReviewPage({ params }: PageProps) {
   const product = localizeReviewProduct(review.product, locale);
 
   return (
-    <>
-      <AdminPageHeader title={t("detailTitle", { product: product.name })} />
+    <AdminPage section="reviews" userName={session.user.name}>
+      <AdminHeading
+        back={{ href: "/admin/reviews", label: t("detail.back") }}
+        title={t.rich("detailHeading", { product: product.name, em: (chunks) => <em>{chunks}</em> })}
+        labels={<ReviewStatusBadge status={review.status} />}
+      />
       <AdminReviewDetail review={review} />
-    </>
+    </AdminPage>
   );
 }

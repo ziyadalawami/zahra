@@ -94,8 +94,8 @@ test("an order's status changes with the two-step confirmation without JavaScrip
   const [orderNumber] = await createOrdersFor(email, { pending: 1 });
   await page.goto(`/en/admin/orders/${orderNumber}`);
   const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Delivered" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await form.getByLabel("New status").selectOption({ label: "Delivered" });
+  await form.getByRole("button", { name: "Review change" }).click();
   const confirm = page.locator('[data-slot="order-status-confirm"]');
   await expect(confirm.getByRole("heading", { name: "Change the status?" })).toBeVisible();
   await confirm.getByRole("button", { name: "Yes, change it" }).click();
@@ -110,8 +110,8 @@ test("an order moves to Out for delivery without JavaScript (specs/013 US1)", as
   const [orderNumber] = await createOrdersFor(email, { pending: 1 });
   await page.goto(`/en/admin/orders/${orderNumber}`);
   const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Out for delivery", exact: true }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await form.getByLabel("New status").selectOption({ label: "Out for delivery" });
+  await form.getByRole("button", { name: "Review change" }).click();
   const confirm = page.locator('[data-slot="order-status-confirm"]');
   await confirm.getByRole("button", { name: "Yes, change it" }).click();
   await expect(page.getByRole("status").filter({ hasText: "The status is now Out for delivery" })).toBeVisible();

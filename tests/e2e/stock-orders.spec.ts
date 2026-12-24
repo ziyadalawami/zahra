@@ -57,8 +57,8 @@ type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "
 async function changeStatus(orderNumber: string, to: StatusName): Promise<string | null> {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
-  await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: to, exact: true }).check();
-  await admin.getByRole("button", { name: "Change status" }).click();
+  await admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: to });
+  await admin.getByRole("button", { name: "Review change" }).click();
   const confirm = admin.locator('[data-slot="order-status-confirm"]');
   await expect(confirm).toBeVisible();
   const note = confirm.locator('[data-slot="order-status-stock-note"]');

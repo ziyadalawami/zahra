@@ -41,6 +41,7 @@ Zahra, a bilingual flower store: English and Arabic, with full right-to-left (RT
 | 026 shop-and-product | shop, category, occasion, product and all-reviews pages rebuilt from their boards; tabs with counts, filter sheet, same-day tile, related products, search panel with results while typing, phone menu |
 | 027 cart-and-checkout | cart, empty cart, both checkout steps and the order page rebuilt from their boards; kraft summary tag, open calendar, coupon on both steps |
 | 028 account-auth-errors | My account, orders, wishlist, reviews, the address and review forms, every login page, the 404 and error pages rebuilt from their boards; links between the account pages, status labels, login frame |
+| 029 admin-pages | every staff page rebuilt from its board, in an admin frame of its own (side menu, or bar and section row on phones) instead of the shop's header and footer; tables that become cards on phones |
 
 The 2026-11 storefront and admin redesign (branch `site-redesign`, merged) has no spec; the 2026-12 rebrand starts with 024. The rules are under **Design system** below.
 
@@ -50,7 +51,7 @@ The 2026-11 storefront and admin redesign (branch `site-redesign`, merged) has n
   - It removes `Accept-Language`, so the browser language is never used. A URL without a prefix goes to the `NEXT_LOCALE` cookie's locale, or to English.
   - It removes any `NEXT_LOCALE` Set-Cookie header. Only `LanguageSwitch` writes that cookie.
   - It answers a `POST` larger than its page allows with 413 (`maxBodyBytes` in `src/lib/request-size.ts`: 11 MB for `/{locale}/admin/products` and `/{locale}/reviews`, 1 MB elsewhere).
-- **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (from `getDirection` in `src/i18n/locale-config.ts`), the fonts, the header and footer, `NextIntlClientProvider`, and `CartProvider` with `WishlistProvider` inside it. `src/app/not-found.tsx` handles requests without a valid locale. `[locale]/[...rest]/page.tsx` shows the translated 404 page.
+- **Layouts.** `src/app/layout.tsx` only passes its children through. `src/app/[locale]/layout.tsx` renders `<html lang dir>` (from `getDirection` in `src/i18n/locale-config.ts`), the fonts, `ShopChrome` (the header and footer, left out on admin pages), `NextIntlClientProvider`, and `CartProvider` with `WishlistProvider` inside it. `src/app/not-found.tsx` handles requests without a valid locale. `[locale]/[...rest]/page.tsx` shows the translated 404 page.
 - **Page pattern** (see any `src/app/[locale]/*/page.tsx`):
   1. `resolveLocale(params)` (`src/i18n/resolve-locale.ts`) checks the locale and calls `setRequestLocale`.
   2. `getTranslations({ locale, namespace })` reads the text.
@@ -111,7 +112,14 @@ The 2026-11 storefront and admin redesign (branch `site-redesign`, merged) has n
   - Emails: one layout in `src/lib/email/render.ts`, built from the board's email markup in tables and inline styles (pomegranate band with the gold arch image and "Zahra زهرة", mullion, body, pomegranate button, kraft pay note, dashed gift card, blush footer with the tagline). Colours are picked by name from the design tokens in `email-theme.ts`.
   - Off-screen sections: below 1024px the home sections under the hero and the footer use `skip-offscreen` (`content-visibility: auto`), with their usual height in `--section-height`. This keeps the first paint fast on phones; update the height when a section's size changes a lot.
   - Each occasion has one studio photo (`src/components/occasions/occasion-photos.ts`), not an illustration. Every photo is listed in `src/assets/images/CREDITS.md`.
-  - Category rows (`CategoryNav`): `look="tabs"` (Shop, on the dark opening) or `look="quiet"` (admin). Both stay on one line, snap to whole links, and show chevrons only on a side with more.
+  - Category rows (`CategoryNav`, on the shop's dark opening) stay on one line, snap to whole links, and show chevrons only on a side with more. The admin section row on phones does the same.
+  - Admin pages (029):
+    - Each page calls `requireAdmin`, then draws `AdminPage` with its section and the session's name. The frame is drawn by the page and never by the layout, so nobody else receives the menu, its numbers or the name. The sections are in `src/lib/admin/admin-sections.ts`. From `lg` the pomegranate side menu stays in view; on phones there is a top bar, a row of sections and a small foot.
+    - A page starts with `AdminHeading`; its content sits in `AdminPanel`s. Lists are an `AdminTable` from `lg` and `AdminCard` links on phones, both in the page, so a test must pick the visible one. In a table the first cell's `AdminTableLink` opens the row.
+    - Statuses and sort choices are `FilterLinks`, which keep the other filters and drop the page number. On orders, date, time slot, payment and coupon are behind "More filters", which opens by itself while one is in use.
+    - An order's payment is one label (`adminPaymentLabel`); its history starts with "Placed" (`orderHistory`). `AdminHistory` draws it, and a review's decisions.
+    - `Switch` and `Select` (`src/components/ui/`) are a native checkbox and a native select. `SaveBar` holds a form page's buttons.
+    - Missing and broken admin pages show `ErrorScene` without the frame.
   - Icons are Lucide at `strokeWidth={1.25}`. The one exception is Google's own "G" on the Google button (`public/images/brand/google-g.svg`, unaltered).
   - Motion: 024 kept the site's existing motion (button lift and press, the card's bloom hover, the basket count roll, the openings' `hero-enter`); the boards' motion waits for a motion round after the redesign. Controls take 150–300 ms, except the entrances defined in `globals.css`. With reduced motion, a global rule in `globals.css` keeps only colour, opacity and shadow in every transition (fades stay, movement goes), and each keyframe animation sets its own fallback. To stop a transition entirely use `motion-reduce:duration-0`; `motion-reduce:transition-none` is overridden.
   - `/style-guide` (not indexed, not in the navigation) shows every UI piece. Check new pieces on `/en/style-guide` and `/ar/style-guide`.

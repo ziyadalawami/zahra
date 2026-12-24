@@ -1,11 +1,10 @@
 import { CircleAlert } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
+import { ProductThumb } from "@/components/catalog/product-thumb";
+import { TextLink } from "@/components/layout/text-link";
 import { ReviewPhotos } from "@/components/reviews/review-photos";
-import { ReviewStatusBadge } from "@/components/reviews/review-status-badge";
 import { StarRating } from "@/components/reviews/star-rating";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { localizeReviewProduct } from "@/lib/catalog/localize";
 import { findReligiousTerm } from "@/lib/catalog/content-rules";
@@ -15,6 +14,9 @@ import { localizeReviewPhoto } from "@/lib/reviews/localize-review";
 import type { AdminReviewDetailRow } from "@/lib/reviews/review-moderation-store";
 import { reviewerDisplayName } from "@/lib/reviews/review-rules";
 import { rejectReasonKey } from "@/lib/reviews/review-status";
+import { AdminDetails } from "./admin-details";
+import { AdminHistory } from "./admin-history";
+import { AdminPanel } from "./admin-panel";
 import { ModerationForm } from "./moderation-form";
 
 /** Wraps a name in Unicode isolates, so a name in the other script never reorders the sentence. */
@@ -33,10 +35,12 @@ const HISTORY_KEYS = {
 /**
  * One review for staff (specs/017-product-reviews FR-011, FR-013): the product, rating, text
  * exactly as written, the reviewer's account name and public name, dates, photos, a warning
- * when the text names a religious term, the decision form and the history.
+ * when the text names a religious term, the decision form and the history. The form goes round both
+ * columns (029 research R12, board `AdminReview`), so the parts are handed to it.
  */
 export async function AdminReviewDetail({ review }: { review: AdminReviewDetailRow }) {
   const t = await getTranslations("admin.reviews");
+  const tCustomer = await getTranslations("admin.customers.detail");
   const format = await getFormatter();
   const locale = (await getLocale()) as AppLocale;
   const product = localizeReviewProduct(review.product, locale);
@@ -46,73 +50,55 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
   const time = (at: Date) => formatDateTime(format, at, env.STORE_TIME_ZONE);
 
   return (
-    <div className="flex flex-col gap-8">
-      <Link
-        href="/admin/reviews"
-        className="text-link text-sm"
-      >
-        {t("detail.back")}
-        <PendingLinkIndicator />
-      </Link>
-
+    <>
       {term ? (
-        <Alert variant="destructive" data-slot="content-rule-warning">
+        <Alert variant="destructive" data-slot="content-rule-warning" className="mb-4">
           <CircleAlert aria-hidden="true" strokeWidth={1.25} />
           <AlertDescription>{t("contentRuleWarning", { term })}</AlertDescription>
         </Alert>
       ) : null}
-
-      <dl className="grid gap-x-6 gap-y-4 panel p-4 sm:grid-cols-[auto_1fr] sm:p-6">
-        <dt className="text-sm text-muted-foreground">{t("detail.product")}</dt>
-        <dd className="flex flex-wrap gap-x-4 gap-y-1 text-foreground">
-          <span className="font-medium">{product.name}</span>
-          {/* Not loaded ahead: a prefetch that renders the shop page while this admin publishes
-              can store the old page after publishing clears the cache (fix 2026-12-09). */}
-          <Link href={`/products/${product.slug}`} prefetch={false} className="text-link-inline">
-            {t("detail.viewInStore")}
-            <PendingLinkIndicator under />
-          </Link>
-          <Link href={`/admin/products/${product.id}`} className="text-link-inline">
-            {t("detail.editProduct")}
-            <PendingLinkIndicator under />
-          </Link>
-        </dd>
-        <dt className="text-sm text-muted-foreground">{t("detail.status")}</dt>
-        <dd>
-          <ReviewStatusBadge status={review.status} />
-        </dd>
-        {review.status === "REJECTED" && review.rejectReason ? (
-          <>
-            <dt className="text-sm text-muted-foreground">{t("detail.reason")}</dt>
-            <dd className="text-foreground">{t(`reason.${rejectReasonKey(review.rejectReason)}`)}</dd>
-          </>
-        ) : null}
-        <dt className="text-sm text-muted-foreground">{t("detail.rating")}</dt>
-        <dd>
-          <StarRating stars={review.rating} average={review.rating} />
-        </dd>
-        <dt className="text-sm text-muted-foreground">{t("detail.text")}</dt>
-        <dd dir="auto" className="text-start leading-relaxed break-words whitespace-pre-line text-foreground">
-          {review.body}
-        </dd>
-        <dt className="text-sm text-muted-foreground">{t("detail.reviewer")}</dt>
-        <dd className="flex flex-col text-foreground">
-          <bdi>{review.user.name}</bdi>
-          <span className="text-sm text-muted-foreground">
-            {t("detail.displayName", { name: isolate(displayName) })}
-          </span>
-        </dd>
-        <dt className="text-sm text-muted-foreground">{t("detail.submitted")}</dt>
-        <dd className="text-foreground">{time(review.submittedAt)}</dd>
-        {review.publishedAt ? (
-          <>
-            <dt className="text-sm text-muted-foreground">{t("detail.published")}</dt>
-            <dd className="text-foreground">{time(review.publishedAt)}</dd>
-          </>
-        ) : null}
-        <dt className="text-sm text-muted-foreground">{t("detail.photos")}</dt>
-        <dd>
-          {photos.length > 0 ? (
+      <ModerationForm
+        reviewId={review.id}
+        version={review.version}
+        status={review.status}
+        photos={photos}
+        words={
+          <section aria-labelledby="review-product" className="panel p-5 lg:p-7">
+            <div className="flex items-center gap-[14px]">
+              <ProductThumb image={product.image ? { path: product.image.path, alt: "" } : null} size="review" />
+              <div className="min-w-0">
+                <h2 id="review-product" className="text-[22px] leading-[1.2] break-words text-ink [&:lang(ar)]:leading-[1.4]">
+                  {product.name}
+                </h2>
+                <p className="mt-[6px] flex flex-wrap gap-x-[14px] gap-y-1 text-sm">
+                  {/* Not loaded ahead: a prefetch that renders the shop page while this admin publishes
+                      can store the old page after publishing clears the cache (fix 2026-12-09). */}
+                  <TextLink kind="inline" href={`/products/${product.slug}`} prefetch={false}>
+                    {t("detail.viewInStore")}
+                  </TextLink>
+                  <TextLink kind="inline" href={`/admin/products/${product.id}`}>
+                    {t("detail.editProduct")}
+                  </TextLink>
+                </p>
+              </div>
+            </div>
+            <hr className="my-[18px] border-t border-pomegranate/[.14]" />
+            <p className="label-text text-muted-foreground">{t("detail.rating")}</p>
+            <div className="mt-1">
+              <StarRating stars={review.rating} average={review.rating} />
+            </div>
+            <p className="label-text mt-4 text-muted-foreground">{t("detail.text")}</p>
+            <p
+              dir="auto"
+              data-slot="review-body"
+              className="mt-[6px] text-start font-display text-[20px] leading-[1.5] font-light break-words whitespace-pre-line text-ink"
+            >
+              {review.body}
+            </p>
+          </section>
+        }
+        decidedPhotos={
+          photos.length > 0 ? (
             <ReviewPhotos
               photos={photos}
               name={displayName}
@@ -120,36 +106,55 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
               stateLabels={{ PENDING: t("tabs.pending"), APPROVED: t("photoApprove"), REJECTED: t("photoReject") }}
             />
           ) : (
-            <span className="text-muted-foreground">{t("detail.noPhotos")}</span>
-          )}
-        </dd>
-      </dl>
-
-      <ModerationForm reviewId={review.id} version={review.version} status={review.status} photos={photos} />
-
-      <section aria-labelledby="review-history" className="flex flex-col gap-3">
-        <h2 id="review-history" className="text-2xl text-foreground">
-          {t("detail.history")}
-        </h2>
-        {review.history.length === 0 ? (
-          <p className="text-muted-foreground">{t("detail.noHistory")}</p>
-        ) : (
-          <ol data-slot="review-history" className="flex flex-col gap-2">
-            {review.history.map((event) => {
-              const admin = event.adminName ?? t("history.unknownAdmin");
-              const reason = event.reason ? t(`reason.${rejectReasonKey(event.reason)}`) : "";
-              return (
-                <li key={event.id} className="flex flex-col text-sm sm:flex-row sm:gap-4">
-                  <span className="text-muted-foreground">{time(event.createdAt)}</span>
-                  <span className="text-foreground">
-                    {t(`history.${HISTORY_KEYS[event.action]}`, { admin: isolate(admin), reason })}
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-      </section>
-    </div>
+            <p className="text-[15px] text-muted-foreground">{t("detail.noPhotos")}</p>
+          )
+        }
+        reviewer={
+          <AdminPanel id="review-reviewer" title={t("detail.reviewer")} className="gap-[14px]">
+            <AdminDetails>
+              <dt>{tCustomer("name")}</dt>
+              <dd>
+                <bdi>{review.user.name}</bdi>
+                <span className="block text-[13px] text-muted-foreground">{t("detail.displayName", { name: isolate(displayName) })}</span>
+              </dd>
+              <dt>{t("detail.submitted")}</dt>
+              <dd>{time(review.submittedAt)}</dd>
+              {review.publishedAt ? (
+                <>
+                  <dt>{t("detail.published")}</dt>
+                  <dd>{time(review.publishedAt)}</dd>
+                </>
+              ) : null}
+              {review.status === "REJECTED" && review.rejectReason ? (
+                <>
+                  <dt>{t("detail.reason")}</dt>
+                  <dd>{t(`reason.${rejectReasonKey(review.rejectReason)}`)}</dd>
+                </>
+              ) : null}
+            </AdminDetails>
+          </AdminPanel>
+        }
+        history={
+          <AdminPanel id="review-history" title={t("detail.history")} className="gap-[14px]">
+            {review.history.length === 0 ? (
+              <p className="text-[15px] text-muted-foreground">{t("detail.noHistory")}</p>
+            ) : (
+              <AdminHistory
+                slot="review-history"
+                items={review.history.map((event) => ({
+                  id: event.id,
+                  title: t(`history.${HISTORY_KEYS[event.action]}`, {
+                    admin: isolate(event.adminName ?? t("history.unknownAdmin")),
+                    reason: event.reason ? t(`reason.${rejectReasonKey(event.reason)}`) : "",
+                  }),
+                  at: event.createdAt,
+                  time: time(event.createdAt),
+                }))}
+              />
+            )}
+          </AdminPanel>
+        }
+      />
+    </>
   );
 }

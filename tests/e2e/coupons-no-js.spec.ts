@@ -96,8 +96,9 @@ test("staff create, edit and disable a coupon and filter orders by it without Ja
   expect(row).toEqual({ enabled: false, usage_limit: 25, amount_minor: 750 });
 
   await page.goto("/en/admin/orders");
+  await page.locator('[data-slot="order-more-filters"] summary').click();
   await page.locator('[name="coupon"]').fill(code.toLowerCase());
-  await page.locator('[data-slot="order-list-filters"] button[type="submit"]').click();
+  await page.locator('[data-slot="order-more-filters"] button[type="submit"]').click();
   await expect(page).toHaveURL(new RegExp(`coupon=${code.toLowerCase()}`));
   await expect(page.locator('[data-slot="order-filter-chip"]')).toContainText(code);
   await context.close();

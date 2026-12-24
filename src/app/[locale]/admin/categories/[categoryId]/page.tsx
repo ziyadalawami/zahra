@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { CatalogTextForm } from "@/components/admin/catalog-text-form";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { readCategory } from "@/lib/admin/catalog-text-store";
@@ -28,21 +27,20 @@ export default async function AdminCategoryPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const { categoryId } = await params;
   const valid = ID.test(categoryId);
-  await requireAdmin(locale, valid ? `/admin/categories/${categoryId}` : "/admin/categories");
+  const session = await requireAdmin(locale, valid ? `/admin/categories/${categoryId}` : "/admin/categories");
   const category = valid ? await readCategory(categoryId) : null;
   if (!category) notFound();
   const t = await getTranslations({ locale, namespace: "admin.categories" });
 
   return (
-    <>
-      <Link
-        href="/admin/categories"
-        className="text-link"
-      >
-        {t("backToList")}
-        <PendingLinkIndicator />
-      </Link>
-      <AdminPageHeader title={t("editTitle", { name: locale === "ar" ? category.nameAr : category.nameEn })} />
+    <AdminPage section="categories" userName={session.user.name}>
+      <AdminHeading
+        back={{ href: "/admin/categories", label: t("backToList") }}
+        title={t.rich("editHeading", {
+          name: locale === "ar" ? category.nameAr : category.nameEn,
+          em: (chunks) => <em>{chunks}</em>,
+        })}
+      />
       <CatalogTextForm
         kind="category"
         action={saveCategoryAction}
@@ -50,6 +48,6 @@ export default async function AdminCategoryPage({ params }: PageProps) {
         slug={category.slug}
         initial={{ nameEn: category.nameEn, nameAr: category.nameAr }}
       />
-    </>
+    </AdminPage>
   );
 }

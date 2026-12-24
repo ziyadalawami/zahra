@@ -1,10 +1,12 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
+import { TextLink } from "@/components/layout/text-link";
 import type { AdminCustomerRow } from "@/lib/admin/customer-admin-store";
 import { env } from "@/lib/env";
 import { formatCount, formatDate } from "@/lib/locale-format";
+import { AdminCard, AdminCardList } from "./admin-card";
+import { AdminTable } from "./admin-table";
+import { AdminTableLink } from "./admin-table-link";
 import { CustomerLabels } from "./customer-labels";
 
 type AdminCustomerTableProps = {
@@ -17,10 +19,11 @@ type AdminCustomerTableProps = {
 
 /**
  * The customer list (specs/019-admin-customers-formatting FR-004–FR-007, contracts/ui-customers.md):
- * cards on phones, a table on wider screens. Each name links to the customer page.
+ * 029 board `AdminCustomers`): cards on phones, a table from 1024 px. Each opens the customer's page.
  */
 export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustomerTableProps) {
   const t = await getTranslations("admin.customers");
+  const tDetail = await getTranslations("admin.customers.detail");
   const format = await getFormatter();
 
   if (rows.length === 0) {
@@ -28,10 +31,9 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
       <div role="status" data-slot="admin-customer-empty" className="flex flex-col items-start gap-3 panel p-6 text-muted-foreground">
         <p>{query ? t.rich("noMatch", { query, term: (chunks) => <bdi>{chunks}</bdi> }) : t("empty")}</p>
         {query ? (
-          <Link href={clearHref} className="text-link">
+          <TextLink kind="inline" href={clearHref} className="font-medium">
             {t("search.clear")}
-            <PendingLinkIndicator />
-          </Link>
+          </TextLink>
         ) : null}
       </div>
     );
@@ -43,84 +45,69 @@ export async function AdminCustomerTable({ rows, query, clearHref }: AdminCustom
     orders: formatCount(format, row.orderCount),
   }));
 
-  const nameLink = (item: (typeof items)[number]) => (
-    <Link
-      href={`/admin/customers/${item.id}`}
-      className="text-link break-words"
-    >
-      <bdi>{item.name}</bdi>
-      <PendingLinkIndicator />
-    </Link>
-  );
-
   return (
     <div data-slot="admin-customer-list">
-      {/* Phones: cards. */}
-      <ul aria-label={t("listLabel")} className="flex flex-col gap-3 sm:hidden">
+      <AdminCardList label={t("listLabel")}>
         {items.map((item) => (
-          <li
-            key={item.id}
-            data-slot="admin-customer-row"
-            data-customer-email={item.email}
-            className="flex flex-col gap-2 panel p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {nameLink(item)}
-              <CustomerLabels isAdmin={item.isAdmin} emailVerified={item.emailVerified} />
-            </div>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="text-muted-foreground">{t("columns.email")}</dt>
-              <dd className="min-w-0 break-words text-foreground">
+          <li key={item.id} data-slot="admin-customer-row" data-customer-email={item.email}>
+            <AdminCard href={`/admin/customers/${item.id}`}>
+              <span className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  <bdi className="min-w-0 font-medium break-words">{item.name}</bdi>
+                  <CustomerLabels isAdmin={item.isAdmin} emailVerified={item.emailVerified} />
+                </span>
+                <span data-slot="customer-spent" className="shrink-0 font-medium">
+                  <Price amountMinor={item.spentMinor} />
+                </span>
+              </span>
+              <span className="label-text mt-1 block break-words text-muted-foreground">
                 <bdi dir="ltr">{item.email}</bdi>
-              </dd>
-              <dt className="text-muted-foreground">{t("columns.joined")}</dt>
-              <dd data-slot="customer-joined" className="text-foreground">{item.joined}</dd>
-              <dt className="text-muted-foreground">{t("columns.orders")}</dt>
-              <dd data-slot="customer-orders" className="text-foreground tabular-nums">{item.orders}</dd>
-              <dt className="text-muted-foreground">{t("columns.spent")}</dt>
-              <dd data-slot="customer-spent" className="text-foreground tabular-nums">
-                <Price amountMinor={item.spentMinor} />
-              </dd>
-            </dl>
+              </span>
+              <span className="label-text block text-muted-foreground">
+                {t("cardLine", { date: item.joined, orders: tDetail("ordersCount", { count: item.orderCount }) })}
+              </span>
+            </AdminCard>
           </li>
         ))}
-      </ul>
+      </AdminCardList>
 
-      {/* Wider screens: a table. */}
-      <div className="hidden overflow-x-auto panel sm:block">
-        <table className="w-full text-start text-sm">
-          <caption className="sr-only">{t("columns.caption")}</caption>
-          <thead className="border-b border-border text-muted-foreground">
-            <tr>
-              <th scope="col" className="label-text px-4 py-3 text-start font-normal">{t("columns.name")}</th>
-              <th scope="col" className="label-text px-4 py-3 text-start font-normal">{t("columns.email")}</th>
-              <th scope="col" className="label-text px-4 py-3 text-start font-normal">{t("columns.joined")}</th>
-              <th scope="col" className="label-text px-4 py-3 text-end font-normal">{t("columns.orders")}</th>
-              <th scope="col" className="label-text px-4 py-3 text-end font-normal">{t("columns.spent")}</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {items.map((item) => (
-              <tr key={item.id} data-slot="admin-customer-row" data-customer-email={item.email}>
-                <td className="max-w-64 px-4 py-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    {nameLink(item)}
-                    <CustomerLabels isAdmin={item.isAdmin} emailVerified={item.emailVerified} />
-                  </span>
-                </td>
-                <td className="max-w-64 px-4 py-3 break-words text-foreground">
-                  <bdi dir="ltr">{item.email}</bdi>
-                </td>
-                <td data-slot="customer-joined" className="px-4 py-3 whitespace-nowrap text-foreground">{item.joined}</td>
-                <td data-slot="customer-orders" className="px-4 py-3 text-end text-foreground tabular-nums">{item.orders}</td>
-                <td data-slot="customer-spent" className="px-4 py-3 text-end whitespace-nowrap text-foreground tabular-nums">
-                  <Price amountMinor={item.spentMinor} />
-                </td>
-              </tr>
+      <AdminTable label={t("columns.caption")}>
+        <thead>
+          <tr>
+            {(["name", "email", "joined", "orders", "spent"] as const).map((column) => (
+              <th key={column} scope="col">
+                {t(`columns.${column}`)}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr key={item.id} data-slot="admin-customer-row" data-customer-email={item.email}>
+              <td className="max-w-72">
+                <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <AdminTableLink href={`/admin/customers/${item.id}`} className="max-w-full break-words">
+                    <bdi>{item.name}</bdi>
+                  </AdminTableLink>
+                  <CustomerLabels isAdmin={item.isAdmin} emailVerified={item.emailVerified} />
+                </span>
+              </td>
+              <td className="max-w-72 break-words">
+                <bdi dir="ltr">{item.email}</bdi>
+              </td>
+              <td data-slot="customer-joined" className="whitespace-nowrap">
+                {item.joined}
+              </td>
+              <td data-slot="customer-orders" className="tabular-nums">
+                {item.orders}
+              </td>
+              <td data-slot="customer-spent" className="whitespace-nowrap">
+                <Price amountMinor={item.spentMinor} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </AdminTable>
     </div>
   );
 }

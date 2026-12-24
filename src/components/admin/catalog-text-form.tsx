@@ -2,12 +2,15 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
+import { ButtonLink } from "@/components/layout/button-link";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
 import type { CatalogTextField, CatalogTextValues } from "@/lib/admin/catalog-text-input";
 import { CATEGORY_NAME_MAX, OCCASION_DESCRIPTION_MAX, OCCASION_NAME_MAX } from "@/lib/catalog/catalog-limits";
+import { AdminField } from "./admin-field";
 import { AdminNotice } from "./admin-notice";
+import { SaveBar } from "./save-bar";
 import { SubmitButton } from "./submit-button";
 
 export type CatalogTextActionData = { values?: CatalogTextValues };
@@ -68,7 +71,7 @@ export function CatalogTextForm({ kind, action, id, slug, initial }: CatalogText
       action={formAction}
       noValidate
       data-slot="catalog-text-form"
-      className="flex flex-col gap-5 panel p-4 sm:p-6"
+      className="flex flex-col gap-4"
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name={kind === "category" ? "categoryId" : "occasionId"} value={id} />
@@ -77,13 +80,14 @@ export function CatalogTextForm({ kind, action, id, slug, initial }: CatalogText
           {notice.text}
         </AdminNotice>
       ) : null}
+      <div className="panel flex flex-col gap-[18px] p-5 lg:p-7">
       <dl className="flex flex-col gap-1">
-        <dt className="text-sm font-medium text-foreground">{tKind("slugReadOnly")}</dt>
-        <dd dir="ltr" className="self-start font-mono text-muted-foreground" data-slot="catalog-slug">
+        <dt className="text-sm font-medium text-ink">{tKind("slugReadOnly")}</dt>
+        <dd dir="ltr" className="self-start text-[15px] text-muted-foreground" data-slot="catalog-slug">
           {slug}
         </dd>
       </dl>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2 lg:gap-5">
         {fields.map((field) => {
           const lang = field.endsWith("Ar") ? "ar" : "en";
           const inputId = `catalog-${field}`;
@@ -100,26 +104,27 @@ export function CatalogTextForm({ kind, action, id, slug, initial }: CatalogText
             "aria-describedby": [`${inputId}-hint`, error ? `${inputId}-error` : null].filter(Boolean).join(" "),
           } as const;
           return (
-            <div key={field} className="flex flex-col gap-2">
-              <label htmlFor={inputId} className="text-sm font-medium text-foreground">
-                {t(field)}
-              </label>
+            <AdminField
+              key={field}
+              id={inputId}
+              label={t(field)}
+              hint={t("hint", { max: maxFor(field) })}
+              hintId={`${inputId}-hint`}
+              error={errorText}
+              errorId={`${inputId}-error`}
+            >
               {field.startsWith("description") ? <Textarea rows={4} {...props} /> : <Input {...props} />}
-              <p id={`${inputId}-hint`} className="text-sm text-muted-foreground">
-                {t("hint", { max: maxFor(field) })}
-              </p>
-              {errorText ? (
-                <p id={`${inputId}-error`} className="text-sm font-medium text-destructive">
-                  {errorText}
-                </p>
-              ) : null}
-            </div>
+            </AdminField>
           );
         })}
       </div>
-      <div>
-        <SubmitButton pendingLabel={tCommon("saving")}>{t("save")}</SubmitButton>
       </div>
+      <SaveBar>
+        <ButtonLink href={kind === "category" ? "/admin/categories" : "/admin/occasions"} variant="outline" arrow={false}>
+          {tCommon("cancel")}
+        </ButtonLink>
+        <SubmitButton pendingLabel={tCommon("saving")}>{t("save")}</SubmitButton>
+      </SaveBar>
     </form>
   );
 }

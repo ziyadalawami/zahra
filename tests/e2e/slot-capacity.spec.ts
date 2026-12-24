@@ -65,8 +65,8 @@ test("a full slot can't be chosen, and cancelling an order frees it", async ({ p
   await signUpAdminAndLogIn(admin, "Admin Capacity");
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   const form = admin.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Cancelled" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await form.getByLabel("New status").selectOption({ label: "Cancelled" });
+  await form.getByRole("button", { name: "Review change" }).click();
   await admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();
   await expect.poll(() => countSlotBookings(date, "MORNING")).toBe(0);
 
@@ -79,8 +79,8 @@ test("a full slot can't be chosen, and cancelling an order frees it", async ({ p
   await continueToReview(second.page);
   await placeOrder(second.page);
   await admin.reload();
-  await form.getByRole("radio", { name: "Pending" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await form.getByLabel("New status").selectOption({ label: "Pending" });
+  await form.getByRole("button", { name: "Review change" }).click();
   await expect(admin.locator('[data-slot="order-status-over-capacity"]')).toContainText("1 of 1");
   await expectNoSeriousA11yIssues(admin);
   await admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();

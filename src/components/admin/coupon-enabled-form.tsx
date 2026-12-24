@@ -45,9 +45,9 @@ export function CouponEnabledForm({ id, version, enabled }: { id: string; versio
           {notice}
         </AdminNotice>
       ) : null}
-      {enabled ? null : <p className="text-sm text-muted-foreground">{t("disabledNote")}</p>}
+      {enabled ? null : <p className="text-[15px] text-muted-foreground">{t("disabledNote")}</p>}
       <div>
-        <SubmitButton variant={enabled ? "outline" : "default"} pendingLabel={enabled ? t("disabling") : t("enabling")}>
+        <SubmitButton size="sm" variant={enabled ? "outline" : "default"} pendingLabel={enabled ? t("disabling") : t("enabling")}>
           {enabled ? t("disable") : t("enable")}
         </SubmitButton>
       </div>

@@ -70,6 +70,10 @@ test("stock alerts list products out of stock first, then lowest stock, whatever
     expect(shown.indexOf(out.id)).toBeLessThan(shown.indexOf(low.id));
   }
 
+  // The strip under the heading names what is sold out, and each row has a photo (specs/029-admin-pages).
+  await expect(page.locator('[data-slot="admin-stock-attention"]')).toContainText("out of stock");
+  await expect(rows.first().locator("img")).toBeAttached();
+
   // Each alert opens its product's admin page.
   const first = rows.first();
   const firstId = await first.getAttribute("data-product-id");

@@ -117,7 +117,7 @@ test("the chosen slot reaches the review, the order page, My orders and the admi
 
   const admin = await adminPage(browser, baseURL);
   await admin.goto(`/en/admin/orders/${orderNumber}`);
-  await expect(admin.locator('[data-slot="order-delivery-date"]')).toContainText("Afternoon");
+  await expect(admin.locator('[data-slot="order-delivery-time"]')).toContainText("Afternoon");
   await admin.context().close();
 });
 

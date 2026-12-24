@@ -9,6 +9,7 @@ import { OfflineSubmitToast } from "@/components/connection/offline-submit-toast
 import { ProductPhotoWarmup } from "@/components/catalog/product-photo-warmup";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { ShopChrome } from "@/components/layout/shop-chrome";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages";
 import { getDirection } from "@/i18n/locale-config";
@@ -117,11 +118,9 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <CartProvider>
             {/* Saved hearts (specs/016-wishlist research R2), also read in the browser. */}
             <WishlistProvider>
-              <SiteHeader />
-              <main id="main-content" className="flex-1">
+              <ShopChrome header={<SiteHeader />} footer={<SiteFooter />}>
                 {children}
-              </main>
-              <SiteFooter />
+              </ShopChrome>
               {/* Why a form didn't send while offline, in the cart's toast corner (specs/023-offline-forms). */}
               <OfflineSubmitToast />
               <ProductPhotoWarmup />

@@ -24,8 +24,8 @@ async function adminPage(browser: Browser, page: Page): Promise<Page> {
 async function reviewStatus(admin: Page, orderNumber: string, to: string) {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
-  await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: to, exact: true }).check();
-  await admin.getByRole("button", { name: "Change status" }).click();
+  await admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: to });
+  await admin.getByRole("button", { name: "Review change" }).click();
   const confirm = admin.locator('[data-slot="order-status-confirm"]');
   await expect(confirm).toBeVisible();
   return confirm;
@@ -40,14 +40,15 @@ test("US3 staff see a paid card order and record its refund by hand after cancel
   const admin = await adminPage(browser, page);
   await admin.goto(`/en/admin/orders?payment=paid&q=${orderNumber}`);
   const row = admin.locator(`[data-slot="admin-order-row"][data-order-number="${orderNumber}"]`).last();
-  await expect(row.locator('[data-slot="admin-order-payment"]')).toContainText("Card");
-  await expect(row.locator('[data-slot="payment-status"]')).toHaveText("Paid");
+  await expect(row.locator('[data-slot="admin-order-payment"]')).toHaveText("Paid");
   await admin.goto(`/en/admin/orders?payment=failed&q=${orderNumber}`);
   await expect(admin.locator(`[data-slot="admin-order-row"][data-order-number="${orderNumber}"]`)).toHaveCount(0);
 
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   const panel = admin.locator('[data-slot="admin-order-payment-panel"]');
+  await expect(panel).toContainText("Card");
   await expect(panel.locator('[data-slot="payment-reference"]')).toContainText("fake_pi_");
+  await expect(admin.locator('[data-slot="admin-order-history"]')).toContainText("Paid by card");
   await expect(panel.locator('[data-slot="payment-attempts"]')).toContainText("Succeeded");
 
   await setOrderStatus(admin, orderNumber, "Cancelled", { notify: false });

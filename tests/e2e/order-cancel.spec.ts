@@ -128,7 +128,9 @@ test("keep changes nothing; confirming cancels, returns stock and frees the slot
 
   // The admin history says the customer did it.
   await admin.goto(`/en/admin/orders/${orderNumber}`);
-  await expect(admin.locator('[data-slot="admin-order-history"]')).toContainText("by the customer");
+  // "Placed" says it too, so look in the entry itself.
+  const entry = admin.locator('[data-slot="admin-order-history"] li').filter({ hasText: "Pending → Cancelled" });
+  await expect(entry).toContainText(/the customer/i);
 });
 
 test("once staff start preparing, cancelling is refused with the current status (US3-5, US3-6)", async ({ page }) => {

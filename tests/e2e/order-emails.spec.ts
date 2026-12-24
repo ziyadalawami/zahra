@@ -184,8 +184,8 @@ test.describe("status emails (US2)", () => {
     // Stale: the order changes between the review step and the confirmation.
     await admin.goto(`/en/admin/orders/${orderNumber}`);
     await waitForHydration(admin);
-    await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Preparing", exact: true }).check();
-    await admin.getByRole("button", { name: "Change status" }).click();
+    await admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: "Preparing" });
+    await admin.getByRole("button", { name: "Review change" }).click();
     await expect(admin.locator('[data-slot="order-status-confirm"]')).toBeVisible();
     await sql("update orders set status = 'DELIVERED' where order_number = $1", [orderNumber]);
     const beforeStale = Date.now();

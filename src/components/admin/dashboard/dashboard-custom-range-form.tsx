@@ -55,10 +55,10 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
       ) : null}
       {/* noValidate: the server's translated messages (FR-004) replace the browser's own; `max` still
           greys out future days in the date picker. */}
-      <Form action="" noValidate data-slot="dashboard-custom-range" className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+      <Form action="" noValidate data-slot="dashboard-custom-range" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="range" value="custom" />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={fromId} className="text-sm font-medium text-foreground">
+        <div className="flex min-w-0 flex-1 flex-col gap-[6px] lg:flex-none">
+          <label htmlFor={fromId} className="text-sm font-medium text-ink">
             {t("period.from")}
           </label>
           <Input
@@ -69,11 +69,11 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             max={today}
             defaultValue={from}
             aria-invalid={error ? true : undefined}
-            className="sm:w-44"
+            className="lg:w-44"
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={toId} className="text-sm font-medium text-foreground">
+        <div className="flex min-w-0 flex-1 flex-col gap-[6px] lg:flex-none">
+          <label htmlFor={toId} className="text-sm font-medium text-ink">
             {t("period.to")}
           </label>
           <Input
@@ -84,10 +84,10 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             max={today}
             defaultValue={to}
             aria-invalid={error ? true : undefined}
-            className="sm:w-44"
+            className="lg:w-44"
           />
         </div>
-        <SubmitButton variant="outline" pendingLabel={t("period.applying")}>
+        <SubmitButton variant="outline" size="sm" pendingLabel={t("period.applying")}>
           {t("period.apply")}
         </SubmitButton>
       </Form>

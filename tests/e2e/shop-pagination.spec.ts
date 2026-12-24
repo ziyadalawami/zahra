@@ -193,8 +193,8 @@ test("most popular ranks by units in non-cancelled orders of the last 90 days (U
   const panel = admin.page;
   await panel.goto(`/en/admin/orders/${cancelled}`);
   const form = panel.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Cancelled" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await form.getByLabel("New status").selectOption({ label: "Cancelled" });
+  await form.getByRole("button", { name: "Review change" }).click();
   await panel.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();
   await expect(panel.getByRole("status").filter({ hasText: "The status is now Cancelled" })).toBeVisible();
 

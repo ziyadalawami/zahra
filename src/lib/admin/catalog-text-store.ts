@@ -6,27 +6,42 @@ import { prisma } from "@/lib/db";
  * FR-016, FR-017). Updates touch only names and descriptions, never `slug` or `position`.
  */
 
-export type AdminCatalogRow = {
-  id: string;
-  slug: string;
-  position: number;
-  nameEn: string;
-  nameAr: string;
-  descriptionEn?: string;
-  descriptionAr?: string;
+type AdminCatalogRow = { id: string; slug: string; position: number; nameEn: string; nameAr: string };
+
+export type AdminCategoryRow = AdminCatalogRow & {
   productCount: number;
+  /** The main photo of its first product in shop order, or null (specs/029-admin-pages research R11). */
+  photo: string | null;
 };
 
-export async function listAdminCategories(): Promise<AdminCatalogRow[]> {
+export type AdminOccasionRow = AdminCatalogRow & { descriptionEn: string; descriptionAr: string };
+
+export async function listAdminCategories(): Promise<AdminCategoryRow[]> {
   const rows = await prisma.category.findMany({
     orderBy: { position: "asc" },
-    select: { id: true, slug: true, position: true, nameEn: true, nameAr: true, _count: { select: { products: true } } },
+    select: {
+      id: true,
+      slug: true,
+      position: true,
+      nameEn: true,
+      nameAr: true,
+      _count: { select: { products: true } },
+      products: {
+        orderBy: { position: "asc" },
+        take: 1,
+        select: { images: { orderBy: { position: "asc" }, take: 1, select: { path: true } } },
+      },
+    },
   });
-  return rows.map(({ _count, ...row }) => ({ ...row, productCount: _count.products }));
+  return rows.map(({ _count, products, ...row }) => ({
+    ...row,
+    productCount: _count.products,
+    photo: products[0]?.images[0]?.path ?? null,
+  }));
 }
 
-export async function listAdminOccasions(): Promise<AdminCatalogRow[]> {
-  const rows = await prisma.occasion.findMany({
+export async function listAdminOccasions(): Promise<AdminOccasionRow[]> {
+  return prisma.occasion.findMany({
     orderBy: { position: "asc" },
     select: {
       id: true,
@@ -36,10 +51,8 @@ export async function listAdminOccasions(): Promise<AdminCatalogRow[]> {
       nameAr: true,
       descriptionEn: true,
       descriptionAr: true,
-      _count: { select: { products: true } },
     },
   });
-  return rows.map(({ _count, ...row }) => ({ ...row, productCount: _count.products }));
 }
 
 export async function readCategory(id: string) {

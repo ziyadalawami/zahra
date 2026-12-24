@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AdminCustomerTable } from "@/components/admin/admin-customer-table";
-import { AdminPageHeader } from "@/components/admin/admin-page-header";
+import { AdminHeading } from "@/components/admin/admin-heading";
+import { AdminPage } from "@/components/admin/admin-page";
 import { CustomerListFilters } from "@/components/admin/customer-list-filters";
 import { PaginationLinks } from "@/components/admin/pagination-links";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -37,7 +38,7 @@ export default async function AdminCustomersPage({ params, searchParams }: PageP
     ...(query.sort === "joined" ? {} : { sort: query.sort }),
   };
   const search = new URLSearchParams({ ...kept, ...(query.page > 1 ? { page: String(query.page) } : {}) }).toString();
-  await requireAdmin(locale, `/admin/customers${search ? `?${search}` : ""}`);
+  const session = await requireAdmin(locale, `/admin/customers${search ? `?${search}` : ""}`);
   // Pages that read customers' orders sweep overdue card orders first (CLAUDE.md "Payments"), so the
   // statuses staff then see on a customer page match.
   await sweepOverduePayments("render");
@@ -45,8 +46,8 @@ export default async function AdminCustomersPage({ params, searchParams }: PageP
   const result = await listAdminCustomers({ q: query.q, sort: query.sort, page: query.page });
 
   return (
-    <>
-      <AdminPageHeader title={t("title")} description={t("description")} />
+    <AdminPage section="customers" userName={session.user.name}>
+      <AdminHeading title={t("title")} line={t("description")} />
       <CustomerListFilters
         rawQ={query.rawQ}
         q={query.q}
@@ -54,7 +55,7 @@ export default async function AdminCustomersPage({ params, searchParams }: PageP
         queryTooLong={query.queryError === "queryTooLong"}
         maxLength={MAX_CUSTOMER_QUERY_LENGTH}
       />
-      <p className="text-sm text-muted-foreground" data-slot="admin-customer-count">
+      <p className="label-text mb-[10px] text-muted-foreground" data-slot="admin-customer-count">
         {t("count", { count: result.total })}
       </p>
       <AdminCustomerTable
@@ -63,6 +64,6 @@ export default async function AdminCustomersPage({ params, searchParams }: PageP
         clearHref={{ pathname: "/admin/customers", query: query.sort === "joined" ? {} : { sort: query.sort } }}
       />
       <PaginationLinks pathname="/admin/customers" page={result.page} pageCount={result.pageCount} query={kept} />
-    </>
+    </AdminPage>
   );
 }

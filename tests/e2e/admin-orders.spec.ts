@@ -40,8 +40,8 @@ type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "
 /** Step 1: choose the status and review it; the confirmation takes focus. */
 async function reviewStatus(page: Page, to: StatusName): Promise<void> {
   const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: to, exact: true }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await form.getByLabel("New status").selectOption({ label: to });
+  await form.getByRole("button", { name: "Review change" }).click();
   const confirm = page.locator('[data-slot="order-status-confirm"]');
   await expect(confirm.getByRole("heading", { name: "Change the status?" })).toBeFocused();
 }
@@ -95,15 +95,17 @@ test("an admin finds an order, sees every detail and marks it delivered (US2-1�
   await expect(detail).toContainText(DEFAULT_DETAILS.addressNotes);
   await expect(detail).toContainText("Happy new home!");
   await expect(detail).toContainText("Cash on delivery");
-  await expect(detail.locator("#admin-order-customer").locator("..")).toContainText("Sara");
-  await expect(detail).toContainText("The status hasn't been changed yet.");
+  await expect(detail.locator('section[aria-labelledby="admin-order-customer"]')).toContainText("Sara");
+  // The history starts with the order itself (specs/029-admin-pages FR-027).
+  await expect(detail.locator('[data-slot="admin-order-history"] li')).toHaveCount(1);
+  await expect(detail.locator('[data-slot="admin-order-history"] li')).toContainText("Placed");
   await expectNoSeriousA11yIssues(admin);
 
   await changeStatus(admin, "Delivered");
   await expect(admin.getByRole("status").filter({ hasText: "The status is now Delivered" })).toBeVisible();
   await expect(admin.locator('[data-slot="admin-order-status"]')).toContainText("Delivered");
   await expect(admin.locator('[data-slot="admin-order-history"]')).toContainText("Pending → Delivered");
-  await expect(admin.locator('[data-slot="admin-order-history"]')).toContainText("by Admin Mona");
+  await expect(admin.locator('[data-slot="admin-order-history"]')).toContainText("Admin Mona");
   expect(await statusOf(orderNumber)).toBe("DELIVERED");
 
   // The customer's own page shows it at once (FR-020).
@@ -127,10 +129,10 @@ test("filters by status, keeps it in the address, and explains an invalid number
   const [ownerNumber] = await createOrdersFor(customer.email, { pending: 1 });
 
   await admin.goto("/en/admin/orders");
-  const filters = admin.locator('[data-slot="order-list-filters"]');
-  await filters.getByRole("radio", { name: "Delivered" }).check();
-  await filters.getByRole("button", { name: "Search" }).click();
+  const statuses = admin.getByRole("navigation", { name: "Status" });
+  await statuses.getByRole("link", { name: "Delivered" }).click();
   await expect(admin).toHaveURL(/status=DELIVERED/);
+  await expect(statuses.getByRole("link", { name: "Delivered" })).toHaveAttribute("aria-current", "page");
   for (const badge of await admin.locator('table [data-slot="order-status"]').all()) {
     await expect(badge).toHaveAttribute("data-status", "DELIVERED");
   }
@@ -176,18 +178,18 @@ test("a stale status change is refused and shows the current status (US2-6)", as
   // A review based on an old page is refused at once, too.
   await admin.reload();
   await second.reload();
-  await admin.getByRole("radio", { name: "Pending" }).check();
-  await second.getByRole("radio", { name: "Delivered" }).check();
+  await admin.getByLabel("New status").selectOption({ label: "Pending" });
+  await second.getByLabel("New status").selectOption({ label: "Delivered" });
   await sql("update orders set status = 'DELIVERED' where order_number = $1", [orderNumber]);
-  await second.getByRole("button", { name: "Change status" }).click();
+  await second.getByRole("button", { name: "Review change" }).click();
   await expect(second.getByRole("status").filter({ hasText: "it is now Delivered" })).toBeVisible();
   await sql("update orders set status = 'CANCELLED' where order_number = $1", [orderNumber]);
 
   // Cancel in the confirmation step changes nothing.
   await second.reload();
   const form = second.locator('[data-slot="order-status-form"]');
-  await form.getByRole("radio", { name: "Pending" }).check();
-  await form.getByRole("button", { name: "Change status" }).click();
+  await form.getByLabel("New status").selectOption({ label: "Pending" });
+  await form.getByRole("button", { name: "Review change" }).click();
   await second.locator('[data-slot="order-status-confirm"]').getByRole("link", { name: "Cancel" }).click();
   await expect(second.locator('[data-slot="order-status-form"]')).toBeVisible();
   expect(await statusOf(orderNumber)).toBe("CANCELLED");
@@ -241,12 +243,13 @@ test("the status can be changed with the keyboard alone (FR-026)", async ({ page
   const admin = await adminWindow(browser, baseURL ?? "");
   await admin.goto(`/en/admin/orders/${orderNumber}`);
 
-  const delivered = admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Delivered" });
-  await delivered.focus();
-  await admin.keyboard.press("Space");
-  await expect(delivered).toBeChecked();
+  const choice = admin.getByLabel("New status");
+  await choice.focus();
+  // The first letters choose an option in a native select.
+  await admin.keyboard.type("Deliv");
+  await expect(choice).toHaveValue("DELIVERED");
   await admin.keyboard.press("Tab");
-  await expect(admin.getByRole("button", { name: "Change status" })).toBeFocused();
+  await expect(admin.getByRole("button", { name: "Review change" })).toBeFocused();
   await admin.keyboard.press("Enter");
   await expect(admin.getByRole("heading", { name: "Change the status?" })).toBeFocused();
   // The "Notify the customer" box (specs/014-order-emails) comes before the confirm button.
@@ -272,9 +275,9 @@ test("staff move an order through all five statuses, forward and back, and filte
   await admin.goto(`/en/admin/orders/${orderNumber}`);
 
   // The other four statuses, in progress order.
-  const radios = admin.locator('[data-slot="order-status-form"] input[name="newStatus"]');
-  await expect(radios).toHaveCount(4);
-  expect(await radios.evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value))).toEqual([
+  const options = admin.getByLabel("New status").locator("option:not([value=''])");
+  await expect(options).toHaveCount(4);
+  expect(await options.evaluateAll((items) => items.map((item) => (item as HTMLOptionElement).value))).toEqual([
     "PREPARING",
     "OUT_FOR_DELIVERY",
     "DELIVERED",
@@ -319,4 +322,39 @@ test("staff move an order through all five statuses, forward and back, and filte
   await admin.goto(`/en/admin/orders?status=OUT_FOR_DELIVERY&q=${orderNumber}`);
   await expect(admin.getByText("No orders match this search.").first()).toBeVisible();
   await admin.context().close();
+});
+
+// specs/029-admin-pages US2 (FR-018–FR-020).
+test("a status link keeps the date and drops the page; more filters open while in use (029 US2)", async ({
+  page,
+}) => {
+  await signUpAdminAndLogIn(page);
+  const more = page.locator('[data-slot="order-more-filters"]');
+  await page.goto("/en/admin/orders");
+  await expect(more).not.toHaveAttribute("open", /.*/);
+
+  await page.goto("/en/admin/orders?date=2031-01-15&status=PENDING&page=2");
+  await expect(more).toHaveAttribute("open", /.*/);
+  await page.getByRole("navigation", { name: "Status" }).getByRole("link", { name: "Delivered" }).click();
+  await expect(page).toHaveURL(/date=2031-01-15/);
+  await expect(page).toHaveURL(/status=DELIVERED/);
+  expect(new URL(page.url()).searchParams.has("page")).toBe(false);
+
+  await page.getByRole("link", { name: "Clear these filters" }).click();
+  await expect(page).toHaveURL(/\/en\/admin\/orders\?status=DELIVERED$/);
+});
+
+test("on a phone the whole card opens its order (029 US2)", async ({ page }) => {
+  const admin = await signUpAdminAndLogIn(page);
+  const [orderNumber] = await createOrdersFor(admin.email, { pending: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/en/admin/orders?q=${orderNumber}`);
+  const card = page.locator(`[data-slot="admin-order-row"][data-order-number="${orderNumber}"]:visible`);
+  await expect(card).toHaveCount(1);
+  await card.getByRole("link").click();
+  await expect(page).toHaveURL(new RegExp(`/en/admin/orders/${orderNumber}$`));
+  // Any page of the section keeps it marked in the row above.
+  await expect(
+    page.locator('[data-slot="admin-nav"]:visible').getByRole("link", { name: /^Orders/ }),
+  ).toHaveAttribute("aria-current", "page");
 });

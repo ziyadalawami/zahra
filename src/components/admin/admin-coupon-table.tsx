@@ -1,42 +1,33 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Badge } from "@/components/ui/badge";
-import { Link } from "@/i18n/navigation";
+import { StatusPill, type StatusKind } from "@/components/ui/status-pill";
 import { formatCalendarDay, formatCount } from "@/lib/locale-format";
 import type { CouponStatus } from "@/lib/coupons/coupon-rules";
 import type { AdminCouponRow } from "@/lib/coupons/coupon-admin-store";
+import { AdminCard, AdminCardList } from "./admin-card";
+import { AdminTable } from "./admin-table";
+import { AdminTableLink } from "./admin-table-link";
 
-const STATUS_BADGE = {
-  active: "muted",
-  disabled: "muted",
-  expired: "warning",
-  usedUp: "destructive-outline",
-} as const satisfies Record<CouponStatus, string>;
+const KIND: Record<CouponStatus, StatusKind> = { active: "done", disabled: "neutral", expired: "neutral", usedUp: "pending" };
 
 /** The coupon's status as a badge with its name (specs/018-discount-coupons contracts/ui-coupons.md). */
 export async function CouponStatusBadge({ status }: { status: CouponStatus }) {
   const t = await getTranslations("admin.coupons.status");
   return (
-    <Badge
-      variant={STATUS_BADGE[status]}
-      data-slot="coupon-status"
-      data-status={status}
-      className={status === "active" ? "border-success/30 bg-card text-success" : undefined}
-    >
+    <StatusPill kind={KIND[status]} data-slot="coupon-status" data-status={status}>
       {t(status)}
-    </Badge>
+    </StatusPill>
   );
 }
 
 /**
  * The coupon list (specs/018-discount-coupons FR-018, FR-019a, contracts/ui-coupons.md
- * "AdminCouponTable"): cards on phones, a table from `md`. The use count links to the order list
- * filtered by the code, cancelled orders included.
+ * "AdminCouponTable", 029 board `AdminCoupons`): cards on phones, a table from 1024 px, where the use
+ * count links to the order list filtered by the code, cancelled orders included. On a phone the card
+ * is the link, and the coupon's own page has the one to its orders.
  */
 export async function AdminCouponTable({ rows, filtered }: { rows: readonly AdminCouponRow[]; filtered: boolean }) {
   const t = await getTranslations("admin.coupons");
-  const tCommon = await getTranslations("admin.common");
   const format = await getFormatter();
 
   if (rows.length === 0) {
@@ -48,7 +39,7 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
   }
 
   const code = (row: AdminCouponRow) => (
-    <bdi dir="ltr" className="font-medium text-foreground">
+    <bdi dir="ltr" className="tracking-[0.04em]">
       {row.code}
     </bdi>
   );
@@ -59,98 +50,72 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
   const money = (minor: number | null) =>
     minor === null ? <span className="text-muted-foreground">{t("none")}</span> : <Price amountMinor={minor} />;
   const expires = (row: AdminCouponRow) => formatCalendarDay(format, row.expiresOn);
-  const uses = (row: AdminCouponRow) => (
-    <Link
-      href={{ pathname: "/admin/orders", query: { coupon: row.code } }}
-      // The name starts with the visible "3 of 50", so voice control can use what is shown (WCAG 2.5.3).
-      aria-label={t("usesLink", { code: row.code, uses: formatCount(format, row.uses), limit: formatCount(format, row.usageLimit) })}
-      data-slot="coupon-uses"
-      className="text-link tabular-nums"
-    >
-      {t("usesOf", { uses: formatCount(format, row.uses), limit: formatCount(format, row.usageLimit) })}
-      <PendingLinkIndicator />
-    </Link>
-  );
-  const editLink = (row: AdminCouponRow) => (
-    <Link
-      href={`/admin/coupons/${row.id}`}
-      aria-label={tCommon("editNamed", { name: row.code })}
-      className="label-text relative inline-flex min-h-11 items-center rounded-md border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
-    >
-      {tCommon("edit")}
-      <PendingLinkIndicator />
-    </Link>
-  );
+  const counts = (row: AdminCouponRow) => ({ uses: formatCount(format, row.uses), limit: formatCount(format, row.usageLimit) });
 
   return (
     <div data-slot="admin-coupon-list">
-      <ul aria-label={t("listLabel")} className="flex flex-col gap-3 md:hidden">
+      <AdminCardList label={t("listLabel")}>
         {rows.map((row) => (
-          <li
-            key={row.id}
-            data-slot="admin-coupon-row"
-            data-code={row.code}
-            className="flex flex-col gap-3 panel p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {code(row)}
-              <CouponStatusBadge status={row.status} />
-            </div>
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-              <dt className="text-muted-foreground">{t("columns.value")}</dt>
-              <dd className="text-foreground">{value(row)}</dd>
-              <dt className="text-muted-foreground">{t("columns.maxDiscount")}</dt>
-              <dd className="text-foreground">{money(row.maxDiscountMinor)}</dd>
-              <dt className="text-muted-foreground">{t("columns.minOrder")}</dt>
-              <dd className="text-foreground">{money(row.minOrderMinor)}</dd>
-              <dt className="text-muted-foreground">{t("columns.expiresOn")}</dt>
-              <dd className="text-foreground">{expires(row)}</dd>
-              <dt className="text-muted-foreground">{t("columns.perCustomer")}</dt>
-              <dd className="text-foreground tabular-nums">{formatCount(format, row.perCustomerLimit)}</dd>
-            </dl>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              {uses(row)}
-              {editLink(row)}
-            </div>
+          <li key={row.id} data-slot="admin-coupon-row" data-code={row.code}>
+            <AdminCard href={`/admin/coupons/${row.id}`}>
+              <span className="flex flex-wrap items-center justify-between gap-2 font-medium">
+                {code(row)}
+                <CouponStatusBadge status={row.status} />
+              </span>
+              <span className="mt-[6px] block text-[15px]">
+                {row.minOrderMinor === null
+                  ? value(row)
+                  : t.rich("cardMin", {
+                      discount: () => value(row),
+                      amount: () => <Price amountMinor={row.minOrderMinor ?? 0} />,
+                    })}
+              </span>
+              <span className="label-text mt-[2px] block text-muted-foreground">
+                {t("cardUses", { ...counts(row), date: expires(row) })}
+              </span>
+            </AdminCard>
           </li>
         ))}
-      </ul>
-      <div className="hidden overflow-x-auto panel md:block">
-        <table className="w-full text-start text-sm">
-          <caption className="sr-only">{t("listLabel")}</caption>
-          <thead className="border-b border-border text-muted-foreground">
-            <tr>
-              {(["code", "value", "maxDiscount", "minOrder", "expiresOn", "uses", "perCustomer", "status"] as const).map(
-                (column) => (
-                  <th key={column} scope="col" className="label-text px-4 py-3 text-start font-normal">
-                    {t(`columns.${column}`)}
-                  </th>
-                ),
-              )}
-              <th scope="col" className="px-4 py-3">
-                <span className="sr-only">{tCommon("edit")}</span>
+      </AdminCardList>
+
+      <AdminTable label={t("listLabel")}>
+        <thead>
+          <tr>
+            {(["code", "value", "maxDiscount", "minOrder", "expiresOn", "uses", "perCustomer", "status"] as const).map((column) => (
+              <th key={column} scope="col">
+                {t(`columns.${column}`)}
               </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.map((row) => (
-              <tr key={row.id} data-slot="admin-coupon-row" data-code={row.code}>
-                <td className="px-4 py-2">{code(row)}</td>
-                <td className="px-4 py-2 text-foreground">{value(row)}</td>
-                <td className="px-4 py-2 text-foreground">{money(row.maxDiscountMinor)}</td>
-                <td className="px-4 py-2 text-foreground">{money(row.minOrderMinor)}</td>
-                <td className="px-4 py-2 text-foreground">{expires(row)}</td>
-                <td className="px-4 py-2">{uses(row)}</td>
-                <td className="px-4 py-2 text-foreground tabular-nums">{formatCount(format, row.perCustomerLimit)}</td>
-                <td className="px-4 py-2">
-                  <CouponStatusBadge status={row.status} />
-                </td>
-                <td className="px-4 py-2">{editLink(row)}</td>
-              </tr>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id} data-slot="admin-coupon-row" data-code={row.code}>
+              <td>
+                <AdminTableLink href={`/admin/coupons/${row.id}`}>{code(row)}</AdminTableLink>
+              </td>
+              <td className="whitespace-nowrap">{value(row)}</td>
+              <td>{money(row.maxDiscountMinor)}</td>
+              <td>{money(row.minOrderMinor)}</td>
+              <td className="whitespace-nowrap">{expires(row)}</td>
+              <td className="whitespace-nowrap tabular-nums" data-slot="coupon-uses">
+                {/* The name starts with the visible "3 of 50", so voice control can use what is shown (WCAG 2.5.3). */}
+                <AdminTableLink
+                  href={{ pathname: "/admin/orders", query: { coupon: row.code } }}
+                  label={t("usesLink", { code: row.code, ...counts(row) })}
+                  className="underline decoration-ink/35"
+                >
+                  {t("usesOf", counts(row))}
+                </AdminTableLink>
+              </td>
+              <td className="tabular-nums">{formatCount(format, row.perCustomerLimit)}</td>
+              <td>
+                <CouponStatusBadge status={row.status} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </AdminTable>
     </div>
   );
 }

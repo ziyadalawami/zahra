@@ -1,4 +1,5 @@
 import "server-only";
+import { findReligiousTerm } from "@/lib/catalog/content-rules";
 import type { BilingualReviewProduct } from "@/lib/catalog/localize";
 import { prisma } from "@/lib/db";
 import { REVIEW_PHOTO_SELECT, REVIEW_PRODUCT_SELECT, REVIEW_SELECT, type ReviewRow } from "./localize-review";
@@ -28,6 +29,8 @@ export type AdminReviewListRow = {
   id: string;
   rating: number;
   excerpt: string;
+  /** A religious holiday or rite named anywhere in the full text, or null (029 FR-033). */
+  mentionsTerm: string | null;
   photoCount: number;
   userName: string;
   submittedAt: Date;
@@ -70,6 +73,7 @@ export async function listForAdmin({
       id: row.id,
       rating: row.rating,
       excerpt: excerpt(row.body),
+      mentionsTerm: findReligiousTerm(row.body),
       photoCount: row._count.photos,
       userName: row.user.name,
       submittedAt: row.submittedAt,

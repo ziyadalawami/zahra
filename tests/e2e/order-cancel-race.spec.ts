@@ -46,8 +46,8 @@ for (let round = 1; round <= 3; round += 1) {
 
     await admin.goto(`/en/admin/orders/${orderNumber}`);
     await waitForHydration(admin);
-    await admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Preparing", exact: true }).check();
-    await admin.getByRole("button", { name: "Change status" }).click();
+    await admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: "Preparing" });
+    await admin.getByRole("button", { name: "Review change" }).click();
     const adminConfirm = admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" });
     await expect(adminConfirm).toBeVisible();
 

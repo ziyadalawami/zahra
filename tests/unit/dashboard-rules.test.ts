@@ -80,6 +80,8 @@ describe("rankTopProducts (FR-014)", () => {
   const row = (productId: string | null, name: string, units: number, amountMinor: number): TopProduct => ({
     productId,
     name,
+    category: productId ? "Bouquets" : null,
+    photo: productId ? `/images/${productId}.jpg` : null,
     units,
     amountMinor,
   });
@@ -87,6 +89,8 @@ describe("rankTopProducts (FR-014)", () => {
   it("ranks by units sold (US4-1)", () => {
     const ranked = rankTopProducts([row("a", "A", 6, 600), row("b", "B", 9, 900), row("c", "C", 2, 200)], compare);
     expect(ranked.map((item) => item.name)).toEqual(["B", "A", "C"]);
+    // Each row keeps its own category and photo (specs/029-admin-pages).
+    expect(ranked.map((item) => item.photo)).toEqual(["/images/b.jpg", "/images/a.jpg", "/images/c.jpg"]);
   });
 
   it("breaks a tie on units by the higher amount (US4-5)", () => {

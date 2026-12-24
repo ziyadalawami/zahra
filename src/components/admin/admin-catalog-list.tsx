@@ -1,57 +1,81 @@
-import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { PencilIcon } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
+import { getLocale, getTranslations } from "next-intl/server";
 import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Link } from "@/i18n/navigation";
-import type { AdminCatalogRow } from "@/lib/admin/catalog-text-store";
+import { buttonVariants } from "@/components/ui/button";
+import type { AdminCategoryRow, AdminOccasionRow } from "@/lib/admin/catalog-text-store";
 import { isOccasionSlug } from "@/lib/catalog/occasions";
+import { cn } from "@/lib/utils";
+import { AdminCard } from "./admin-card";
 
-type AdminCatalogListProps = {
-  kind: "categories" | "occasions";
-  rows: readonly AdminCatalogRow[];
-};
+type AdminCatalogListProps =
+  | { kind: "categories"; rows: readonly AdminCategoryRow[] }
+  | { kind: "occasions"; rows: readonly AdminOccasionRow[] };
 
 /**
- * The categories or occasions with both names and their product counts (specs/008-admin-panel
- * FR-016, US6-1, US6-3). There is no add, delete or reorder: the lists are fixed.
+ * The categories or occasions as cards that open their text (specs/008-admin-panel FR-016, US6-1,
+ * US6-3; 029 research R11, boards `AdminCategories`, `AdminOccasions`): a photo, both names, and a
+ * category's number of products or an occasion's line. There is no add, delete or reorder: the lists
+ * are fixed.
  */
-export async function AdminCatalogList({ kind, rows }: AdminCatalogListProps) {
-  const t = await getTranslations(`admin.${kind}`);
+export async function AdminCatalogList(props: AdminCatalogListProps) {
+  const t = await getTranslations(`admin.${props.kind}`);
+  const tCategories = await getTranslations("admin.categories");
+  const tOccasions = await getTranslations("admin.occasions");
   const tCommon = await getTranslations("admin.common");
+  const locale = await getLocale();
+  const items =
+    props.kind === "categories"
+      ? props.rows.map((row) => ({
+          ...row,
+          image: row.photo,
+          line: tCategories("productCount", { count: row.productCount }),
+          action: tCommon("edit"),
+        }))
+      : props.rows.map((row) => ({
+          ...row,
+          image: isOccasionSlug(row.slug) ? OCCASION_PHOTOS[row.slug] : null,
+          line: locale === "ar" ? row.descriptionAr : row.descriptionEn,
+          action: tOccasions("edit"),
+        }));
 
   return (
-    <ul aria-label={t("listLabel")} data-slot="admin-catalog-list" className="grid gap-3 md:grid-cols-2">
-      {rows.map((row) => (
-        <li
-          key={row.id}
-          data-slot="admin-catalog-row"
-          data-slug={row.slug}
-          className="flex items-center gap-4 panel p-4"
-        >
-          {kind === "occasions" && isOccasionSlug(row.slug) ? (
-            <div aria-hidden="true" className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-sm bg-muted">
-              <Image src={OCCASION_PHOTOS[row.slug]} alt={""} fill sizes="56px" className="object-cover" />
-            </div>
-          ) : null}
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span lang="en" dir="ltr" className="self-start font-medium break-words text-foreground">
-              {row.nameEn}
+    <ul aria-label={t("listLabel")} data-slot="admin-catalog-list" className="grid grid-cols-1 gap-2 lg:grid-cols-2 lg:gap-4">
+      {items.map((item) => (
+        <li key={item.id} data-slot="admin-catalog-row" data-slug={item.slug} className="min-w-0">
+          <AdminCard href={`/admin/${props.kind}/${item.id}`} className="flex h-full flex-wrap items-center gap-3 p-[14px] lg:flex-nowrap lg:gap-4">
+            <CatalogPhoto image={item.image} arch={props.kind === "occasions"} />
+            <span className="min-w-[104px] flex-1">
+              <span
+                lang="en"
+                className={cn("block font-display leading-[1.2] font-light tracking-[-0.025em] break-words hyphens-auto", props.kind === "categories" ? "text-[22px]" : "text-[21px]")}
+              >
+                <bdi>{item.nameEn}</bdi>
+              </span>
+              <span lang="ar" className="block break-words text-muted-foreground">
+                <bdi>{item.nameAr}</bdi>
+              </span>
+              <span className={cn("label-text mt-1 block text-muted-foreground", props.kind === "occasions" && "truncate")}>{item.line}</span>
             </span>
-            <span lang="ar" dir="rtl" className="self-start font-medium break-words text-foreground">
-              {row.nameAr}
+            <span className={cn(buttonVariants({ variant: "outline", size: "sm" }), "shrink-0 px-3 lg:px-[18px]")}>
+              <PencilIcon aria-hidden="true" strokeWidth={1.25} className="size-4" />
+              {item.action}
             </span>
-            <span className="text-sm text-muted-foreground">{t("productCount", { count: row.productCount })}</span>
-          </div>
-          <Link
-            href={`/admin/${kind}/${row.id}`}
-            aria-label={tCommon("editNamed", { name: row.nameEn })}
-            className="label-text relative inline-flex min-h-11 shrink-0 items-center rounded-md border border-border px-4 transition-colors duration-150 hover:border-primary hover:text-primary"
-          >
-            {tCommon("edit")}
-            <PendingLinkIndicator />
-          </Link>
+          </AdminCard>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** 72 by 90 px, with an occasion's arched top. A category without products keeps the empty ground. */
+function CatalogPhoto({ image, arch }: { image: string | StaticImageData | null; arch: boolean }) {
+  return (
+    <span
+      data-slot="catalog-photo"
+      className={cn("relative h-[90px] w-[72px] shrink-0 overflow-hidden bg-photo-ground", arch ? "rounded-t-[36px] rounded-b-[6px]" : "rounded-lg")}
+    >
+      {image ? <Image src={image} alt={""} fill sizes="72px" className="object-cover" /> : null}
+    </span>
   );
 }

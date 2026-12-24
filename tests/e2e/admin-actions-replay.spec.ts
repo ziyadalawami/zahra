@@ -63,7 +63,7 @@ async function expectAdminOnly(
 
   const asCustomer = await replayForm(customer.request, captured, options);
   expect(asCustomer.status()).toBeLessThan(500);
-  expect(await asCustomer.text()).not.toContain('data-slot="admin-nav"');
+  expect(await asCustomer.text()).not.toMatch(/admin-(frame|nav)"/);
   expect(await snapshot()).toBe(before);
 
   const asAdmin = await replayForm(admin.request, captured, options);
@@ -79,8 +79,8 @@ test("order status and refund actions refuse guests and customers", async ({ pag
 
   // changeOrderStatusAction: pick a status, review, then capture the confirm step.
   await w.admin.goto(`/en/admin/orders/${statusOrder}`);
-  await w.admin.locator('[data-slot="order-status-form"]').getByRole("radio", { name: "Preparing", exact: true }).check();
-  await w.admin.getByRole("button", { name: "Change status" }).click();
+  await w.admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: "Preparing" });
+  await w.admin.getByRole("button", { name: "Review change" }).click();
   const confirmStatus = w.admin.locator('[data-slot="order-status-confirm"] button[name="intent"][value="confirm"]');
   await expect(confirmStatus).toBeVisible();
   await expectAdminOnly(w, await captureForm(formOf(w.admin, confirmStatus), confirmStatus), () =>
@@ -114,7 +114,7 @@ test("product actions refuse guests and customers", async ({ page, browser, base
     const save = w.admin.locator('[data-slot="product-form"] button[name="intent"][value="save"]').last();
     await expectAdminOnly(
       w,
-      await captureForm(w.admin.locator('[data-slot="product-form"]'), save),
+      await captureForm(w.admin.locator("#product-form"), save),
       () => row("products", "id = $1", [product.id]),
       { overrides: { nameEn: `${product.nameEn} replayed` } },
     );

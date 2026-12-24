@@ -1,5 +1,6 @@
 "use client";
 
+import { GlobeIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -12,8 +13,11 @@ import { useMenuPrefetch } from "./menu-prefetch";
 import { PendingLinkIndicator } from "./pending-link-indicator";
 
 type LanguageSwitchProps = {
-  /** `nav`: in the header, 16px (the board's "العربية"). `menu`: the outlined button at the phone menu's foot. */
-  tone?: "nav" | "menu";
+  /**
+   * `nav`: in the header, 16px (the board's "العربية"). `menu`: the outlined button at the phone
+   * menu's foot. `row`: a plain row with a globe at the foot of the admin pages (specs/029-admin-pages R4).
+   */
+  tone?: "nav" | "menu" | "row";
   className?: string;
 };
 
@@ -74,13 +78,16 @@ function SwitchLink({
       data-slot="language-switch"
       data-tone={tone}
       className={cn(
-        tone === "nav" ? "link-z3 text-base" : buttonVariants({ variant: "outline", size: "sm", className: "relative" }),
+        tone === "nav" && "link-z3 text-base",
+        tone === "menu" && buttonVariants({ variant: "outline", size: "sm", className: "relative" }),
+        tone === "row" && "relative",
         className,
       )}
     >
       {/* The name is hidden text ("Switch to Arabic"), read in the page's language; the visible
           word is the other language's own name, in that language. */}
       <span className="sr-only">{t("switchTo")}</span>
+      {tone === "row" ? <GlobeIcon aria-hidden="true" strokeWidth={1.25} className="size-4" /> : null}
       <span aria-hidden="true" lang={otherLocale}>
         {t(`names.${otherLocale}`)}
       </span>

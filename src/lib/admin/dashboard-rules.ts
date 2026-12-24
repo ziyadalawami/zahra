@@ -44,6 +44,9 @@ export function fillStatuses(rows: readonly StatusCount[]): StatusCount[] {
 export type TopProduct = {
   productId: string | null;
   name: string;
+  /** Its category's name and its first photo, both null for a deleted product; no photo is null too. */
+  category: string | null;
+  photo: string | null;
   units: number;
   amountMinor: number;
 };

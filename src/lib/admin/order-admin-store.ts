@@ -78,7 +78,7 @@ export type AdminOrderRow = Awaited<ReturnType<typeof listAdminOrders>>["rows"][
 
 /**
  * One order with everything stored with it (007 FR-023), the account that placed it, and its
- * status history, newest first (FR-019, FR-022). Null for an unknown number.
+ * status changes, which `orderHistory` puts in order (FR-019, FR-022). Null for an unknown number.
  */
 export async function readAdminOrder(orderNumber: string) {
   return prisma.order.findUnique({
