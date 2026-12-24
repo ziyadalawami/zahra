@@ -95,7 +95,7 @@ export default async function ProductReviewsPage({ params, searchParams }: PageP
         <section aria-label={t("crumb")} className="min-w-0">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="label-text">{t("newestFirst")}</p>
-            <TextLink kind="inline" href={`/products/${product.slug}`} className="text-[15px]">
+            <TextLink kind="inline" href={`/products/${product.slug}`} className="min-w-0 text-[15px] break-words">
               {t("section.backToProduct", { product: product.name })}
             </TextLink>
           </div>

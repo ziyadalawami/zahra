@@ -49,7 +49,7 @@ export async function FlowerInfo({ info }: { info: FlowerInfoView }) {
         <h2 id="flower-info-heading" className="type-h2">
           {t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
         </h2>
-        <dl className="mt-8 grid gap-4 lg:grid-cols-3 lg:gap-6">
+        <dl className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
           <Fact icon={WindIcon} term={t("scentLabel")} big>
             {t(`scent.${SCENT_KEYS[info.scentLevel]}`)}
           </Fact>
