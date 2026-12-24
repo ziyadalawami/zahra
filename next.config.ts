@@ -33,6 +33,9 @@ const nextConfig: NextConfig = {
     // Turbopack's on-disk dev cache made first page loads take one to two minutes on a hard
     // disk: writing and compacting it competes with the compile for the same disk.
     turbopackFileSystemCacheForDev: false,
+    // The build cache can bring back old styles: on 2026-12-24 Vercel reused it and the rebrand
+    // went live with most of its CSS missing. Every build compiles from scratch instead.
+    turbopackFileSystemCacheForBuild: false,
     // Product photos are posted to a Server Action: up to 10 MB plus the other form fields and
     // the multipart overhead (specs/008-admin-panel research R6).
     serverActions: { bodySizeLimit: "11mb" },
