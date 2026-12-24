@@ -1627,7 +1627,6 @@
       "form": {
         "sections": {
           "names": "Names and description",
-          "address": "Web address",
           "priceCategory": "Price, category and stock",
           "occasionsColors": "Occasions and colors",
           "flowerInfo": "Flower info",
@@ -1697,8 +1696,7 @@
         "filterAll": "All",
         "filterLow": "Low stock",
         "filterOut": "Out of stock",
-        "levelOut": "Out of stock",
-        "inline": "Stock: {count, number, latn}"
+        "levelOut": "Out of stock"
       },
       "editHeading": "Edit <em>{name}</em>",
       "newHeading": "Add a <em>product</em>"
@@ -1843,7 +1841,6 @@
       },
       "detail": {
         "back": "All reviews",
-        "product": "Product",
         "viewInStore": "View in the store",
         "editProduct": "Edit product",
         "rating": "Rating",
@@ -1852,7 +1849,6 @@
         "displayName": "Shown publicly as {name}",
         "submitted": "Submitted",
         "published": "Published",
-        "status": "Status",
         "reason": "Reason",
         "photos": "Photos",
         "noPhotos": "No photos.",

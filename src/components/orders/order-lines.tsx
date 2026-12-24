@@ -1,3 +1,4 @@
+import { DOT_BEFORE } from "@/components/ui/dot-before";
 import { getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import { ProductThumb } from "@/components/catalog/product-thumb";
@@ -19,7 +20,7 @@ export async function OrderLines({ order }: { order: Pick<OrderView, "lines" | "
             <span className="block font-medium break-words text-ink">{line.name}</span>
             <span className="label-text block text-muted-foreground">
               {tLine("quantity", { count: line.quantity })}
-              <span className="before:mx-[0.35em] before:content-['·'/'']">
+              <span className={DOT_BEFORE}>
                 <Price amountMinor={line.unitPriceMinor} currency={order.currency} />
               </span>
             </span>

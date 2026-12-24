@@ -34,7 +34,6 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
     <div data-slot="customer-list-filters" className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
       <FilterLinks
         label={t("sort.label")}
-        linkSlot="customer-sort"
         links={CUSTOMER_SORTS.map((option) => ({
           key: option,
           href: {
@@ -59,7 +58,6 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
           id="customer-search"
           label={t("search.label")}
           error={queryTooLong ? t("errors.queryTooLong", { max: maxLength }) : null}
-          errorId="customer-search-error"
         >
           <div className="flex gap-2">
             <Input

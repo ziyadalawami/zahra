@@ -2,7 +2,6 @@ import { CircleAlert } from "lucide-react";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ProductThumb } from "@/components/catalog/product-thumb";
 import { TextLink } from "@/components/layout/text-link";
-import { ReviewPhotos } from "@/components/reviews/review-photos";
 import { StarRating } from "@/components/reviews/star-rating";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { AppLocale } from "@/i18n/routing";
@@ -16,7 +15,7 @@ import { reviewerDisplayName } from "@/lib/reviews/review-rules";
 import { rejectReasonKey } from "@/lib/reviews/review-status";
 import { AdminDetails } from "./admin-details";
 import { AdminHistory } from "./admin-history";
-import { AdminPanel } from "./admin-panel";
+import { ADMIN_PANEL_HEADING_CLASSES, AdminPanel } from "./admin-panel";
 import { ModerationForm } from "./moderation-form";
 
 /** Wraps a name in Unicode isolates, so a name in the other script never reorders the sentence. */
@@ -67,7 +66,7 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
             <div className="flex items-center gap-[14px]">
               <ProductThumb image={product.image ? { path: product.image.path, alt: "" } : null} size="review" />
               <div className="min-w-0">
-                <h2 id="review-product" className="text-[22px] leading-[1.2] break-words text-ink [&:lang(ar)]:leading-[1.4]">
+                <h2 id="review-product" className={ADMIN_PANEL_HEADING_CLASSES}>
                   {product.name}
                 </h2>
                 <p className="mt-[6px] flex flex-wrap gap-x-[14px] gap-y-1 text-sm">
@@ -97,18 +96,7 @@ export async function AdminReviewDetail({ review }: { review: AdminReviewDetailR
             </p>
           </section>
         }
-        decidedPhotos={
-          photos.length > 0 ? (
-            <ReviewPhotos
-              photos={photos}
-              name={displayName}
-              showState
-              stateLabels={{ PENDING: t("tabs.pending"), APPROVED: t("photoApprove"), REJECTED: t("photoReject") }}
-            />
-          ) : (
-            <p className="text-[15px] text-muted-foreground">{t("detail.noPhotos")}</p>
-          )
-        }
+        noPhotos={<p className="text-[15px] text-muted-foreground">{t("detail.noPhotos")}</p>}
         reviewer={
           <AdminPanel id="review-reviewer" title={t("detail.reviewer")} className="gap-[14px]">
             <AdminDetails>

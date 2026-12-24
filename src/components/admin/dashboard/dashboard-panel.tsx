@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ADMIN_PANEL_HEADING_CLASSES } from "@/components/admin/admin-panel";
 
 type DashboardPanelProps = {
   slot: string;
@@ -18,7 +19,7 @@ export function DashboardPanel({ slot, title, note, aside, children }: Dashboard
   return (
     <section aria-label={title} data-slot={slot} className="panel min-w-0 p-5 lg:p-7">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="text-[22px] leading-[1.2] break-words text-ink [&:lang(ar)]:leading-[1.4]">{title}</h2>
+        <h2 className={ADMIN_PANEL_HEADING_CLASSES}>{title}</h2>
         {aside}
       </div>
       <p className="mt-1 text-[13px] leading-[1.45] text-muted-foreground">{note}</p>

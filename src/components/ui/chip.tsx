@@ -20,6 +20,9 @@ export const LINK_CHIP_CLASSES = cn(
   "no-underline after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-['']",
 );
 
+/** The chosen one among link chips. */
+export const CURRENT_LINK_CHIP_CLASSES = cn(LINK_CHIP_CLASSES, "border-primary bg-primary text-primary-foreground");
+
 function ChipSwatch({ color }: { color: ColorKey }) {
   return <ColorSwatch color={color} className="size-[14px] border-0 inset-ring inset-ring-ink/[.18]" />;
 }

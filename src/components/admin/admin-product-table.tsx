@@ -1,3 +1,4 @@
+import { DOT_BEFORE } from "@/components/ui/dot-before";
 import { ChevronRightIcon, PencilIcon } from "lucide-react";
 import Form from "next/form";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
@@ -116,7 +117,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
                     <span className="block font-medium break-words">{row.name}</span>
                     <span className="label-text text-muted-foreground">
                       {row.categoryName}
-                      <span className="before:mx-[0.35em] before:content-['·'/'']">
+                      <span className={DOT_BEFORE}>
                         <Price amountMinor={row.priceMinor} />
                       </span>
                     </span>

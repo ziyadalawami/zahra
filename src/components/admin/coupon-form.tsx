@@ -72,9 +72,7 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
         id={inputId(name)}
         label={label}
         hint={hint}
-        hintId={`${inputId(name)}-hint`}
         error={error ? <span data-slot="coupon-field-error">{t(`errors.${error}`)}</span> : null}
-        errorId={`${inputId(name)}-error`}
       >
         {input({
           id: inputId(name),

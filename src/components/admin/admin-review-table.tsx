@@ -18,7 +18,6 @@ export async function AdminReviewFilters({ current, awaiting }: { current: Admin
   return (
     <FilterLinks
       label={t("tabsLabel")}
-      slot="review-tabs"
       className="mb-5"
       links={ADMIN_REVIEW_TABS.map((tab) => ({
         key: tab,

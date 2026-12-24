@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import type { Page } from "@playwright/test";
 import { ageSessions, makeAdmin, removeAdmin, signUpAdminAndLogIn } from "./helpers/admin";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
-import { createOrdersFor } from "./helpers/checkout";
+import { createOrdersFor, sidewaysScroll } from "./helpers/checkout";
 import { createCoupon } from "./helpers/coupons";
 import { captureForm, replayForm } from "./helpers/replay";
 import { expect, logIn, PASSWORD, randomIp, signUp, signUpAndVerify, sql, test } from "./helpers/users";
@@ -369,8 +369,7 @@ test("no admin page scrolls sideways or has accessibility problems, in both lang
       await expectNoSeriousA11yIssues(page);
       for (const width of [1024, 390, 320]) {
         await page.setViewportSize({ width, height: 844 });
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-        expect(overflow, `${locale}${path} at ${width}`).toBeLessThanOrEqual(0);
+        expect(await sidewaysScroll(page), `${locale}${path} at ${width}`).toBeLessThanOrEqual(0);
       }
       await expectNoSeriousA11yIssues(page);
     }

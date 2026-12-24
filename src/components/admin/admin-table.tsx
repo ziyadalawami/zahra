@@ -10,7 +10,6 @@ type AdminTableProps = {
   bare?: boolean;
   /** Shown on phones too, where it scrolls inside its frame. */
   everyWidth?: boolean;
-  className?: string;
   /** `<thead>` and `<tbody>`. */
   children: ReactNode;
 };
@@ -20,7 +19,7 @@ type AdminTableProps = {
  * get `AdminCard`s. A table wider than its frame scrolls inside it, and only then does the frame
  * take the keyboard's focus, so there is no empty stop on a table that fits.
  */
-export function AdminTable({ label, bare = false, everyWidth = false, className, children }: AdminTableProps) {
+export function AdminTable({ label, bare = false, everyWidth = false, children }: AdminTableProps) {
   const frameRef = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
 
@@ -37,7 +36,7 @@ export function AdminTable({ label, bare = false, everyWidth = false, className,
     <div
       ref={frameRef}
       {...(scrolls ? { role: "region", tabIndex: 0, "aria-label": label } : {})}
-      className={cn("overflow-x-auto", everyWidth ? null : "hidden lg:block", bare ? "-mx-2" : "panel", className)}
+      className={cn("overflow-x-auto", everyWidth ? null : "hidden lg:block", bare ? "-mx-2" : "panel")}
     >
       <table
         className={cn(

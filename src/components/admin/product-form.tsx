@@ -1,17 +1,14 @@
 "use client";
 
-import { LoaderCircleIcon } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { saveProductAction, type PhotoUploadError, type ProductActionData } from "@/app/[locale]/admin/products/actions";
-import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/layout/button-link";
 import { ChipCheckbox, ChipRadio } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Link } from "@/i18n/navigation";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
 import { photoFilePath } from "@/lib/admin/photo-path";
 import { MAX_PHOTO_MB, MIN_PHOTO_HEIGHT, MIN_PHOTO_WIDTH } from "@/lib/admin/photo-rules";
@@ -39,6 +36,7 @@ import { PhotoManager, type PhotoItemInput } from "./photo-manager";
 import { parsePhotoChoice } from "@/lib/admin/photo-roles";
 import { SlugField } from "./slug-field";
 import { SaveBar } from "./save-bar";
+import { SubmitButton } from "./submit-button";
 import { formatCount } from "@/lib/locale-format";
 
 export type ProductFormOption = { id: string; name: string };
@@ -596,24 +594,12 @@ export function ProductForm({
           belongs to the form through its id, so its waiting state comes from the action state. */}
       <SaveBar>
         {productId ? <DeleteProductForm productId={productId} /> : null}
-        <Button asChild variant="outline">
-          <Link href="/admin/products" className="relative">
-            {tCommon("cancel")}
-            <PendingLinkIndicator />
-          </Link>
-        </Button>
-        <Button type="submit" form={FORM_ID} name="intent" value="save" disabled={pending} aria-busy={pending || undefined}>
-          {pending ? (
-            <>
-              <LoaderCircleIcon aria-hidden="true" strokeWidth={1.25} className="animate-spin" />
-              {tCommon("saving")}
-            </>
-          ) : productId ? (
-            t("form.save")
-          ) : (
-            t("form.create")
-          )}
-        </Button>
+        <ButtonLink href="/admin/products" variant="outline" arrow={false}>
+          {tCommon("cancel")}
+        </ButtonLink>
+        <SubmitButton form={FORM_ID} name="intent" value="save" pending={pending} pendingLabel={tCommon("saving")}>
+          {productId ? t("form.save") : t("form.create")}
+        </SubmitButton>
       </SaveBar>
     </div>
   );

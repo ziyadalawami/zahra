@@ -1,7 +1,7 @@
 import type { Browser, Page } from "@playwright/test";
 import { signUpAdminAndLogIn } from "./helpers/admin";
 import { createOrdersFor, waitForHydration } from "./helpers/checkout";
-import { cancelAsCustomer, setOrderStatus } from "./helpers/orders";
+import { cancelAsCustomer, setOrderStatus, reviewStatusChange, type StatusName } from "./helpers/orders";
 import { customerOnReview, findPayment, payOnFakeGateway, placeCardOrder } from "./helpers/payments";
 import { expect, randomIp, signUpAndVerify, test } from "./helpers/users";
 
@@ -21,11 +21,10 @@ async function adminPage(browser: Browser, page: Page): Promise<Page> {
 }
 
 /** Picks a status in the admin form and asks for confirmation; returns the confirm panel. */
-async function reviewStatus(admin: Page, orderNumber: string, to: string) {
+async function reviewStatus(admin: Page, orderNumber: string, to: StatusName) {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
-  await admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: to });
-  await admin.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(admin, to);
   const confirm = admin.locator('[data-slot="order-status-confirm"]');
   await expect(confirm).toBeVisible();
   return confirm;

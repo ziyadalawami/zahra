@@ -1,10 +1,11 @@
+import { DOT_BEFORE } from "@/components/ui/dot-before";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import { DeliverySlotText } from "@/components/orders/delivery-slot-text";
 import { OrderStatusBadge } from "@/components/orders/order-status-badge";
 import type { AdminOrderRow } from "@/lib/admin/order-admin-store";
 import { utcDateToIsoDate } from "@/lib/checkout/delivery-date";
-import type { SlotParam } from "@/lib/checkout/delivery-slots";
+import { slotParam } from "@/lib/checkout/delivery-slots";
 import { orderSlot } from "@/lib/checkout/localize-order";
 import { formatOrderNumber } from "@/lib/checkout/order-rules";
 import { env } from "@/lib/env";
@@ -74,9 +75,9 @@ export async function AdminOrderTable({ rows, filtered, short = false }: AdminOr
                 ) : (
                   <>
                     {item.delivery}
-                    {item.slot ? <span className="before:mx-[0.35em] before:content-['·'/'']">{tSlots(item.slot.key.toLowerCase() as SlotParam)}</span> : null}
+                    {item.slot ? <span className={DOT_BEFORE}>{tSlots(slotParam(item.slot.key))}</span> : null}
                     {/* The dot stays outside the name: inside, it would follow the name's own direction. */}
-                    <span className="before:mx-[0.35em] before:content-['·'/'']">
+                    <span className={DOT_BEFORE}>
                       <bdi>{item.recipientName}</bdi>
                     </span>
                   </>

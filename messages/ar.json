@@ -1627,7 +1627,6 @@
       "form": {
         "sections": {
           "names": "الأسماء والوصف",
-          "address": "عنوان الصفحة",
           "priceCategory": "السعر والفئة والمخزون",
           "occasionsColors": "المناسبات والألوان",
           "flowerInfo": "معلومات الزهور",
@@ -1697,8 +1696,7 @@
         "filterAll": "الكل",
         "filterLow": "مخزون منخفض",
         "filterOut": "نفد من المخزون",
-        "levelOut": "نفد من المخزون",
-        "inline": "المخزون: {count, number, latn}"
+        "levelOut": "نفد من المخزون"
       },
       "editHeading": "تعديل <em>{name}</em>",
       "newHeading": "إضافة <em>منتج</em>"
@@ -1843,7 +1841,6 @@
       },
       "detail": {
         "back": "كل التقييمات",
-        "product": "المنتج",
         "viewInStore": "اعرضه في المتجر",
         "editProduct": "عدّل المنتج",
         "rating": "التقييم",
@@ -1852,7 +1849,6 @@
         "displayName": "يظهر للجميع باسم {name}",
         "submitted": "أُرسل في",
         "published": "نُشر في",
-        "status": "الحالة",
         "reason": "السبب",
         "photos": "الصور",
         "noPhotos": "لا صور.",

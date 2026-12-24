@@ -14,6 +14,7 @@ import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/a
 import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
 import { AdminField } from "./admin-field";
 import { AdminNotice } from "./admin-notice";
+import { ADMIN_PANEL_HEADING_CLASSES } from "./admin-panel";
 import { SubmitButton } from "./submit-button";
 
 type OrderStatusFormProps = {
@@ -82,7 +83,7 @@ function OrderStatusFormSteps({
         data-slot="order-status-confirm"
         className={STATUS_PANEL_CLASSES}
       >
-        <h2 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className="text-[22px] leading-[1.2] text-ink [&:lang(ar)]:leading-[1.4]">
+        <h2 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className={ADMIN_PANEL_HEADING_CLASSES}>
           {t("statusForm.confirmTitle")}
         </h2>
         <p className="text-foreground">
@@ -202,7 +203,7 @@ function OrderStatusFormSteps({
   return (
     <section aria-labelledby={headingId} className={STATUS_PANEL_CLASSES}>
       <div>
-        <h2 id={headingId} className="text-[22px] leading-[1.2] text-ink [&:lang(ar)]:leading-[1.4]">
+        <h2 id={headingId} className={ADMIN_PANEL_HEADING_CLASSES}>
           {t("statusForm.title")}
         </h2>
         <p className="mt-1 text-[13px] leading-[1.45] text-muted-foreground">{t("statusForm.lead")}</p>
@@ -219,7 +220,6 @@ function OrderStatusFormSteps({
           label={t("statusForm.newStatus")}
           className="flex-1 lg:min-w-[200px]"
           error={error ? t("statusForm.chooseStatus") : null}
-          errorId="order-status-error"
         >
           <Select
             key={status}
@@ -228,7 +228,7 @@ function OrderStatusFormSteps({
             required
             defaultValue=""
             aria-invalid={error ? true : undefined}
-            aria-describedby={error ? "order-status-error" : undefined}
+            aria-describedby={error ? `${statusId}-error` : undefined}
           >
             <option value="">{t("statusForm.choose")}</option>
             {others.map((value) => (

@@ -1,3 +1,4 @@
+import { DOT_BEFORE } from "@/components/ui/dot-before";
 import type { ReactNode } from "react";
 
 export type AdminHistoryItem = {
@@ -25,7 +26,7 @@ export function AdminHistory({ items, slot }: { items: readonly AdminHistoryItem
           <p className="font-medium break-words text-ink">{item.title}</p>
           <p className="label-text break-words text-muted-foreground">
             <time dateTime={item.at.toISOString()}>{item.time}</time>
-            {item.by ? <span className="before:mx-[0.35em] before:content-['·'/'']">{item.by}</span> : null}
+            {item.by ? <span className={DOT_BEFORE}>{item.by}</span> : null}
           </p>
         </li>
       ))}

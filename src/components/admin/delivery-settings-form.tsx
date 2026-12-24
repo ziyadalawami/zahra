@@ -149,7 +149,7 @@ export function DeliverySettingsForm({
                 [start, "starts", slot.startMinute],
                 [end, "ends", slot.endMinute],
               ] as const).map(([name, label, initial]) => (
-                <AdminField key={name} id={inputId(name)} label={t(label)} error={errorText(name)} errorId={`${inputId(name)}-error`}>
+                <AdminField key={name} id={inputId(name)} label={t(label)} error={errorText(name)}>
                   <Select name={name} defaultValue={textValue(name, String(initial))} {...errorProps(name)}>
                     {TIME_OPTIONS.map((minute) => (
                       <option key={minute} value={minute}>
@@ -159,7 +159,7 @@ export function DeliverySettingsForm({
                   </Select>
                 </AdminField>
               ))}
-              <AdminField id={inputId(capacity)} label={t("capacity")} error={errorText(capacity)} errorId={`${inputId(capacity)}-error`}>
+              <AdminField id={inputId(capacity)} label={t("capacity")} error={errorText(capacity)}>
                 <Input
                   name={capacity}
                   type="text"
@@ -180,9 +180,7 @@ export function DeliverySettingsForm({
           id={inputId("fee")}
           label={t("fee")}
           hint={t("feeHint")}
-          hintId={`${inputId("fee")}-hint`}
           error={errorText("fee")}
-          errorId={`${inputId("fee")}-error`}
         >
           <Input
             name="fee"

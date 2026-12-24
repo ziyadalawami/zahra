@@ -14,7 +14,7 @@ import { readCoupon } from "@/lib/coupons/coupon-admin-store";
 import { env } from "@/lib/env";
 import { currencyFractionDigits, formatMinorForInput } from "@/lib/money";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 import { formatCount } from "@/lib/locale-format";
 
 type PageProps = {
@@ -39,7 +39,7 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
   const { couponId } = await params;
   const valid = COUPON_ID.test(couponId);
   const session = await requireAdmin(locale, valid ? `/admin/coupons/${couponId}` : "/admin/coupons");
-  if (valid) await sweepOverduePayments("render");
+  if (valid) await sweepForAdminPage();
   const coupon = valid ? await readCoupon(couponId) : null;
   if (!coupon) notFound();
 

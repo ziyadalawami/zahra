@@ -10,7 +10,7 @@ import { requireAdmin } from "@/lib/admin/access";
 import { listAdminCustomers } from "@/lib/admin/customer-admin-store";
 import { customerListQuerySchema, MAX_CUSTOMER_QUERY_LENGTH } from "@/lib/admin/customer-rules";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -41,7 +41,7 @@ export default async function AdminCustomersPage({ params, searchParams }: PageP
   const session = await requireAdmin(locale, `/admin/customers${search ? `?${search}` : ""}`);
   // Pages that read customers' orders sweep overdue card orders first (CLAUDE.md "Payments"), so the
   // statuses staff then see on a customer page match.
-  await sweepOverduePayments("render");
+  await sweepForAdminPage();
   const t = await getTranslations({ locale, namespace: "admin.customers" });
   const result = await listAdminCustomers({ q: query.q, sort: query.sort, page: query.page });
 

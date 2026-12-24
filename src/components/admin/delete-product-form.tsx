@@ -10,6 +10,7 @@ import { Link } from "@/i18n/navigation";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
 import { cn } from "@/lib/utils";
 import { AdminNotice } from "./admin-notice";
+import { ADMIN_PANEL_HEADING_CLASSES } from "./admin-panel";
 import { SAVE_BAR_ROW } from "./save-bar";
 import { SubmitButton } from "./submit-button";
 
@@ -53,7 +54,7 @@ function DeleteProductSteps({ productId, onCancel }: DeleteProductFormProps & { 
         data-slot="delete-product-confirm"
         className={cn(SAVE_BAR_ROW, "panel flex flex-col gap-4 border-destructive/50 p-5 lg:p-7")}
       >
-        <h2 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className="text-[22px] leading-[1.2] text-ink [&:lang(ar)]:leading-[1.4]">
+        <h2 id={headingId} ref={confirmHeadingRef} tabIndex={-1} className={ADMIN_PANEL_HEADING_CLASSES}>
           {t("confirmTitle")}
         </h2>
         <p className="text-ink">{t("confirmBody", { name: state.data.productName })}</p>

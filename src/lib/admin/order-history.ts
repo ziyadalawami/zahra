@@ -8,13 +8,13 @@ export type OrderStatusChange = {
   changedAt: Date;
   /** STAFF changes carry the admin's name; SYSTEM ones are unpaid orders cancelled in time. */
   actor: "STAFF" | "CUSTOMER" | "SYSTEM";
-  adminName: string | null;
+  changedBy: { name: string } | null;
 };
 
 export type OrderHistoryEntry =
   | { kind: "placed"; id: "placed"; at: Date }
   | { kind: "paid"; id: "paid"; at: Date }
-  | ({ kind: "change"; at: Date } & OrderStatusChange);
+  | ({ kind: "change"; at: Date; adminName: string | null } & Omit<OrderStatusChange, "changedAt" | "changedBy">);
 
 const RANK = { placed: 0, paid: 1, change: 2 } as const;
 
@@ -27,15 +27,17 @@ export function orderHistory({
   placedAt,
   paidAt,
   paymentMethod,
-  changes,
+  statusChanges,
 }: {
   placedAt: Date;
   paidAt: Date | null;
   paymentMethod: PaymentMethodValue;
-  changes: readonly OrderStatusChange[];
+  statusChanges: readonly OrderStatusChange[];
 }): OrderHistoryEntry[] {
   const entries: OrderHistoryEntry[] = [{ kind: "placed", id: "placed", at: placedAt }];
   if (paidAt && paymentMethod === "CARD") entries.push({ kind: "paid", id: "paid", at: paidAt });
-  for (const change of changes) entries.push({ ...change, kind: "change", at: change.changedAt });
+  for (const { changedAt, changedBy, ...change } of statusChanges) {
+    entries.push({ ...change, kind: "change", at: changedAt, adminName: changedBy?.name ?? null });
+  }
   return entries.sort((a, b) => a.at.getTime() - b.at.getTime() || RANK[a.kind] - RANK[b.kind]);
 }

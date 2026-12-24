@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { AdminHeading } from "@/components/admin/admin-heading";
 import { AdminPage } from "@/components/admin/admin-page";
+import { ADMIN_COLUMNS } from "@/components/admin/admin-panel";
 import { DashboardAttention } from "@/components/admin/dashboard/dashboard-attention";
 import { DashboardOrdersChart } from "@/components/admin/dashboard/dashboard-orders-chart";
 import { DashboardPeriodPicker, RANGE_LABEL_KEYS } from "@/components/admin/dashboard/dashboard-period-picker";
@@ -26,8 +27,9 @@ import { countRefundsNeeded } from "@/lib/admin/order-admin-store";
 import { storeDateTime } from "@/lib/checkout/delivery-date";
 import { env } from "@/lib/env";
 import { formatCalendarDay, formatDeliveryDate } from "@/lib/locale-format";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { cn } from "@/lib/utils";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -58,7 +60,7 @@ export default async function AdminHomePage({ params, searchParams }: PageProps)
   const locale = await resolveLocale(params);
   const session = await requireAdmin(locale, "/admin");
   // Release lapsed card-order holds first, so no overdue order is counted (015 research R9, FR-020).
-  await sweepOverduePayments("render");
+  await sweepForAdminPage();
   const t = await getTranslations({ locale, namespace: "admin" });
   const format = await getFormatter({ locale });
 
@@ -110,7 +112,7 @@ export default async function AdminHomePage({ params, searchParams }: PageProps)
         {periodLabel}
       </p>
       <DashboardSummaryCards summary={summary} newCustomers={newCustomers} />
-      <div className="mt-4 grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-5">
+      <div className={cn(ADMIN_COLUMNS, "mt-4")}>
         <DashboardOrdersChart days={days} />
         <DashboardTopProducts products={topProducts} />
         <DashboardStatusCounts counts={statusCounts} />

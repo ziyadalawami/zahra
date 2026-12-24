@@ -3,6 +3,7 @@ import { ageSessions, createTempProduct, deleteTempProducts, makePhoto, signUpAd
 import { createOrdersFor } from "./helpers/checkout";
 import { createCoupon } from "./helpers/coupons";
 import { resetDeliverySettingsWith } from "./helpers/delivery-defaults";
+import { reviewStatusChange } from "./helpers/orders";
 import { captureForm, replayForm, type CapturedForm, type ReplayOptions } from "./helpers/replay";
 import { insertReview, insertReviewer } from "./helpers/reviews";
 import { expect, logIn, randomIp, signUpAndVerify, sql, test } from "./helpers/users";
@@ -79,8 +80,7 @@ test("order status and refund actions refuse guests and customers", async ({ pag
 
   // changeOrderStatusAction: pick a status, review, then capture the confirm step.
   await w.admin.goto(`/en/admin/orders/${statusOrder}`);
-  await w.admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: "Preparing" });
-  await w.admin.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(w.admin, "Preparing");
   const confirmStatus = w.admin.locator('[data-slot="order-status-confirm"] button[name="intent"][value="confirm"]');
   await expect(confirmStatus).toBeVisible();
   await expectAdminOnly(w, await captureForm(formOf(w.admin, confirmStatus), confirmStatus), () =>

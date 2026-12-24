@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 import { countAwaiting } from "@/lib/reviews/review-moderation-store";
 
 export type AdminCounts = { pendingOrders: number; reviewsAwaiting: number };
@@ -12,7 +12,7 @@ export type AdminCounts = { pendingOrders: number; reviewsAwaiting: number };
  * pieces ask. Only call it after `requireAdmin`.
  */
 export const readAdminCounts = cache(async (): Promise<AdminCounts> => {
-  await sweepOverduePayments("render");
+  await sweepForAdminPage();
   const [pendingOrders, reviewsAwaiting] = await Promise.all([
     prisma.order.count({ where: { status: "PENDING" } }),
     countAwaiting(),

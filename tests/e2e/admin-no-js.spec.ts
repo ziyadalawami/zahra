@@ -1,6 +1,7 @@
 import type { Browser, Locator, Page } from "@playwright/test";
 import { createTempProduct, deleteTempProducts, makePhoto, productBySlug, signUpAdminAndLogIn } from "./helpers/admin";
 import { createOrdersFor } from "./helpers/checkout";
+import { reviewStatusChange } from "./helpers/orders";
 import { expect, randomIp, sql, test } from "./helpers/users";
 
 // specs/008-admin-panel FR-025 (every admin task works without JavaScript), T087. Runs in the
@@ -93,9 +94,7 @@ test("an order's status changes with the two-step confirmation without JavaScrip
   const { page, email } = await noJsAdmin(browser, baseURL);
   const [orderNumber] = await createOrdersFor(email, { pending: 1 });
   await page.goto(`/en/admin/orders/${orderNumber}`);
-  const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByLabel("New status").selectOption({ label: "Delivered" });
-  await form.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(page, "Delivered");
   const confirm = page.locator('[data-slot="order-status-confirm"]');
   await expect(confirm.getByRole("heading", { name: "Change the status?" })).toBeVisible();
   await confirm.getByRole("button", { name: "Yes, change it" }).click();
@@ -109,9 +108,7 @@ test("an order moves to Out for delivery without JavaScript (specs/013 US1)", as
   const { page, email } = await noJsAdmin(browser, baseURL);
   const [orderNumber] = await createOrdersFor(email, { pending: 1 });
   await page.goto(`/en/admin/orders/${orderNumber}`);
-  const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByLabel("New status").selectOption({ label: "Out for delivery" });
-  await form.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(page, "Out for delivery");
   const confirm = page.locator('[data-slot="order-status-confirm"]');
   await confirm.getByRole("button", { name: "Yes, change it" }).click();
   await expect(page.getByRole("status").filter({ hasText: "The status is now Out for delivery" })).toBeVisible();

@@ -5,29 +5,21 @@ import { TextLink } from "@/components/layout/text-link";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { getPathname } from "@/i18n/navigation";
-import { DELIVERY_SLOT_KEYS, slotParam, type SlotParam } from "@/lib/checkout/delivery-slots";
-import { ORDER_STATUSES, orderStatusKey, type OrderStatusValue } from "@/lib/checkout/order-status";
+import { DELIVERY_SLOT_KEYS, slotParam } from "@/lib/checkout/delivery-slots";
+import { ORDER_STATUSES, orderStatusKey } from "@/lib/checkout/order-status";
 import { AdminField } from "./admin-field";
 import { FilterLinks } from "./filter-links";
 import { SubmitButton } from "./submit-button";
 
 type OrderListFiltersProps = {
-  /** The query in use, rebuilt from checked values, without the page. */
+  /** The query in use, rebuilt from checked values, without the page: `status`, `q`, `date`, `slot`, `payment`, `coupon`. */
   kept: Record<string, string>;
-  status?: OrderStatusValue;
-  q?: string;
-  /** Delivery date and slot filters (specs/012-delivery-slots-fee FR-023). */
-  date?: string;
-  slot?: SlotParam | "none";
-  /** Payment status filter (specs/015-card-payments FR-021). */
-  payment?: "paid" | "unpaid" | "failed";
-  /** Coupon code filter (specs/018-discount-coupons FR-019a). */
-  coupon?: string;
   /** True when `q` isn't an order number; the field shows the error. */
   invalidNumber: boolean;
 };
 
-const without = (kept: Record<string, string>, ...keys: string[]) =>
+/** The kept query without these keys. */
+export const without = (kept: Record<string, string>, ...keys: string[]) =>
   Object.fromEntries(Object.entries(kept).filter(([key]) => !keys.includes(key)));
 
 /**
@@ -36,7 +28,8 @@ const without = (kept: Record<string, string>, ...keys: string[]) =>
  * filters", the delivery date, time slot, payment and coupon; a hidden field carries the chosen
  * status. All of it works without JavaScript and stays in the address.
  */
-export function OrderListFilters({ kept, status, q, date, slot, payment, coupon, invalidNumber }: OrderListFiltersProps) {
+export function OrderListFilters({ kept, invalidNumber }: OrderListFiltersProps) {
+  const { status, q, date, slot, payment, coupon } = kept;
   const t = useTranslations("admin.orders");
   const tCommon = useTranslations("admin.common");
   const tSlots = useTranslations("delivery.slots");
@@ -55,7 +48,7 @@ export function OrderListFilters({ kept, status, q, date, slot, payment, coupon,
 
   return (
     <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
-      <FilterLinks label={t("status.legend")} slot="order-status-filter" links={statuses} className="lg:pt-[26px]" />
+      <FilterLinks label={t("status.legend")} links={statuses} className="lg:pt-[26px]" />
       {/* Keyed by the query, so the fields follow a link that changes it. */}
       <Form
         key={JSON.stringify(kept)}
@@ -68,9 +61,7 @@ export function OrderListFilters({ kept, status, q, date, slot, payment, coupon,
           id="order-search"
           label={t("search.label")}
           hint={t("search.hint")}
-          hintId="order-search-hint"
           error={invalidNumber ? t("search.invalid") : null}
-          errorId="order-search-error"
         >
           <div className="flex gap-2">
             <Input

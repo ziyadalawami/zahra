@@ -25,7 +25,7 @@ export function AdminTabs({
     <nav
       aria-label={t("label")}
       data-slot="admin-nav"
-      className="relative flex items-center border-b border-pomegranate/[.12] bg-card px-[14px] py-2 [&_.tabs-arrow-back]:[--tabs-ground:var(--card)] [&_.tabs-arrow-on]:[--tabs-ground:var(--card)]"
+      className="relative flex items-center border-b border-pomegranate/[.12] bg-card px-[14px] py-2"
     >
       <ul id={listId} className="category-tabs flex min-w-0 flex-1 gap-[6px] p-[2px]">
         {ADMIN_SECTIONS.map(({ key, href, ...rest }) => (

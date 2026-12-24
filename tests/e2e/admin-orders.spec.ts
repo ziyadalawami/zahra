@@ -9,6 +9,7 @@ import {
   fillCheckoutDetails,
   placeOrder,
 } from "./helpers/checkout";
+import { reviewStatusChange, type StatusName } from "./helpers/orders";
 import { expect, randomIp, sql, test } from "./helpers/users";
 
 // specs/008-admin-panel US2 (FR-018–FR-022, SC-002, SC-008). Runs in the parallel `chromium`
@@ -35,13 +36,9 @@ function formatted(orderNumber: string): string {
   return `${orderNumber.slice(0, 4)}-${orderNumber.slice(4)}`;
 }
 
-type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "Cancelled";
-
 /** Step 1: choose the status and review it; the confirmation takes focus. */
 async function reviewStatus(page: Page, to: StatusName): Promise<void> {
-  const form = page.locator('[data-slot="order-status-form"]');
-  await form.getByLabel("New status").selectOption({ label: to });
-  await form.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(page, to);
   const confirm = page.locator('[data-slot="order-status-confirm"]');
   await expect(confirm.getByRole("heading", { name: "Change the status?" })).toBeFocused();
 }
@@ -187,9 +184,7 @@ test("a stale status change is refused and shows the current status (US2-6)", as
 
   // Cancel in the confirmation step changes nothing.
   await second.reload();
-  const form = second.locator('[data-slot="order-status-form"]');
-  await form.getByLabel("New status").selectOption({ label: "Pending" });
-  await form.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(second, "Pending");
   await second.locator('[data-slot="order-status-confirm"]').getByRole("link", { name: "Cancel" }).click();
   await expect(second.locator('[data-slot="order-status-form"]')).toBeVisible();
   expect(await statusOf(orderNumber)).toBe("CANCELLED");

@@ -12,7 +12,7 @@ import type { ReviewPhotoView } from "@/lib/reviews/localize-review";
 import { allowedIntents, REJECT_REASONS, rejectReasonKey, type ReviewStatusValue } from "@/lib/reviews/review-status";
 import { AdminField } from "./admin-field";
 import { AdminNotice } from "./admin-notice";
-import { AdminPanel } from "./admin-panel";
+import { ADMIN_COLUMNS, AdminPanel } from "./admin-panel";
 import { SubmitButton } from "./submit-button";
 
 type ModerationFormProps = {
@@ -20,10 +20,10 @@ type ModerationFormProps = {
   version: number;
   status: ReviewStatusValue;
   photos: readonly ReviewPhotoView[];
-  /** The panels beside the decision, drawn by the page: product and words, the photos when there is
-      nothing to decide about them, the reviewer, and the earlier decisions. */
+  /** The panels beside the decision, drawn by the page: product and words, the line for a
+      review without photos, the reviewer, and the earlier decisions. */
   words: ReactNode;
-  decidedPhotos: ReactNode;
+  noPhotos: ReactNode;
   reviewer: ReactNode;
   history: ReactNode;
 };
@@ -42,7 +42,7 @@ export function ModerationForm({
   status,
   photos,
   words,
-  decidedPhotos,
+  noPhotos,
   reviewer,
   history,
 }: ModerationFormProps) {
@@ -66,7 +66,7 @@ export function ModerationForm({
       key={`${state.nonce ?? "initial"}-${version}`}
       action={formAction}
       data-slot="moderation-form"
-      className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-5"
+      className={ADMIN_COLUMNS}
     >
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="reviewId" value={reviewId} />
@@ -110,7 +110,7 @@ export function ModerationForm({
               })}
             </ul>
           ) : (
-            decidedPhotos
+            noPhotos
           )}
         </AdminPanel>
       </div>

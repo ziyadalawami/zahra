@@ -12,7 +12,7 @@ import {
   waitForHydration,
   PLACE_ORDER,
 } from "./helpers/checkout";
-import { cancelAsCustomer } from "./helpers/orders";
+import { cancelAsCustomer, reviewStatusChange, type StatusName } from "./helpers/orders";
 import { expect, logIn, randomIp, signUpAndVerify, sql, test } from "./helpers/users";
 
 // specs/011-product-inventory US4 (FR-014–FR-019, SC-001, SC-002, research R3, R4, R7, tasks T040;
@@ -51,14 +51,11 @@ async function checkOut(page: Page): Promise<string> {
   return placeOrder(page);
 }
 
-type StatusName = "Pending" | "Preparing" | "Out for delivery" | "Delivered" | "Cancelled";
-
 /** Changes an order's status in the admin panel; returns the confirmation's stock sentence. */
 async function changeStatus(orderNumber: string, to: StatusName): Promise<string | null> {
   await admin.goto(`/en/admin/orders/${orderNumber}`);
   await waitForHydration(admin);
-  await admin.locator('[data-slot="order-status-form"]').getByLabel("New status").selectOption({ label: to });
-  await admin.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(admin, to);
   const confirm = admin.locator('[data-slot="order-status-confirm"]');
   await expect(confirm).toBeVisible();
   const note = confirm.locator('[data-slot="order-status-stock-note"]');

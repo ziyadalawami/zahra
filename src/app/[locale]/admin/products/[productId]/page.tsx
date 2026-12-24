@@ -14,6 +14,7 @@ import { requireAdmin } from "@/lib/admin/access";
 import { productFormValues } from "@/lib/admin/product-form-values";
 import { listCategoryOptions, listOccasionOptions, readAdminProductForm } from "@/lib/admin/product-store";
 import { MAX_PRICE_MAJOR } from "@/lib/catalog/catalog-limits";
+import { localizeName } from "@/lib/catalog/localize";
 import { env } from "@/lib/env";
 import { currencyFractionDigits } from "@/lib/money";
 import { buildPageMetadata } from "@/lib/page-metadata";
@@ -47,7 +48,7 @@ export default async function AdminProductPage({ params, searchParams }: PagePro
   const t = await getTranslations({ locale, namespace: "admin.products" });
   const format = await getFormatter();
   const [categories, occasions] = await Promise.all([listCategoryOptions(locale), listOccasionOptions(locale)]);
-  const name = locale === "ar" ? product.nameAr : product.nameEn;
+  const name = localizeName(product, locale);
   const notice = query.created === "1" ? t("created") : query.saved === "1" ? t("saved") : null;
 
   return (

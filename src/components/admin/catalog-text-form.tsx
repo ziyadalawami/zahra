@@ -109,9 +109,7 @@ export function CatalogTextForm({ kind, action, id, slug, initial }: CatalogText
               id={inputId}
               label={t(field)}
               hint={t("hint", { max: maxFor(field) })}
-              hintId={`${inputId}-hint`}
               error={errorText}
-              errorId={`${inputId}-error`}
             >
               {field.startsWith("description") ? <Textarea rows={4} {...props} /> : <Input {...props} />}
             </AdminField>

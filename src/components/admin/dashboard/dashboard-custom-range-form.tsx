@@ -3,6 +3,7 @@
 import Form from "next/form";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef } from "react";
+import { AdminField } from "@/components/admin/admin-field";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
@@ -57,10 +58,7 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
           greys out future days in the date picker. */}
       <Form action="" noValidate data-slot="dashboard-custom-range" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="range" value="custom" />
-        <div className="flex min-w-0 flex-1 flex-col gap-[6px] lg:flex-none">
-          <label htmlFor={fromId} className="text-sm font-medium text-ink">
-            {t("period.from")}
-          </label>
+        <AdminField id={fromId} label={t("period.from")} className="flex-1 lg:flex-none">
           <Input
             size="sm"
             id={fromId}
@@ -71,11 +69,8 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             aria-invalid={error ? true : undefined}
             className="lg:w-44"
           />
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-[6px] lg:flex-none">
-          <label htmlFor={toId} className="text-sm font-medium text-ink">
-            {t("period.to")}
-          </label>
+        </AdminField>
+        <AdminField id={toId} label={t("period.to")} className="flex-1 lg:flex-none">
           <Input
             size="sm"
             id={toId}
@@ -86,7 +81,7 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             aria-invalid={error ? true : undefined}
             className="lg:w-44"
           />
-        </div>
+        </AdminField>
         <SubmitButton variant="outline" size="sm" pendingLabel={t("period.applying")}>
           {t("period.apply")}
         </SubmitButton>

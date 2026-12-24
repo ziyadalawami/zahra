@@ -12,7 +12,7 @@ import { requireAdmin } from "@/lib/admin/access";
 import { listCoupons } from "@/lib/coupons/coupon-admin-store";
 import { parseCouponListQuery } from "@/lib/coupons/coupon-schemas";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -33,7 +33,7 @@ export default async function AdminCouponsPage({ params, searchParams }: PagePro
   const locale = await resolveLocale(params);
   const session = await requireAdmin(locale, "/admin/coupons");
   // Lapsed card orders stop counting as uses before the counts are read (research R2).
-  await sweepOverduePayments("render");
+  await sweepForAdminPage();
   const t = await getTranslations({ locale, namespace: "admin.coupons" });
   const query = parseCouponListQuery(await searchParams);
   const result = await listCoupons(query);

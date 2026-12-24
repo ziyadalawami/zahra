@@ -1,6 +1,7 @@
 import "server-only";
 import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { after } from "next/server";
+import { cache } from "react";
 import { sendOrderConfirmationEmail, sendOrderStatusEmail } from "@/lib/checkout/order-email";
 import { applyStatusChange } from "@/lib/checkout/order-status-store";
 import { prisma } from "@/lib/db";
@@ -116,6 +117,12 @@ export async function sweepOverduePayments(
     logPaymentEvent("payment sweep failed", { orderId: filter.orderId, reason: describeError(error) });
   }
 }
+
+/**
+ * The sweep of one admin page, shared by the page and the menu's numbers, so it runs once per render
+ * and both wait for the same one (specs/029-admin-pages research R3).
+ */
+export const sweepForAdminPage = cache(() => sweepOverduePayments("render"));
 
 /** Drops processed-event records older than the retention window (data-model.md "PaymentEvent"). */
 export async function purgeOldPaymentEvents(now: Date): Promise<number> {

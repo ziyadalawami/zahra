@@ -15,6 +15,7 @@ import {
   CONTINUE,
 } from "./helpers/checkout";
 import { clearDeliveryDate, countSlotBookings, farDate, resetDeliverySettings, setSlot } from "./helpers/delivery";
+import { reviewStatusChange } from "./helpers/orders";
 import { expect, randomIp, sql, test } from "./helpers/users";
 
 // specs/012-delivery-slots-fee US2: a slot never takes more orders than its capacity (FR-004,
@@ -64,9 +65,7 @@ test("a full slot can't be chosen, and cancelling an order frees it", async ({ p
   const admin = await (await browser.newContext({ baseURL, extraHTTPHeaders: { "X-Forwarded-For": randomIp() } })).newPage();
   await signUpAdminAndLogIn(admin, "Admin Capacity");
   await admin.goto(`/en/admin/orders/${orderNumber}`);
-  const form = admin.locator('[data-slot="order-status-form"]');
-  await form.getByLabel("New status").selectOption({ label: "Cancelled" });
-  await form.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(admin, "Cancelled");
   await admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();
   await expect.poll(() => countSlotBookings(date, "MORNING")).toBe(0);
 
@@ -79,8 +78,7 @@ test("a full slot can't be chosen, and cancelling an order frees it", async ({ p
   await continueToReview(second.page);
   await placeOrder(second.page);
   await admin.reload();
-  await form.getByLabel("New status").selectOption({ label: "Pending" });
-  await form.getByRole("button", { name: "Review change" }).click();
+  await reviewStatusChange(admin, "Pending");
   await expect(admin.locator('[data-slot="order-status-over-capacity"]')).toContainText("1 of 1");
   await expectNoSeriousA11yIssues(admin);
   await admin.locator('[data-slot="order-status-confirm"]').getByRole("button", { name: "Yes, change it" }).click();

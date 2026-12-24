@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { buttonVariants } from "@/components/ui/button";
 import type { AdminCategoryRow, AdminOccasionRow } from "@/lib/admin/catalog-text-store";
+import { localizeOccasion } from "@/lib/catalog/localize";
 import { isOccasionSlug } from "@/lib/catalog/occasions";
 import { cn } from "@/lib/utils";
 import { AdminCard } from "./admin-card";
@@ -35,7 +36,7 @@ export async function AdminCatalogList(props: AdminCatalogListProps) {
       : props.rows.map((row) => ({
           ...row,
           image: isOccasionSlug(row.slug) ? OCCASION_PHOTOS[row.slug] : null,
-          line: locale === "ar" ? row.descriptionAr : row.descriptionEn,
+          line: localizeOccasion(row, locale).description,
           action: tOccasions("edit"),
         }));
 

@@ -4,14 +4,14 @@ import { getTranslations } from "next-intl/server";
 import { AdminHeading } from "@/components/admin/admin-heading";
 import { AdminOrderTable } from "@/components/admin/admin-order-table";
 import { AdminPage } from "@/components/admin/admin-page";
-import { OrderListFilters } from "@/components/admin/order-list-filters";
+import { OrderListFilters, without } from "@/components/admin/order-list-filters";
 import { PaginationLinks } from "@/components/admin/pagination-links";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
-import { LINK_CHIP_CLASSES } from "@/components/ui/chip";
+import { CURRENT_LINK_CHIP_CLASSES } from "@/components/ui/chip";
 import { Link } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 import { listAdminOrders } from "@/lib/admin/order-admin-store";
 import { orderListQuerySchema } from "@/lib/admin/order-status-rules";
 import { normalizeOrderNumberInput } from "@/lib/checkout/order-rules";
@@ -48,7 +48,7 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
   const session = await requireAdmin(locale, `/admin/orders${search ? `?${search}` : ""}`);
   // Cancel overdue card orders and release their held stock and slots before listing, so staff
   // never see a lapsed order as Pending (specs/015-card-payments research R9; the cron is daily).
-  await sweepOverduePayments("render");
+  await sweepForAdminPage();
   const t = await getTranslations({ locale, namespace: "admin.orders" });
 
   const number = query.q ? normalizeOrderNumberInput(query.q) : null;
@@ -68,22 +68,13 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
   return (
     <AdminPage section="orders" userName={session.user.name}>
       <AdminHeading title={t("title")} line={t("description")} />
-      <OrderListFilters
-        kept={kept}
-        status={query.status}
-        q={query.q}
-        date={query.date}
-        slot={query.slot}
-        payment={query.payment}
-        coupon={query.coupon}
-        invalidNumber={invalidNumber}
-      />
+      <OrderListFilters kept={kept} invalidNumber={invalidNumber} />
       {query.coupon ? (
         <Link
-          href={{ pathname: "/admin/orders", query: Object.fromEntries(Object.entries(kept).filter(([key]) => key !== "coupon")) }}
+          href={{ pathname: "/admin/orders", query: without(kept, "coupon") }}
           aria-label={t("filters.removeCoupon")}
           data-slot="order-filter-chip"
-          className={cn(LINK_CHIP_CLASSES, "mb-4 w-fit border-primary bg-primary text-primary-foreground")}
+          className={cn(CURRENT_LINK_CHIP_CLASSES, "mb-4 w-fit")}
         >
           {t.rich("filters.couponChip", { code: () => <bdi dir="ltr">{query.coupon}</bdi> })}
           <XIcon strokeWidth={1.25} className="size-4" aria-hidden="true" />

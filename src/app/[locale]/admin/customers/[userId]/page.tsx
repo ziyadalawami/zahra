@@ -14,7 +14,7 @@ import { listAdminOrders } from "@/lib/admin/order-admin-store";
 import { env } from "@/lib/env";
 import { formatDate } from "@/lib/locale-format";
 import { buildPageMetadata } from "@/lib/page-metadata";
-import { sweepOverduePayments } from "@/lib/payments/payment-expiry";
+import { sweepForAdminPage } from "@/lib/payments/payment-expiry";
 
 type PageProps = {
   params: Promise<{ locale: string; userId: string }>;
@@ -56,7 +56,7 @@ export default async function AdminCustomerPage({ params, searchParams }: PagePr
   if (!parsed.success) notFound();
   const userId = parsed.data;
   // Cancel overdue card orders before listing them (CLAUDE.md "Payments").
-  await sweepOverduePayments("render");
+  await sweepForAdminPage();
   const customer = await readAdminCustomer(userId);
   if (!customer) notFound();
   const orders = await listAdminOrders({ userId, page });

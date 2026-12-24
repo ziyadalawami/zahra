@@ -7,6 +7,7 @@ import { CatalogTextForm } from "@/components/admin/catalog-text-form";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { readOccasion } from "@/lib/admin/catalog-text-store";
+import { localizeName } from "@/lib/catalog/localize";
 import { buildPageMetadata } from "@/lib/page-metadata";
 import { saveOccasionAction } from "../actions";
 
@@ -37,7 +38,7 @@ export default async function AdminOccasionPage({ params }: PageProps) {
       <AdminHeading
         back={{ href: "/admin/occasions", label: t("backToList") }}
         title={t.rich("editHeading", {
-          name: locale === "ar" ? occasion.nameAr : occasion.nameEn,
+          name: localizeName(occasion, locale),
           em: (chunks) => <em>{chunks}</em>,
         })}
       />

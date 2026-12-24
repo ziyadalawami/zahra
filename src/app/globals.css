@@ -1995,11 +1995,11 @@ html[data-page-behind] {
   scroll-snap-align: end;
 }
 
-/* The strip behind each arrow fades from the page colour at the arrow into the row, so no word
+/* The strip behind each arrow fades from the row's own ground at the arrow into the row, so no word
    shows through beside it. The direction follows the reading direction. */
 .tabs-arrow-back,
 .tabs-arrow-on {
-  --tabs-ground: var(--background);
+  --tabs-ground: var(--card);
 }
 [data-ground="dark"] :is(.tabs-arrow-back, .tabs-arrow-on) {
   --tabs-ground: var(--pomegranate);

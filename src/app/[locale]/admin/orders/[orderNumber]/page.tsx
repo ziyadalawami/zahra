@@ -77,19 +77,7 @@ export default async function AdminOrderPage({ params }: PageProps) {
         order={order}
         attempts={row.paymentAttempts}
         customer={row.user}
-        history={orderHistory({
-          placedAt: row.placedAt,
-          paidAt: row.paidAt,
-          paymentMethod: row.paymentMethod,
-          changes: row.statusChanges.map((change) => ({
-            id: change.id,
-            fromStatus: change.fromStatus,
-            toStatus: change.toStatus,
-            changedAt: change.changedAt,
-            actor: change.actor,
-            adminName: change.changedBy?.name ?? null,
-          })),
-        })}
+        history={orderHistory(row)}
         statusForm={
           <OrderStatusForm
             orderId={row.id}
