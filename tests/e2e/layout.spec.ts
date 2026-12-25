@@ -97,4 +97,17 @@ test.describe("shared layout (US1)", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/en\/shop$/);
   });
+
+  test("the footer's flowers grow under its links and never cover them (030 FR-042)", async ({ page }) => {
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto("/en/shop");
+      const footer = page.locator('[data-slot="site-footer"]');
+      await footer.scrollIntoViewIfNeeded();
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+      await expect(footer.locator('[data-slot="drawn-garden"] canvas').first()).toBeAttached();
+      await footer.getByRole("link", { name: "Privacy" }).click();
+      await expect(page).toHaveURL(/\/en\/privacy$/);
+    }
+  });
 });

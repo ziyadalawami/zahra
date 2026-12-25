@@ -55,19 +55,6 @@ export const getOccasionProductCounts = cache(async (): Promise<Map<string, numb
   return new Map(rows.map((row) => [row.slug, row._count.products]));
 });
 
-/** Up to `limit` featured products in display order, for the home page (FR-031). */
-export const getFeaturedProducts = cache(async (limit = 4) =>
-  prisma.product.findMany({
-    where: { featured: true },
-    orderBy: { position: "asc" },
-    take: limit,
-    include: {
-      category: { select: { nameEn: true, nameAr: true } },
-      images: { where: CARD_IMAGES, orderBy: { position: "asc" } },
-    },
-  }),
-);
-
 /**
  * Shop catalog reads (specs/005-shop-discovery research R1). The shop pages render per request
  * so they can filter from the address; these reads are cached for five minutes (tag `catalog`),

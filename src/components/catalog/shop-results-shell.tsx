@@ -45,7 +45,12 @@ export function ShopResultsShell({ children, className }: ShopResultsShellProps)
               isPending && "opacity-100",
             )}
           >
-            <div className="h-full w-1/3 animate-[shop-progress_1.1s_ease-in-out_infinite] rounded-full bg-primary motion-reduce:w-full motion-reduce:animate-none" />
+            <div
+              className={cn(
+                "h-full w-1/3 rounded-full bg-primary motion-reduce:w-full motion-reduce:animate-none",
+                isPending && "animate-[shop-progress_1.1s_ease-in-out_infinite]",
+              )}
+            />
           </div>
           <div
             className={cn(

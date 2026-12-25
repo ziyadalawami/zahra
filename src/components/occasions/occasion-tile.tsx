@@ -4,6 +4,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
 import { formatStepNumber } from "@/lib/locale-format";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 import { OCCASION_PHOTOS } from "./occasion-photos";
 
 type OccasionTileProps = {
@@ -34,7 +35,7 @@ export function OccasionTile({ occasion, index, countLabel }: OccasionTileProps)
           alt={""}
           fill
           sizes="(min-width: 1440px) 310px, (min-width: 1024px) 22vw, 46vw"
-          placeholder={"blur"}
+          placeholder={softPlaceholder(OCCASION_PHOTOS[occasion.slug])}
           className="photo-zoom object-cover"
         />
       </span>

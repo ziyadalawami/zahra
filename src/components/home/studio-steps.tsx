@@ -1,10 +1,12 @@
 import { getFormatter, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { DrawnGarden } from "@/components/garden/drawn-garden";
 import { ButtonLink } from "@/components/layout/button-link";
 import { formatStepNumber } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 import { ArrangeDrawing, DeliverDrawing, PickDrawing, WrapDrawing } from "./step-drawings";
+import { StepStage } from "./step-stage";
 
 type StepId = "pick" | "arrange" | "wrap" | "deliver";
 
@@ -24,14 +26,27 @@ const DESKTOP_THREAD =
 /**
  * "How a bouquet is made" (specs/025-home-and-story FR-017, research R9, board `Final`): four
  * fine-line drawings on one dotted thread, from the crate of stems to the front door, then a link to
- * the studio's story. Phone rows alternate sides. It stays still.
+ * the studio's story. Phone rows alternate sides. Each drawing plays its step (`StepStage`), and low
+ * outlined flowers grow along the foot (specs/030-home-depth-motion FR-040).
  */
 export async function StudioSteps() {
   const t = await getTranslations("home.steps");
   const format = await getFormatter();
   return (
-    <section data-slot="home-steps" aria-labelledby="home-steps-title" className="skip-offscreen overflow-x-clip bg-background [--section-height:1110px]">
-      <div className="page-wrap py-[72px] lg:py-28">
+    <section data-slot="home-steps" aria-labelledby="home-steps-title" data-garden-area="" className="skip-offscreen relative isolate overflow-x-clip bg-background [--section-height:1200px]">
+      <DrawnGarden
+        layer="wall"
+        className="-z-1 h-[170px] lg:h-[260px]"
+        seed={11}
+        kinds={["cosmos", "spike", "daisy", "sprig", "grass", "tulip", "blossom"]}
+        phone={{ density: 3.2, size: 0.85, tall: [96, 30] }}
+        desktop={{ density: 1.9, size: 1.15, tall: [128, 40] }}
+        open={0.5}
+        push={0.36}
+        reach={170}
+        startAt={0.15}
+      />
+      <div className="page-wrap pt-[52px] pb-[150px] lg:pt-[88px]">
         <SectionHeading
           id="home-steps-title"
           title={t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
@@ -63,8 +78,9 @@ export async function StudioSteps() {
           </svg>
           <ol className="lg:grid lg:grid-cols-4 lg:gap-8">
             {STEPS.map(({ id, drawing }, index) => (
-              <li
+              <StepStage
                 key={id}
+                order={index}
                 className="relative grid min-h-44 grid-cols-2 items-center gap-4 lg:block lg:min-h-0"
               >
                 {/* On phones the drawing sits on a sage oval, on the end side of every second row. */}
@@ -84,11 +100,15 @@ export async function StudioSteps() {
                   <h3 className="mt-1 text-xl leading-[1.25] font-normal lg:mt-[6px] lg:text-2xl [&:lang(ar)]:leading-[1.3]">
                     {t(`items.${id}.title`)}
                   </h3>
-                  <p className="mt-[6px] text-[15px] leading-normal text-muted-foreground lg:mt-2 lg:max-w-[26ch] lg:text-base lg:leading-[1.55]">
+                  <p className={cn(
+                      "mt-[6px] text-[15px] leading-normal text-muted-foreground lg:mt-2 lg:text-base lg:leading-[1.55]",
+                      // The thread to the envelope passes beside the last one.
+                      index === STEPS.length - 1 ? "lg:max-w-[21ch]" : "lg:max-w-[26ch]",
+                    )}>
                     {t(`items.${id}.body`)}
                   </p>
                 </div>
-              </li>
+              </StepStage>
             ))}
           </ol>
         </div>

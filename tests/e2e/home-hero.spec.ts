@@ -79,6 +79,38 @@ test.describe("home hero (US1)", () => {
     expect(headingBox!.x + headingBox!.width).toBeGreaterThan(heroBox!.x + heroBox!.width * 0.75);
   });
 
+  test("the window holds still while the moments cover it, and Tab brings its button back (030 FR-010)", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto("/en");
+    const hero = page.locator('[data-slot="home-hero"]');
+    await expect(hero).toHaveCSS("position", "sticky");
+    const top = (await hero.boundingBox())!.y;
+    await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(500);
+    expect(Math.abs((await hero.boundingBox())!.y - top)).toBeLessThanOrEqual(1);
+
+    await page.locator('[data-slot="home-occasions"] a').first().focus();
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: "instant" }));
+    await page.keyboard.press("Shift+Tab");
+    await expect(hero.getByRole("link")).toBeFocused();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+
+    // Too low for the whole window: it scrolls away as usual, so its button can be reached.
+    await page.setViewportSize({ width: 1000, height: 400 });
+    await expect(hero).not.toHaveCSS("position", "sticky");
+    await context.close();
+  });
+
+  test("with motion off the window scrolls away with the page", async ({ page }) => {
+    await page.goto("/en");
+    const hero = page.locator('[data-slot="home-hero"]');
+    await expect(hero).not.toHaveCSS("position", "sticky");
+    const top = (await hero.boundingBox())!.y;
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
+    await expect.poll(async () => (await hero.boundingBox())!.y).toBeLessThan(top - 200);
+  });
+
   test("no sideways scrolling in either language", async ({ page }) => {
     for (const locale of ["en", "ar"] as const) {
       await page.goto(`/${locale}`);

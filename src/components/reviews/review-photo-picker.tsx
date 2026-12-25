@@ -143,7 +143,7 @@ export function ReviewPhotoPicker({ kept, name, error, photoErrors }: ReviewPhot
           <fieldset className="contents">
             <legend className="sr-only">{t("form.keepLabel")}</legend>
             {kept.map((photo, index) => (
-              <div key={photo.id} data-slot="kept-photo" className="group relative">
+              <div key={photo.id} data-slot="kept-photo" className="group/photo relative">
                 <input type="hidden" name="keepPhoto" value={photo.id} />
                 <div className={TILE}>
                   <Image
@@ -152,7 +152,7 @@ export function ReviewPhotoPicker({ kept, name, error, photoErrors }: ReviewPhot
                     width={photo.thumbWidth}
                     height={photo.thumbHeight}
                     unoptimized
-                    className="size-full object-cover transition-opacity duration-150 group-has-checked:opacity-35"
+                    className="size-full object-cover transition-opacity duration-150 group-has-checked/photo:opacity-35"
                   />
                 </div>
                 <input
@@ -169,8 +169,8 @@ export function ReviewPhotoPicker({ kept, name, error, photoErrors }: ReviewPhot
                   className={cn(CORNER, "appearance-none")}
                 />
                 <span aria-hidden="true" className={cn(ROUND, "absolute end-1 top-1")}>
-                  <XIcon strokeWidth={1.25} className="size-4 group-has-checked:hidden" />
-                  <Undo2Icon strokeWidth={1.25} className="hidden size-4 group-has-checked:block rtl:-scale-x-100" />
+                  <XIcon strokeWidth={1.25} className="size-4 group-has-checked/photo:hidden" />
+                  <Undo2Icon strokeWidth={1.25} className="hidden size-4 group-has-checked/photo:block rtl:-scale-x-100" />
                 </span>
               </div>
             ))}

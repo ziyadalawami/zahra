@@ -131,3 +131,22 @@ test("restocking makes the product addable again (US2-4)", async ({ page }) => {
   await expect(page.locator('[data-slot="cart-toast"]')).toContainText("added to your cart");
   expect(await cartCount(page)).toBe(1);
 });
+
+test("a sold-out product leaves the home page's shelf and comes back with new stock (030 FR-031)", async ({ page }) => {
+  const [rose] = await sql<{ id: string; stock: number }>("select id, stock from products where slug = 'coral-garden-rose'");
+  const tag = page.locator('[data-slot="shelf-tag"]').first();
+  const expectFirst = (slug: string) =>
+    expect(async () => {
+      await page.goto("/en");
+      await expect(tag).toHaveAttribute("href", `/en/products/${slug}`, { timeout: 1000 });
+    }).toPass();
+  try {
+    await setStock(rose.id, 0);
+    await refreshCatalogCache(admin);
+    await expectFirst("flame-tulip");
+  } finally {
+    await setStock(rose.id, rose.stock);
+    await refreshCatalogCache(admin);
+  }
+  await expectFirst("coral-garden-rose");
+});

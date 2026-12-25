@@ -39,6 +39,7 @@ import { DashboardSample } from "@/components/style-guide/dashboard-sample";
 import { DialogSample } from "@/components/style-guide/dialog-sample";
 import { AccountSample } from "@/components/style-guide/account-sample";
 import { GoogleLoginSample } from "@/components/style-guide/google-login-sample";
+import { ShelfSample } from "@/components/style-guide/shelf-sample";
 import { SheetSample } from "@/components/style-guide/sheet-sample";
 import { ChipCheckbox, ChipLink } from "@/components/ui/chip";
 import { ToastProvider, ToastViewport } from "@/components/ui/toast";
@@ -540,6 +541,10 @@ export default async function StyleGuidePage({ params }: PageProps) {
             <PageOpening id="style-guide-opening-plain" title={tShop("title")} />
           </div>
         </div>
+      </StyleGuideSection>
+
+      <StyleGuideSection id="shelf" title={t("sections.shelf")}>
+        <ShelfSample />
       </StyleGuideSection>
 
       <StyleGuideSection id="listing" title={t("sections.listing")}>

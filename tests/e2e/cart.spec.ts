@@ -152,16 +152,13 @@ test.describe("adding to the cart (US1)", () => {
   test("every product grid's cards show a price tag, a basket and a link to the product page", async ({
     page,
   }) => {
-    for (const path of ["/en/shop/plants", "/en/occasions/sympathy", "/en/shop?q=rose", "/en"]) {
+    for (const path of ["/en/shop/plants", "/en/occasions/sympathy", "/en/shop?q=rose"]) {
       await page.goto(path);
       const cards = page.locator('[data-slot="product-card"]');
       const count = await cards.count();
       expect(count, path).toBeGreaterThan(0);
       await expect(page.locator('[data-slot="product-card"] [data-slot="kraft-tag"]')).toHaveCount(count);
-      // The home page's picks have no basket.
-      await expect(page.locator('[data-slot="product-card"] [data-slot="card-add-button"]')).toHaveCount(
-        path === "/en" ? 0 : count,
-      );
+      await expect(page.locator('[data-slot="product-card"] [data-slot="card-add-button"]')).toHaveCount(count);
       const first = cards.first();
       const slug = await first.getAttribute("data-product-slug");
       await expect(first.locator('[data-slot="product-card-link"]')).toHaveAttribute("href", `/en/products/${slug}`);

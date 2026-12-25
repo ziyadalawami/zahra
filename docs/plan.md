@@ -42,9 +42,19 @@ word, the basket icon.
       empty pages, log in, sign up, password pages, 404, the connection error. Boards:
       `account/`, `auth/`, `errors/`, `arabic/ArOrders*`.
 - [x] **029 admin.** All admin pages. Boards: `admin/`.
+- [x] **030 home-depth-motion.** Depth and movement on the home page, and flowers in the footer. Mock:
+      https://claude.ai/artifact/FZtWN2Nn9xzaZWbTzqqLY1 (fifth round, look A). Picked, and why:
+      - The wall slides over the still window: the page feels like walking into the shop. No zoom on the
+        hero, and no section that holds the page still, because both felt like the page was stuck.
+      - The moments flow past on desktop while the page scrolls on, slower at both ends so the first and
+        last photo are seen. On phones they are swiped.
+      - The shelf: a tap throws the flower and grows another, a small game that shows real products.
+      - Step drawings move on hover, footer flowers lean from the cursor or a tap: small rewards that never
+        get in the way.
+      - A pause button, and a finished still version for people who turn motion off.
 - [ ] **🎬 Animation round (once, after 029).** Until then the site's existing motion stays as it is.
       `/find-animation-opportunities`, then `/animate`, then `/review-animations`. Places to look:
-      - Home and About: hero entrance, occasion strip, the "how a bouquet is made" steps
+      - Home and About: hero entrance, occasion strip (Home's own movement came with 030)
       - Shop and product: gallery, heart, add to cart, filter sheet, phone menu
       - Cart and checkout: quantity changes, removing a line, checkout steps, order placed
       - Account and auth: tabs, empty states, the auth card
@@ -60,4 +70,5 @@ word, the basket icon.
 
 ## Later
 
-- (nothing yet)
+- Let staff upload a product's cut-out picture for the home page shelf (from 030).
+- Real photos of the three empty vases on the shelf, to replace the drawn ones (from 030).

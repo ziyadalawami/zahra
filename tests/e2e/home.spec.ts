@@ -1,17 +1,21 @@
 import { expect, test } from "@playwright/test";
 import { OCCASION_SEEDS } from "../../prisma/seed-data/occasions";
-import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
-import { cardSlugs } from "./helpers/shop";
+import { nameOf } from "./helpers/cart";
+import { sidewaysScroll } from "./helpers/checkout";
 
 // specs/005-shop-discovery US4 (real home page content), FR-030 to FR-033,
-// on the page as rebuilt by specs/025-home-and-story (FR-010 to FR-018).
+// on the page as rebuilt by specs/025-home-and-story (FR-010 to FR-018) and given its garden, shelf
+// and movement by specs/030-home-depth-motion.
 
-const FEATURED = [...PRODUCT_SEEDS]
-  .filter((product) => product.featured)
-  .sort((a, b) => a.position - b.position)
-  .slice(0, 4)
-  .map((product) => product.slug);
+// The studio shelf (specs/030-home-depth-motion FR-030 to FR-036): what stands in each place, in
+// order, while every sample product is in stock. Featured products come first, then the shop's order.
+const SHELF = [
+  ["coral-garden-rose", "flame-tulip", "ranunculus-stems"],
+  ["tulip-carnival", "sunset-tulips"],
+  ["zebra-haworthia-pot", "evergreen-desk-plant", "crimson-bloom-basket"],
+  ["vintage-rose-garden", "blush-rose-posy"],
+] as const;
 const OCCASIONS = [...OCCASION_SEEDS].sort((a, b) => a.position - b.position);
 
 test.describe("home page (US4)", () => {
@@ -27,13 +31,18 @@ test.describe("home page (US4)", () => {
         "home-hero",
         "home-gallery",
         "home-occasions",
-        "home-featured",
+        "home-shelf",
         "home-steps",
         "home-note",
       ]);
 
-      expect(FEATURED.length).toBeGreaterThan(0);
-      expect(await cardSlugs(page)).toEqual(FEATURED);
+      await expect(main.locator('[data-slot="shelf-tag"]')).toHaveCount(4);
+      for (const [index, [first]] of SHELF.entries()) {
+        await expect(main.locator('[data-slot="shelf-tag"]').nth(index)).toHaveAttribute(
+          "href",
+          `/${locale}/products/${first}`,
+        );
+      }
 
       const tiles = occasions.locator('[data-slot="occasion-tile"]');
       // The home page shows the first four; the overview link leads to the rest.
@@ -46,7 +55,7 @@ test.describe("home page (US4)", () => {
 
   test("the view-all links go to the shop and the occasions", async ({ page }) => {
     await page.goto("/en");
-    await page.locator('[data-slot="home-featured"]').getByRole("link", { name: "See all products" }).click();
+    await page.locator('[data-slot="home-shelf"]').getByRole("link", { name: "See all products" }).click();
     await expect(page).toHaveURL(/\/en\/shop$/);
     await page.goto("/en");
     await page.locator('[data-slot="home-occasions"]').getByRole("link", { name: "See all occasions" }).click();
@@ -119,20 +128,156 @@ test.describe("home page (US4)", () => {
     await context.close();
   });
 
-  test("a pick is one keyboard stop, moves its dot when swiped, and opens its product", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
+  test("a shelf tag opens its product, which has the same name and price", async ({ page }) => {
+    for (const [locale, index] of [["en", 0], ["ar", 3]] as const) {
+      await page.goto(`/${locale}`);
+      const tag = page.locator('[data-slot="shelf-tag"]').nth(index);
+      const [name, price] = await tag.locator(".shelf-tag-words > span").allTextContents();
+      expect((await tag.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await tag.click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/products/${SHELF[index][0]}$`));
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+      await expect(page.getByRole("main")).toContainText(price);
+    }
+  });
+
+  test("the shelf goes round by keyboard, also with motion off", async ({ page }) => {
     await page.goto("/en");
-    const pick = page.locator('[data-slot="home-featured"] [data-slot="product-card"]').first();
-    await expect(pick.locator('a:not([tabindex="-1"])')).toHaveCount(1);
-    const dots = pick.locator('[data-slot="pick-dots"] > span');
-    await expect(dots.first()).toHaveAttribute("data-current", "");
-    await pick.scrollIntoViewIfNeeded();
-    await pick
-      .locator('[data-slot="pick-photos"]')
-      .evaluate((element) => element.scrollTo({ left: element.scrollWidth }));
-    await expect(dots.nth(1)).toHaveAttribute("data-current", "");
-    await pick.locator('[data-slot="pick-photos"]').click();
-    await expect(page).toHaveURL(new RegExp(`/en/products/${FEATURED[0]}$`));
+    const place = page.locator('[data-slot="shelf-place"]').first();
+    await place.locator('[data-slot="shelf-flower"]').focus();
+    for (const slug of [...SHELF[0].slice(1), SHELF[0][0]]) {
+      await page.keyboard.press("Enter");
+      await expect(place.locator('[data-slot="shelf-tag"]')).toHaveAttribute("href", `/en/products/${slug}`);
+      await expect(place.getByRole("status")).toHaveText(`${nameOf(slug)} is on the shelf now`);
+      await expect(place.locator(".shelf-layer")).toHaveCount(1);
+    }
+    // Nothing moves by itself, so there is nothing to pause.
+    await expect(page.locator('[data-slot="shelf-pause"]')).toBeHidden();
+  });
+
+  test("quick taps leave one flower with its own tag, and the shelf keeps its height", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 390, height: 844 }, hasTouch: true });
+    const page = await context.newPage();
+    await page.goto("/en");
+    const place = page.locator('[data-slot="shelf-place"]').first();
+    const flower = place.locator('[data-slot="shelf-flower"]');
+    await flower.scrollIntoViewIfNeeded();
+    const height = (await place.boundingBox())!.height;
+    for (let taps = 0; taps < 10; taps += 1) await flower.tap();
+    const slug = SHELF[0][10 % SHELF[0].length];
+    await expect(place.locator('[data-slot="shelf-tag"]')).toHaveAttribute("href", `/en/products/${slug}`);
+    await expect(place.locator('[data-slot="shelf-tag"]')).toContainText(nameOf(slug));
+    await expect(place.locator(".shelf-layer")).toHaveCount(1);
+    expect((await place.boundingBox())!.height).toBe(height);
+    await context.close();
+  });
+
+  test("Pause movement stops what moves by itself, and Play movement starts it", async ({ browser }) => {
+    const context = await browser.newContext({ reducedMotion: "no-preference" });
+    const page = await context.newPage();
+    await page.goto("/en");
+    // Everything that runs for ever. The links' loading bars run only while their link loads.
+    const running = () =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter(
+              (animation) =>
+                animation.playState === "running" &&
+                animation.effect?.getTiming().iterations === Infinity,
+            ).length,
+      );
+    await page.getByRole("button", { name: "Pause movement" }).scrollIntoViewIfNeeded();
+    await expect.poll(running).toBeGreaterThan(0);
+    await page.getByRole("button", { name: "Pause movement" }).click();
+    await expect.poll(running).toBe(0);
+    await page.getByRole("button", { name: "Play movement" }).click();
+    await expect.poll(running).toBeGreaterThan(0);
+    await context.close();
+  });
+
+  for (const locale of ["en", "ar"] as const) {
+    test(`on desktop the moments pass as the page scrolls, and the page never stops (${locale})`, async ({ browser }) => {
+      const context = await browser.newContext({
+        reducedMotion: "no-preference",
+        viewport: { width: 1440, height: 900 },
+      });
+      const page = await context.newPage();
+      await page.goto(`/${locale}`);
+      const row = page.locator('[data-slot="moments-row"]');
+      await expect(row).toHaveCSS("overflow-x", "hidden");
+      const photos = row.locator("li");
+      await expect(photos).toHaveCount(5);
+      const start = await row.evaluate((element) => element.getBoundingClientRect().top + window.scrollY - 700);
+      const sign = locale === "ar" ? 1 : -1;
+      const shifts: number[] = [];
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start);
+      await page.mouse.move(700, 450);
+      for (let turn = 0; turn < 7; turn += 1) {
+        const before = await page.evaluate(() => window.scrollY);
+        await page.mouse.wheel(0, 100);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before + 100);
+        await page.waitForTimeout(60);
+        shifts.push(
+          sign * (await row.locator(".moments-track").evaluate((track) => new DOMMatrix(getComputedStyle(track).transform).e)),
+        );
+      }
+      expect(shifts).toEqual([...shifts].sort((a, b) => a - b));
+      expect(shifts.at(-1)!).toBeGreaterThan(400);
+      await expect(photos.last()).toBeInViewport({ ratio: 0.9 });
+      // The way back is the same.
+      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start);
+      await expect(photos.first()).toBeInViewport({ ratio: 0.2 });
+      await context.close();
+    });
+
+    test(`on a phone the moments move only by hand (${locale})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`/${locale}`);
+      const row = page.locator('[data-slot="moments-row"]');
+      await row.scrollIntoViewIfNeeded();
+      await expect(row).toHaveCSS("overflow-x", "auto");
+      await expect(row.locator("li").first()).toBeInViewport({ ratio: 0.5 });
+      await page.mouse.wheel(0, 150);
+      await page.waitForTimeout(200);
+      expect(await row.evaluate((element) => element.scrollLeft)).toBe(0);
+      await row.evaluate((element, sign) => element.scrollTo({ left: sign * element.scrollWidth }), locale === "ar" ? -1 : 1);
+      await expect(row.locator("li").last()).toBeInViewport({ ratio: 0.5 });
+      // The arrow keys move it too.
+      const end = await row.evaluate((element) => Math.abs(element.scrollLeft));
+      await row.focus();
+      await page.keyboard.press(locale === "ar" ? "ArrowRight" : "ArrowLeft");
+      await expect.poll(() => row.evaluate((element) => Math.abs(element.scrollLeft))).toBeLessThan(end);
+    });
+  }
+
+  test("without JavaScript every moment, shelf tag and step is there", async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/en");
+    const row = page.locator('[data-slot="moments-row"]');
+    await expect(row.getByRole("img")).toHaveCount(5);
+    await expect(page.locator('[data-slot="shelf-flower"]')).toHaveCount(0);
+    await expect(page.locator('[data-slot="shelf-pause"]')).toBeHidden();
+    const tags = page.locator('[data-slot="shelf-tag"]');
+    await expect(tags).toHaveCount(4);
+    await tags.nth(1).click();
+    await expect(page).toHaveURL(new RegExp(`/en/products/${SHELF[1][0]}$`));
+    await context.close();
+  });
+
+  test("no sideways scrolling anywhere on the page", async ({ page }) => {
+    for (const locale of ["en", "ar"] as const) {
+      for (const width of [320, 1024, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`/${locale}`);
+        for (const slot of ["home-gallery", "home-shelf", "home-steps", "site-footer"]) {
+          await page.locator(`[data-slot="${slot}"]`).scrollIntoViewIfNeeded();
+          expect(await sidewaysScroll(page), `${locale} at ${width}px, ${slot}`).toBeLessThanOrEqual(0);
+        }
+      }
+    }
   });
 
   test("the gift card's button goes to the shop", async ({ page }) => {
@@ -151,11 +296,13 @@ test.describe("home page (US4)", () => {
     const page = await context.newPage();
     await page.goto("/en");
     const note = page.locator('[data-slot="home-note"]');
-    // How far through the held section the page is: 0 at its start, 1 at its end.
+    // How far through the held section the page is: 0 at its start, 1 at its end. Its foot, where the
+    // footer's curve rises (030 FR-042), comes after the hold.
     const scrollTo = (part: number) =>
       note.evaluate((section, at) => {
         const top = section.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: top + (section.getBoundingClientRect().height - window.innerHeight) * at, behavior: "instant" });
+        const held = section.getBoundingClientRect().height - parseFloat(getComputedStyle(section).paddingBottom);
+        window.scrollTo({ top: top + (held - window.innerHeight) * at, behavior: "instant" });
       }, part);
     const cardLift = () =>
       note.locator(".envelope-card").evaluate((card) => new DOMMatrix(getComputedStyle(card).transform).f);

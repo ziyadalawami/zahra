@@ -1,3 +1,5 @@
+import { clamp, lerp } from "@/lib/motion/easing";
+
 /**
  * The arch mark (specs/024-brand-foundation research R6, contracts/board-css/logo.js): an arched
  * window with a flowering sprig cut out of it, three blossoms that open from buds. The numbers
@@ -35,13 +37,7 @@ const CLOSE_MS = 700;
 /** One circle of the mask: `cut` removes the arch there, `fill` puts it back (the light eye). */
 export type MarkCircle = { cx: string; cy: string; r: string; kind: "cut" | "fill" };
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp = (value: number) => Math.min(1, Math.max(0, value));
 const fixed = (value: number) => value.toFixed(2);
-
-export function easeOutCubic(t: number): number {
-  return 1 - (1 - clamp(t)) ** 3;
-}
 
 /** One blossom at openness `q` (0 bud, 1 open): five petals, a centre and, once opening, an eye. */
 export function blossomShapes(cx: number, cy: number, r: number, q: number): MarkCircle[] {

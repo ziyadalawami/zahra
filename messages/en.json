@@ -57,12 +57,15 @@
         "windowSeat": "A jug of peach, pink and yellow garden roses on a sunny marble window sill beside an open book and a cup of tea",
         "picnic": "A hand-picked bunch of pink cosmos, chamomile and yellow billy buttons on a green gingham picnic blanket beside a straw hat"
       },
-      "body": "Seasonal bouquets for the everyday and the days worth remembering."
-    },
-    "featured": {
-      "title": "Our picks <em>this week</em>",
-      "viewAll": "See all products",
-      "body": "Our favourites from the studio right now."
+      "body": "Seasonal bouquets for the everyday and the days worth remembering.",
+      "rowLabel": "Moments, swipe sideways or use the arrow keys",
+      "labels": {
+        "windowSeat": "The windowsill",
+        "bicycle": "The ride home",
+        "gardenBench": "The garden bench",
+        "kitchen": "The kitchen counter",
+        "picnic": "The picnic"
+      }
     },
     "occasions": {
       "title": "Shop by <em>occasion</em>",
@@ -101,6 +104,15 @@
       "sampleLine1": "Welcome to your new home.",
       "sampleLine2": "Fill it with flowers.",
       "sampleSign": "Love, Omar"
+    },
+    "shelf": {
+      "title": "On the <em>studio shelf</em>",
+      "body": "Bouquets, single flowers and plants from the shop. Tap a flower and another grows in its place.",
+      "viewAll": "See all products",
+      "pause": "Pause movement",
+      "play": "Play movement",
+      "swap": "{name}, swap it for another",
+      "now": "{name} is on the shelf now"
     }
   },
   "shop": {
@@ -852,7 +864,8 @@
       "iconButtons": "Icon buttons",
       "links": "Links",
       "pageOpening": "Page opening",
-      "adminPages": "Admin pages"
+      "adminPages": "Admin pages",
+      "shelf": "Shelf and garden"
     },
     "colorGroups": {
       "surface": "Surfaces",
@@ -891,6 +904,15 @@
       "kraftFold": "Kraft, folded",
       "drawingLeaf": "Leaf in drawings",
       "drawingPetal": "Petal in drawings",
+      "shelfTop": "Shelf, top",
+      "shelfFront": "Shelf, front",
+      "shelfEdge": "Shelf, edge",
+      "shelfFoot": "Shelf, foot",
+      "sillTop": "Sill, top",
+      "sillFront": "Sill, front",
+      "sillEdge": "Sill, edge",
+      "sillFoot": "Sill, foot",
+      "drawingHall": "Lit hall in drawings",
       "primary": "Rose",
       "primaryForeground": "On rose",
       "input": "Field edge",

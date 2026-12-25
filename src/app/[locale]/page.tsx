@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { FeaturedProducts } from "@/components/home/featured-products";
 import { FlowerGallery } from "@/components/home/flower-gallery";
 import { HomeHero } from "@/components/home/home-hero";
 import { NoteBand } from "@/components/home/note-band";
 import { ShopByOccasion } from "@/components/home/shop-by-occasion";
+import { StudioShelf } from "@/components/home/studio-shelf";
 import { StudioSteps } from "@/components/home/studio-steps";
+import { SwayRest } from "@/components/home/sway-rest";
+import { ThreadToCard } from "@/components/home/thread-to-card";
+import { WindowCover } from "@/components/home/window-cover";
 import { resolveLocale } from "@/i18n/resolve-locale";
-import { localizeOccasion, localizeProductCard } from "@/lib/catalog/localize";
-import { getFeaturedProducts, getOccasions } from "@/lib/catalog/queries";
+import { localizeName, localizeOccasion } from "@/lib/catalog/localize";
+import { getOccasions } from "@/lib/catalog/queries";
+import { shelfPlaces } from "@/lib/home/shelf-places";
+import { getShelfProducts } from "@/lib/home/shelf-products";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string }> };
 
-// Featured products and occasions come from the database; refreshed every five minutes like
+// The shelf's products and the occasions come from the database; refreshed every five minutes like
 // the catalog pages (004 research R6).
 export const revalidate = 300;
 
@@ -32,21 +37,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /**
- * The home page (specs/005-shop-discovery US4; specs/025-home-and-story US1, board `Final`): the
- * shop window, the gallery behind its arched door, the occasions, this week's picks, how a bouquet
- * is made, and the gift envelope that opens as it scrolls past.
+ * The home page (specs/005-shop-discovery US4; specs/025-home-and-story US1;
+ * specs/030-home-depth-motion): the shop window, which holds still while the garden of moments
+ * slides over it, the occasions, the studio shelf, how a bouquet is made, and the gift envelope that
+ * opens as it scrolls past, with the thread that leads to it.
  */
 export default async function HomePage({ params }: PageProps) {
   const locale = await resolveLocale(params);
-  const [featured, occasions] = await Promise.all([getFeaturedProducts(), getOccasions()]);
+  const [shelfProducts, occasions] = await Promise.all([getShelfProducts(), getOccasions()]);
   return (
     <>
-      <HomeHero />
-      <FlowerGallery />
+      <WindowCover>
+        <HomeHero />
+        <FlowerGallery />
+      </WindowCover>
       <ShopByOccasion occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))} />
-      <FeaturedProducts products={featured.map((row) => localizeProductCard(row, locale))} />
+      <StudioShelf places={shelfPlaces(shelfProducts.map((row) => ({ ...row, name: localizeName(row, locale) })))} />
       <StudioSteps />
+      <ThreadToCard />
       <NoteBand />
+      <SwayRest />
     </>
   );
 }

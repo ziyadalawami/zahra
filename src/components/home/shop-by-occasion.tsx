@@ -8,9 +8,11 @@ import { OCCASION_PHOTOS } from "@/components/occasions/occasion-photos";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
 import { formatStepNumber } from "@/lib/locale-format";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 import { OccasionIndex } from "./occasion-index";
 import { OccasionStrip } from "./occasion-strip";
 import { SectionHeading } from "./section-heading";
+import { PlantRow, WallLeaf } from "./wall-decor";
 
 type ShopByOccasionProps = { occasions: readonly OccasionView[] };
 
@@ -19,7 +21,8 @@ const HOME_OCCASION_COUNT = 4;
 
 /**
  * "Shop by occasion" on the home page (specs/005-shop-discovery FR-032; specs/025-home-and-story
- * FR-013 to FR-015, board `Final`): the first four occasions on the gallery's sage ground. Phones
+ * FR-013 to FR-015, board `Final`): the first four occasions on the gallery's sage ground,
+ * with two plants at its foot (030 FR-011). Phones
  * and tablets get a row of arched photos to swipe (`OccasionStrip`); from `lg` the occasions are
  * large rows beside one arched window that shows the photo of the row under the pointer or focus
  * (`OccasionIndex`, CSS in globals.css under "occasion index"). Only one of the two is displayed,
@@ -35,8 +38,9 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
     <section
       data-slot="home-occasions"
       aria-labelledby="home-occasions-title"
-      className="skip-offscreen bg-accent pt-6 pb-[72px] [--section-height:850px] lg:pt-10 lg:pb-28"
+      className="skip-offscreen relative isolate overflow-x-clip bg-accent pt-[72px] pb-[calc(210*var(--u)+24px)] [--section-height:970px] lg:pt-[104px]"
     >
+      <WallLeaf side="end" className="end-0 top-[34%] -z-1 w-[min(60vw,700px)] opacity-[.09]" />
       <div className="page-wrap">
         <SectionHeading
           id="home-occasions-title"
@@ -65,7 +69,7 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
                 alt={""}
                 fill
                 sizes="300px"
-                placeholder={"blur"}
+                placeholder={softPlaceholder(OCCASION_PHOTOS[occasion.slug])}
                 className="object-cover"
               />
             ),
@@ -86,7 +90,7 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
               alt={""}
               fill
               sizes="(min-width: 1024px) 560px, 1px"
-              placeholder={"blur"}
+              placeholder={softPlaceholder(OCCASION_PHOTOS[occasion.slug])}
               data-occasion-photo={index}
               data-current={index === 0 ? "" : undefined}
               className="occasion-index-photo object-cover"
@@ -124,6 +128,14 @@ export async function ShopByOccasion({ occasions }: ShopByOccasionProps) {
           ))}
         </ul>
       </OccasionIndex>
+      {/* Standing on the edge of the shelf's dark wall below. */}
+      <PlantRow
+        className="absolute end-[max(16px,6vw)] bottom-0 gap-[calc(6*var(--u))]"
+        plants={[
+          { plant: "haworthia", phone: 168, desktop: 168 },
+          { plant: "harvest", phone: 206, desktop: 206 },
+        ]}
+      />
     </section>
   );
 }

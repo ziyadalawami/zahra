@@ -6,6 +6,7 @@ import journeyDeliver from "@/assets/images/about/journey-deliver.jpg";
 import journeySource from "@/assets/images/about/journey-source.jpg";
 import { SectionHeading } from "@/components/home/section-heading";
 import { formatStepNumber } from "@/lib/locale-format";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 
 type StepId = "source" | "arrange" | "card" | "deliver";
 
@@ -56,7 +57,7 @@ export async function AboutJourney() {
                     alt={t(`steps.${id}.alt`)}
                     fill
                     sizes="(min-width: 1440px) 310px, (min-width: 1024px) 25vw, (min-width: 632px) 50vw, 100vw"
-                    placeholder={"blur"}
+                    placeholder={softPlaceholder(image)}
                     className="object-cover photo-zoom"
                   />
                 </div>

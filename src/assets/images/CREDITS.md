@@ -59,6 +59,28 @@ above (for the single stems, a close-up looking down into the bloom).
 | `crimson-bloom-basket-1.jpg`, `crimson-bloom-basket-2.jpg` |
 | `blooming-pincushion-cactus-1.jpg`, `blooming-pincushion-cactus-2.jpg` |
 
+## Home page shelf and wall pictures (`shelf/`)
+
+No people, faces or text (specs/030-home-depth-motion FR-038).
+
+| File | Source |
+|------|--------|
+| `shelf/coral-garden-rose.webp`, `shelf/coral-garden-rose-shadow.webp` | Cut out of the store's own product photo `public/images/products/coral-garden-rose-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/flame-tulip.webp`, `shelf/flame-tulip-shadow.webp` | Cut out of the store's own product photo `public/images/products/flame-tulip-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/ranunculus-stems.webp`, `shelf/ranunculus-stems-shadow.webp` | Cut out of the store's own product photo `public/images/products/ranunculus-stems-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/tulip-carnival.webp`, `shelf/tulip-carnival-shadow.webp` | Cut out of the store's own product photo `public/images/products/tulip-carnival-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/sunset-tulips.webp`, `shelf/sunset-tulips-shadow.webp` | Cut out of the store's own product photo `public/images/products/sunset-tulips-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/evergreen-desk-plant.webp`, `shelf/evergreen-desk-plant-shadow.webp` | Cut out of the store's own product photo `public/images/products/evergreen-desk-plant-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/crimson-bloom-basket.webp`, `shelf/crimson-bloom-basket-shadow.webp` | Cut out of the store's own product photo `public/images/products/crimson-bloom-basket-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/zebra-haworthia-pot.webp`, `shelf/zebra-haworthia-pot-shadow.webp` | Cut out of the store's own product photo `public/images/products/zebra-haworthia-pot-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/blush-rose-posy.webp`, `shelf/blush-rose-posy-shadow.webp` | Cut out of the store's own product photo `public/images/products/blush-rose-posy-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/vintage-rose-garden.webp`, `shelf/vintage-rose-garden-shadow.webp` | Cut out of the store's own product photo `public/images/products/vintage-rose-garden-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/ranunculus-harvest-basket.webp`, `shelf/ranunculus-harvest-basket-shadow.webp` | Cut out of the store's own product photo `public/images/products/ranunculus-harvest-basket-1.jpg` (same source, see below), 2026-12-25; the shadow is drawn from its outline |
+| `shelf/vase-bud-front.webp`, `shelf/vase-bud-back.webp` | Original store artwork, drawn by code, 2026-12-25: the vase and the inside of its neck |
+| `shelf/vase-wide-front.webp`, `shelf/vase-wide-back.webp` | Original store artwork, drawn by code, 2026-12-25: the vase and the inside of its neck |
+| `shelf/vase-jar-front.webp`, `shelf/vase-jar-back.webp` | Original store artwork, drawn by code, 2026-12-25: the vase and the inside of its neck |
+| `shelf/leaf-shadow.webp`, `shelf/window-light.webp` | Original store artwork, drawn by code, 2026-12-25: a soft shadow of leaves, and light through an arched window |
+
 ## Email logo marks (`public/email/logo-mark.png`, `public/email/logo-mark-foot.png`)
 
 Original store artwork: the `ArchMark` from `src/components/brand/arch-mark.tsx`, drawn by

@@ -5,8 +5,8 @@ import { waitForAuthFormHydration } from "./helpers/users";
 // specs/003-design-system US3, FR-021, FR-022, SC-005.
 
 const SECTIONS = {
-  en: ["Colors", "Typography", "Corners", "Buttons", "Icon buttons", "Links", "Form fields", "Alerts", "Cards", "Kraft tag", "Product card", "Page opening", "Sorting, pages and gallery", "Flower facts panel", "Logo", "Product colors", "Side panel", "Cart", "Checkout", "Account, login and errors", "Admin dashboard", "Admin pages"],
-  ar: ["الألوان", "الخطوط", "الزوايا", "الأزرار", "أزرار الأيقونات", "الروابط", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة السعر", "بطاقة المنتج", "افتتاحية الصفحة", "الترتيب والصفحات والمعرض", "لوحة حقائق الزهور", "الشعار", "ألوان المنتجات", "لوحة جانبية", "السلة", "إتمام الطلب", "الحساب والدخول والأخطاء", "لوحة معلومات الإدارة", "صفحات الإدارة"],
+  en: ["Colors", "Typography", "Corners", "Buttons", "Icon buttons", "Links", "Form fields", "Alerts", "Cards", "Kraft tag", "Product card", "Page opening", "Sorting, pages and gallery", "Flower facts panel", "Logo", "Product colors", "Side panel", "Cart", "Checkout", "Account, login and errors", "Admin dashboard", "Admin pages", "Shelf and garden"],
+  ar: ["الألوان", "الخطوط", "الزوايا", "الأزرار", "أزرار الأيقونات", "الروابط", "حقول النماذج", "التنبيهات", "البطاقات", "بطاقة السعر", "بطاقة المنتج", "افتتاحية الصفحة", "الترتيب والصفحات والمعرض", "لوحة حقائق الزهور", "الشعار", "ألوان المنتجات", "لوحة جانبية", "السلة", "إتمام الطلب", "الحساب والدخول والأخطاء", "لوحة معلومات الإدارة", "صفحات الإدارة", "الرف والحديقة"],
 } as const;
 
 for (const locale of ["en", "ar"] as const) {

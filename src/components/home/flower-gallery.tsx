@@ -1,56 +1,72 @@
 import Image, { type StaticImageData } from "next/image";
 import { getTranslations } from "next-intl/server";
+import type { CSSProperties } from "react";
 import bicycle from "@/assets/images/gallery/bicycle.jpg";
 import gardenBench from "@/assets/images/gallery/garden-bench.jpg";
 import kitchen from "@/assets/images/gallery/kitchen.jpg";
 import picnic from "@/assets/images/gallery/picnic.jpg";
 import windowSeat from "@/assets/images/gallery/window-seat.jpg";
+import { MOMENT_PLACES } from "@/lib/home/moments-flow";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 import { cn } from "@/lib/utils";
+import { MomentsRow } from "./moments-row";
 import { SectionHeading } from "./section-heading";
+import { PlantRow, WallLeaf } from "./wall-decor";
 
 type GalleryPhotoId = "bicycle" | "gardenBench" | "kitchen" | "windowSeat" | "picnic";
 
 type GalleryPhoto = {
-  /** Also the message key: `home.gallery.photos.<id>`. */
+  /** Also the message key: `home.gallery.photos.<id>` and `home.gallery.labels.<id>`. */
   id: GalleryPhotoId;
   image: StaticImageData;
-  /** The photo's named place in the grid below. */
-  area: string;
-  /** Which part of the photo stays in view when the tile crops it. */
+  /** Which part of the photo stays in view when its frame crops it. */
   focus: string;
-  sizes: string;
 };
 
-// The tiles keep their heights (200 px, then 280 px) and crop their photos (object-cover), so the
-// sizes are the photo's width inside its tile. The middle photo is cropped deeply: on phones it is
-// drawn 731 px wide, and 400 px keeps a 3x phone on the 1200 px file, sharp enough at that size.
-const SMALL = "(min-width: 1024px) 336px, 262px";
-const TALL = "(min-width: 1024px) 1032px, 400px";
-
-/*
- * The board's grid: one tall photo in the middle, two on each side. In Arabic it is mirrored.
- *   [ n ][ w ][ k ]
- *   [ b ][ w ][ p ]
- */
+/** In the order they pass; each stands at the same number in `MOMENT_PLACES`. */
 const PHOTOS: readonly GalleryPhoto[] = [
-  { id: "windowSeat", image: windowSeat, area: "[grid-area:w]", focus: "object-[62%_50%]", sizes: TALL },
-  { id: "bicycle", image: bicycle, area: "[grid-area:b]", focus: "object-[80%_60%]", sizes: SMALL },
-  { id: "gardenBench", image: gardenBench, area: "[grid-area:n]", focus: "object-[50%_45%]", sizes: SMALL },
-  { id: "kitchen", image: kitchen, area: "[grid-area:k]", focus: "object-[45%_55%]", sizes: SMALL },
-  { id: "picnic", image: picnic, area: "[grid-area:p]", focus: "object-[45%_55%]", sizes: SMALL },
+  { id: "windowSeat", image: windowSeat, focus: "object-[50%_55%]" },
+  { id: "bicycle", image: bicycle, focus: "object-[70%_62%]" },
+  { id: "gardenBench", image: gardenBench, focus: "object-[50%_60%]" },
+  { id: "kitchen", image: kitchen, focus: "object-[45%_45%]" },
+  { id: "picnic", image: picnic, focus: "object-[50%_60%]" },
 ];
 
 /**
- * The gallery, seen through an arched doorway (specs/025-home-and-story FR-012, board `Final`): a
- * sage door in the pomegranate wall, with a centred heading and five everyday scenes with flowers.
- * Sources are in src/assets/images/CREDITS.md; the photos show no people (constitution VII). Each
- * one drifts a little closer on hover (`photo-zoom`).
+ * "Made for your moments" (specs/030-home-depth-motion FR-011, FR-020 to FR-022, mock look A): the
+ * wall that rises in front of the shop window, a sill with plants along its top, and five everyday
+ * scenes with flowers standing in a drawn garden. Sources are in src/assets/images/CREDITS.md; the
+ * photos show no people (constitution VII). Each one drifts a little closer on hover
+ * (`photo-zoom`). The space above the plants is clear, so the window shows through it and its
+ * button still works there.
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
   return (
-    <section data-slot="home-gallery" aria-labelledby="home-gallery-title" className="skip-offscreen bg-pomegranate pt-12 [--section-height:750px]">
-      <div className="arch-door bg-accent pt-[104px] pb-12 lg:pt-[136px] lg:pb-[88px]">
+    <section
+      data-slot="home-gallery"
+      aria-labelledby="home-gallery-title"
+      className="skip-offscreen pointer-events-none relative z-1 overflow-x-clip pt-[calc(150*var(--u)+60px)] [--section-height:930px]"
+    >
+      <div className="relative z-2 flex items-end justify-between px-[max(14px,5vw)]">
+        <PlantRow
+          plants={[
+            { plant: "evergreen", phone: 236, desktop: 250 },
+            { plant: "crimson", desktop: 236 },
+          ]}
+        />
+        <PlantRow
+          className="flex-row-reverse lg:flex-row"
+          plants={[
+            { plant: "harvest", phone: 190, desktop: 214 },
+            { plant: "haworthia", phone: 172, desktop: 196 },
+          ]}
+        />
+      </div>
+      <div aria-hidden="true" className="wall-sill relative z-1" />
+      <div className="pointer-events-auto relative isolate bg-accent pt-[104px] lg:pt-[136px]">
+        <WallLeaf side="end" className="end-0 top-10 -z-1 w-[min(64vw,760px)]" />
+        <WallLeaf side="start" className="start-[-3vw] top-[52%] -z-1 w-[min(60vw,640px)] opacity-10" />
         <div className="page-wrap">
           <SectionHeading
             id="home-gallery-title"
@@ -58,24 +74,44 @@ export async function FlowerGallery() {
             body={t("body")}
             align="center"
           />
-          <ul className="mt-8 grid grid-cols-[1fr_1.7fr_1fr] grid-rows-[200px_200px] gap-2 [grid-template-areas:'n_w_k'_'b_w_p'] lg:mt-14 lg:grid-cols-[1fr_1.9fr_1fr] lg:grid-rows-[280px_280px] lg:gap-4">
-            {PHOTOS.map((photo) => (
-              <li
-                key={photo.id}
-                className={cn("group relative isolate overflow-hidden rounded-lg bg-photo-ground", photo.area)}
-              >
-                <Image
-                  src={photo.image}
-                  alt={t(`photos.${photo.id}`)}
-                  fill
-                  sizes={photo.sizes}
-                  placeholder={"blur"}
-                  className={cn("object-cover photo-zoom", photo.focus)}
-                />
-              </li>
-            ))}
-          </ul>
         </div>
+        <MomentsRow label={t("rowLabel")}>
+          <ul>
+            {PHOTOS.map((photo, index) => {
+              const place = MOMENT_PLACES[index];
+              return (
+                <li
+                  key={photo.id}
+                  className="moment group"
+                  style={
+                    {
+                      "--x-phone": place.phoneX,
+                      "--x-desktop": place.desktopX,
+                      "--w-phone": place.phoneWidth,
+                      "--w-desktop": place.desktopWidth,
+                      "--h": place.height,
+                      "--b": place.bottom,
+                    } as CSSProperties
+                  }
+                >
+                  <div className="moment-photo relative isolate z-1 size-full overflow-hidden rounded-lg bg-photo-ground">
+                    <Image
+                      src={photo.image}
+                      alt={t(`photos.${photo.id}`)}
+                      fill
+                      sizes="(min-width: 1024px) 600px, 320px"
+                      placeholder={softPlaceholder(photo.image)}
+                      className={cn("object-cover photo-zoom", photo.focus)}
+                    />
+                  </div>
+                  <span className={cn("moment-label", index % 2 === 1 ? "start-[62%]" : "start-[12%]")}>
+                    {t(`labels.${photo.id}`)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </MomentsRow>
       </div>
     </section>
   );
