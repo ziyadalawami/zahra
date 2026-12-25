@@ -31,7 +31,13 @@ export function PendingLinkIndicator({ under = false, className }: PendingLinkIn
         className,
       )}
     >
-      <span className="block h-full w-1/3 animate-[shop-progress_1.1s_ease-in-out_infinite] rounded-full bg-current motion-reduce:w-full motion-reduce:animate-none" />
+      {/* Moves only while it shows: an unseen endless animation in every link kept the page busy. */}
+      <span
+        className={cn(
+          "block h-full w-1/3 rounded-full bg-current motion-reduce:w-full motion-reduce:animate-none",
+          pending && "animate-[shop-progress_1.1s_ease-in-out_infinite]",
+        )}
+      />
     </span>
   );
 }

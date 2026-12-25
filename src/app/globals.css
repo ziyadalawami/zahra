@@ -49,6 +49,16 @@
   --kraft-fold: #D3B585;
   --drawing-leaf: #D3DBC8;
   --drawing-petal: #E8B9B6;
+  /* 030: the studio shelf, the light sill under the window, and the lit hall in the last drawing. */
+  --shelf-top: #6A3944;
+  --shelf-front: #55303A;
+  --shelf-edge: #4A2830;
+  --shelf-foot: #3F2129;
+  --sill-top: #DCC6A4;
+  --sill-front: #CBB08A;
+  --sill-edge: #C0A47C;
+  --sill-foot: #B3966E;
+  --drawing-hall: #F6D9A4;
   /* 028: the status labels' grounds, and a field that can't be changed. */
   --sky: #E3E8F0;
   --sky-foreground: #34455E;
@@ -137,6 +147,15 @@
   --color-kraft-fold: var(--kraft-fold);
   --color-drawing-leaf: var(--drawing-leaf);
   --color-drawing-petal: var(--drawing-petal);
+  --color-shelf-top: var(--shelf-top);
+  --color-shelf-front: var(--shelf-front);
+  --color-shelf-edge: var(--shelf-edge);
+  --color-shelf-foot: var(--shelf-foot);
+  --color-sill-top: var(--sill-top);
+  --color-sill-front: var(--sill-front);
+  --color-sill-edge: var(--sill-edge);
+  --color-sill-foot: var(--sill-foot);
+  --color-drawing-hall: var(--drawing-hall);
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sage: var(--sage);
@@ -900,13 +919,728 @@
   }
 }
 
-/* The gallery's arched doorway (flower-gallery.tsx, board `Final` .door). */
-.arch-door {
-  border-start-start-radius: 50% 150px;
-  border-start-end-radius: 50% 150px;
+/*
+ * Drawn garden (drawn-garden.tsx, 030 research R7, mock `.garden`): flowers in the line of the step
+ * drawings along the foot of a section. The class gives the row its height before anything is drawn.
+ * The script paints it in the theme's colours; `back` and `wall` are bare outlines. Clumps rise from
+ * the ground once the row is reached; other flowers grow stem by stem.
+ */
+.drawn-garden {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  pointer-events: none;
+  canvas {
+    position: absolute;
+    bottom: 0;
+  }
+}
+.drawn-garden[data-layer="back"] {
+  opacity: 0.34;
+}
+.drawn-garden[data-layer="wall"] {
+  opacity: 0.4;
+}
+.drawn-garden[data-clumps] {
+  clip-path: inset(-60px -60px 0);
+  canvas {
+    transform: translateY(105%);
+    transition: transform 1200ms var(--ease-out) var(--wait);
+  }
+}
+.drawn-garden[data-risen] canvas {
+  transform: none;
+}
+
+/*
+ * Walls (wall-decor.tsx, 030 FR-011, mock `.wall-leaf`, `.wall-light`, `.thing`): the soft shadows
+ * on the home page's walls and the plants that stand along them. `--u` is the mock's unit: every
+ * plant, flower and vase is measured in it. What sways by itself rests while it is off the screen or
+ * the page scrolls (`data-away`, sway-rest.tsx) and when the visitor pauses it (`data-still`, shelf-pause.tsx).
+ */
+:root {
+  --u: 0.6px;
+  --plank: 30px;
   @media (width >= 64rem) {
-    border-start-start-radius: 50% 240px;
-    border-start-end-radius: 50% 240px;
+    --u: 1px;
+    --plank: 38px;
+  }
+}
+.wall-leaf,
+.wall-light {
+  position: absolute;
+  pointer-events: none;
+}
+.wall-leaf {
+  opacity: 0.15;
+  transform-origin: 0 0;
+  animation: sway-leaf 11s ease-in-out infinite alternate;
+  &:dir(rtl) {
+    transform-origin: 100% 0;
+  }
+  &:dir(rtl) img {
+    scale: -1 1;
+  }
+}
+.wall-leaf-end {
+  transform-origin: 100% 0;
+  img {
+    scale: -1 1;
+  }
+  &:dir(rtl) {
+    transform-origin: 0 0;
+  }
+  &:dir(rtl) img {
+    scale: none;
+  }
+}
+.wall-light {
+  opacity: 0.2;
+  animation: sway-light 14s ease-in-out infinite alternate;
+}
+@keyframes sway-leaf {
+  from {
+    rotate: -1.1deg;
+  }
+  to {
+    rotate: 1.5deg;
+  }
+}
+@keyframes sway-light {
+  from {
+    translate: -6px 0;
+  }
+  to {
+    translate: 8px 3px;
+  }
+}
+@keyframes sway-flower {
+  from {
+    rotate: -0.7deg;
+  }
+  to {
+    rotate: 0.8deg;
+  }
+}
+/* Above the animations set further down, whose shorthand would start them again. */
+[data-sway][data-away],
+[data-still] [data-sway] {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sway] {
+    animation: none;
+  }
+  .shelf-pause {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .shelf-pause {
+    display: none;
+  }
+}
+.wall-plant {
+  --h: var(--h-phone);
+  position: relative;
+  flex: none;
+  height: calc(var(--h) * var(--u));
+  width: calc(var(--h) * var(--ratio) * var(--u));
+  @media (width >= 64rem) {
+    --h: var(--h-desktop);
+  }
+  .cast-shadow {
+    top: calc(-27% * var(--ratio) + 8%);
+    translate: 22% 0;
+    opacity: 0.17;
+  }
+  .shelf-foot {
+    --foot-width: calc(var(--h) * var(--ratio) * 0.9);
+    bottom: calc(-9 * var(--u));
+  }
+}
+/* The shadow a plant or flower throws on the wall behind it: its own outline, blurred, a little larger. */
+.cast-shadow {
+  position: absolute;
+  left: -27%;
+  width: 154%;
+  max-width: none;
+  height: calc(100% + 54% * var(--ratio));
+}
+/* The dark where it stands. */
+.shelf-foot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(-6 * var(--u));
+  width: calc(var(--foot-width) * var(--u));
+  height: calc(24 * var(--u));
+  translate: -46% 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--studio-dark) 62%, transparent), transparent);
+}
+/* The light board under the window, where the plants stand (mock `.counter .plank`). */
+.wall-sill {
+  height: 34px;
+  margin-top: calc(-12 * var(--u));
+  background: linear-gradient(
+    var(--sill-top),
+    var(--sill-front) 56%,
+    color-mix(in srgb, var(--paper) 40%, var(--sill-front)) 56% calc(56% + 1px),
+    var(--sill-edge) calc(56% + 1px),
+    var(--sill-foot)
+  );
+  box-shadow: 0 18px 26px -14px color-mix(in srgb, var(--pomegranate) 40%, transparent);
+}
+
+/*
+ * Studio shelf (studio-shelf.tsx, shelf-place.tsx, 030 FR-030 to FR-034, mock `.shelf`): each place
+ * is a column with its flower, its vase and the price tag that hangs from the shelf. One place of
+ * each row draws the shelf's board across the whole page (the section clips it), and the last place
+ * draws the light wall that starts under the last shelf, behind its tags.
+ */
+.shelf {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 24px;
+  margin-top: 20px;
+  @media (width >= 64rem) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin-top: 8px;
+  }
+}
+.shelf-place {
+  --tall: 430;
+  --board-top: calc((var(--tall) - 13) * var(--u));
+  position: relative;
+  min-width: 0;
+  @media (width < 64rem) {
+    &:nth-child(n + 3) {
+      --tall: 400;
+    }
+    &:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+    &:nth-child(even)::after {
+      display: none;
+    }
+  }
+  @media (width >= 64rem) {
+    --tall: 440;
+    &:not(:first-child)::after {
+      display: none;
+    }
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: -100vw;
+    top: var(--board-top);
+    height: var(--plank);
+    background: linear-gradient(
+      var(--shelf-top),
+      var(--shelf-front) 56%,
+      color-mix(in srgb, var(--gold) 40%, var(--shelf-front)) 56% calc(56% + 1px),
+      var(--shelf-edge) calc(56% + 1px),
+      var(--shelf-foot)
+    );
+    box-shadow:
+      0 26px 34px -20px color-mix(in srgb, var(--studio-dark) 55%, transparent),
+      0 6px 10px -4px color-mix(in srgb, var(--studio-dark) 35%, transparent);
+  }
+  &:last-child::before {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    inset-inline: -100vw;
+    top: calc(var(--board-top) + var(--plank));
+    bottom: 0;
+    background: var(--background);
+  }
+}
+.shelf-stand {
+  position: relative;
+  height: calc(var(--tall) * var(--u));
+}
+.shelf-picture {
+  pointer-events: none;
+}
+/* The flower stands between the vase's back and front; a thrown one falls behind both, and behind
+   the shelf's edge. */
+.shelf-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.shelf-layer[data-leaving] {
+  z-index: 0;
+  clip-path: inset(-60vh -60vw 0);
+}
+.shelf-picture > .shelf-foot {
+  z-index: 1;
+}
+.shelf-vase {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  max-width: none;
+}
+.shelf-vase[data-side="front"] {
+  z-index: 4;
+}
+.shelf-flower {
+  --w: calc(var(--h) * var(--ratio) * var(--u));
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--foot) * var(--u));
+  width: var(--w);
+  height: calc(var(--h) * var(--u));
+  margin-left: calc(var(--w) * var(--axis) * -1);
+  /* Everything turns round the point where the stem meets the vase's mouth. */
+  transform-origin: calc(var(--axis) * 100%) calc(100% - var(--dip) * var(--u));
+  transition: translate 260ms var(--ease-out);
+}
+.shelf-flower[data-hidden] {
+  opacity: 0;
+}
+.shelf-flower .cast-shadow {
+  top: calc(-27% * var(--ratio) + 5%);
+  translate: 13% 0;
+  opacity: 0.34;
+}
+.shelf-sway {
+  position: absolute;
+  inset: 0;
+  transform-origin: inherit;
+}
+.shelf-sway[data-sway] {
+  animation: sway-flower 6.5s ease-in-out infinite alternate;
+}
+.shelf-place:nth-child(2n) .shelf-sway[data-sway] {
+  animation-duration: 7.6s;
+  animation-delay: -3s;
+}
+.shelf-place:nth-child(3n) .shelf-sway[data-sway] {
+  animation-duration: 8.4s;
+  animation-delay: -5s;
+}
+@media (hover: hover) {
+  .shelf-button:hover + .shelf-picture .shelf-flower {
+    translate: 0 calc(-5 * var(--u));
+  }
+}
+.shelf-button:active + .shelf-picture .shelf-flower {
+  translate: 0 calc(3 * var(--u));
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shelf-button:is(:hover, :active) + .shelf-picture .shelf-flower {
+    translate: none;
+  }
+  .shelf-sway[data-sway] {
+    animation: none;
+  }
+}
+.shelf-tag-room {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  /* From the foot of the vase to the shelf's lower edge, then the length of the string. */
+  padding-top: calc(var(--plank) * 0.64 - 13 * var(--u) + var(--string));
+  /* Room for the tag's shadow, which the next section would cover. */
+  padding-bottom: 20px;
+  --string: 14px;
+  @media (width >= 64rem) {
+    --string: 18px;
+  }
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+.shelf-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: calc(100% - 12px);
+  padding-block: 6px 7px;
+  padding-inline: 8px 10px;
+  border-radius: 4px;
+  background: var(--kraft);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  box-shadow: 0 8px 14px -8px color-mix(in srgb, var(--studio-dark) 55%, transparent);
+  transform-origin: 50% calc(var(--string) * -1);
+  transition: translate 200ms var(--ease-out);
+  @media (width >= 64rem) {
+    gap: 10px;
+    padding-block: 8px 9px;
+    padding-inline: 12px 16px;
+    font-size: 16px;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1px;
+    height: var(--string);
+    background: var(--kraft-back);
+  }
+  /* On the tag itself: it hangs half in front of the dark wall and half in front of the light one. */
+  [data-ground="dark"] &:focus-visible {
+    outline-color: var(--pomegranate);
+    outline-offset: -4px;
+  }
+}
+.shelf-tag-words {
+  transition: opacity 140ms ease;
+}
+.shelf-tag[data-changing] .shelf-tag-words {
+  opacity: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .shelf-tag:hover {
+    translate: 0 -2px;
+  }
+}
+
+/*
+ * Window cover (window-cover.tsx, 030 research R4, mock `.rise`): the shop window holds still under
+ * the header while the wall of moments slides over it, on every screen high enough for the hero down
+ * to its button (measured 2026-12-25: 650 px, from 360 px wide). The script lets go when it still
+ * doesn't fit. The hero's scroll margin says where the header ends; the script reads it. The dark ground stops under the wall, so no line of it shows
+ * at the wall's foot.
+ */
+.window-cover {
+  position: relative;
+  overflow: clip;
+  background: linear-gradient(var(--pomegranate) 60%, transparent 60%);
+}
+.window-cover > .home-hero {
+  scroll-margin-top: calc(var(--header-h) + var(--offline-notice-height, 0px));
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (width >= 360px) and (height >= 660px) {
+  .window-cover:not([data-too-tall]) > .home-hero {
+    position: sticky;
+    top: calc(var(--header-h) + var(--offline-notice-height, 0px));
+  }
+  /* While the wall covers it, the photo drifts up a little and the window grows dark. */
+  @supports (animation-timeline: scroll()) {
+    .window-cover:not([data-too-tall]) :is([data-slot="home-hero-photo"], [data-slot="home-hero-shade"]) {
+      animation: window-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100vh;
+    }
+    .window-cover:not([data-too-tall]) [data-slot="home-hero-shade"] {
+      animation-name: window-shade;
+    }
+  }
+}
+@keyframes window-drift {
+  to {
+    transform: translateY(-3.5%);
+  }
+}
+@keyframes window-shade {
+  to {
+    opacity: 0.5;
+  }
+}
+
+/*
+ * Moments (flower-gallery.tsx, moments-row.tsx, 030 research R6, mock `.walk`, `.track`, `.stake`):
+ * five photos standing in a drawn garden. Everything is measured in one unit, `--wz`, which shrinks
+ * a little on low desktop screens. The row scrolls sideways by hand unless it follows the page.
+ */
+.moments-row {
+  --wz: 0.62px;
+  position: relative;
+  margin-top: 26px;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--mullion) 50%, transparent);
+  @media (width >= 64rem) {
+    --wz: clamp(0.76px, calc((100svh - 76px) / 950), 1px);
+  }
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+.moments-track {
+  position: relative;
+  isolation: isolate;
+  width: calc(2314 * var(--wz));
+  height: calc(600 * var(--wz));
+  @media (width >= 64rem) {
+    width: max(2450 * var(--wz), 140vw);
+  }
+}
+/*
+ * The flow, all in CSS, so it works from the first paint and stays smooth while the page is still
+ * loading (it was a script's work, and people had scrolled past before the script started). From
+ * `lg` it follows the page: it sets off once most of the first photo is in view and has arrived
+ * when the row reaches the top of the screen, slow at both ends. Swiped by hand, only the flowers
+ * behind drift. A browser that can't tie an animation to the scroll gets the row to swipe.
+ */
+.moments-track {
+  --flow: -1;
+  &:dir(rtl) {
+    --flow: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .moments-row {
+      container-type: inline-size;
+      scroll-timeline: --moments-swipe inline;
+      view-timeline: --moments-pass block;
+    }
+    .moments-track {
+      --way: calc((2314 * var(--wz) - 100cqw) * var(--flow));
+    }
+    .moments-far {
+      --share: -0.12;
+      animation: moments-flow linear both;
+      animation-timeline: --moments-swipe;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
+    .moments-row {
+      overflow: hidden;
+    }
+    .moments-track {
+      --way: calc((max(2450 * var(--wz), 140vw) - 100cqw) * var(--flow));
+    }
+    .moments-track,
+    .moments-far,
+    .moments-near,
+    .moment-label {
+      animation: moments-flow cubic-bezier(0.3333, 0, 0.6667, 1) both;
+      animation-timeline: --moments-pass;
+      animation-range: entry-crossing 72% exit-crossing 0%;
+    }
+    .moments-track {
+      --share: 1;
+    }
+    /* The flowers behind come more slowly than the photos, those in front a little faster. */
+    .moments-far {
+      --share: -0.14;
+    }
+    .moments-near,
+    .moment-label {
+      --share: 0.07;
+    }
+  }
+}
+@keyframes moments-flow {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(calc(var(--way) * var(--share)));
+  }
+}
+.moments-garden {
+  height: calc(480 * var(--wz));
+}
+.moment {
+  --x: calc(var(--x-phone) / 2314);
+  --w: var(--w-phone);
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 100%);
+  bottom: calc(var(--b) * var(--wz));
+  width: calc(var(--w) * var(--wz));
+  height: calc(var(--h) * var(--wz));
+  @media (width >= 64rem) {
+    --x: calc(var(--x-desktop) / 2450);
+    --w: var(--w-desktop);
+  }
+}
+.moment-photo {
+  box-shadow: 14px 20px 30px -20px color-mix(in srgb, var(--pomegranate) 50%, transparent);
+}
+/* A kraft label on a stake, in front of the flowers. */
+.moment-label {
+  position: absolute;
+  z-index: 3;
+  bottom: calc(34px - var(--b) * var(--wz));
+  padding: 6px 11px 7px;
+  border-radius: 4px;
+  background: var(--kraft);
+  color: var(--ink);
+  font: 400 14px/1.2 var(--font-heading);
+  white-space: nowrap;
+  box-shadow: 0 6px 10px -6px color-mix(in srgb, var(--pomegranate) 50%, transparent);
+  pointer-events: none;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: 3px;
+    height: 36px;
+    translate: -50% 0;
+    background: linear-gradient(90deg, var(--kraft-back), var(--sill-foot));
+    border-end-start-radius: 2px;
+    border-end-end-radius: 2px;
+  }
+  @media (width >= 64rem) {
+    bottom: calc(58px - var(--b) * var(--wz));
+    padding: 9px 16px 10px;
+    font-size: 17px;
+    &::after {
+      width: 4px;
+      height: 60px;
+    }
+  }
+}
+
+/*
+ * Step drawings (step-drawings.tsx, step-stage.tsx, 030 FR-040, mock `ink.js`). The pen draws a step
+ * once if it wasn't on the screen yet (`data-pen`); then its scene plays while the pointer is on it,
+ * or without a mouse while it is in the middle of the screen (`data-playing`).
+ */
+.ink {
+  stroke: var(--pomegranate);
+  stroke-width: 0.82;
+}
+.ink-move,
+.ink-bow,
+.ink-spin,
+.ink-door {
+  transition: transform 900ms var(--ease-photo);
+}
+.ink-move {
+  transition-delay: calc(var(--i) * 55ms);
+}
+[data-playing] {
+  .ink-move {
+    transform: translate(var(--x), var(--y)) rotate(var(--r));
+  }
+  .ink-bow {
+    transform: scale(1.32);
+  }
+  .ink-spin {
+    transform: rotate(36deg);
+  }
+  .ink-door {
+    transform: skewY(-7deg) scaleX(0.36);
+  }
+  .ink-swing {
+    animation: ink-swing 2600ms cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+  .ink-blade {
+    animation: ink-snip 1100ms ease-in-out 2;
+  }
+}
+@keyframes ink-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  22% {
+    transform: rotate(11deg);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+  76% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes ink-snip {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  45% {
+    transform: rotate(var(--snip));
+  }
+}
+@media (width >= 64rem) {
+  [data-pen] .ink :is(path, ellipse, circle) {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    stroke-opacity: 0;
+    fill-opacity: 0;
+  }
+  /* The line in 900 ms, and its colour over the last 600 ms, in one animation: the four drawings
+     have 138 lines, and each animation costs the page work on every frame. */
+  [data-pen="drawing"] .ink :is(path, ellipse, circle) {
+    animation: ink-pen 1160ms cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--n) forwards;
+  }
+}
+/* Line by line was too much for a slow phone while it scrolls: there the pen crosses the drawing in
+   one sweep, from the side the reader starts. */
+@media (width < 64rem) {
+  [data-pen] .ink {
+    --unseen: inset(-10% 110% -10% -10%);
+    clip-path: var(--unseen);
+    &:dir(rtl) {
+      --unseen: inset(-10% -10% -10% 110%);
+    }
+  }
+  [data-pen="drawing"] .ink {
+    animation: ink-sweep 1300ms cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+  }
+}
+@keyframes ink-sweep {
+  from {
+    clip-path: var(--unseen);
+  }
+  to {
+    clip-path: inset(-10%);
+  }
+}
+@keyframes ink-pen {
+  1% {
+    stroke-opacity: 1;
+  }
+  48% {
+    fill-opacity: 0;
+    animation-timing-function: ease;
+  }
+  78% {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    stroke-opacity: 1;
+    fill-opacity: 1;
+  }
+}
+
+/*
+ * Footer (site-footer.tsx, 030 research R8). On the home page its top is a wide arch that covers the
+ * foot of the dark gift section, which makes room for it (`--footer-arch`). Elsewhere the ground
+ * above is light and would show in the corners, so the top stays straight. `ShopChrome` marks the
+ * home page: a `body:has(...)` here made every change to the page restyle all of it.
+ */
+:root {
+  --footer-arch: 110px;
+  @media (width >= 64rem) {
+    --footer-arch: 200px;
+  }
+}
+main[data-home] ~ .site-footer {
+  z-index: 1;
+  margin-top: calc(var(--footer-arch) * -1);
+  padding-top: 48px;
+  border-start-start-radius: 50% var(--footer-arch);
+  border-start-end-radius: 50% var(--footer-arch);
+  @media (width >= 64rem) {
+    padding-top: 90px;
   }
 }
 
@@ -1010,6 +1744,8 @@ html[data-wait-photo] .hero-photo-enter {
 .gift-note {
   --env-max: min(350px, 100%);
   --env-w: var(--env-max);
+  /* The footer's rounded top covers this much of its foot. */
+  padding-bottom: var(--footer-arch);
   @media (width >= 64rem) {
     --env-max: 480px;
   }
@@ -1113,7 +1849,7 @@ html[data-wait-photo] .hero-photo-enter {
       --env-rest: 262px;
       --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), var(--env-max));
       view-timeline: --gift block;
-      height: 230svh;
+      height: calc(230svh + var(--footer-arch));
     }
     .gift-stage {
       position: sticky;
@@ -1131,7 +1867,7 @@ html[data-wait-photo] .hero-photo-enter {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: --gift;
-      animation-range: contain 0% contain 100%;
+      animation-range: contain 0% contain calc(100% - var(--footer-arch));
     }
     .envelope {
       animation-name: envelope-settle;
@@ -1825,12 +2561,11 @@ html[data-page-behind] {
 }
 /* Keyboard focus always opens it; the pointer only where it can truly hover, so a tap on a phone
    doesn't flash it just before the page changes (animate skill, design-motion 2026-11-29). */
-/* The home picks' two photos are two links (pick-card.tsx), so there their row takes the hover. */
-:is([data-slot="product-card-link"]:focus-visible, [data-slot="pick-photos"]:has(:focus-visible)) [data-slot="product-card-main-photo"] {
+[data-slot="product-card-link"]:focus-visible [data-slot="product-card-main-photo"] {
   transform: scale(1.04);
   transition-duration: 1400ms;
 }
-:is([data-slot="product-card-link"]:focus-visible, [data-slot="pick-photos"]:has(:focus-visible)) [data-slot="product-card-hover-photo"] {
+[data-slot="product-card-link"]:focus-visible [data-slot="product-card-hover-photo"] {
   opacity: 1;
   clip-path: circle(75% at 50% 50%);
   transform: scale(1);
@@ -1838,11 +2573,11 @@ html[data-page-behind] {
   transition-timing-function: ease-out, cubic-bezier(0.16, 1, 0.3, 1), cubic-bezier(0.16, 1, 0.3, 1);
 }
 @media (hover: hover) and (pointer: fine) {
-  :is([data-slot="product-card-link"], [data-slot="pick-photos"]):hover [data-slot="product-card-main-photo"] {
+  [data-slot="product-card-link"]:hover [data-slot="product-card-main-photo"] {
     transform: scale(1.04);
     transition-duration: 1400ms;
   }
-  :is([data-slot="product-card-link"], [data-slot="pick-photos"]):hover [data-slot="product-card-hover-photo"] {
+  [data-slot="product-card-link"]:hover [data-slot="product-card-hover-photo"] {
     opacity: 1;
     clip-path: circle(75% at 50% 50%);
     transform: scale(1);
@@ -1852,20 +2587,11 @@ html[data-page-behind] {
 }
 @media (prefers-reduced-motion: reduce) {
   [data-slot="product-card-main-photo"],
-  :is([data-slot="product-card-link"], [data-slot="pick-photos"]) [data-slot="product-card-hover-photo"] {
+  [data-slot="product-card-link"] [data-slot="product-card-hover-photo"] {
     transition: none;
     transform: none;
   }
 }
-/* Below 1024 px the picks' photos sit side by side and are swiped, so both are simply there. */
-@media (width < 64rem) {
-  [data-slot="pick-photos"] :is([data-slot="product-card-main-photo"], [data-slot="product-card-hover-photo"]) {
-    opacity: 1 !important;
-    clip-path: none !important;
-    transform: none !important;
-  }
-}
-
 /*
  * Kraft tag (kraft-tag.tsx, kit .kt, .kt::before): its soft shadow, and the punched dot at the
  * tag's start, centred, pomegranate; gold on the sold-out tag.
@@ -1888,15 +2614,6 @@ html[data-page-behind] {
   top: calc(50% - 3px);
   width: 6px;
   height: 6px;
-}
-/* Small below 1024 px, the normal dot from there. */
-@media (width < 64rem) {
-  [data-slot="kraft-tag"][data-size="growing"]::before {
-    inset-inline-start: 7px;
-    top: calc(50% - 3px);
-    width: 6px;
-    height: 6px;
-  }
 }
 [data-slot="kraft-tag"][data-sold-out]::before {
   background: var(--gold);

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
 import type { OccasionView } from "@/lib/catalog/localize";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 import { OCCASION_PHOTOS } from "./occasion-photos";
 
 /**
@@ -31,7 +32,7 @@ export async function OtherOccasions({ occasions }: { occasions: readonly Occasi
                     alt={""}
                     fill
                     sizes="56px"
-                    placeholder={"blur"}
+                    placeholder={softPlaceholder(OCCASION_PHOTOS[occasion.slug])}
                     className="photo-zoom object-cover"
                   />
                 </span>

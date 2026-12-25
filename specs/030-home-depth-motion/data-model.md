@@ -49,10 +49,11 @@ In `:root`, `@theme inline`, `design-tokens.ts` and the style guide's labels, fr
 
 Text pairs used: ink on kraft (tags and labels) and paper on pomegranate, both already checked.
 
-## 4. The garden's position (pure, `src/lib/home/moments-flow.ts`)
+## 4. The garden's position (CSS, "Moments" in `src/app/globals.css`)
 
-`flowShare(top, sectionHeight, screenHeight) -> 0..1`: the mock's formula. 0 until the first photo is well in view, 1 before
-the last one leaves, smooth at both ends, and it never goes back while the page moves on.
+The share of the way, 0 to 1, is the section's own scroll timeline (research R3; planned as a function, `flowShare`). 0 until the first photo is well in view, 1 before
+the last one leaves, smooth at both ends, and it never goes back while the page moves on. Where the photos stand is in
+`src/lib/home/moments-flow.ts`.
 
 ## 5. A drawn garden's plan (pure, `src/lib/garden/garden-plan.ts`)
 

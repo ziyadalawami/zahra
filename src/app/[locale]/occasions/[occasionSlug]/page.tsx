@@ -21,6 +21,7 @@ import { listingRedirectQuery, loadListing } from "@/lib/catalog/shop-page";
 import { isIndexableView, parseShopQuery } from "@/lib/catalog/shop-query";
 import { isValidSlug } from "@/lib/catalog/slug";
 import { buildPageMetadata } from "@/lib/page-metadata";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 
 type PageProps = {
   params: Promise<{ locale: string; occasionSlug: string }>;
@@ -105,7 +106,7 @@ export default async function OccasionPage({ params, searchParams }: PageProps) 
               fill
               preload
               sizes="(min-width: 1440px) 517px, (min-width: 1024px) 36vw, 300px"
-              placeholder={"blur"}
+              placeholder={softPlaceholder(OCCASION_PHOTOS[occasion.slug])}
               className="hero-photo-enter object-cover"
             />
           </ArchWindow>

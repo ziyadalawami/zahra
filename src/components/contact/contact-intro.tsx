@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import contactPhoto from "@/assets/images/contact/intro.jpg";
 import { ArchWindow } from "@/components/arch-window";
 import { PageOpening } from "@/components/layout/page-opening";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 
 /**
  * The Contact page's opening (specs/025-home-and-story FR-030, board `StoryContact`): the dark page
@@ -25,7 +26,7 @@ export async function ContactIntro() {
             fill
             preload
             sizes="(min-width: 1024px) 560px, 324px"
-            placeholder={"blur"}
+            placeholder={softPlaceholder(contactPhoto)}
             className="hero-photo-enter object-cover"
           />
         </ArchWindow>

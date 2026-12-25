@@ -2,6 +2,7 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import intro from "@/assets/images/about/intro.jpg";
 import { PageOpening } from "@/components/layout/page-opening";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 
 /**
  * The About page's opening (specs/025-home-and-story FR-020, board `StoryAbout`): the dark page
@@ -28,7 +29,7 @@ export async function AboutHero() {
               preload
               // On phones the tall frame shows a middle slice of the wide photo.
               sizes="(min-width: 1440px) 1312px, (min-width: 1024px) 100vw, 220vw"
-              placeholder={"blur"}
+              placeholder={softPlaceholder(intro)}
               className="hero-photo-enter object-cover"
             />
           </div>

@@ -4,6 +4,7 @@ import { ArchWindowPan } from "@/components/arch-window-pan";
 import { ButtonLink } from "@/components/layout/button-link";
 import { getDirection, getOtherLocale } from "@/i18n/locale-config";
 import { HOME_HERO } from "@/lib/home-hero";
+import { softPlaceholder } from "@/lib/soft-placeholder";
 
 /** Where the phone crop is used: narrow screens in portrait, taller than 4:5. */
 const PHONE_MEDIA = "(max-width: 767px) and (max-aspect-ratio: 4/5)";
@@ -30,14 +31,13 @@ export async function HomeHero() {
   const common = {
     alt: t("alt"),
     fill: true,
-    // An image mode, not placeholder text (the lint rule only means the latter).
-    placeholder: "blur",
     loading: "eager",
     fetchPriority: "high",
   } as const;
   const { props: phone } = getImageProps({
     ...common,
     src: HOME_HERO.phoneImage,
+    placeholder: softPlaceholder(HOME_HERO.phoneImage),
     // On a phone the window shows the photo about 1.1 times as wide as the screen. 102vw lets a
     // 3x phone take the 1200 px file instead of the 1920 px one, with no difference to see.
     sizes: "102vw",
@@ -45,6 +45,7 @@ export async function HomeHero() {
   const { props: wide } = getImageProps({
     ...common,
     src: HOME_HERO.image,
+    placeholder: softPlaceholder(HOME_HERO.image),
     // The photo is enlarged by 14%.
     sizes: "120vw",
   });
@@ -57,16 +58,19 @@ export async function HomeHero() {
       className="home-hero relative bg-pomegranate"
     >
       <div className="home-hero-window relative isolate overflow-hidden border-x-[9px] border-pomegranate bg-studio-dark lg:border-x-[14px]">
-        <ArchWindowPan panX={0.8} panY={1.25} className="absolute inset-0 scale-[1.14]">
-          <picture>
-            <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes={phone.sizes} />
-            <img
-              {...wide}
-              alt={wide.alt}
-              className="hero-photo-enter object-cover object-[50%_60%] lg:object-center"
-            />
-          </picture>
-        </ArchWindowPan>
+        {/* Drifts up a little while the next wall covers the window (globals.css, "Window cover"). */}
+        <div data-slot="home-hero-photo" className="absolute inset-0">
+          <ArchWindowPan panX={0.8} panY={1.25} className="absolute inset-0 scale-[1.14]">
+            <picture>
+              <source media={PHONE_MEDIA} srcSet={phone.srcSet} sizes={phone.sizes} />
+              <img
+                {...wide}
+                alt={wide.alt}
+                className="hero-photo-enter object-cover object-[50%_60%] lg:object-center"
+              />
+            </picture>
+          </ArchWindowPan>
+        </div>
         {/* The panes: three small ones over one large one on phones, 22/56/22 twice on desktop. */}
         <div
           aria-hidden="true"
@@ -110,6 +114,11 @@ export async function HomeHero() {
           </ButtonLink>
         </div>
       </div>
+      <div
+        aria-hidden="true"
+        data-slot="home-hero-shade"
+        className="pointer-events-none absolute inset-x-0 top-0 -bottom-[100vh] bg-studio-dark opacity-0"
+      />
     </section>
   );
 }

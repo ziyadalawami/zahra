@@ -60,6 +60,13 @@ const REMOVED_COMPONENTS: { name: string; removed: boolean; task: string }[] = [
   { name: "badgeVariants", removed: true, task: "029 T033" },
   { name: "@utility text-link {", removed: true, task: "029 T033" },
   { name: 'look="quiet"', removed: true, task: "029 T033" },
+  // specs/030-home-depth-motion T024: the home picks, their growing tag and the arched doorway.
+  { name: "FeaturedProducts", removed: true, task: "030 T024" },
+  { name: "PickCard", removed: true, task: "030 T024" },
+  { name: "PickPhotos", removed: true, task: "030 T024" },
+  { name: "pick-photos", removed: true, task: "030 T024" },
+  { name: 'size="growing"', removed: true, task: "030 T024" },
+  { name: "arch-door", removed: true, task: "030 T024" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

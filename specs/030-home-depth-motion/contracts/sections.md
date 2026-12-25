@@ -37,7 +37,7 @@ at 150 ms, first arrival 950 ms with 110 ms between places.
 |-------|-------|-----------|
 | `DrawnGarden` | moments (two layers), steps, footer (two layers) | Research R7. Options from `r3.js`. |
 | `WallLeaf`, `WindowLight`, `PlantRow` | moments, occasions, shelf | Pictures with their slow sway. |
-| `useScrollFrame` | hero, moments, thread | Research R3. |
+| `useScrollFrame` | thread (the hero and moments follow the scroll in CSS) | Research R3. |
 | `SiteFooter` | every shop page | Two garden layers round the large name; `data-slot="site-footer"` for tests. The rounded top on the home page only (research R8). |
 
 ## Removed

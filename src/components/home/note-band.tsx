@@ -24,7 +24,7 @@ export async function NoteBand() {
       data-slot="home-note"
       data-ground="dark"
       aria-labelledby="home-note-title"
-      className="gift-note skip-offscreen [--section-height:675px] overflow-x-clip bg-pomegranate text-paper"
+      className="gift-note skip-offscreen [--section-height:785px] overflow-x-clip bg-pomegranate text-paper"
     >
       <div className="gift-stage page-wrap flex flex-col items-center py-16 lg:py-[72px]">
         <SectionHeading
