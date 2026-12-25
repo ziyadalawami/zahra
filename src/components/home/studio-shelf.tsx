@@ -1,14 +1,13 @@
 import { getTranslations } from "next-intl/server";
 import { Price } from "@/components/catalog/price";
 import { ButtonLink } from "@/components/layout/button-link";
-import { SHELF_PLACES } from "@/lib/home/shelf-flowers";
 import type { FilledShelfPlace } from "@/lib/home/shelf-places";
 import { SectionHeading } from "./section-heading";
 import { ShelfPause } from "./shelf-pause";
 import { ShelfPlace } from "./shelf-place";
 import { WindowLight } from "./wall-decor";
 
-export type ShelfProduct = { slug: string; name: string; priceMinor: number };
+type ShelfProduct = { slug: string; name: string; priceMinor: number };
 
 type StudioShelfProps = { places: readonly FilledShelfPlace<ShelfProduct>[] };
 
@@ -47,12 +46,11 @@ export async function StudioShelf({ places }: StudioShelfProps) {
         </div>
       </div>
       <ul className="shelf lg:page-wrap">
-        {places.map(({ place, flowers }, order) => (
+        {places.map(({ place, vase, flowers }, order) => (
           <ShelfPlace
             key={place}
-            place={place}
             order={order}
-            vase={SHELF_PLACES.find(({ id }) => id === place)?.vase ?? null}
+            vase={vase}
             items={flowers.map(({ product, flower }) => ({
               slug: product.slug,
               name: product.name,

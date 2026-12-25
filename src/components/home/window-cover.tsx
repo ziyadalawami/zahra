@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useMotionWelcome } from "@/lib/motion/use-motion";
+import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * The shop window and the wall that rises in front of it (specs/030-home-depth-motion FR-010,
@@ -10,12 +9,11 @@ import { useMotionWelcome } from "@/lib/motion/use-motion";
  * from the first paint: switched on by a script, it jumped back for anyone already scrolling. It
  * needs the whole hero, down to the end of its button, on the screen, or the button would be covered
  * before anyone could reach it. That is measured here too, for larger text or the offline notice
- * (`data-too-tall` lets it go). The photo's drift and the shade are CSS too. Without JavaScript and with motion off the page scrolls as usual.
+ * (`data-too-tall` lets it go). The photo's drift and the shade are CSS too. Without JavaScript and
+ * with motion off the page scrolls as usual.
  */
 export function WindowCover({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  const moves = useMotionWelcome();
-  const [holds, setHolds] = useState(false);
 
   useEffect(() => {
     const hero = ref.current?.querySelector<HTMLElement>('[data-slot="home-hero"]');
@@ -30,28 +28,23 @@ export function WindowCover({ children }: { children: ReactNode }) {
       }
       // The root's height stays the same while a phone's address bar slides away.
       ref.current?.toggleAttribute("data-too-tall", end > document.documentElement.clientHeight);
-      setHolds(getComputedStyle(hero).position === "sticky");
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(hero);
     window.addEventListener("resize", measure);
+    // The keyboard can come back to the button while the wall covers it: show the window again.
+    const uncover = (event: FocusEvent) => {
+      const isKeyboard = event.target instanceof Element && event.target.matches(":focus-visible");
+      if (!isKeyboard || window.scrollY <= 60 || getComputedStyle(hero).position !== "sticky") return;
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    hero.addEventListener("focusin", uncover);
     return () => {
       sizes.disconnect();
       window.removeEventListener("resize", measure);
+      hero.removeEventListener("focusin", uncover);
     };
-  }, [moves]);
-
-  // The keyboard can come back to the button while the wall covers it: show the window again.
-  useEffect(() => {
-    const hero = ref.current?.querySelector<HTMLElement>('[data-slot="home-hero"]');
-    if (!hero || !holds) return;
-    const uncover = (event: FocusEvent) => {
-      const isKeyboard = event.target instanceof Element && event.target.matches(":focus-visible");
-      if (isKeyboard && window.scrollY > 60) window.scrollTo({ top: 0, behavior: "instant" });
-    };
-    hero.addEventListener("focusin", uncover);
-    return () => hero.removeEventListener("focusin", uncover);
-  }, [holds]);
+  }, []);
 
   return (
     <div ref={ref} data-slot="window-cover" className="window-cover">

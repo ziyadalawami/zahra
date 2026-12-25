@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { OCCASION_SEEDS } from "../../prisma/seed-data/occasions";
-import { PRODUCT_SEEDS } from "../../prisma/seed-data/products";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
+import { nameOf } from "./helpers/cart";
+import { sidewaysScroll } from "./helpers/checkout";
 
 // specs/005-shop-discovery US4 (real home page content), FR-030 to FR-033,
 // on the page as rebuilt by specs/025-home-and-story (FR-010 to FR-018) and given its garden, shelf
@@ -15,7 +16,6 @@ const SHELF = [
   ["zebra-haworthia-pot", "evergreen-desk-plant", "crimson-bloom-basket"],
   ["vintage-rose-garden", "blush-rose-posy"],
 ] as const;
-const nameOf = (slug: string) => PRODUCT_SEEDS.find((product) => product.slug === slug)!.nameEn;
 const OCCASIONS = [...OCCASION_SEEDS].sort((a, b) => a.position - b.position);
 
 test.describe("home page (US4)", () => {
@@ -274,10 +274,7 @@ test.describe("home page (US4)", () => {
         await page.goto(`/${locale}`);
         for (const slot of ["home-gallery", "home-shelf", "home-steps", "site-footer"]) {
           await page.locator(`[data-slot="${slot}"]`).scrollIntoViewIfNeeded();
-          const overflow = await page.evaluate(
-            () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-          );
-          expect(overflow, `${locale} at ${width}px, ${slot}`).toBeLessThanOrEqual(0);
+          expect(await sidewaysScroll(page), `${locale} at ${width}px, ${slot}`).toBeLessThanOrEqual(0);
         }
       }
     }

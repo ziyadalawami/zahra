@@ -2,11 +2,9 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
-import { SHELF_FLOWERS } from "@/lib/home/shelf-flowers";
 import { fromColorEnum, orderColors, type ColorKey } from "./colors";
 import { isOccasionSlug, orderOccasions, type OccasionSlug } from "./occasions";
 import { POPULARITY_WINDOW_DAYS, type Popularity } from "./shop-sort";
-import { isOutOfStock } from "./stock-rules";
 
 /**
  * Catalog reads (specs/004-product-catalog data-model.md "Read models"). Each is wrapped in
@@ -55,18 +53,6 @@ export const getOccasionProductCounts = cache(async (): Promise<Map<string, numb
     select: { slug: true, _count: { select: { products: true } } },
   });
   return new Map(rows.map((row) => [row.slug, row._count.products]));
-});
-
-/**
- * The products that can stand on the home page's shelf (specs/030-home-depth-motion FR-031). Only
- * whether each is in stock leaves this read, never the count (011 FR-009).
- */
-export const getShelfProducts = cache(async () => {
-  const rows = await prisma.product.findMany({
-    where: { slug: { in: SHELF_FLOWERS.map(({ slug }) => slug) } },
-    select: { slug: true, nameEn: true, nameAr: true, priceMinor: true, featured: true, position: true, stock: true },
-  });
-  return rows.map(({ stock, ...row }) => ({ ...row, inStock: !isOutOfStock(stock) }));
 });
 
 /**

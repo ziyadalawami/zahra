@@ -45,7 +45,7 @@ const PLANTS = {
   haworthia: { picture: haworthia, shadow: haworthiaShadow },
 } as const satisfies Record<string, { picture: StaticImageData; shadow: StaticImageData }>;
 
-export type RowPlant = {
+type RowPlant = {
   plant: keyof typeof PLANTS;
   /** Heights in the mock's units; without `phone` it stands on the desktop only. */
   phone?: number;

@@ -84,6 +84,7 @@
   /* Slow photo and decoration motion (hover zooms, the logo's turn): one gentle, strong ease-out
      so every photo moves the same way (animation review 2026-12-01). */
   --ease-photo: cubic-bezier(0.33, 1, 0.68, 1);
+  --ease-ink: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 }
 @media (width >= 64rem) {
   :root {
@@ -1024,18 +1025,16 @@
 }
 /* Above the animations set further down, whose shorthand would start them again. */
 [data-sway][data-away],
+[data-away] [data-sway],
 [data-still] [data-sway] {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
   [data-sway] {
-    animation: none;
-  }
-  .shelf-pause {
-    display: none;
+    animation: none !important;
   }
 }
-@media (scripting: none) {
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   .shelf-pause {
     display: none;
   }
@@ -1244,9 +1243,6 @@
   .shelf-button:is(:hover, :active) + .shelf-picture .shelf-flower {
     translate: none;
   }
-  .shelf-sway[data-sway] {
-    animation: none;
-  }
 }
 .shelf-tag-room {
   display: grid;
@@ -1318,8 +1314,8 @@
  * Window cover (window-cover.tsx, 030 research R4, mock `.rise`): the shop window holds still under
  * the header while the wall of moments slides over it, on every screen high enough for the hero down
  * to its button (measured 2026-12-25: 650 px, from 360 px wide). The script lets go when it still
- * doesn't fit. The hero's scroll margin says where the header ends; the script reads it. The dark ground stops under the wall, so no line of it shows
- * at the wall's foot.
+ * doesn't fit. The hero's scroll margin says where the header ends; the script reads it. The dark
+ * ground stops under the wall, so no line of it shows at the wall's foot.
  */
 .window-cover {
   position: relative;
@@ -1360,18 +1356,20 @@
 /*
  * Moments (flower-gallery.tsx, moments-row.tsx, 030 research R6, mock `.walk`, `.track`, `.stake`):
  * five photos standing in a drawn garden. Everything is measured in one unit, `--wz`, which shrinks
- * a little on low desktop screens. The row scrolls sideways by hand unless it follows the page.
+ * a little on low desktop screens. The row's sizes come from moments-flow.ts through its `style`. It
+ * scrolls sideways by hand unless it follows the page.
  */
 .moments-row {
   --wz: 0.62px;
+  --row: calc(var(--row-phone) * var(--wz));
   position: relative;
   margin-top: 26px;
   overflow: auto hidden;
   overscroll-behavior-x: contain;
-  scrollbar-width: none;
   border-bottom: 1px solid color-mix(in srgb, var(--mullion) 50%, transparent);
   @media (width >= 64rem) {
     --wz: clamp(0.76px, calc((100svh - 76px) / 950), 1px);
+    --row: max(var(--row-desktop) * var(--wz), 140vw);
   }
   &:focus-visible {
     outline-offset: -3px;
@@ -1380,11 +1378,8 @@
 .moments-track {
   position: relative;
   isolation: isolate;
-  width: calc(2314 * var(--wz));
+  width: var(--row);
   height: calc(600 * var(--wz));
-  @media (width >= 64rem) {
-    width: max(2450 * var(--wz), 140vw);
-  }
 }
 /*
  * The flow, all in CSS, so it works from the first paint and stays smooth while the page is still
@@ -1407,7 +1402,7 @@
       view-timeline: --moments-pass block;
     }
     .moments-track {
-      --way: calc((2314 * var(--wz) - 100cqw) * var(--flow));
+      --way: calc((var(--row) - 100cqw) * var(--flow));
     }
     .moments-far {
       --share: -0.12;
@@ -1418,9 +1413,6 @@
   @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
     .moments-row {
       overflow: hidden;
-    }
-    .moments-track {
-      --way: calc((max(2450 * var(--wz), 140vw) - 100cqw) * var(--flow));
     }
     .moments-track,
     .moments-far,
@@ -1452,10 +1444,10 @@
   }
 }
 .moments-garden {
-  height: calc(480 * var(--wz));
+  height: calc(var(--garden-height) * var(--wz));
 }
 .moment {
-  --x: calc(var(--x-phone) / 2314);
+  --x: calc(var(--x-phone) / var(--row-phone));
   --w: var(--w-phone);
   position: absolute;
   inset-inline-start: calc(var(--x) * 100%);
@@ -1463,7 +1455,7 @@
   width: calc(var(--w) * var(--wz));
   height: calc(var(--h) * var(--wz));
   @media (width >= 64rem) {
-    --x: calc(var(--x-desktop) / 2450);
+    --x: calc(var(--x-desktop) / var(--row-desktop));
     --w: var(--w-desktop);
   }
 }
@@ -1538,7 +1530,7 @@
     transform: skewY(-7deg) scaleX(0.36);
   }
   .ink-swing {
-    animation: ink-swing 2600ms cubic-bezier(0.45, 0.05, 0.55, 0.95);
+    animation: ink-swing 2600ms var(--ease-ink);
   }
   .ink-blade {
     animation: ink-snip 1100ms ease-in-out 2;
@@ -1578,7 +1570,7 @@
   /* The line in 900 ms, and its colour over the last 600 ms, in one animation: the four drawings
      have 138 lines, and each animation costs the page work on every frame. */
   [data-pen="drawing"] .ink :is(path, ellipse, circle) {
-    animation: ink-pen 1160ms cubic-bezier(0.45, 0.05, 0.55, 0.95) var(--n) forwards;
+    animation: ink-pen 1160ms var(--ease-ink) var(--n) forwards;
   }
 }
 /* Line by line was too much for a slow phone while it scrolls: there the pen crosses the drawing in
@@ -1592,7 +1584,7 @@
     }
   }
   [data-pen="drawing"] .ink {
-    animation: ink-sweep 1300ms cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    animation: ink-sweep 1300ms var(--ease-ink) forwards;
   }
 }
 @keyframes ink-sweep {

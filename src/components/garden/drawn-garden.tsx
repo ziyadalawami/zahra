@@ -3,11 +3,10 @@
 import { useEffect, useEffectEvent, useRef } from "react";
 import type { GardenOptions } from "@/lib/garden/drawn-garden";
 import { useMotionWelcome } from "@/lib/motion/use-motion";
+import { whenNear } from "@/lib/motion/when-near";
 import { cn } from "@/lib/utils";
 
 type DrawnGardenProps = GardenOptions & {
-  /** `back` and `wall` are bare outlines; `front` is coloured in. */
-  layer: "back" | "front" | "wall";
   /** Gives the garden its height, so nothing moves when it is drawn. */
   className?: string;
 };
@@ -18,7 +17,7 @@ type DrawnGardenProps = GardenOptions & {
  * first load carries them. They lean from the pointer, or from a tap, anywhere in the nearest
  * `data-garden-area`. Decoration: hidden from screen readers, and links under it still work.
  */
-export function DrawnGarden({ layer, className, ...options }: DrawnGardenProps) {
+export function DrawnGarden({ className, ...options }: DrawnGardenProps) {
   const ref = useRef<HTMLDivElement>(null);
   const moves = useMotionWelcome();
   const getOptions = useEffectEvent(() => options);
@@ -28,29 +27,23 @@ export function DrawnGarden({ layer, className, ...options }: DrawnGardenProps) 
     if (!host) return;
     let left = false;
     let remove: (() => void) | undefined;
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (!entries.at(-1)?.isIntersecting) return;
-        near.disconnect();
-        void import("@/lib/garden/drawn-garden").then(
-          ({ growGarden }) => {
-            if (left) return;
-            const area = host.closest<HTMLElement>("[data-garden-area]") ?? host.parentElement ?? host;
-            remove = growGarden(host, area, getOptions(), !moves);
-          },
-          // Decoration: a lost connection leaves the page without its flowers, and nothing else.
-          () => undefined,
-        );
-      },
-      { rootMargin: "100% 0px" },
-    );
-    near.observe(host);
+    const forget = whenNear(host, "100% 0px", () => {
+      void import("@/lib/garden/drawn-garden").then(
+        ({ growGarden }) => {
+          if (left) return;
+          const area = host.closest<HTMLElement>("[data-garden-area]") ?? host.parentElement ?? host;
+          remove = growGarden(host, area, getOptions(), !moves);
+        },
+        // Decoration: a lost connection leaves the page without its flowers, and nothing else.
+        () => undefined,
+      );
+    });
     return () => {
       left = true;
-      near.disconnect();
+      forget();
       remove?.();
     };
   }, [moves]);
 
-  return <div ref={ref} aria-hidden="true" data-slot="drawn-garden" data-layer={layer} className={cn("drawn-garden", className)} />;
+  return <div ref={ref} aria-hidden="true" data-slot="drawn-garden" data-layer={options.layer} className={cn("drawn-garden", className)} />;
 }

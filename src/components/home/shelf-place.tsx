@@ -5,12 +5,13 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useHydrated } from "@/components/admin/use-hydrated";
 import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator";
 import { Link } from "@/i18n/navigation";
-import type { ShelfFlower, ShelfPlaceId, ShelfVase } from "@/lib/home/shelf-flowers";
+import type { ShelfFlower, ShelfVase } from "@/lib/home/shelf-flowers";
 import { clamp, easeOutCubic, easeOutQuint, lerp } from "@/lib/motion/easing";
 import { useMotionWelcome } from "@/lib/motion/use-motion";
 import { whenIdle } from "@/lib/motion/when-idle";
+import { whenNear } from "@/lib/motion/when-near";
 
-export type ShelfItem = {
+type ShelfItem = {
   slug: string;
   name: string;
   /** The price, drawn by the server (`Price`). */
@@ -23,7 +24,6 @@ export type ShelfItem = {
 };
 
 type ShelfPlaceProps = {
-  place: ShelfPlaceId;
   vase: ShelfVase | null;
   /** What stands here, one after another; never empty. */
   items: readonly ShelfItem[];
@@ -52,12 +52,15 @@ const EASE_FALL = "cubic-bezier(0.55, 0.06, 0.68, 0.19)";
 
 const PICTURE_SIZES = "(min-width: 1024px) 320px, 190px";
 
+/** Which way a press throws, 1 or -1, turn by turn; the tag swings the same way. */
+const turnOf = (step: number) => (step % 2 === 0 ? 1 : -1);
+
 /** The stem shoots up first, then the bouquet opens out. Small steps, so the two run as one. */
 function growKeyframes(from: number): Keyframe[] {
   return Array.from({ length: 25 }, (_, index) => {
     const time = index / 24;
     const up = easeOutQuint(clamp(time / 0.78));
-    const out = easeOutCubic(clamp((time - 0.08) / 0.92));
+    const out = easeOutCubic((time - 0.08) / 0.92);
     return {
       transform: `rotate(${((1 - out) * 5).toFixed(2)}deg) scale(${lerp(from, 1, out).toFixed(3)}, ${lerp(from, 1, up).toFixed(3)})`,
       opacity: clamp(time * 9),
@@ -98,7 +101,6 @@ type FlowerProps = {
 /** One cut-out standing in its vase, and how it comes and goes. */
 function Flower({ flower, vase, turn, leaving, hidden, arrival, order, onGone }: FlowerProps) {
   const ref = useRef<HTMLSpanElement>(null);
-  const moves = useMotionWelcome();
   const isPot = vase === null;
 
   // Before the first paint, so a new flower is never seen standing before it grows.
@@ -138,7 +140,7 @@ function Flower({ flower, vase, turn, leaving, hidden, arrival, order, onGone }:
       <span
         ref={ref}
         className="shelf-flower"
-        data-hidden={(hidden && moves) || undefined}
+        data-hidden={hidden || undefined}
         style={
           {
             "--h": height,
@@ -166,7 +168,7 @@ function Flower({ flower, vase, turn, leaving, hidden, arrival, order, onGone }:
  * without JavaScript, is a plain picture with its tag. Its text arrives as props, because the home
  * page's messages are not sent to the browser. CSS in globals.css under "Studio shelf".
  */
-export function ShelfPlace({ place, vase, items, order }: ShelfPlaceProps) {
+export function ShelfPlace({ vase, items, order }: ShelfPlaceProps) {
   const ref = useRef<HTMLLIElement>(null);
   const tagRef = useRef<HTMLAnchorElement>(null);
   const hydrated = useHydrated();
@@ -220,17 +222,11 @@ export function ShelfPlace({ place, vase, items, order }: ShelfPlaceProps) {
     const element = ref.current;
     if (!element || items.length < 2) return;
     let cancel: (() => void) | undefined;
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (!entries.at(-1)?.isIntersecting) return;
-        near.disconnect();
-        cancel = whenIdle(() => setLoadOthers(true));
-      },
-      { rootMargin: "300px 0px" },
-    );
-    near.observe(element);
+    const forget = whenNear(element, "300px 0px", () => {
+      cancel = whenIdle(() => setLoadOthers(true));
+    });
     return () => {
-      near.disconnect();
+      forget();
       cancel?.();
     };
   }, [items.length]);
@@ -241,7 +237,7 @@ export function ShelfPlace({ place, vase, items, order }: ShelfPlaceProps) {
     setLoadOthers(true);
     setEntrance((was) => (was === "waiting" ? "entered" : was));
     if (!moves) return;
-    const turn = step % 2 === 0 ? 1 : -1;
+    const turn = turnOf(step);
     tagRef.current?.animate(
       [
         { transform: "rotate(0deg)" },
@@ -263,7 +259,7 @@ export function ShelfPlace({ place, vase, items, order }: ShelfPlaceProps) {
   );
 
   return (
-    <li ref={ref} data-slot="shelf-place" data-place={place} className="shelf-place">
+    <li ref={ref} data-slot="shelf-place" className="shelf-place">
       <div className="shelf-stand">
         {canSwap ? (
           <button
@@ -280,18 +276,17 @@ export function ShelfPlace({ place, vase, items, order }: ShelfPlaceProps) {
               key={at}
               flower={itemAt(at).flower}
               vase={vase}
-              turn={at % 2 === 0 ? 1 : -1}
+              turn={turnOf(at)}
               leaving={at !== step}
-              hidden={at === 0 && entrance === "waiting"}
+              hidden={moves && at === 0 && entrance === "waiting"}
               arrival={at > 0 ? "swap" : entrance === "entered" ? "first" : undefined}
               order={order}
               onGone={() => setLeaving((flowers) => flowers.filter((flower) => flower !== at))}
             />
           ))}
           <span className="shelf-foot" style={{ "--foot-width": vase ? vase.width * 1.2 : 190 } as CSSProperties} />
-          {vase ? (
-            <>
-              {[vase.back, vase.front].map((side, index) => (
+          {vase
+            ? [vase.back, vase.front].map((side, index) => (
                 <Image
                   key={side.src}
                   src={side}
@@ -301,9 +296,8 @@ export function ShelfPlace({ place, vase, items, order }: ShelfPlaceProps) {
                   className="shelf-vase"
                   style={{ "--w": vase.width, "--h": vase.height } as CSSProperties}
                 />
-              ))}
-            </>
-          ) : null}
+              ))
+            : null}
         </div>
       </div>
       <div className="shelf-tag-room">

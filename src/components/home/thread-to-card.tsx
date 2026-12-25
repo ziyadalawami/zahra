@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { between } from "@/lib/motion/easing";
+import { clamp } from "@/lib/motion/easing";
 import { useMotionWelcome } from "@/lib/motion/use-motion";
 import { useScrollFrame } from "@/lib/motion/use-scroll-frame";
 import { cn } from "@/lib/utils";
@@ -48,7 +48,7 @@ function Thread({ id, width, above, below, path, className }: ThreadProps) {
     () => {
       const box = ref.current?.getBoundingClientRect();
       if (!box || box.height === 0) return;
-      const shown = between(window.innerHeight * UNCOVER_AT - box.top, 0, box.height);
+      const shown = clamp((window.innerHeight * UNCOVER_AT - box.top) / box.height);
       if (cover.current) cover.current.style.strokeDashoffset = (1 - shown).toFixed(4);
     },
     () => {

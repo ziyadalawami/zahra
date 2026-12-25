@@ -2,20 +2,25 @@
 
 import { useSyncExternalStore } from "react";
 
-/** Tailwind's `lg`, the site's one switch from phone to desktop (024 FR-002). */
-const DESKTOP = "(width >= 64rem)";
-const MOTION = "(prefers-reduced-motion: no-preference)";
-
-function useMedia(query: string): boolean {
-  return useSyncExternalStore(
-    (onChange) => {
+/** Made once per question, so React doesn't listen again on every render. */
+function mediaQuery(query: string) {
+  return {
+    listen: (onChange: () => void) => {
       const media = window.matchMedia(query);
       media.addEventListener("change", onChange);
       return () => media.removeEventListener("change", onChange);
     },
-    () => window.matchMedia(query).matches,
-    () => false,
-  );
+    matches: () => window.matchMedia(query).matches,
+  };
+}
+
+/** Tailwind's `lg`, the site's one switch from phone to desktop (024 FR-002). */
+const DESKTOP = mediaQuery("(width >= 64rem)");
+const MOTION = mediaQuery("(prefers-reduced-motion: no-preference)");
+const HOVER = mediaQuery("(hover: hover)");
+
+function useMedia({ listen, matches }: ReturnType<typeof mediaQuery>): boolean {
+  return useSyncExternalStore(listen, matches, () => false);
 }
 
 /**
@@ -33,5 +38,5 @@ export function useDesktop(): boolean {
 
 /** Whether the visitor has a pointer that can rest on things, such as a mouse. False on the server. */
 export function useHover(): boolean {
-  return useMedia("(hover: hover)");
+  return useMedia(HOVER);
 }

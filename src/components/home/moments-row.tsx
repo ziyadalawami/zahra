@@ -1,11 +1,11 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { DrawnGarden } from "@/components/garden/drawn-garden";
 import { getDirection } from "@/i18n/locale-config";
 import type { GardenHeight } from "@/lib/garden/garden-plan";
-import { isBeforePhoto, MOMENTS_GARDEN_HEIGHT } from "@/lib/home/moments-flow";
+import { isBeforePhoto, MOMENTS_GARDEN_HEIGHT, MOMENTS_WIDTH } from "@/lib/home/moments-flow";
 import { whenIdle } from "@/lib/motion/when-idle";
 import { useDesktop, useMotionWelcome } from "@/lib/motion/use-motion";
 
@@ -58,7 +58,14 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
       role="group"
       aria-label={label}
       tabIndex={flows ? undefined : 0}
-      className="moments-row"
+      className="moments-row scrollbar-none"
+      style={
+        {
+          "--row-phone": MOMENTS_WIDTH.phone,
+          "--row-desktop": MOMENTS_WIDTH.desktop,
+          "--garden-height": MOMENTS_GARDEN_HEIGHT,
+        } as CSSProperties
+      }
     >
       <div className="moments-track">
         <div className="moments-far absolute inset-0">

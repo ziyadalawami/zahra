@@ -2,7 +2,7 @@
  * Where the five photos of "Made for your moments" stand (specs/030-home-depth-motion FR-020,
  * from the mock's `r3.js`, look A). Pure. How they flow past is in globals.css, "Moments".
  */
-export type MomentPlace = {
+type MomentPlace = {
   /** From the row's start edge, in the mock's units (`--wz`, globals.css "Moments"). */
   phoneX: number;
   desktopX: number;

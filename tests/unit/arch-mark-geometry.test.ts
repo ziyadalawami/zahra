@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { blossomShapes, durationFor, easeOutCubic, markShapes, SPRIG } from "@/lib/brand/arch-mark-geometry";
+import { blossomShapes, durationFor, markShapes, SPRIG } from "@/lib/brand/arch-mark-geometry";
+import { easeOutCubic } from "@/lib/motion/easing";
 import board from "./fixtures/arch-mark-board.json";
 
 /** The board's script writes black (cut) and white (eye) circles; ours names them. */

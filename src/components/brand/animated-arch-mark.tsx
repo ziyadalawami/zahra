@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { durationFor, easeOutCubic } from "@/lib/brand/arch-mark-geometry";
+import { durationFor } from "@/lib/brand/arch-mark-geometry";
+import { easeOutCubic } from "@/lib/motion/easing";
 import { ArchMark } from "./arch-mark";
 
 const HOVER_QUERY = "(hover: hover) and (pointer: fine)";

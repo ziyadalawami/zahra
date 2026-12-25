@@ -23,7 +23,6 @@ export async function ShelfSample() {
           {SHELF_PLACES.slice(0, 2).map(({ id, vase }, order) => (
             <ShelfPlace
               key={id}
-              place={id}
               vase={vase}
               order={order}
               items={SHELF_FLOWERS.filter(({ place }) => place === id).map((flower) => ({
@@ -39,7 +38,7 @@ export async function ShelfSample() {
         </ul>
       </div>
       <ol className="max-w-[300px]">
-        <StepStage order={0} className="">
+        <StepStage order={0}>
           <PickDrawing />
         </StepStage>
       </ol>

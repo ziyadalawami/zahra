@@ -25,8 +25,8 @@ for two movements).
 
 **Decision** (changed 2026-12-25): the browser's own scroll-driven animations (`animation-timeline`) move the moments garden, the
 window's photo and its shade, and the far flowers under a swiping finger. The thread, which is drawn and not moved, keeps
-the script: `src/lib/motion/scroll-frames.ts` has one passive listener and runs its followers once per frame, and
-`useScrollFrame(ref, follow)` adds one while its section is near the screen. Neither ever sets the page's scroll (FR-002).
+the script: `useScrollFrame` (`src/lib/motion/`) has one passive listener and runs once per frame, only while the thread is near the
+screen. Neither ever sets the page's scroll (FR-002).
 
 **Why**: a script starts only once the page is awake, so a shopper who scrolled at once saw the garden stand still and then
 jump. CSS follows from the first paint, and off the main thread. The first plan ruled it out because Firefox and Zen lacked

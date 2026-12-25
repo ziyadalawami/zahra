@@ -11,8 +11,9 @@ import { ThreadToCard } from "@/components/home/thread-to-card";
 import { WindowCover } from "@/components/home/window-cover";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeName, localizeOccasion } from "@/lib/catalog/localize";
-import { getOccasions, getShelfProducts } from "@/lib/catalog/queries";
+import { getOccasions } from "@/lib/catalog/queries";
 import { shelfPlaces } from "@/lib/home/shelf-places";
+import { getShelfProducts } from "@/lib/home/shelf-products";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string }> };

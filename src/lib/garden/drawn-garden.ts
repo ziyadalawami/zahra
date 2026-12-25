@@ -9,9 +9,11 @@ import { planGarden, type FlowerKind, type GardenHeight, type GardenStem } from 
  * SVG it was thousands of shapes to follow, which made scrolling heavy. Nothing runs unless
  * something is moving. Loaded by `DrawnGarden` only when its place comes near the screen.
  */
-export type GardenSize = { density: number; size: number; tall: GardenHeight };
+type GardenSize = { density: number; size: number; tall: GardenHeight };
 
 export type GardenOptions = {
+  /** `back` and `wall` are bare outlines; `front` is coloured in. */
+  layer: "back" | "front" | "wall";
   seed: number;
   kinds: readonly FlowerKind[];
   phone: GardenSize;
@@ -173,6 +175,7 @@ function tipOf(stem: GardenStem, ground: number, height: number, angle: number) 
 /** `fills` is false for the bare outlines of a garden in the background. */
 function paintFlower(brush: CanvasRenderingContext2D, flower: Flower, ground: number, colours: Palette, fills: boolean) {
   const { stem, grown, bloom } = flower;
+  if (grown === 0) return;
   const height = stem.height * (0.16 + 0.84 * grown);
   const tip = tipOf(stem, ground, height, stem.lean + flower.bend);
   const curveX = stem.x + Math.sin(stem.lean * 0.3) * height * 0.3;
@@ -255,7 +258,7 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
   let tiles: Tile[] = [];
   let flowers: Flower[] = [];
   let colours: Palette | undefined;
-  const fills = host.dataset.layer === "front";
+  const fills = options.layer === "front";
   let grown = still || rises ? 1 : 0;
   let started = false;
   let onScreen = false;
@@ -375,7 +378,7 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
       if (stem.x < screenStart || stem.x > screenEnd) continue;
       if (flower.grown < 1) {
         flower.bornAt ||= now + flower.wait;
-        flower.grown = easeOutCubic(clamp((now - flower.bornAt) / 1300));
+        flower.grown = easeOutCubic((now - flower.bornAt) / 1300);
         moving = true;
       }
       // Flowers part round the pointer: those on its left lean left, those on its right lean right.
@@ -413,7 +416,8 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
   }
 
   function wake() {
-    if (frame) return;
+    // Before it has started, the pointer must not make it grow where nobody sees it.
+    if (frame || !started) return;
     lastFrame = performance.now();
     frame = requestAnimationFrame(step);
   }
@@ -446,6 +450,7 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
       host.dataset.risen = "";
       if (!touch) return;
       for (const flower of flowers) {
+        if (flower.bloomTo === 1) continue;
         later(
           () =>
             whenStill(() => {
@@ -465,9 +470,17 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
   }
 
   build();
-  const sizes = new ResizeObserver(build);
+  // Built again once the window has stopped changing size, not at every step of the way.
+  let resized = 0;
+  const sizes = new ResizeObserver(() => {
+    window.clearTimeout(resized);
+    resized = window.setTimeout(build, 150);
+  });
   sizes.observe(host);
-  cleanups.push(() => sizes.disconnect());
+  cleanups.push(() => {
+    sizes.disconnect();
+    window.clearTimeout(resized);
+  });
 
   if (!still) {
     if (touch) {
@@ -489,6 +502,7 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
     cleanups.push(() => watch.disconnect());
 
     const feel = (event: MouseEvent) => {
+      if (!started) return;
       const box = host.getBoundingClientRect();
       pointerX = event.clientX - box.left;
       pointerY = event.clientY - box.top;

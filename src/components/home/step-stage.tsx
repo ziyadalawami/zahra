@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDesktop, useHover, useMotionWelcome } from "@/lib/motion/use-motion";
+import { whenNear } from "@/lib/motion/when-near";
 
 type StepStageProps = {
   /** Its place in the row, so the drawings start one after another on desktop. */
   order: number;
-  className: string;
+  className?: string;
   children: ReactNode;
 };
 
@@ -44,25 +45,19 @@ export function StepStage({ order, className, children }: StepStageProps) {
     if (!step || !moves) return;
     const timers: number[] = [];
     // Emptied for the pen just before it comes, not all four at once while the page is starting.
-    const near = new IntersectionObserver(
-      (entries) => {
-        if (!entries.at(-1)?.isIntersecting) return;
-        near.disconnect();
-        const { top, bottom } = step.getBoundingClientRect();
-        // On the screen already: it stays as it is.
-        if (top < window.innerHeight && bottom > 0) return;
-        if (desktop) {
-          // Every line counts as one long, so one dash draws it whatever its length.
-          step.querySelectorAll<SVGElement>(".ink :is(path, ellipse, circle)").forEach((shape, index) => {
-            shape.setAttribute("pathLength", "1");
-            shape.style.setProperty("--n", `${Math.min(index * SHAPE_STAGGER_MS, SHAPE_STAGGER_MAX_MS)}ms`);
-          });
-        }
-        setPen("waiting");
-        watch.observe(step);
-      },
-      { rootMargin: "60% 0px" },
-    );
+    const forget = whenNear(step, "60% 0px", ({ top, bottom }) => {
+      // On the screen already: it stays as it is.
+      if (top < window.innerHeight && bottom > 0) return;
+      if (desktop) {
+        // Every line counts as one long, so one dash draws it whatever its length.
+        step.querySelectorAll<SVGElement>(".ink :is(path, ellipse, circle)").forEach((shape, index) => {
+          shape.setAttribute("pathLength", "1");
+          shape.style.setProperty("--n", `${Math.min(index * SHAPE_STAGGER_MS, SHAPE_STAGGER_MAX_MS)}ms`);
+        });
+      }
+      setPen("waiting");
+      watch.observe(step);
+    });
     const watch = new IntersectionObserver(
       (entries) => {
         if ((entries.at(-1)?.intersectionRatio ?? 0) < PEN_STARTS_AT) return;
@@ -74,9 +69,8 @@ export function StepStage({ order, className, children }: StepStageProps) {
       },
       { threshold: PEN_STARTS_AT },
     );
-    near.observe(step);
     return () => {
-      near.disconnect();
+      forget();
       watch.disconnect();
       for (const timer of timers) window.clearTimeout(timer);
       setPen("done");
