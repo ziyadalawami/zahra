@@ -60,4 +60,5 @@ word, the basket icon.
 
 ## Later
 
-- (nothing yet)
+- Let staff upload a product's cut-out picture for the home page shelf (from 030).
+- Real photos of the three empty vases on the shelf, to replace the drawn ones (from 030).
