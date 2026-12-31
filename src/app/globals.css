@@ -1356,7 +1356,7 @@
 }
 
 /*
- * Window cover (window-cover.tsx, 030 research R4, mock `.rise`): the shop window holds still under
+ * Window cover (window-cover.tsx, 030 research R4, mock `.rise`): the hero holds still under
  * the header while the wall of moments slides over it, on every screen high enough for the hero down
  * to its button (measured 2026-12-25: 650 px, from 360 px wide). The script lets go when it still
  * doesn't fit. The hero's scroll margin says where the header ends; the script reads it. The dark
@@ -1375,7 +1375,7 @@
     position: sticky;
     top: var(--hero-top);
   }
-  /* While the wall covers it, the photo drifts up a little and the window grows dark. */
+  /* While the wall covers it, the photo drifts up a little and grows dark. */
   @supports (animation-timeline: scroll()) {
     .window-cover:not([data-too-tall]) :is([data-slot="home-hero-photo"], [data-slot="home-hero-shade"]) {
       animation: window-drift linear both;

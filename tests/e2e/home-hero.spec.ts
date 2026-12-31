@@ -73,7 +73,7 @@ test.describe("home hero (US1)", () => {
     expect(headingBox!.x + headingBox!.width).toBeGreaterThan(heroBox!.x + heroBox!.width * 0.75);
   });
 
-  test("the window holds still while the moments cover it, and Tab brings its button back (030 FR-010)", async ({ browser }) => {
+  test("the hero holds still while the moments cover it, and Tab brings its button back (030 FR-010)", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "no-preference", viewport: { width: 1440, height: 900 } });
     const page = await context.newPage();
     await page.goto("/en");
@@ -96,7 +96,7 @@ test.describe("home hero (US1)", () => {
     await context.close();
   });
 
-  test("with motion off the window scrolls away with the page", async ({ page }) => {
+  test("with motion off the hero scrolls away with the page", async ({ page }) => {
     await page.goto("/en");
     const hero = page.locator('[data-slot="home-hero"]');
     await expect(hero).not.toHaveCSS("position", "sticky");

@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /**
  * The home page (specs/005-shop-discovery US4; specs/025-home-and-story US1;
- * specs/030-home-depth-motion): the shop window, which holds still while the garden of moments
+ * specs/030-home-depth-motion): the studio photo, which holds still while the garden of moments
  * slides over it, the occasions, the studio shelf, how a bouquet is made, and the gift envelope that
  * opens as it scrolls past, with the thread that leads to it.
  */

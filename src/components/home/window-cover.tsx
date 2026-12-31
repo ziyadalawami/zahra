@@ -3,8 +3,8 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 /**
- * The shop window and the wall that rises in front of it (specs/030-home-depth-motion FR-010,
- * research R4, mock `.rise`, `.dim`). The window holds still under the header while the moments
+ * The hero and the wall that rises in front of it (specs/030-home-depth-motion FR-010,
+ * research R4, mock `.rise`, `.dim`). The hero holds still under the header while the moments
  * slide over it. CSS decides that by the screen's size (globals.css "Window cover"), so it is so
  * from the first paint: switched on by a script, it jumped back for anyone already scrolling. It
  * needs the whole hero, down to the end of its button, on the screen, or the button would be covered
@@ -32,7 +32,7 @@ export function WindowCover({ children }: { children: ReactNode }) {
     const sizes = new ResizeObserver(measure);
     sizes.observe(hero);
     window.addEventListener("resize", measure);
-    // The keyboard can come back to the button while the wall covers it: show the window again.
+    // The keyboard can come back to the button while the wall covers it: show the hero again.
     const uncover = (event: FocusEvent) => {
       const isKeyboard = event.target instanceof Element && event.target.matches(":focus-visible");
       if (!isKeyboard || window.scrollY <= 60 || getComputedStyle(hero).position !== "sticky") return;
