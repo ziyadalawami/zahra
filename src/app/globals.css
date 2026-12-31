@@ -54,9 +54,6 @@
   --shelf-front: #55303A;
   --shelf-edge: #4A2830;
   --shelf-foot: #3F2129;
-  --sill-top: #DCC6A4;
-  --sill-front: #CBB08A;
-  --sill-edge: #C0A47C;
   --sill-foot: #B3966E;
   --drawing-hall: #F6D9A4;
   /* 028: the status labels' grounds, and a field that can't be changed. */
@@ -152,9 +149,6 @@
   --color-shelf-front: var(--shelf-front);
   --color-shelf-edge: var(--shelf-edge);
   --color-shelf-foot: var(--shelf-foot);
-  --color-sill-top: var(--sill-top);
-  --color-sill-front: var(--sill-front);
-  --color-sill-edge: var(--sill-edge);
   --color-sill-foot: var(--sill-foot);
   --color-drawing-hall: var(--drawing-hall);
   --color-sky: var(--sky);
@@ -1121,18 +1115,23 @@
   translate: -46% 0;
   background: radial-gradient(closest-side, color-mix(in srgb, var(--studio-dark) 62%, transparent), transparent);
 }
-/* The light board under the window, where the plants stand (mock `.counter .plank`). */
-.wall-sill {
-  height: 34px;
-  margin-top: calc(-12 * var(--u));
-  background: linear-gradient(
-    var(--sill-top),
-    var(--sill-front) 56%,
-    color-mix(in srgb, var(--paper) 40%, var(--sill-front)) 56% calc(56% + 1px),
-    var(--sill-edge) calc(56% + 1px),
-    var(--sill-foot)
-  );
-  box-shadow: 0 18px 26px -14px color-mix(in srgb, var(--pomegranate) 40%, transparent);
+/* The drawn flowers along the top of the wall that slides over the hero (garden-edge.tsx): pale lines
+   on the dark photo, softer towards the edge, where its window is bright. */
+.garden-edge {
+  --mullion: var(--kraft-light);
+  --pomegranate: var(--kraft-light);
+  height: 130px;
+  opacity: 0.86;
+  mask-image: linear-gradient(to right, #000 74%, rgb(0 0 0 / 0.6));
+  &:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 74%, rgb(0 0 0 / 0.6));
+  }
+  @media (width >= 64rem) {
+    height: 210px;
+  }
+  .drawn-garden {
+    opacity: 1;
+  }
 }
 
 /*
