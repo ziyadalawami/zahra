@@ -20,7 +20,7 @@ import { useErrorText } from "./use-error-text";
 export function ForgotPasswordForm() {
   const t = useTranslations("auth");
   const errorText = useErrorText();
-  const [state, formAction, , locale] = useAuthAction(requestPasswordResetAction);
+  const [state, formAction, pending, locale] = useAuthAction(requestPasswordResetAction);
 
   const em = (chunks: ReactNode) => <em>{chunks}</em>;
   const backToLogin = <BackToLogin label={t("forgotPassword.backToLogin")} />;
@@ -49,7 +49,7 @@ export function ForgotPasswordForm() {
         <FormAlert className="mb-5" focusKey={state.nonce} message={errorText(error.formError, error.retryAfterSeconds)} />
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
+      <form action={formAction} inert={pending} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <FormField
           id="forgot-password-email"

@@ -31,7 +31,7 @@ export function ProfileForm({ defaults, email }: ProfileFormProps) {
   const tCheckout = useTranslations("checkout.errors");
   const locale = useLocale();
   const { refetch } = useSession();
-  const [state, formAction] = useActionState<AccountActionState, FormData>(updateProfileAction, INITIAL_ACCOUNT_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<AccountActionState, FormData>(updateProfileAction, INITIAL_ACCOUNT_ACTION_STATE);
 
   const values = state.status === "error" || state.status === "success" ? { ...defaults, ...state.values } : defaults;
   const fieldErrors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
@@ -63,7 +63,7 @@ export function ProfileForm({ defaults, email }: ProfileFormProps) {
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="flex flex-col gap-[18px]">
+    <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="flex flex-col gap-[18px]">
       <input type="hidden" name="locale" value={locale} />
 
       {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("details.saved")}</AccountStatus> : null}

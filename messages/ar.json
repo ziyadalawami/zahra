@@ -1442,6 +1442,8 @@
     },
     "common": {
       "save": "حفظ",
+      "oneLess": "أقل بواحد",
+      "oneMore": "أكثر بواحد",
       "saving": "جارٍ الحفظ…",
       "searching": "جارٍ البحث…",
       "saved": "تم حفظ التغييرات.",
@@ -1657,7 +1659,7 @@
           "descriptionEn": "الوصف بالإنجليزية",
           "descriptionAr": "الوصف بالعربية",
           "slug": "عنوان الصفحة",
-          "price": "السعر ({currency})",
+          "price": "السعر",
           "category": "الفئة",
           "chooseCategory": "اختر فئة",
           "occasions": "المناسبات",
@@ -1708,8 +1710,14 @@
         "startLabel": "المخزون",
         "startHint": "عدد القطع المتاحة للبيع الآن، من 0 إلى {max, number, latn}.",
         "current": "المتوفر في المخزون: {count, number, latn}",
-        "changeLabel": "تعديل المخزون بمقدار",
-        "changeHint": "مثلًا ‎+{example}‎ بعد وصول شحنة، أو ‎-3‎ للزهور الذابلة. اتركه فارغًا لإبقاء المخزون كما هو.",
+        "changeLabel": "تعديل المخزون",
+        "directionLabel": "إضافة إلى المخزون أو إزالة منه",
+        "add": "إضافة",
+        "remove": "إزالة",
+        "after": "بعد الحفظ: <strong>{count, number, latn}</strong>",
+        "tooLow": "يمكنك إزالة {count, number, latn} على الأكثر.",
+        "tooHigh": "الحد الأقصى للمخزون {max, number, latn}.",
+        "changeHint": "اتركه فارغًا لإبقاء المخزون كما هو.",
         "column": "المخزون",
         "filterLabel": "المخزون",
         "filterAll": "الكل",
@@ -1778,7 +1786,7 @@
       "photoUnavailable": "إحدى الصور لم تعد متاحة. ارفعها مرة أخرى.",
       "religiousOccasion": "يذكر هذا النص مناسبة لا يعرضها المتجر، مثل عيد ديني. غيّره.",
       "stockInvalid": "أدخل عددًا صحيحًا من 0 إلى {max, number, latn}.",
-      "stockChangeInvalid": "أدخل عددًا صحيحًا مع علامة + أو − اختيارية، مثل ‎+12‎ أو ‎-3‎ (حتى {max, number, latn}).",
+      "stockChangeInvalid": "أدخل عددًا صحيحًا، مثل 12 (حتى {max, number, latn}).",
       "stockOutOfRange": "هذا التعديل يجعل المخزون خارج النطاق 0–{max, number, latn}. المتوفر الآن {current, number, latn}."
     },
     "categories": {
@@ -1932,9 +1940,9 @@
       "columns": {
         "code": "الرمز",
         "value": "الخصم",
-        "maxDiscount": "الحد الأقصى للخصم",
-        "minOrder": "الحد الأدنى للطلب",
-        "expiresOn": "صالحة حتى",
+        "maxDiscount": "لا يتجاوز الخصم",
+        "minOrder": "للطلبات من",
+        "expiresOn": "آخر يوم",
         "uses": "الاستخدامات",
         "perCustomer": "لكل عميل",
         "status": "الحالة"
@@ -1943,7 +1951,7 @@
         "percentage": "خصم {percent}٪",
         "fixed": "خصم <amount>amount</amount>"
       },
-      "none": "لا يوجد",
+      "noMaximum": "بلا حد",
       "usesOf": "{uses} من {limit}",
       "usesLink": "{uses} من {limit}: الطلبات التي استخدمت {code}",
       "status": {
@@ -1964,29 +1972,31 @@
         "code": "الرمز",
         "codeHint": "من 3 إلى 32 حرفًا لاتينيًا أو رقمًا أو شرطة. يُحفظ بالأحرف الكبيرة.",
         "kind": "النوع",
-        "percentage": "نسبة مئوية",
-        "fixedAmount": "مبلغ ثابت",
-        "percent": "نسبة الخصم",
+        "percent": "نسبة مئوية",
         "percentHint": "عدد صحيح من 1 إلى 100.",
-        "amount": "مبلغ الخصم",
+        "amount": "مبلغ ثابت",
         "amountHint": "لا يتجاوز أبدًا قيمة المنتجات في الطلب.",
-        "maxDiscount": "الحد الأقصى للخصم (اختياري)",
+        "maxDiscount": "لا يتجاوز الخصم",
         "maxDiscountHint": "لا يتجاوز الخصم هذا المبلغ أبدًا.",
-        "minOrder": "الحد الأدنى للطلب (اختياري)",
+        "minOrder": "للطلبات من",
         "minOrderHint": "يجب أن تبلغ قيمة المنتجات هذا المبلغ، قبل رسوم التوصيل.",
-        "expiresOn": "صالحة حتى",
+        "expiresOn": "آخر يوم",
         "expiresOnHint": "آخر يوم يعمل فيه الرمز، بتوقيت المتجر.",
-        "usageLimit": "إجمالي الاستخدامات",
+        "usageLimit": "إجمالي الطلبات",
         "usageLimitHint": "عدد الطلبات التي يمكنها استخدام الرمز، من 1 إلى 1,000,000.",
-        "perCustomerLimit": "الاستخدامات لكل عميل",
+        "perCustomerLimit": "المرات لكل عميل",
+        "perCustomerLimitHint": "عدد المرات التي يمكن للعميل الواحد استخدام الرمز فيها.",
         "create": "إنشاء القسيمة",
         "save": "حفظ التغييرات",
         "lockedWhenUsed": "استُخدمت هذه القسيمة في طلبات، لذا لا يمكن تغيير رمزها ونوعها.",
         "usesSoFar": "استخدمها {uses} من {limit} طلبًا حتى الآن.",
         "sections": {
-          "code": "الرمز والخصم",
-          "limits": "الحدود"
-        }
+          "code": "الرمز",
+          "discount": "الخصم",
+          "limits": "متى يعمل"
+        },
+        "codeLine": "ما يكتبه العملاء عند إتمام الطلب.",
+        "optional": "اختياري"
       },
       "errors": {
         "codeFormat": "أدخل من 3 إلى 32 حرفًا لاتينيًا أو رقمًا أو شرطة.",
@@ -2003,7 +2013,7 @@
         "expiryPast": "اختر اليوم أو تاريخًا لاحقًا.",
         "usageLimitRange": "أدخل عددًا صحيحًا من 1 إلى 1,000,000.",
         "perCustomerRange": "أدخل عددًا صحيحًا يساوي 1 أو أكثر.",
-        "perCustomerAboveTotal": "لا يمكن أن يتجاوز هذا إجمالي الاستخدامات."
+        "perCustomerAboveTotal": "أدخل عددًا لا يزيد على إجمالي الطلبات."
       },
       "stale": "غيّر شخص آخر هذه القسيمة بعد أن فتحتها. أعد تحميل الصفحة لرؤية أحدث نسخة؛ القيم التي أدخلتها محفوظة أدناه.",
       "enable": "تفعيل القسيمة",
@@ -2021,7 +2031,18 @@
       "editHeading": "القسيمة <em>{code}</em>",
       "count": "{count, plural, zero {لا قسائم} one {قسيمة واحدة} two {قسيمتان} few {{count, number, latn} قسائم} many {{count, number, latn} قسيمة} other {{count, number, latn} قسيمة}}",
       "cardMin": "<discount></discount> · للطلبات من <amount></amount>",
-      "cardUses": "الاستخدام {uses} من {limit} · حتى {date}"
+      "cardUses": "الاستخدام {uses} من {limit} · حتى {date}",
+      "preview": {
+        "title": "ما يحصل عليه العملاء",
+        "codePlaceholder": "YOURCODE",
+        "noDiscount": "لا خصم بعد",
+        "upTo": "بحد أقصى {amount}",
+        "anyOrder": "لأي طلب",
+        "ordersFrom": "للطلبات من {amount}",
+        "until": "حتى {date}",
+        "uses": "{count, plural, zero {لا طلبات} one {لأول طلب فقط} two {لأول طلبين} few {لأول {count, number, latn} طلبات} many {لأول {count, number, latn} طلبًا} other {لأول {count, number, latn} طلب}}",
+        "perCustomer": "{count, plural, zero {لا استخدام لكل عميل} one {مرة واحدة لكل عميل} two {مرتان لكل عميل} few {{count, number, latn} مرات لكل عميل} many {{count, number, latn} مرة لكل عميل} other {{count, number, latn} مرة لكل عميل}}"
+      }
     },
     "customers": {
       "title": "العملاء",

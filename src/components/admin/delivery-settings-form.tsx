@@ -3,7 +3,6 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
 import { saveDeliverySettingsAction } from "@/app/[locale]/admin/delivery/actions";
-import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { INITIAL_ADMIN_ACTION_STATE, type AdminActionState } from "@/lib/admin/action-state";
@@ -19,7 +18,9 @@ import { slotParam, type DeliverySlotKeyValue } from "@/lib/checkout/delivery-sl
 import { formatSlotTime } from "@/lib/locale-format";
 import { AdminField } from "./admin-field";
 import { AdminNotice } from "./admin-notice";
+import { NumberStepper } from "./number-stepper";
 import { SubmitButton } from "./submit-button";
+import { UnitInput } from "./unit-input";
 
 export type DeliverySettingsActionData = { values?: DeliverySettingsFormValues };
 type State = AdminActionState<DeliverySettingsActionData>;
@@ -43,11 +44,14 @@ const TIME_OPTIONS = Array.from({ length: SLOT_TIME_MAX / SLOT_TIME_STEP + 1 }, 
 export function DeliverySettingsForm({
   slots,
   fee,
+  currency,
   version,
 }: {
   slots: DeliverySettingsFormSlot[];
   /** The fee as plain input text (`formatMinorForInput`). */
   fee: string;
+  /** The store's currency, shown beside the fee. */
+  currency: string;
   version: number;
 }) {
   const t = useTranslations("admin.delivery");
@@ -56,7 +60,7 @@ export function DeliverySettingsForm({
   const tSlots = useTranslations("delivery.slots");
   const locale = useLocale();
   const format = useFormatter();
-  const [state, formAction] = useActionState<State, FormData>(saveDeliverySettingsAction, INITIAL_ADMIN_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<State, FormData>(saveDeliverySettingsAction, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const typed = state.data?.values;
   const fieldErrors = (state.fieldErrors ?? {}) as Record<string, DeliverySettingsErrorKey>;
@@ -107,6 +111,7 @@ export function DeliverySettingsForm({
     <form
       key={state.nonce ?? "initial"}
       action={formAction}
+      inert={pending}
       noValidate
       data-slot="delivery-settings-form"
       className="flex min-w-0 flex-col gap-3"
@@ -144,7 +149,7 @@ export function DeliverySettingsForm({
                 {t("offered")}
               </Switch>
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-3 lg:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
               {([
                 [start, "starts", slot.startMinute],
                 [end, "ends", slot.endMinute],
@@ -159,14 +164,12 @@ export function DeliverySettingsForm({
                   </Select>
                 </AdminField>
               ))}
-              <AdminField id={inputId(capacity)} label={t("capacity")} error={errorText(capacity)}>
-                <Input
+              <AdminField id={inputId(capacity)} label={t("capacity")} error={errorText(capacity)} className="col-span-full lg:col-span-1">
+                <NumberStepper
                   name={capacity}
-                  type="text"
-                  inputMode="numeric"
-                  dir="ltr"
                   defaultValue={textValue(capacity, String(slot.capacity))}
-                  className="text-start"
+                  min={0}
+                  max={SLOT_CAPACITY_MAX}
                   {...errorProps(capacity)}
                 />
               </AdminField>
@@ -179,16 +182,15 @@ export function DeliverySettingsForm({
         <AdminField
           id={inputId("fee")}
           label={t("fee")}
+          className="max-w-[320px]"
           hint={t("feeHint")}
           error={errorText("fee")}
         >
-          <Input
+          <UnitInput
             name="fee"
-            type="text"
+            unit={currency}
             inputMode="decimal"
-            dir="ltr"
             defaultValue={textValue("fee", fee)}
-            className="max-w-[200px] text-start"
             {...errorProps("fee")}
             aria-describedby={[`${inputId("fee")}-hint`, fieldErrors.fee ? `${inputId("fee")}-error` : null].filter(Boolean).join(" ")}
           />

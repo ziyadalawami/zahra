@@ -44,6 +44,8 @@ export function AdminTable({ label, bare = false, everyWidth = false, children }
           "[&_thead_th]:border-b [&_thead_th]:border-pomegranate/[.14] [&_thead_th]:px-4 [&_thead_th]:py-3 [&_thead_th]:text-start [&_thead_th]:text-[13px] [&_thead_th]:font-medium [&_thead_th]:whitespace-nowrap [&_thead_th]:text-muted-foreground",
           "[&_tbody_th]:border-b [&_tbody_th]:border-pomegranate/10 [&_tbody_th]:px-4 [&_tbody_th]:py-[14px] [&_tbody_th]:text-start [&_tbody_th]:font-normal",
           "[&_td]:border-b [&_td]:border-pomegranate/10 [&_td]:px-4 [&_td]:py-[14px] [&_tbody_tr:last-child_td]:border-b-0 [&_tbody_tr:last-child_th]:border-b-0 [&_tbody_tr]:hover:bg-kraft-light/35",
+          // A panel is narrow: the text lines up with its heading and every column has room.
+          bare ? "[&_thead_th]:px-2 [&_tbody_th]:px-2 [&_td]:px-2" : null,
         )}
       >
         <caption className="sr-only">{label}</caption>

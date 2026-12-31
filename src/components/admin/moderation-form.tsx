@@ -48,7 +48,7 @@ export function ModerationForm({
 }: ModerationFormProps) {
   const t = useTranslations("admin.reviews");
   const locale = useLocale();
-  const [state, formAction] = useActionState<State, FormData>(moderateReviewAction, INITIAL_ADMIN_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<State, FormData>(moderateReviewAction, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const intents = allowedIntents(status);
   const needsReason = intents.includes("reject") || intents.includes("takeDown");
@@ -65,6 +65,7 @@ export function ModerationForm({
     <form
       key={`${state.nonce ?? "initial"}-${version}`}
       action={formAction}
+      inert={pending}
       data-slot="moderation-form"
       className={ADMIN_COLUMNS}
     >

@@ -8,6 +8,9 @@ import { AdminTableLink } from "@/components/admin/admin-table-link";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { AdminTopBar } from "@/components/admin/admin-top-bar";
 import { FilterLinks } from "@/components/admin/filter-links";
+import { AdminField } from "@/components/admin/admin-field";
+import { StockChangeField } from "@/components/admin/stock-change-field";
+import { UnitInput } from "@/components/admin/unit-input";
 import { Price } from "@/components/catalog/price";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Switch } from "@/components/ui/switch";
@@ -27,6 +30,7 @@ const HISTORY = [
 export async function AdminSample({ products }: { products: readonly ProductCardView[] }) {
   const t = await getTranslations("styleGuide.adminSample");
   const tProducts = await getTranslations("admin.products");
+  const tCoupons = await getTranslations("admin.coupons");
   const tDelivery = await getTranslations("admin.delivery");
   const tStatus = await getTranslations("orders.status");
   const tStock = await getTranslations("admin.dashboard.stock");
@@ -63,6 +67,12 @@ export async function AdminSample({ products }: { products: readonly ProductCard
                 current: status === "PENDING",
               }))}
             />
+            <div className="flex max-w-[505px] flex-col gap-4">
+              <StockChangeField id="style-guide-stock" currentStock={20} defaultDirection="add" defaultValue="12" error={null} />
+              <AdminField id="style-guide-percent" label={tCoupons("form.percent")} hint={tCoupons("form.percentHint")}>
+                <UnitInput id="style-guide-percent" unit="%" inputMode="numeric" defaultValue="15" aria-describedby="style-guide-percent-hint" />
+              </AdminField>
+            </div>
           </div>
           <AdminPanel id="style-guide-history" title={t("history")}>
             <AdminHistory

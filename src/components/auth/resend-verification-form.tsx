@@ -29,7 +29,7 @@ export function ResendVerificationForm({
 }: ResendVerificationFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
-  const [state, formAction, , locale] = useAuthAction(resendVerificationAction);
+  const [state, formAction, pending, locale] = useAuthAction(resendVerificationAction);
 
   const submitLabel = t(`resendVerification.${submitLabelKey}`);
   const pendingLabel = t("resendVerification.pending");
@@ -46,7 +46,7 @@ export function ResendVerificationForm({
         </Alert>
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
+      <form action={formAction} inert={pending} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         {showEmailField ? (
           <FormField

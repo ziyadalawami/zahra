@@ -31,7 +31,7 @@ type SignUpFormProps = {
 export function SignUpForm({ google }: SignUpFormProps) {
   const t = useTranslations("auth");
   const errorText = useErrorText();
-  const [state, formAction, , locale] = useAuthAction(signUpAction);
+  const [state, formAction, pending, locale] = useAuthAction(signUpAction);
   const em = (chunks: ReactNode) => <em>{chunks}</em>;
 
   const sentTo =
@@ -105,11 +105,12 @@ export function SignUpForm({ google }: SignUpFormProps) {
         </FormAlert>
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
+      <form action={formAction} inert={pending} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <FormField
           id="signup-name"
           name="name"
+          dir="auto"
           label={t("fields.name")}
           autoComplete="name"
           required

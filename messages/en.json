@@ -1442,6 +1442,8 @@
     },
     "common": {
       "save": "Save",
+      "oneLess": "One less",
+      "oneMore": "One more",
       "saving": "Saving…",
       "searching": "Searching…",
       "saved": "Your changes are saved.",
@@ -1657,7 +1659,7 @@
           "descriptionEn": "Description in English",
           "descriptionAr": "Description in Arabic",
           "slug": "Web address",
-          "price": "Price ({currency})",
+          "price": "Price",
           "category": "Category",
           "chooseCategory": "Choose a category",
           "occasions": "Occasions",
@@ -1708,8 +1710,14 @@
         "startLabel": "Stock",
         "startHint": "How many you can sell now, from 0 to {max, number, latn}.",
         "current": "In stock: {count, number, latn}",
-        "changeLabel": "Change stock by",
-        "changeHint": "For example +{example} after a delivery, or -3 for wilted flowers. Leave empty to keep the stock as it is.",
+        "changeLabel": "Change stock",
+        "directionLabel": "Add or remove stock",
+        "add": "Add",
+        "remove": "Remove",
+        "after": "After saving: <strong>{count, number, latn}</strong>",
+        "tooLow": "You can remove {count, number, latn} at most.",
+        "tooHigh": "Stock can be {max, number, latn} at most.",
+        "changeHint": "Leave empty to keep the stock as it is.",
         "column": "Stock",
         "filterLabel": "Stock",
         "filterAll": "All",
@@ -1778,7 +1786,7 @@
       "photoUnavailable": "One of the photos is no longer available. Upload it again.",
       "religiousOccasion": "This text names an occasion the store doesn't feature, such as a religious holiday. Change it.",
       "stockInvalid": "Enter a whole number from 0 to {max, number, latn}.",
-      "stockChangeInvalid": "Enter a whole number with an optional + or −, such as +12 or -3 (up to {max, number, latn}).",
+      "stockChangeInvalid": "Enter a whole number, such as 12 (up to {max, number, latn}).",
       "stockOutOfRange": "That change would take the stock outside 0–{max, number, latn}. There are {current, number, latn} in stock now."
     },
     "categories": {
@@ -1932,9 +1940,9 @@
       "columns": {
         "code": "Code",
         "value": "Discount",
-        "maxDiscount": "Maximum discount",
-        "minOrder": "Minimum order",
-        "expiresOn": "Valid until",
+        "maxDiscount": "Never more than",
+        "minOrder": "Orders from",
+        "expiresOn": "Last day",
         "uses": "Uses",
         "perCustomer": "Per customer",
         "status": "Status"
@@ -1943,7 +1951,7 @@
         "percentage": "{percent}% off",
         "fixed": "<amount>amount</amount> off"
       },
-      "none": "None",
+      "noMaximum": "No limit",
       "usesOf": "{uses} of {limit}",
       "usesLink": "{uses} of {limit}: orders with {code}",
       "status": {
@@ -1964,29 +1972,31 @@
         "code": "Code",
         "codeHint": "3 to 32 letters, numbers or hyphens. Saved in capitals.",
         "kind": "Type",
-        "percentage": "Percentage",
-        "fixedAmount": "Fixed amount",
-        "percent": "Percentage off",
+        "percent": "Percent off",
         "percentHint": "A whole number from 1 to 100.",
         "amount": "Amount off",
         "amountHint": "Never more than the products in the order.",
-        "maxDiscount": "Maximum discount (optional)",
+        "maxDiscount": "Never more than",
         "maxDiscountHint": "The discount never goes above this amount.",
-        "minOrder": "Minimum order (optional)",
+        "minOrder": "Only for orders from",
         "minOrderHint": "The products in the order must reach this amount, before the delivery fee.",
-        "expiresOn": "Valid until",
+        "expiresOn": "Last day",
         "expiresOnHint": "The last day the code works, in the store's time.",
-        "usageLimit": "Total uses",
+        "usageLimit": "Orders in all",
         "usageLimitHint": "How many orders can use the code, from 1 to 1,000,000.",
-        "perCustomerLimit": "Uses per customer",
+        "perCustomerLimit": "Times per customer",
+        "perCustomerLimitHint": "How many times one customer can use the code.",
         "create": "Create coupon",
         "save": "Save changes",
         "lockedWhenUsed": "Orders have used this coupon, so its code and type can't change.",
         "usesSoFar": "Used by {uses} of {limit} orders so far.",
         "sections": {
-          "code": "Code and discount",
-          "limits": "Limits"
-        }
+          "code": "The code",
+          "discount": "The discount",
+          "limits": "When it works"
+        },
+        "codeLine": "What customers type at checkout.",
+        "optional": "Optional"
       },
       "errors": {
         "codeFormat": "Enter 3 to 32 letters, numbers or hyphens.",
@@ -2003,7 +2013,7 @@
         "expiryPast": "Choose today or a later date.",
         "usageLimitRange": "Enter a whole number from 1 to 1,000,000.",
         "perCustomerRange": "Enter a whole number of 1 or more.",
-        "perCustomerAboveTotal": "This can't be more than the total uses."
+        "perCustomerAboveTotal": "Enter a number no higher than the orders in all."
       },
       "stale": "Someone changed this coupon after you opened it. Reload the page to see the latest version; your typed values are kept below.",
       "enable": "Enable coupon",
@@ -2021,7 +2031,18 @@
       "editHeading": "Coupon <em>{code}</em>",
       "count": "{count, plural, one {{count, number, latn} coupon} other {{count, number, latn} coupons}}",
       "cardMin": "<discount></discount> · orders from <amount></amount>",
-      "cardUses": "Used {uses} of {limit} · until {date}"
+      "cardUses": "Used {uses} of {limit} · until {date}",
+      "preview": {
+        "title": "What customers get",
+        "codePlaceholder": "YOURCODE",
+        "noDiscount": "No discount yet",
+        "upTo": "up to {amount}",
+        "anyOrder": "Any order",
+        "ordersFrom": "Orders from {amount}",
+        "until": "Until {date}",
+        "uses": "{count, plural, one {First order only} other {First {count, number, latn} orders}}",
+        "perCustomer": "{count, plural, one {Once per customer} other {{count, number, latn} times per customer}}"
+      }
     },
     "customers": {
       "title": "Customers",

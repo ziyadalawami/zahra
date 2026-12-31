@@ -1679,6 +1679,14 @@ main[data-home] ~ .site-footer {
     padding-top: 90px;
   }
 }
+/* When the home page fails, its error page takes the photo's and the gift section's places: its ground
+   goes on under the clear header above and behind the footer's arch below. */
+main[data-home] [data-slot="error-scene"] {
+  margin-bottom: var(--footer-arch);
+  box-shadow:
+    0 calc(-1 * var(--header-h)) var(--pomegranate),
+    0 var(--footer-arch) var(--pomegranate);
+}
 
 /*
  * Page openings (redesign 2026-11-25). On load the opening photo settles from a slight zoom and the
@@ -2628,6 +2636,15 @@ html[data-page-behind] {
     transform: none;
   }
 }
+/*
+ * Empty fields (input.tsx, textarea.tsx): a field that follows the language being typed starts on the
+ * page's own side while it is empty.
+ */
+[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
 /*
  * Kraft tag (kraft-tag.tsx, kit .kt, .kt::before): its soft shadow, and the punched dot at the
  * tag's start, centred, pomegranate; gold on the sold-out tag.

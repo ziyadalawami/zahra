@@ -10,6 +10,7 @@ import { ProductPhotoWarmup } from "@/components/catalog/product-photo-warmup";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { ShopChrome } from "@/components/layout/shop-chrome";
+import { NumberFieldGuard } from "@/components/number-field-guard";
 import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 import { CLIENT_NAMESPACES, pickMessages } from "@/i18n/client-messages";
 import { getDirection } from "@/i18n/locale-config";
@@ -113,6 +114,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
         <NextIntlClientProvider messages={clientMessages}>
           {/* Holds every form while offline, so the page and its values stay (specs/023-offline-forms). */}
           <OfflineSubmitGuard />
+          <NumberFieldGuard />
           {/* Cart count and notices (specs/006-shopping-cart research R2): read in the browser,
               so the layout never reads cookies and pages stay static. */}
           <CartProvider>

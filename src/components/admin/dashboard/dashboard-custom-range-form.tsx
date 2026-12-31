@@ -58,7 +58,7 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
           greys out future days in the date picker. */}
       <Form action="" noValidate data-slot="dashboard-custom-range" className="flex flex-wrap items-end gap-2">
         <input type="hidden" name="range" value="custom" />
-        <AdminField id={fromId} label={t("period.from")} className="flex-1 lg:flex-none">
+        <AdminField id={fromId} label={t("period.from")} className="min-w-[150px] flex-1 lg:flex-none">
           <Input
             size="sm"
             id={fromId}
@@ -70,7 +70,7 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             className="lg:w-44"
           />
         </AdminField>
-        <AdminField id={toId} label={t("period.to")} className="flex-1 lg:flex-none">
+        <AdminField id={toId} label={t("period.to")} className="min-w-[150px] flex-1 lg:flex-none">
           <Input
             size="sm"
             id={toId}
@@ -82,7 +82,7 @@ export function DashboardCustomRangeForm({ from, to, today, error }: CustomRange
             className="lg:w-44"
           />
         </AdminField>
-        <SubmitButton variant="outline" size="sm" pendingLabel={t("period.applying")}>
+        <SubmitButton variant="outline" size="sm" className="w-full lg:w-auto" pendingLabel={t("period.applying")}>
           {t("period.apply")}
         </SubmitButton>
       </Form>

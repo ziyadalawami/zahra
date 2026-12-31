@@ -270,6 +270,7 @@ const NEW_PIECE_FILES = [
   "src/components/admin/catalog-text-form.tsx",
   "src/components/admin/coupon-enabled-form.tsx",
   "src/components/admin/coupon-form.tsx",
+  "src/components/admin/coupon-preview-tag.tsx",
   "src/components/admin/coupon-list-filters.tsx",
   "src/components/admin/customer-labels.tsx",
   "src/components/admin/customer-list-filters.tsx",

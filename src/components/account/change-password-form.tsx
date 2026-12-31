@@ -33,7 +33,7 @@ export function ChangePasswordForm() {
   const tAuth = useTranslations("auth.errors");
   const locale = useLocale();
   const { refetch } = useSession();
-  const [state, formAction] = useActionState<AccountActionState, FormData>(changePasswordAction, INITIAL_ACCOUNT_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<AccountActionState, FormData>(changePasswordAction, INITIAL_ACCOUNT_ACTION_STATE);
   const fieldErrors = state.status === "error" ? (state.fieldErrors ?? {}) : {};
 
   useEffect(() => {
@@ -55,7 +55,7 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="flex max-w-[460px] flex-col gap-[18px]">
+    <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="flex max-w-[460px] flex-col gap-[18px]">
       <input type="hidden" name="locale" value={locale} />
 
       {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("password.changed")}</AccountStatus> : null}

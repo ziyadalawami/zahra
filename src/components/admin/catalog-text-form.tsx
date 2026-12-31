@@ -35,7 +35,7 @@ export function CatalogTextForm({ kind, action, id, slug, initial }: CatalogText
   const tCommon = useTranslations("admin.common");
   const tKind = useTranslations(kind === "category" ? "admin.categories" : "admin.occasions");
   const locale = useLocale();
-  const [state, formAction] = useActionState<State, FormData>(action, INITIAL_ADMIN_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<State, FormData>(action, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const fields: CatalogTextField[] =
     kind === "occasion" ? ["nameEn", "nameAr", "descriptionEn", "descriptionAr"] : ["nameEn", "nameAr"];
@@ -69,6 +69,7 @@ export function CatalogTextForm({ kind, action, id, slug, initial }: CatalogText
     <form
       key={state.nonce ?? "initial"}
       action={formAction}
+      inert={pending}
       noValidate
       data-slot="catalog-text-form"
       className="flex flex-col gap-4"

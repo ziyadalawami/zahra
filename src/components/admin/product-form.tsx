@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { saveProductAction, type PhotoUploadError, type ProductActionData } from "@/app/[locale]/admin/products/actions";
 import { ButtonLink } from "@/components/layout/button-link";
@@ -32,12 +32,14 @@ import { AdminNotice } from "./admin-notice";
 import { AdminPanel } from "./admin-panel";
 import { CareTipsFields } from "./care-tips-fields";
 import { DeleteProductForm } from "./delete-product-form";
+import { NumberStepper } from "./number-stepper";
 import { PhotoManager, type PhotoItemInput } from "./photo-manager";
 import { parsePhotoChoice } from "@/lib/admin/photo-roles";
 import { SlugField } from "./slug-field";
+import { StockChangeField } from "./stock-change-field";
 import { SaveBar } from "./save-bar";
 import { SubmitButton } from "./submit-button";
-import { formatCount } from "@/lib/locale-format";
+import { UnitInput } from "./unit-input";
 
 export type ProductFormOption = { id: string; name: string };
 
@@ -137,7 +139,6 @@ export function ProductForm({
   const tScent = useTranslations("flowerInfo.scent");
   const tColors = useTranslations("catalog.colors");
   const locale = useLocale();
-  const format = useFormatter();
   const [state, formAction, pending] = useActionState<State, FormData>(saveProductAction, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const values = state.data?.form ?? initial;
@@ -289,11 +290,12 @@ export function ProductForm({
   })();
 
   // A remount on every answer re-applies the echoed values (React resets a form after an action).
+  // It would wipe anything typed since the save, so the form is inert until the answer is here.
   const formKey = state.nonce ?? "initial";
 
   return (
     <div data-slot="product-form" className="flex flex-col gap-4">
-      <form key={formKey} id={FORM_ID} action={formAction} noValidate className="flex flex-col gap-4">
+      <form key={formKey} id={FORM_ID} action={formAction} inert={pending} noValidate className="flex flex-col gap-4">
       {/* The default button for Enter, so Enter saves instead of the no-JS photo upload. */}
       <button type="submit" name="intent" value="save" tabIndex={-1} aria-hidden="true" className="sr-only">
         {productId ? t("form.save") : t("form.create")}
@@ -336,17 +338,15 @@ export function ProductForm({
         <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2 lg:gap-5">
           <div className="flex min-w-0 flex-col gap-[6px]">
             <label htmlFor={fieldId("price")} className="text-sm font-medium text-ink">
-              {t("form.fields.price", { currency })}
+              {t("form.fields.price")}
             </label>
-            <Input
+            <UnitInput
+              unit={currency}
               id={fieldId("price")}
               name="price"
-              dir="ltr"
               inputMode="decimal"
-              autoComplete="off"
               defaultValue={values.price}
               maxLength={20}
-              className="text-start"
               aria-invalid={fieldErrors.price ? true : undefined}
               aria-describedby={describedBy("price", `${fieldId("price")}-hint`)}
             />
@@ -380,16 +380,13 @@ export function ProductForm({
             <label htmlFor={fieldId("stock")} className="text-sm font-medium text-ink">
               {t("stock.startLabel")}
             </label>
-            <Input
+            <NumberStepper
               id={fieldId("stock")}
               name="stock"
-              dir="ltr"
-              inputMode="numeric"
-              autoComplete="off"
+              min={0}
+              max={MAX_STOCK}
               required
               defaultValue={values.stock ?? ""}
-              maxLength={8}
-              className="text-start"
               aria-invalid={fieldErrors.stock ? true : undefined}
               aria-describedby={describedBy("stock", `${fieldId("stock")}-hint`)}
             />
@@ -399,32 +396,13 @@ export function ProductForm({
             <FieldError id={`${fieldId("stock")}-error`} text={errorText("stock")} />
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <label htmlFor={fieldId("stockChange")} className="text-sm font-medium text-ink">
-                {t("stock.changeLabel")}
-              </label>
-              <p className="label-text text-muted-foreground" data-slot="current-stock">
-                {t("stock.current", { count: shownStock ?? 0 })}
-              </p>
-            </div>
-            <Input
-              id={fieldId("stockChange")}
-              name="stockChange"
-              dir="ltr"
-              inputMode="text"
-              autoComplete="off"
-              defaultValue={values.stockChange ?? ""}
-              maxLength={8}
-              className="text-start"
-              aria-invalid={fieldErrors.stockChange ? true : undefined}
-              aria-describedby={describedBy("stockChange", `${fieldId("stockChange")}-hint`)}
-            />
-            <p id={`${fieldId("stockChange")}-hint`} className="text-[13px] leading-[1.45] text-muted-foreground">
-              {t("stock.changeHint", { example: formatCount(format, 12) })}
-            </p>
-            <FieldError id={`${fieldId("stockChange")}-error`} text={errorText("stockChange")} />
-          </div>
+          <StockChangeField
+            id={fieldId("stockChange")}
+            currentStock={shownStock ?? 0}
+            defaultDirection={values.stockDirection === "remove" ? "remove" : "add"}
+            defaultValue={values.stockChange ?? ""}
+            error={errorText("stockChange")}
+          />
         )}
           <Switch name="featured" defaultChecked={values.featured} className="lg:mt-[26px]">
             {t("form.fields.featured")}
@@ -527,7 +505,7 @@ export function ProductForm({
             <p id="product-lifespan-hint" className="text-[13px] leading-[1.45] text-muted-foreground">
               {t("form.hints.lifespan", { min: LIFESPAN_MIN_VALUE, max: LIFESPAN_MAX_VALUE })}
             </p>
-            <div className="grid grid-cols-2 gap-2 lg:max-w-[560px] lg:grid-cols-[112px_112px_1fr]">
+            <div className="grid grid-cols-2 gap-2 lg:max-w-[560px] lg:grid-cols-[minmax(0,112px)_minmax(0,112px)_minmax(116px,1fr)]">
               {(["lifespanMin", "lifespanMax"] as const).map((name) => (
                 <div key={name} className="flex flex-col gap-[6px]">
                   <label htmlFor={fieldId(name)} className="text-sm text-ink">

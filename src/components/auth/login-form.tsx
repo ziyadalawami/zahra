@@ -37,7 +37,7 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
   const errorText = useErrorText();
   const router = useRouter();
   const { refetch } = useSession();
-  const [state, formAction, , locale] = useAuthAction(loginAction);
+  const [state, formAction, pending, locale] = useAuthAction(loginAction);
 
   useEffect(() => {
     if (state.status !== "success" || !state.redirectTo) return;
@@ -84,7 +84,7 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
         </FormAlert>
       ) : null}
 
-      <form action={formAction} className="flex flex-col gap-[18px]" noValidate>
+      <form action={formAction} inert={pending} className="flex flex-col gap-[18px]" noValidate>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="next" value={next} />
         {wishlistProduct ? <input type="hidden" name="wishlistProduct" value={wishlistProduct} /> : null}

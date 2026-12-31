@@ -263,9 +263,9 @@ describe("productInputSchema", () => {
   });
 
   describe("stock change (edits)", () => {
-    const edit = (stockChange?: string) => {
+    const edit = (stockChange?: string, stockDirection?: string) => {
       const rest = withoutStock(valid({ version: "3" }));
-      return stockChange === undefined ? rest : { ...rest, stockChange };
+      return { ...rest, ...(stockChange === undefined ? {} : { stockChange }), ...(stockDirection ? { stockDirection } : {}) };
     };
 
     it("is optional; empty, missing or zero means no change", () => {
@@ -273,27 +273,26 @@ describe("productInputSchema", () => {
       expect(schema.parse(edit("")).stockChange).toBe(0);
       expect(schema.parse(edit("  ")).stockChange).toBe(0);
       expect(schema.parse(edit("0")).stockChange).toBe(0);
-      expect(schema.parse(edit("+٠")).stockChange).toBe(0);
+      expect(schema.parse(edit("٠", "remove")).stockChange).toBe(0);
       expect(schema.parse(edit()).stock).toBeUndefined();
     });
 
-    it("takes a signed whole number of up to four digits", () => {
-      expect(schema.parse(edit("+12")).stockChange).toBe(12);
+    it("adds or removes a whole number of up to four digits; Add when nothing was chosen", () => {
+      expect(schema.parse(edit("12", "add")).stockChange).toBe(12);
       expect(schema.parse(edit("12")).stockChange).toBe(12);
-      expect(schema.parse(edit("-3")).stockChange).toBe(-3);
-      expect(schema.parse(edit("−3")).stockChange).toBe(-3);
+      expect(schema.parse(edit("3", "remove")).stockChange).toBe(-3);
       expect(schema.parse(edit("٣")).stockChange).toBe(3);
-      expect(schema.parse(edit("-9999")).stockChange).toBe(-9999);
+      expect(schema.parse(edit("9999", "remove")).stockChange).toBe(-9999);
     });
 
-    it("refuses decimals, double signs, more than four digits and letters", () => {
-      for (const change of ["2.5", "--3", "+-3", "+12345", "abc", "3-"]) {
+    it("refuses signs, decimals, more than four digits and letters", () => {
+      for (const change of ["2.5", "-3", "−3", "+3", "12345", "abc", "3-"]) {
         expect(errorsFor(edit(change)), change).toMatchObject({ stockChange: "stockChangeInvalid" });
       }
     });
 
     it("ignores a starting stock sent with an edit", () => {
-      expect(schema.parse({ ...edit("+1"), stock: "500" }).stock).toBeUndefined();
+      expect(schema.parse({ ...edit("1"), stock: "500" }).stock).toBeUndefined();
     });
   });
 });
@@ -313,9 +312,11 @@ describe("readProductForm", () => {
     form.set("photos[0].imageId", "i1");
     form.set("photos[0].remove", "on");
     form.set("mainPhoto", "1");
-    form.set("stockChange", "+5");
+    form.set("stockDirection", "remove");
+    form.set("stockChange", "5");
     const input = readProductForm(form);
-    expect(input.stockChange).toBe("+5");
+    expect(input.stockDirection).toBe("remove");
+    expect(input.stockChange).toBe("5");
     expect(input).not.toHaveProperty("stock");
     expect(input.mainPhoto).toBe("1");
     expect(input).not.toHaveProperty("hoverPhoto");

@@ -24,7 +24,7 @@ type CouponFormProps = {
  */
 export function CouponForm({ checkoutKey, currency, applied, removable = null, notice }: CouponFormProps) {
   const locale = useLocale();
-  const [state, formAction] = useActionState<CouponActionState, FormData>(applyCouponAction, INITIAL_COUPON_STATE);
+  const [state, formAction, pending] = useActionState<CouponActionState, FormData>(applyCouponAction, INITIAL_COUPON_STATE);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ export function CouponForm({ checkoutKey, currency, applied, removable = null, n
 
   const refusal = state.status === "error" ? state : null;
   return (
-    <form key={state.nonce ?? "idle"} action={formAction} data-slot="coupon-form">
+    <form key={state.nonce ?? "idle"} action={formAction} inert={pending} data-slot="coupon-form">
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="checkoutKey" value={checkoutKey} />
       <CouponFields
