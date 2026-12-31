@@ -47,7 +47,7 @@ export function WindowCover({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} data-slot="window-cover" className="window-cover">
+    <div ref={ref} data-slot="window-cover" data-garden-area="" className="window-cover">
       {children}
     </div>
   );

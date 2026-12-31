@@ -1,9 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
 import type { CSSProperties } from "react";
-import crimson from "@/assets/images/shelf/crimson-bloom-basket.webp";
-import crimsonShadow from "@/assets/images/shelf/crimson-bloom-basket-shadow.webp";
-import evergreen from "@/assets/images/shelf/evergreen-desk-plant.webp";
-import evergreenShadow from "@/assets/images/shelf/evergreen-desk-plant-shadow.webp";
 import leafShadow from "@/assets/images/shelf/leaf-shadow.webp";
 import harvest from "@/assets/images/shelf/ranunculus-harvest-basket.webp";
 import harvestShadow from "@/assets/images/shelf/ranunculus-harvest-basket-shadow.webp";
@@ -39,16 +35,14 @@ export function WindowLight({ className }: { className: string }) {
 }
 
 const PLANTS = {
-  evergreen: { picture: evergreen, shadow: evergreenShadow },
-  crimson: { picture: crimson, shadow: crimsonShadow },
   harvest: { picture: harvest, shadow: harvestShadow },
   haworthia: { picture: haworthia, shadow: haworthiaShadow },
 } as const satisfies Record<string, { picture: StaticImageData; shadow: StaticImageData }>;
 
 type RowPlant = {
   plant: keyof typeof PLANTS;
-  /** Heights in the mock's units; without `phone` it stands on the desktop only. */
-  phone?: number;
+  /** Heights in the mock's units. */
+  phone: number;
   desktop: number;
 };
 
@@ -61,8 +55,8 @@ export function PlantRow({ plants, className }: { plants: readonly RowPlant[]; c
         return (
           <span
             key={plant}
-            className={cn("wall-plant", phone === undefined && "hidden lg:block")}
-            style={{ "--h-phone": phone ?? 0, "--h-desktop": desktop, "--ratio": picture.width / picture.height } as CSSProperties}
+            className="wall-plant"
+            style={{ "--h-phone": phone, "--h-desktop": desktop, "--ratio": picture.width / picture.height } as CSSProperties}
           >
             <Image src={shadow} alt={""} className="cast-shadow" />
             <span className="shelf-foot" />

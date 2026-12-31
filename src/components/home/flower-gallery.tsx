@@ -9,9 +9,10 @@ import windowSeat from "@/assets/images/gallery/window-seat.jpg";
 import { MOMENT_PLACES } from "@/lib/home/moments-flow";
 import { softPlaceholder } from "@/lib/soft-placeholder";
 import { cn } from "@/lib/utils";
+import { GardenEdge } from "./garden-edge";
 import { MomentsRow } from "./moments-row";
 import { SectionHeading } from "./section-heading";
-import { PlantRow, WallLeaf } from "./wall-decor";
+import { WallLeaf } from "./wall-decor";
 
 type GalleryPhotoId = "bicycle" | "gardenBench" | "kitchen" | "windowSeat" | "picnic";
 
@@ -34,11 +35,11 @@ const PHOTOS: readonly GalleryPhoto[] = [
 
 /**
  * "Made for your moments" (specs/030-home-depth-motion FR-011, FR-020 to FR-022, mock look A): the
- * wall that rises in front of the shop window, a sill with plants along its top, and five everyday
- * scenes with flowers standing in a drawn garden. Sources are in src/assets/images/CREDITS.md; the
+ * wall that rises in front of the hero, with drawn flowers along its top, and five everyday scenes
+ * with flowers standing in a drawn garden. Sources are in src/assets/images/CREDITS.md; the
  * photos show no people (constitution VII). Each one drifts a little closer on hover
- * (`photo-zoom`). The space above the plants is clear, so the window shows through it and its
- * button still works there.
+ * (`photo-zoom`). The space round the drawn flowers is clear, so the hero shows through it
+ * and its button still works there.
  */
 export async function FlowerGallery() {
   const t = await getTranslations("home.gallery");
@@ -46,25 +47,10 @@ export async function FlowerGallery() {
     <section
       data-slot="home-gallery"
       aria-labelledby="home-gallery-title"
-      className="skip-offscreen pointer-events-none relative z-1 overflow-x-clip pt-[calc(150*var(--u)+60px)] [--section-height:930px]"
+      className="skip-offscreen pointer-events-none relative z-1 overflow-x-clip [--section-height:745px]"
     >
-      <div className="relative z-2 flex items-end justify-between px-[max(14px,5vw)]">
-        <PlantRow
-          plants={[
-            { plant: "evergreen", phone: 236, desktop: 250 },
-            { plant: "crimson", desktop: 236 },
-          ]}
-        />
-        <PlantRow
-          className="flex-row-reverse lg:flex-row"
-          plants={[
-            { plant: "harvest", phone: 190, desktop: 214 },
-            { plant: "haworthia", phone: 172, desktop: 196 },
-          ]}
-        />
-      </div>
-      <div aria-hidden="true" className="wall-sill relative z-1" />
-      <div className="pointer-events-auto relative isolate bg-accent pt-[104px] lg:pt-[136px]">
+      <GardenEdge />
+      <div className="pointer-events-auto relative isolate bg-accent pt-20 lg:pt-[120px]">
         <WallLeaf side="end" className="end-0 top-10 -z-1 w-[min(64vw,760px)]" />
         <WallLeaf side="start" className="start-[-3vw] top-[52%] -z-1 w-[min(60vw,640px)] opacity-10" />
         <div className="page-wrap">
