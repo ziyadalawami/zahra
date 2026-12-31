@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 // specs/003-design-system US1, FR-011–FR-017 as amended by the brand round 2026-11-27 and the hero
 // redesign 2026-12-02: the home hero is one photo; nothing changes slides. Since
-// specs/025-home-and-story (FR-010, FR-011) it is the shop window, with the shop's two names on it.
+// the hero round 2026-12-31 the photo fills the first screen on desktop, under a clear header, and
+// stands in the logo's arch on phones; the shop's names are in the header alone.
 
 const TEXT = {
   en: {
@@ -17,7 +18,7 @@ const TEXT = {
 
 test.describe("home hero (US1)", () => {
   for (const locale of ["en", "ar"] as const) {
-    test(`one photo, the heading, the shop link and the names on the window (${locale})`, async ({ page }) => {
+    test(`one photo, the heading and the shop link (${locale})`, async ({ page }) => {
       await page.goto(`/${locale}`);
       const hero = page.locator('[data-slot="home-hero"]');
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(TEXT[locale].heading);
@@ -27,13 +28,6 @@ test.describe("home hero (US1)", () => {
       );
       await expect(hero.getByRole("img")).toHaveCount(1);
       await expect(hero.getByRole("img")).toBeInViewport();
-
-      // The names are lettering on the glass: desktop only, and not read out (the h1 is the title).
-      const names = hero.locator('[data-slot="home-hero-names"]');
-      await expect(names).toHaveAttribute("aria-hidden", "true");
-      await expect(names).toBeVisible();
-      await page.setViewportSize({ width: 390, height: 844 });
-      await expect(names).toBeHidden();
     });
 
     test(`the whole shop button is on a phone's first screen (${locale}, SC-008)`, async ({ page }) => {
@@ -109,6 +103,22 @@ test.describe("home hero (US1)", () => {
     const top = (await hero.boundingBox())!.y;
     await page.evaluate(() => window.scrollTo({ top: 300, behavior: "instant" }));
     await expect.poll(async () => (await hero.boundingBox())!.y).toBeLessThan(top - 200);
+  });
+
+  test("on desktop the photo lies under a clear header, which is solid again once the page scrolls", async ({ page }) => {
+    const ground = () =>
+      page.locator("header").first().evaluate((header) => Number(getComputedStyle(header, "::before").opacity));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/en");
+    const hero = page.locator('[data-slot="home-hero"]');
+    expect((await hero.boundingBox())!.y).toBe(0);
+    expect(await ground()).toBe(0);
+    await page.evaluate(() => window.scrollTo({ top: 500, behavior: "instant" }));
+    await expect.poll(ground).toBe(1);
+
+    // Only the home page has a photo to lie on.
+    await page.goto("/en/shop");
+    await expect(page.locator("header").first()).toHaveCSS("background-color", "rgb(58, 30, 36)");
   });
 
   test("no sideways scrolling in either language", async ({ page }) => {

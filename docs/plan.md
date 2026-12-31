@@ -46,6 +46,8 @@ word, the basket icon.
       https://claude.ai/artifact/FZtWN2Nn9xzaZWbTzqqLY1 (fifth round, look A). Picked, and why:
       - The wall slides over the still window: the page feels like walking into the shop. No zoom on the
         hero, and no section that holds the page still, because both felt like the page was stuck.
+        On 2026-12-31 the window's bars gave way to the whole photo, with the logo's arch on phones
+        (https://claude.ai/artifact/FayCYqMMr2PiQfjXKMddce): calmer, and closer to the brand.
       - The moments flow past on desktop while the page scrolls on, slower at both ends so the first and
         last photo are seen. On phones they are swiped.
       - The shelf: a tap throws the flower and grows another, a small game that shows real products.
