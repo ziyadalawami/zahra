@@ -32,12 +32,14 @@ import { AdminNotice } from "./admin-notice";
 import { AdminPanel } from "./admin-panel";
 import { CareTipsFields } from "./care-tips-fields";
 import { DeleteProductForm } from "./delete-product-form";
+import { NumberStepper } from "./number-stepper";
 import { PhotoManager, type PhotoItemInput } from "./photo-manager";
 import { parsePhotoChoice } from "@/lib/admin/photo-roles";
 import { SlugField } from "./slug-field";
 import { StockChangeField } from "./stock-change-field";
 import { SaveBar } from "./save-bar";
 import { SubmitButton } from "./submit-button";
+import { UnitInput } from "./unit-input";
 
 export type ProductFormOption = { id: string; name: string };
 
@@ -336,17 +338,15 @@ export function ProductForm({
         <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2 lg:gap-5">
           <div className="flex min-w-0 flex-col gap-[6px]">
             <label htmlFor={fieldId("price")} className="text-sm font-medium text-ink">
-              {t("form.fields.price", { currency })}
+              {t("form.fields.price")}
             </label>
-            <Input
+            <UnitInput
+              unit={currency}
               id={fieldId("price")}
               name="price"
-              dir="ltr"
               inputMode="decimal"
-              autoComplete="off"
               defaultValue={values.price}
               maxLength={20}
-              className="text-start"
               aria-invalid={fieldErrors.price ? true : undefined}
               aria-describedby={describedBy("price", `${fieldId("price")}-hint`)}
             />
@@ -380,16 +380,13 @@ export function ProductForm({
             <label htmlFor={fieldId("stock")} className="text-sm font-medium text-ink">
               {t("stock.startLabel")}
             </label>
-            <Input
+            <NumberStepper
               id={fieldId("stock")}
               name="stock"
-              dir="ltr"
-              inputMode="numeric"
-              autoComplete="off"
+              min={0}
+              max={MAX_STOCK}
               required
               defaultValue={values.stock ?? ""}
-              maxLength={8}
-              className="text-start"
               aria-invalid={fieldErrors.stock ? true : undefined}
               aria-describedby={describedBy("stock", `${fieldId("stock")}-hint`)}
             />
@@ -508,7 +505,7 @@ export function ProductForm({
             <p id="product-lifespan-hint" className="text-[13px] leading-[1.45] text-muted-foreground">
               {t("form.hints.lifespan", { min: LIFESPAN_MIN_VALUE, max: LIFESPAN_MAX_VALUE })}
             </p>
-            <div className="grid grid-cols-2 gap-2 lg:max-w-[560px] lg:grid-cols-[112px_112px_1fr]">
+            <div className="grid grid-cols-2 gap-2 lg:max-w-[560px] lg:grid-cols-[minmax(0,112px)_minmax(0,112px)_minmax(116px,1fr)]">
               {(["lifespanMin", "lifespanMax"] as const).map((name) => (
                 <div key={name} className="flex flex-col gap-[6px]">
                   <label htmlFor={fieldId(name)} className="text-sm text-ink">

@@ -248,7 +248,7 @@ export function CheckoutDetailsForm({
                 {t("recipient.isBuyer")}
               </label>
               <div className="grid gap-4 lg:grid-cols-2">
-                <TextField label={t("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" />
+                <TextField label={t("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" dir="auto" />
                 <TextField
                   label={t("recipient.phone")}
                   name="recipientPhone"
@@ -275,10 +275,10 @@ export function CheckoutDetailsForm({
                 )}
               >
                 <div className="lg:col-span-2">
-                  <TextField label={t("address.street")} name="addressStreet" field={field("addressStreet")} autoComplete="address-line1" />
+                  <TextField label={t("address.street")} name="addressStreet" field={field("addressStreet")} autoComplete="address-line1" dir="auto" />
                 </div>
-                <TextField label={t("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" />
-                <TextField label={t("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" />
+                <TextField label={t("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" dir="auto" />
+                <TextField label={t("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" dir="auto" />
                 <div className="lg:col-span-2">
                   <TextAreaField label={t("address.notes")} name="addressNotes" field={field("addressNotes")} hint={t("address.notesHint")} />
                 </div>

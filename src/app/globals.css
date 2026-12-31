@@ -2629,6 +2629,15 @@ html[data-page-behind] {
   }
 }
 /*
+ * Empty fields (input.tsx, textarea.tsx): a field that follows the language being typed starts on the
+ * page's own side while it is empty.
+ */
+[dir="rtl"] :is(input, textarea)[dir="auto"]:placeholder-shown {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/*
  * Kraft tag (kraft-tag.tsx, kit .kt, .kt::before): its soft shadow, and the punched dot at the
  * tag's start, centred, pomegranate; gold on the sold-out tag.
  */

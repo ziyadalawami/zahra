@@ -84,7 +84,7 @@ export function readCouponFormValues(formData: FormData): Record<CouponInputFiel
   return values;
 }
 
-function wholeNumber(raw: string): number | null {
+export function wholeNumber(raw: string): number | null {
   const text = toLatinDigits(raw.trim());
   return /^\d{1,9}$/.test(text) ? Number.parseInt(text, 10) : null;
 }

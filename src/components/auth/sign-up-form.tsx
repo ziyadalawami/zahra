@@ -110,6 +110,7 @@ export function SignUpForm({ google }: SignUpFormProps) {
         <FormField
           id="signup-name"
           name="name"
+          dir="auto"
           label={t("fields.name")}
           autoComplete="name"
           required

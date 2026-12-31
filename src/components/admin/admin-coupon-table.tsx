@@ -47,8 +47,8 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
     row.kind === "PERCENTAGE"
       ? t("value.percentage", { percent: row.percent ?? 0 })
       : t.rich("value.fixed", { amount: () => <Price amountMinor={row.amountMinor ?? 0} /> });
-  const money = (minor: number | null) =>
-    minor === null ? <span className="text-muted-foreground">{t("none")}</span> : <Price amountMinor={minor} />;
+  const money = (minor: number | null, none: string) =>
+    minor === null ? <span className="text-muted-foreground">{none}</span> : <Price amountMinor={minor} />;
   const expires = (row: AdminCouponRow) => formatCalendarDay(format, row.expiresOn);
   const counts = (row: AdminCouponRow) => ({ uses: formatCount(format, row.uses), limit: formatCount(format, row.usageLimit) });
 
@@ -95,8 +95,8 @@ export async function AdminCouponTable({ rows, filtered }: { rows: readonly Admi
                 <AdminTableLink href={`/admin/coupons/${row.id}`}>{code(row)}</AdminTableLink>
               </td>
               <td className="whitespace-nowrap">{value(row)}</td>
-              <td>{money(row.maxDiscountMinor)}</td>
-              <td>{money(row.minOrderMinor)}</td>
+              <td>{money(row.kind === "PERCENTAGE" ? row.maxDiscountMinor : row.amountMinor, t("noMaximum"))}</td>
+              <td>{money(row.minOrderMinor, t("preview.anyOrder"))}</td>
               <td className="whitespace-nowrap">{expires(row)}</td>
               <td className="whitespace-nowrap tabular-nums" data-slot="coupon-uses">
                 {/* The name starts with the visible "3 of 50", so voice control can use what is shown (WCAG 2.5.3). */}

@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { addDays } from "../../src/lib/checkout/delivery-date";
 import { signUpAdminAndLogIn } from "./helpers/admin";
+import { waitForHydration } from "./helpers/checkout";
 import { expectNoSeriousA11yIssues } from "./helpers/axe";
 import { currentWindow, sameCustomerWindow } from "./helpers/checkout";
 import { createCoupon, insertCouponOrder, uniqueCode } from "./helpers/coupons";
@@ -41,7 +42,15 @@ test("staff create both kinds, see them listed, and get each validation error wi
   await expectNoSeriousA11yIssues(page);
   // With "Percentage" chosen, the amount field is hidden; with "Fixed amount", the percentage is.
   await expect(page.locator('[data-slot="coupon-fixed-fields"]')).toBeHidden();
+  // Letters typed into a number field are left out (NumberFieldGuard).
+  await waitForHydration(page);
+  await page.locator("#coupon-percent").pressSequentially("1a٥");
+  await expect(page.locator("#coupon-percent")).toHaveValue("1٥");
   await fill(page, { code: percentCode.toLowerCase(), percent: "15", maxDiscount: "100" });
+  // The tag beside the form follows what is typed, the − and + buttons included.
+  const tag = page.locator('[data-slot="coupon-preview"]');
+  await page.getByRole("button", { name: "One more" }).click();
+  for (const text of [percentCode, "15% off", "up to $100.00", "2 times per customer"]) await expect(tag).toContainText(text);
   await save(page);
   await expect(page).toHaveURL(/\/en\/admin\/coupons\/[a-z0-9]+\?notice=created$/);
   expect(await couponRow(percentCode)).toMatchObject({ percent: 15, max_discount_minor: 10000, amount_minor: null });
@@ -71,7 +80,7 @@ test("staff create both kinds, see them listed, and get each validation error wi
   });
   await save(page);
   const errors = page.locator('[data-slot="coupon-field-error"]');
-  await expect(errors).toContainText(["Enter a whole number from 1 to 100.", "Choose today or a later date.", "This can't be more than the total uses."]);
+  await expect(errors).toContainText(["Enter a whole number from 1 to 100.", "Choose today or a later date.", "Enter a number no higher than the orders in all."]);
   await expect(editor(page).locator('[name="percent"]')).toHaveValue("120");
   await expect(editor(page).locator('[name="percent"]')).toHaveAttribute("aria-describedby", /coupon-percent-error/);
 

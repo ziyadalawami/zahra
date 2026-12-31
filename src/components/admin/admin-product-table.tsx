@@ -85,7 +85,7 @@ export async function AdminProductTable({ rows, categories, q, category, stock }
         </AdminField>
         <AdminField id="product-search" label={t("search.label")} className="col-span-2 lg:ms-auto lg:w-[420px]">
           <div className="flex gap-2">
-            <Input id="product-search" type="search" name="q" defaultValue={q} maxLength={100} autoComplete="off" className="flex-1" />
+            <Input id="product-search" type="search" name="q" dir="auto" defaultValue={q} maxLength={100} autoComplete="off" className="flex-1" />
             <SubmitButton pendingLabel={tCommon("searching")}>{t("search.submit")}</SubmitButton>
           </div>
         </AdminField>

@@ -64,6 +64,7 @@ export function CustomerListFilters({ rawQ, q, sort, queryTooLong, maxLength }: 
               id="customer-search"
               type="search"
               name="q"
+              dir="auto"
               defaultValue={rawQ ?? ""}
               placeholder={t("search.placeholder")}
               autoComplete="off"

@@ -7,6 +7,7 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import { requireAdmin } from "@/lib/admin/access";
 import { addDays } from "@/lib/checkout/delivery-date";
 import { storeToday } from "@/lib/coupons/coupon-store";
+import { env } from "@/lib/env";
 import { buildPageMetadata } from "@/lib/page-metadata";
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -32,6 +33,7 @@ export default async function AdminNewCouponPage({ params }: PageProps) {
         line={t("newDescription")}
       />
       <CouponEditorForm
+        currency={env.STORE_CURRENCY}
         initial={{
           code: "",
           kind: "PERCENTAGE",

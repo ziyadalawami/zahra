@@ -65,11 +65,11 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
         line={t("editDescription")}
       />
       {notice ? (
-        <AdminNotice tone="success" className="mb-4 max-w-[880px]">
+        <AdminNotice tone="success" className="mb-4">
           {t(`notice.${notice}`)}
         </AdminNotice>
       ) : null}
-      <section aria-label={t("columns.status")} className="panel mb-4 flex max-w-[880px] flex-col gap-4 p-5 lg:p-7">
+      <section aria-label={t("columns.status")} className="panel mb-4 flex flex-col gap-4 p-5 lg:p-7">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <CouponStatusBadge status={coupon.status} />
           <TextLink
@@ -84,6 +84,7 @@ export default async function AdminCouponPage({ params, searchParams }: PageProp
         <CouponEnabledForm id={coupon.id} version={coupon.version} enabled={coupon.enabled} />
       </section>
       <CouponEditorForm
+        currency={env.STORE_CURRENCY}
         coupon={{ id: coupon.id, version: coupon.version, hasOrders: coupon.hasOrders }}
         initial={{
           code: coupon.code,
