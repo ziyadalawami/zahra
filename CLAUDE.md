@@ -37,12 +37,12 @@ Zahra, a bilingual flower store: English and Arabic, with full right-to-left (RT
 | 022 admin-dashboard | admin home dashboard: period picker, sales cards, orders placed per day, top products, orders by status, stock alerts |
 | 023 offline-forms | forms held while offline with an amber "You're offline" toast, the "couldn't reach the store" error page, the offline notice |
 | 024 brand-foundation | the rebrand's base: tokens, type, buttons, links, arch logo, header, footer, page opening, kraft tag, product card, emails, style guide |
-| 025 home-and-story | Home, About, Contact and Privacy rebuilt from their boards: shop window hero, gallery, occasion strip, picks, gift envelope |
+| 025 home-and-story | Home, About, Contact and Privacy rebuilt from their boards: studio photo hero, gallery, occasion strip, picks, gift envelope |
 | 026 shop-and-product | shop, category, occasion, product and all-reviews pages rebuilt from their boards; tabs with counts, filter sheet, same-day tile, related products, search panel with results while typing, phone menu |
 | 027 cart-and-checkout | cart, empty cart, both checkout steps and the order page rebuilt from their boards; kraft summary tag, open calendar, coupon on both steps |
 | 028 account-auth-errors | My account, orders, wishlist, reviews, the address and review forms, every login page, the 404 and error pages rebuilt from their boards; links between the account pages, status labels, login frame |
 | 029 admin-pages | every staff page rebuilt from its board, in an admin frame of its own (side menu, or bar and section row on phones) instead of the shop's header and footer; tables that become cards on phones |
-| 030 home-depth-motion | depth and movement on Home: a wall sliding over the still shop window, the moments garden, the studio shelf, moving step drawings, the thread to the gift card; drawn flowers in every shop page's footer |
+| 030 home-depth-motion | depth and movement on Home: a wall sliding over the still hero photo, the moments garden, the studio shelf, moving step drawings, the thread to the gift card; drawn flowers in every shop page's footer |
 
 The 2026-11 storefront and admin redesign (branch `site-redesign`, merged) has no spec; the 2026-12 rebrand starts with 024. The rules are under **Design system** below.
 

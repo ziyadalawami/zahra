@@ -34,10 +34,10 @@ const PHOTOS: readonly GalleryPhoto[] = [
 
 /**
  * "Made for your moments" (specs/030-home-depth-motion FR-011, FR-020 to FR-022, mock look A): the
- * wall that rises in front of the shop window, a sill with plants along its top, and five everyday
+ * wall that rises in front of the hero, a sill with plants along its top, and five everyday
  * scenes with flowers standing in a drawn garden. Sources are in src/assets/images/CREDITS.md; the
  * photos show no people (constitution VII). Each one drifts a little closer on hover
- * (`photo-zoom`). The space above the plants is clear, so the window shows through it and its
+ * (`photo-zoom`). The space above the plants is clear, so the hero shows through it and its
  * button still works there.
  */
 export async function FlowerGallery() {

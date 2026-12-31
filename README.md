@@ -13,7 +13,7 @@ with every page written in both languages and Arabic laid out right to left.
 
 <br>
 
-<img src="docs/screenshots/home-en.jpg" alt="Zahra home page in English: a florist's studio full of flowers seen through a dark window frame, with the heading 'Bouquets tied by hand, delivered on your day'">
+<img src="docs/screenshots/home-en.jpg" alt="Zahra home page in English: a florist's studio with vases of flowers along a wooden workbench, and the heading 'Bouquets tied by hand, delivered on your day'">
 
 </div>
 
