@@ -17,7 +17,6 @@ function mediaQuery(query: string) {
 /** Tailwind's `lg`, the site's one switch from phone to desktop (024 FR-002). */
 const DESKTOP = mediaQuery("(width >= 64rem)");
 const MOTION = mediaQuery("(prefers-reduced-motion: no-preference)");
-const HOVER = mediaQuery("(hover: hover)");
 
 function useMedia({ listen, matches }: ReturnType<typeof mediaQuery>): boolean {
   return useSyncExternalStore(listen, matches, () => false);
@@ -34,9 +33,4 @@ export function useMotionWelcome(): boolean {
 /** Whether the desktop layout shows. False on the server, like the phone-first CSS. */
 export function useDesktop(): boolean {
   return useMedia(DESKTOP);
-}
-
-/** Whether the visitor has a pointer that can rest on things, such as a mouse. False on the server. */
-export function useHover(): boolean {
-  return useMedia(HOVER);
 }

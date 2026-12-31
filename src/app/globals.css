@@ -55,7 +55,6 @@
   --shelf-edge: #4A2830;
   --shelf-foot: #3F2129;
   --sill-foot: #B3966E;
-  --drawing-hall: #F6D9A4;
   /* 028: the status labels' grounds, and a field that can't be changed. */
   --sky: #E3E8F0;
   --sky-foreground: #34455E;
@@ -81,7 +80,6 @@
   /* Slow photo and decoration motion (hover zooms, the logo's turn): one gentle, strong ease-out
      so every photo moves the same way (animation review 2026-12-01). */
   --ease-photo: cubic-bezier(0.33, 1, 0.68, 1);
-  --ease-ink: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 }
 @media (width >= 64rem) {
   :root {
@@ -150,7 +148,6 @@
   --color-shelf-edge: var(--shelf-edge);
   --color-shelf-foot: var(--shelf-foot);
   --color-sill-foot: var(--sill-foot);
-  --color-drawing-hall: var(--drawing-hall);
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sage: var(--sage);
@@ -1535,121 +1532,6 @@
 }
 
 /*
- * Step drawings (step-drawings.tsx, step-stage.tsx, 030 FR-040, mock `ink.js`). The pen draws a step
- * once if it wasn't on the screen yet (`data-pen`); then its scene plays while the pointer is on it,
- * or without a mouse while it is in the middle of the screen (`data-playing`).
- */
-.ink {
-  stroke: var(--pomegranate);
-  stroke-width: 0.82;
-}
-.ink-move,
-.ink-bow,
-.ink-spin,
-.ink-door {
-  transition: transform 900ms var(--ease-photo);
-}
-.ink-move {
-  transition-delay: calc(var(--i) * 55ms);
-}
-[data-playing] {
-  .ink-move {
-    transform: translate(var(--x), var(--y)) rotate(var(--r));
-  }
-  .ink-bow {
-    transform: scale(1.32);
-  }
-  .ink-spin {
-    transform: rotate(36deg);
-  }
-  .ink-door {
-    transform: skewY(-7deg) scaleX(0.36);
-  }
-  .ink-swing {
-    animation: ink-swing 2600ms var(--ease-ink);
-  }
-  .ink-blade {
-    animation: ink-snip 1100ms ease-in-out 2;
-  }
-}
-@keyframes ink-swing {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  22% {
-    transform: rotate(11deg);
-  }
-  50% {
-    transform: rotate(-7deg);
-  }
-  76% {
-    transform: rotate(3deg);
-  }
-}
-@keyframes ink-snip {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  45% {
-    transform: rotate(var(--snip));
-  }
-}
-@media (width >= 64rem) {
-  [data-pen] .ink :is(path, ellipse, circle) {
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 1.02;
-    stroke-opacity: 0;
-    fill-opacity: 0;
-  }
-  /* The line in 900 ms, and its colour over the last 600 ms, in one animation: the four drawings
-     have 138 lines, and each animation costs the page work on every frame. */
-  [data-pen="drawing"] .ink :is(path, ellipse, circle) {
-    animation: ink-pen 1160ms var(--ease-ink) var(--n) forwards;
-  }
-}
-/* Line by line was too much for a slow phone while it scrolls: there the pen crosses the drawing in
-   one sweep, from the side the reader starts. */
-@media (width < 64rem) {
-  [data-pen] .ink {
-    --unseen: inset(-10% 110% -10% -10%);
-    clip-path: var(--unseen);
-    &:dir(rtl) {
-      --unseen: inset(-10% -10% -10% 110%);
-    }
-  }
-  [data-pen="drawing"] .ink {
-    animation: ink-sweep 1300ms var(--ease-ink) forwards;
-  }
-}
-@keyframes ink-sweep {
-  from {
-    clip-path: var(--unseen);
-  }
-  to {
-    clip-path: inset(-10%);
-  }
-}
-@keyframes ink-pen {
-  1% {
-    stroke-opacity: 1;
-  }
-  48% {
-    fill-opacity: 0;
-    animation-timing-function: ease;
-  }
-  78% {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 0;
-    stroke-opacity: 1;
-    fill-opacity: 1;
-  }
-}
-
-/*
  * Footer (site-footer.tsx, 030 research R8). On the home page its top is a wide arch that covers the
  * foot of the dark gift section, which makes room for it (`--footer-arch`). Elsewhere the ground
  * above is light and would show in the corners, so the top stays straight. `ShopChrome` marks the
@@ -1743,10 +1625,24 @@ html[data-wait-photo] .hero-photo-enter {
 
 /*
  * Occasion strip (occasion-strip.tsx, 025 research R4 and R5): only the current occasion's text
- * shows. Without JavaScript nothing could switch it, so every text shows with its occasion's name,
+ * shows. The texts share one place, so nothing under them moves, and fade over from one to the next
+ * (200 ms) with the name's line and the dots (animation round, 2027-01-01). Without JavaScript nothing could switch it, so every text shows with its occasion's name,
  * and the name buttons and the shared link, which would do nothing or lead to one occasion, go.
  */
-.occasion-strip-text:not([data-current]),
+.occasion-strip-texts {
+  display: grid;
+}
+.occasion-strip-text {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease 60ms;
+}
+.occasion-strip-text:not([data-current]) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 0s 120ms;
+}
 .occasion-strip-name {
   display: none;
 }
@@ -1755,14 +1651,55 @@ html[data-wait-photo] .hero-photo-enter {
   .occasion-strip-shop {
     display: none;
   }
-  .occasion-strip-text:not([data-current]) {
+  .occasion-strip-texts {
     display: block;
+  }
+  .occasion-strip-text:not([data-current]) {
+    opacity: 1;
+    visibility: visible;
   }
   .occasion-strip-text + .occasion-strip-text {
     margin-top: 12px;
   }
   .occasion-strip-name {
     display: block;
+  }
+}
+
+/*
+ * Dots under a row to swipe: the current one is three times as wide. Only transforms move, so its
+ * neighbours step aside by half of what it gains; its corners are narrowed to stay round once wide.
+ */
+.swipe-dots {
+  --aside: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  &:dir(rtl) {
+    --aside: -6px;
+  }
+  > span {
+    width: 6px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ink);
+    opacity: 0.3;
+    transition:
+      transform 200ms var(--ease-out),
+      background-color 200ms ease,
+      opacity 200ms ease;
+  }
+  > span:has(~ [data-current]) {
+    transform: translateX(calc(var(--aside) * -1));
+  }
+  > [data-current] ~ span {
+    transform: translateX(var(--aside));
+  }
+  > span[data-current] {
+    transform: scaleX(3);
+    border-radius: 0.67px / 2px;
+    background: var(--primary);
+    opacity: 1;
   }
 }
 
@@ -2779,12 +2716,6 @@ html[data-page-behind] {
   background: linear-gradient(to right, var(--tabs-ground), transparent);
 }
 
-/* The arch window (ArchWindow, home occasions and Contact): the pane is enlarged so the pan
-   (at most 3% by 1.8%, eased in script) never shows an edge. */
-.arch-window-pan {
-  scale: 1.08;
-}
-
 /*
  * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25, the board's rows since 025). The row marked
  * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has
@@ -2856,10 +2787,6 @@ html[data-page-behind] {
   .occasion-index-photo {
     scale: 1;
     transition: opacity 200ms linear;
-  }
-  .arch-window-pan {
-    scale: 1;
-    translate: none;
   }
   .occasion-index-row:is(:hover, :focus-visible) .occasion-index-text {
     translate: none !important;

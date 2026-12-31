@@ -6,7 +6,6 @@ import { formatStepNumber } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 import { ArrangeDrawing, DeliverDrawing, PickDrawing, WrapDrawing } from "./step-drawings";
-import { StepStage } from "./step-stage";
 
 type StepId = "pick" | "arrange" | "wrap" | "deliver";
 
@@ -26,8 +25,8 @@ const DESKTOP_THREAD =
 /**
  * "How a bouquet is made" (specs/025-home-and-story FR-017, research R9, board `Final`): four
  * fine-line drawings on one dotted thread, from the crate of stems to the front door, then a link to
- * the studio's story. Phone rows alternate sides. Each drawing plays its step (`StepStage`), and low
- * outlined flowers grow along the foot (specs/030-home-depth-motion FR-040).
+ * the studio's story. Phone rows alternate sides. Low outlined flowers grow along the foot
+ * (specs/030-home-depth-motion research R7); the drawings themselves stand still (FR-040).
  */
 export async function StudioSteps() {
   const t = await getTranslations("home.steps");
@@ -78,9 +77,8 @@ export async function StudioSteps() {
           </svg>
           <ol className="lg:grid lg:grid-cols-4 lg:gap-8">
             {STEPS.map(({ id, drawing }, index) => (
-              <StepStage
+              <li
                 key={id}
-                order={index}
                 className="relative grid min-h-44 grid-cols-2 items-center gap-4 lg:block lg:min-h-0"
               >
                 {/* On phones the drawing sits on a sage oval, on the end side of every second row. */}
@@ -108,7 +106,7 @@ export async function StudioSteps() {
                     {t(`items.${id}.body`)}
                   </p>
                 </div>
-              </StepStage>
+              </li>
             ))}
           </ol>
         </div>

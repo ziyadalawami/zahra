@@ -72,7 +72,18 @@ word, the basket icon.
          speeds (`SOFTNESS`) are the rule for the rest. The page itself never stops; motion off keeps a still row.
       3. **What else should move.** The shelf's "Pause movement" is gone (2026-12-31): the flowers and
          leaf shadows lean once when seen and the window light comes up like the sun (owner's pick), then all rest. Nothing may move by itself for more than 5 seconds.
-         Next the owner runs `/find-animation-opportunities` and picks from its list.
+         `/find-animation-opportunities` run 2027-01-01 over the shop's pages, with a look at what already moves.
+         The owner took all the recommended picks:
+         - Remove: the step drawings' pen and their hover scene (broken lines for a second, and the parts come
+           apart; the owner disliked both), and the arched windows' photos following the mouse (like the hero's).
+         - Shorten: page openings to about 0.6 s on shop, cart, checkout and account pages. Home, About and
+           Contact stay slow.
+         - Add: (1) checkout's new address fields and cash confirmation open softly, (2) coupon and discount line,
+           (3) errors under fields, (4) the phone occasions' text and dots, (5) review stars fill one by one,
+           (6) the tick after a verified email or a new password draws itself.
+         - Keep everything else that moves. Stay still: totals, delivery day and time, sections on scroll,
+           account tabs, the product page's small photos.
+         Home and About built 2027-01-01 from the mocks (still drawings and arches, addition 4).
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
       5. **Review.** `/review-animations`, the full tests, then merge.

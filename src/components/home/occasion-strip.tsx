@@ -117,7 +117,7 @@ export function OccasionStrip({ occasions, namesLabel, shopLabel, children }: Oc
               type="button"
               aria-pressed={index === current}
               onClick={() => choose(index)}
-              className="relative min-h-11 shrink-0 py-3 font-display text-[19px] leading-[23px] font-light whitespace-nowrap -outline-offset-2 aria-pressed:text-primary aria-pressed:after:absolute aria-pressed:after:inset-x-0 aria-pressed:after:bottom-1 aria-pressed:after:h-px aria-pressed:after:bg-primary"
+              className="relative min-h-11 shrink-0 py-3 font-display text-[19px] leading-[23px] font-light whitespace-nowrap -outline-offset-2 transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-1 after:h-px after:bg-primary after:opacity-0 after:transition-opacity after:duration-200 aria-pressed:text-primary aria-pressed:after:opacity-100"
             >
               {occasion.name}
             </button>
@@ -144,17 +144,16 @@ export function OccasionStrip({ occasions, namesLabel, shopLabel, children }: Oc
           </li>
         ))}
       </ul>
-      <div aria-hidden="true" data-slot="occasion-dots" className="mt-[14px] flex justify-center gap-[6px]">
+      <div aria-hidden="true" data-slot="occasion-dots" className="swipe-dots mt-[14px]">
         {occasions.map((occasion, index) => (
           <span
             key={occasion.slug}
             data-current={index === current ? "" : undefined}
-            className="h-1 w-[6px] rounded-full bg-ink opacity-30 data-current:w-[18px] data-current:bg-primary data-current:opacity-100"
           />
         ))}
       </div>
       <div className="page-wrap pt-4">
-        <div className="min-h-[46px]">
+        <div className="occasion-strip-texts min-h-[46px]">
           {occasions.map((occasion, index) => (
             <p
               key={occasion.slug}

@@ -56,7 +56,6 @@ const NEW_PIECE_FILES = [
   "src/components/garden/drawn-garden.tsx",
   "src/components/home/moments-row.tsx",
   "src/components/home/shelf-place.tsx",
-  "src/components/home/step-stage.tsx",
   "src/components/home/studio-shelf.tsx",
   "src/components/home/thread-to-card.tsx",
   "src/components/home/wall-decor.tsx",

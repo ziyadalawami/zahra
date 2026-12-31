@@ -148,6 +148,9 @@ JavaScript and with motion turned off, when nothing moves by itself. Sections of
 
 ## R12. The step drawings
 
+**Removed 2027-01-01** (animation round, the owner's choice): the pen, the scenes and `StepStage`. The drawings stay
+as below, drawn by the server and still. What follows is how it was.
+
 **Decision**: `step-drawings.tsx` is redrawn from `ink.js`: the same lines, split into parts that can move. They are still
 drawn by the server, finished. A small client wrapper starts the pen only if the step isn't on the screen yet, so
 nothing already seen disappears. After that, hover plays the scene; without a mouse, reaching the middle of the screen
