@@ -1779,7 +1779,7 @@ html[data-wait-photo] .hero-photo-enter {
  * gone, the flap folded back behind the card, the card standing out of it. The flap is two sheets
  * turning together: the outside faces you while it is closed, the inside once it is open, so the
  * card passes in front of it. Where scroll-driven animations work, motion is welcome and the screen
- * is tall enough, the section grows to a little over two screens and its stage holds still while
+ * is tall enough, the section grows to under two screens and its stage holds still while
  * the scroll plays it, both ways: the string slips off, the envelope settles as its flap folds back,
  * and the card rises. Only transform and opacity move: drawing the string out, or a glow behind the
  * envelope, made the browser repaint on every frame (measured 2026-12-22).
@@ -1893,7 +1893,7 @@ html[data-wait-photo] .hero-photo-enter {
       --env-rest: 262px;
       --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), var(--env-max));
       view-timeline: --gift block;
-      height: calc(230svh + var(--footer-arch));
+      height: calc(170svh + var(--footer-arch));
     }
     .gift-stage {
       position: sticky;

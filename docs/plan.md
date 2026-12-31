@@ -89,3 +89,5 @@ word, the basket icon.
 
 - Let staff upload a product's cut-out picture for the home page shelf (from 030).
 - Real photos of the three empty vases on the shelf, to replace the drawn ones (from 030).
+- A short `docs/design.md`: the design rules moved out of CLAUDE.md (which then points to it), plus a
+  motion part. Best after the moments row is picked, because its speeds become the motion rule.
