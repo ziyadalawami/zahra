@@ -38,7 +38,7 @@ const BODY_ID = "review-body";
 export function ReviewForm({ productSlug, displayName, existing }: ReviewFormProps) {
   const t = useTranslations("reviews");
   const locale = useLocale();
-  const [state, formAction] = useActionState<ReviewActionState, FormData>(saveReviewAction, INITIAL_REVIEW_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<ReviewActionState, FormData>(saveReviewAction, INITIAL_REVIEW_ACTION_STATE);
   const errorState = state.status === "error" ? state : null;
   const values = errorState?.values ?? { rating: existing?.rating ?? null, body: existing?.body ?? "" };
   function errorText(key: ReviewErrorKey | undefined | null): string | null {
@@ -72,6 +72,7 @@ export function ReviewForm({ productSlug, displayName, existing }: ReviewFormPro
     <form
       key={state.nonce ?? "initial"}
       action={formAction}
+      inert={pending}
       noValidate
       encType="multipart/form-data"
       data-slot="review-form"

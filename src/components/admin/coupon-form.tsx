@@ -35,7 +35,7 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
   const t = useTranslations("admin.coupons");
   const tCommon = useTranslations("admin.common");
   const locale = useLocale();
-  const [state, formAction] = useActionState<State, FormData>(saveCouponAction, INITIAL_ADMIN_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<State, FormData>(saveCouponAction, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const typed = state.data?.values;
   const fieldErrors = (state.fieldErrors ?? {}) as Partial<Record<CouponInputField, CouponInputErrorKey>>;
@@ -94,6 +94,7 @@ export function CouponEditorForm({ initial, coupon }: CouponEditorProps) {
     <form
       key={state.nonce ?? "initial"}
       action={formAction}
+      inert={pending}
       noValidate
       data-slot="coupon-editor"
       className="group/kind flex max-w-[880px] flex-col gap-4"

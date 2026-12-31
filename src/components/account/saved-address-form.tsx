@@ -57,7 +57,7 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
   const t = useTranslations("account");
   const tCheckout = useTranslations("checkout");
   const locale = useLocale();
-  const [state, formAction] = useActionState<AccountActionState, FormData>(
+  const [state, formAction, pending] = useActionState<AccountActionState, FormData>(
     addressId ? updateAddressAction : createAddressAction,
     INITIAL_ACCOUNT_ACTION_STATE,
   );
@@ -92,7 +92,7 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} noValidate className="panel flex flex-col gap-5 p-7">
+    <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="panel flex flex-col gap-5 p-7">
       <input type="hidden" name="locale" value={locale} />
       {addressId ? <input type="hidden" name="addressId" value={addressId} /> : null}
 

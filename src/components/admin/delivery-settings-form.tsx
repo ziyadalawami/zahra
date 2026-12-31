@@ -56,7 +56,7 @@ export function DeliverySettingsForm({
   const tSlots = useTranslations("delivery.slots");
   const locale = useLocale();
   const format = useFormatter();
-  const [state, formAction] = useActionState<State, FormData>(saveDeliverySettingsAction, INITIAL_ADMIN_ACTION_STATE);
+  const [state, formAction, pending] = useActionState<State, FormData>(saveDeliverySettingsAction, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const typed = state.data?.values;
   const fieldErrors = (state.fieldErrors ?? {}) as Record<string, DeliverySettingsErrorKey>;
@@ -107,6 +107,7 @@ export function DeliverySettingsForm({
     <form
       key={state.nonce ?? "initial"}
       action={formAction}
+      inert={pending}
       noValidate
       data-slot="delivery-settings-form"
       className="flex min-w-0 flex-col gap-3"

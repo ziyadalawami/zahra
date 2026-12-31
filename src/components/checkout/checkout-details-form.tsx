@@ -120,7 +120,7 @@ export function CheckoutDetailsForm({
 }: CheckoutDetailsFormProps) {
   const t = useTranslations("checkout");
   const locale = useLocale();
-  const [state, formAction] = useActionState<CheckoutActionState, FormData>(
+  const [state, formAction, pending] = useActionState<CheckoutActionState, FormData>(
     saveCheckoutDetailsAction,
     INITIAL_CHECKOUT_ACTION_STATE,
   );
@@ -211,6 +211,7 @@ export function CheckoutDetailsForm({
         key={formKey}
         ref={formRef}
         action={formAction}
+        inert={pending}
         noValidate
         data-slot="checkout-details"
         className={TWO_COLUMNS}
