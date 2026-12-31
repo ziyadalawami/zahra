@@ -50,7 +50,8 @@ Like every cart form, `fitCartLineAction` is passed straight to `useActionState`
 | Field | Form | Rule (data-model §3) |
 |---|---|---|
 | `stock` | create only | required, 0–9999 |
-| `stockChange` | edit only | optional signed whole number, `+12`, `12`, `-3` or `−3`; empty or 0 means none |
+| `stockDirection` | edit only | `add` (the default) or `remove` |
+| `stockChange` | edit only | optional whole number without a sign; empty or 0 means none |
 
 On an error the form returns, with the typed values kept (`key={state.nonce}`, 008), the field
 error and the current stock. A stale `version` (another admin saved other fields) is still

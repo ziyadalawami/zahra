@@ -151,7 +151,7 @@ A staff member opening the admin panel sees how many products are out of stock a
 **Stock count**
 
 - **FR-001**: Every product MUST have a stock count: a whole number from 0 to 9,999.
-- **FR-002**: When creating a product, staff MUST enter a starting stock (0 to 9,999). When editing, the form MUST show the current stock and take an optional signed change (for example +12 or −3), applied to the stock as it is at the moment of saving. Both work in both languages and without JavaScript. Invalid values, and changes that would take the stock below 0 or above 9,999, MUST be refused with a translated field error that names the current stock, keeping the other typed values.
+- **FR-002**: When creating a product, staff MUST enter a starting stock (0 to 9,999). When editing, the form MUST show the current stock and take an optional change, Add or Remove and a whole number (2026-12-31; it was one signed number), applied to the stock as it is at the moment of saving. Both work in both languages and without JavaScript. Invalid values, and changes that would take the stock below 0 or above 9,999, MUST be refused with a translated field error that names the current stock, keeping the other typed values.
 - **FR-003**: Stock changes from orders, cancellations or other admins MUST NOT make the product form out of date. The existing stale-save rule still applies to the product's other fields, and a stock change is saved together with them or not at all.
 - **FR-004**: Only staff MUST be able to change stock directly. The check happens on the server for every change.
 - **FR-005**: A product is **out of stock** when its stock is 0, and **low stock** when its stock is from 1 to 5 (one store-wide threshold of 5).

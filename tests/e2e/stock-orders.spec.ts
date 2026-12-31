@@ -73,10 +73,11 @@ async function orderStatus(orderNumber: string): Promise<string> {
   return row.status;
 }
 
-/** Applies a signed stock change through the admin product form. */
-async function adminChange(productId: string, change: string): Promise<void> {
+/** Adds (or, below 0, removes) stock through the admin product form. */
+async function adminChange(productId: string, change: number): Promise<void> {
   await admin.goto(`/en/admin/products/${productId}`);
-  await admin.getByRole("textbox", { name: "Change stock by" }).fill(change);
+  await admin.getByRole("radio", { name: change < 0 ? "Remove" : "Add", exact: true }).check();
+  await admin.getByRole("textbox", { name: "Change stock" }).fill(String(Math.abs(change)));
   await admin.locator('[data-slot="product-form"]').getByRole("button", { name: "Save product" }).last().click();
   await expect(admin).toHaveURL(/\?saved=1$/);
 }
@@ -226,7 +227,7 @@ test("stock always equals the start, plus admin changes, minus units held by ord
   const { email } = await signUpAndVerify(page);
   await logIn(page, { email });
 
-  await adminChange(product.id, "+5");
+  await adminChange(product.id, 5);
   adminSum += 5;
   await expectInvariant();
 
@@ -252,7 +253,7 @@ test("stock always equals the start, plus admin changes, minus units held by ord
   await expect(admin.getByText("The status is now Pending")).toBeVisible();
   await expectInvariant();
 
-  await adminChange(product.id, "-1");
+  await adminChange(product.id, -1);
   adminSum -= 1;
   await expectInvariant();
   expect(await readStock(product.id)).toBe(start + 4 - 3);
@@ -295,7 +296,7 @@ test("stock matches the SC-003 formula after a mixed sequence of placements, cha
   await logIn(page, { email });
 
   let adminSum = 0;
-  await adminChange(product.id, "+4");
+  await adminChange(product.id, 4);
   adminSum += 4;
 
   await addFromProductPage(page, product.slug, 3);
@@ -320,7 +321,7 @@ test("stock matches the SC-003 formula after a mixed sequence of placements, cha
   await changeStatus(c, "Cancelled");
   await expect(admin.getByText("The status is now Cancelled")).toBeVisible();
 
-  await adminChange(product.id, "-2");
+  await adminChange(product.id, -2);
   adminSum -= 2;
 
   // start + staff changes − units in non-cancelled orders (B: 2) − units in orders cancelled from a

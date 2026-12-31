@@ -21,6 +21,7 @@ import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "@/lib/catalog/slug";
 import { MAX_STOCK } from "@/lib/catalog/stock-rules";
 import { parseMoneyInput, type MoneyInputError } from "@/lib/money";
 import { arrangePhotos, parsePhotoChoice } from "./photo-roles";
+import { parseStockChange, STOCK_DIRECTIONS } from "./stock-change";
 import { slugify } from "./slugify";
 
 /**
@@ -69,7 +70,8 @@ export type ProductFormInput = {
   version?: string;
   /** New products only: the starting stock (specs/011-product-inventory FR-002). */
   stock?: string;
-  /** Edits only: a signed change such as `+12` or `-3`, applied when saving (research R8). */
+  /** Edits only: Add or Remove and a plain number, applied when saving (research R8). */
+  stockDirection?: string;
   stockChange?: string;
 };
 
@@ -222,8 +224,6 @@ const version = z
 
 /** Digits only, Latin or Arabic-Indic (specs/011-product-inventory data-model.md §3). */
 const STOCK_TEXT = /^\d{1,4}$/;
-/** An optional sign, then one to four digits; the Unicode minus (U+2212) counts as `-`. */
-const STOCK_CHANGE_TEXT = /^([+-]?)(\d{1,4})$/;
 
 /** A new product's starting stock: required, 0–9999. `undefined` when not sent (an edit). */
 const startingStock = z
@@ -240,20 +240,17 @@ const startingStock = z
     return value;
   });
 
-/** An edit's stock change: empty or missing means 0 (no change). The range is checked when saving. */
+/** The number of an edit's stock change: empty or missing means 0. The range is checked when saving. */
 const stockChange = z
   .string()
   .optional()
   .transform((raw, context) => {
-    const text = toLatinDigits((raw ?? "").trim()).replace(/−/g, "-");
-    if (text === "") return 0;
-    const match = STOCK_CHANGE_TEXT.exec(text);
-    if (!match) {
+    const amount = parseStockChange("add", raw ?? "");
+    if (amount === null) {
       context.issues.push({ code: "custom", message: "stockChangeInvalid", input: raw });
       return z.NEVER;
     }
-    const value = Number.parseInt(match[2], 10);
-    return match[1] === "-" ? -value : value;
+    return amount;
   });
 
 /** The product schema for a currency with `fractionDigits` decimals (2 for USD). */
@@ -303,6 +300,7 @@ export function productInputSchema(fractionDigits: number) {
       hoverPhoto: photoChoice,
       version,
       stock: startingStock,
+      stockDirection: z.enum(STOCK_DIRECTIONS).catch("add"),
       stockChange,
     })
     // Cross-field rules run even when other fields failed, so every error shows at once (FR-009).
@@ -331,7 +329,7 @@ export function productInputSchema(fractionDigits: number) {
       { when: () => true },
     )
     .transform((input) => {
-      const { price, mainPhoto, hoverPhoto, photos: rows, stock, stockChange: change, ...rest } = input;
+      const { price, mainPhoto, hoverPhoto, photos: rows, stock, stockDirection, stockChange: amount, ...rest } = input;
       // The main photo moves to the front; exactly one other photo is the hover (FR-021–FR-024).
       const arranged = arrangePhotos(rows, mainPhoto, hoverPhoto);
       const photos = arranged.photos.map((photo, index) => ({ ...photo, isHover: index === arranged.hoverAt }));
@@ -343,7 +341,7 @@ export function productInputSchema(fractionDigits: number) {
         slug: input.slug === "" ? slugify(input.nameEn) : input.slug,
         priceMinor: price,
         stock: isEdit ? undefined : stock,
-        stockChange: isEdit ? change : 0,
+        stockChange: isEdit && amount > 0 ? (stockDirection === "remove" ? -amount : amount) : 0,
       };
     });
 }
@@ -413,7 +411,7 @@ function text(formData: FormData, name: string): string {
 
 function optionalText(
   formData: FormData,
-  name: "mainPhoto" | "hoverPhoto" | "stock" | "stockChange",
+  name: "mainPhoto" | "hoverPhoto" | "stock" | "stockDirection" | "stockChange",
 ): Partial<Record<typeof name, string>> {
   const value = formData.get(name);
   return typeof value === "string" ? { [name]: value } : {};
@@ -449,6 +447,7 @@ export function readProductForm(formData: FormData): ProductFormInput {
     ...optionalText(formData, "mainPhoto"),
     ...optionalText(formData, "hoverPhoto"),
     ...optionalText(formData, "stock"),
+    ...optionalText(formData, "stockDirection"),
     ...optionalText(formData, "stockChange"),
     ...(typeof versionValue === "string" ? { version: versionValue } : {}),
   };

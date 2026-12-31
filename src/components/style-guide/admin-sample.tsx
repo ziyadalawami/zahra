@@ -8,6 +8,7 @@ import { AdminTableLink } from "@/components/admin/admin-table-link";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 import { AdminTopBar } from "@/components/admin/admin-top-bar";
 import { FilterLinks } from "@/components/admin/filter-links";
+import { StockChangeField } from "@/components/admin/stock-change-field";
 import { Price } from "@/components/catalog/price";
 import { StatusPill } from "@/components/ui/status-pill";
 import { Switch } from "@/components/ui/switch";
@@ -63,6 +64,9 @@ export async function AdminSample({ products }: { products: readonly ProductCard
                 current: status === "PENDING",
               }))}
             />
+            <div className="max-w-[505px]">
+              <StockChangeField id="style-guide-stock" currentStock={20} defaultDirection="add" defaultValue="12" error={null} />
+            </div>
           </div>
           <AdminPanel id="style-guide-history" title={t("history")}>
             <AdminHistory

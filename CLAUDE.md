@@ -127,6 +127,7 @@ The 2026-11 storefront and admin redesign (branch `site-redesign`, merged) has n
     - A page starts with `AdminHeading`; its content sits in `AdminPanel`s. Lists are an `AdminTable` from `lg` and `AdminCard` links on phones, both in the page, so a test must pick the visible one. In a table the first cell's `AdminTableLink` opens the row.
     - Statuses and sort choices are `FilterLinks`, which keep the other filters and drop the page number. On orders, date, time slot, payment and coupon are behind "More filters", which opens by itself while one is in use.
     - An order's payment is one label (`adminPaymentLabel`); its history starts with "Placed" (`orderHistory`). `AdminHistory` draws it, and a review's decisions.
+    - `StockChangeField` is Add or Remove with a number and − / + buttons; `stock-change.ts` has its rule, shared with the server.
     - `Switch` and `Select` (`src/components/ui/`) are a native checkbox and a native select. `SaveBar` holds a form page's buttons.
     - Missing and broken admin pages show `ErrorScene` without the frame.
   - Icons are Lucide at `strokeWidth={1.25}`. The one exception is Google's own "G" on the Google button (`public/images/brand/google-g.svg`, unaltered).

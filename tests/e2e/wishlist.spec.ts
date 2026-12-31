@@ -233,7 +233,8 @@ test.describe("the wishlist page (US3)", () => {
     await page.goto("/en/wishlist");
     await expect(page).toHaveURL(/\/en\/login\?/);
     expect(new URL(page.url()).searchParams.get("reason")).toBe("wishlist");
-    await expect(page.locator('[data-slot="login-reason"]')).toBeVisible();
+    // While the page streams in, a hidden copy of the note can be there too.
+    await expect(page.locator('[data-slot="login-reason"]').filter({ visible: true })).toHaveCount(1);
     await logInHere(page, account.email);
     await expect(page).toHaveURL(/\/en\/wishlist$/);
   });

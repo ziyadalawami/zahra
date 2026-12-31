@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { saveProductAction, type PhotoUploadError, type ProductActionData } from "@/app/[locale]/admin/products/actions";
 import { ButtonLink } from "@/components/layout/button-link";
@@ -35,9 +35,9 @@ import { DeleteProductForm } from "./delete-product-form";
 import { PhotoManager, type PhotoItemInput } from "./photo-manager";
 import { parsePhotoChoice } from "@/lib/admin/photo-roles";
 import { SlugField } from "./slug-field";
+import { StockChangeField } from "./stock-change-field";
 import { SaveBar } from "./save-bar";
 import { SubmitButton } from "./submit-button";
-import { formatCount } from "@/lib/locale-format";
 
 export type ProductFormOption = { id: string; name: string };
 
@@ -137,7 +137,6 @@ export function ProductForm({
   const tScent = useTranslations("flowerInfo.scent");
   const tColors = useTranslations("catalog.colors");
   const locale = useLocale();
-  const format = useFormatter();
   const [state, formAction, pending] = useActionState<State, FormData>(saveProductAction, INITIAL_ADMIN_ACTION_STATE);
   const noticeRef = useRef<HTMLDivElement>(null);
   const values = state.data?.form ?? initial;
@@ -400,32 +399,13 @@ export function ProductForm({
             <FieldError id={`${fieldId("stock")}-error`} text={errorText("stock")} />
           </div>
         ) : (
-          <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <label htmlFor={fieldId("stockChange")} className="text-sm font-medium text-ink">
-                {t("stock.changeLabel")}
-              </label>
-              <p className="label-text text-muted-foreground" data-slot="current-stock">
-                {t("stock.current", { count: shownStock ?? 0 })}
-              </p>
-            </div>
-            <Input
-              id={fieldId("stockChange")}
-              name="stockChange"
-              dir="ltr"
-              inputMode="text"
-              autoComplete="off"
-              defaultValue={values.stockChange ?? ""}
-              maxLength={8}
-              className="text-start"
-              aria-invalid={fieldErrors.stockChange ? true : undefined}
-              aria-describedby={describedBy("stockChange", `${fieldId("stockChange")}-hint`)}
-            />
-            <p id={`${fieldId("stockChange")}-hint`} className="text-[13px] leading-[1.45] text-muted-foreground">
-              {t("stock.changeHint", { example: formatCount(format, 12) })}
-            </p>
-            <FieldError id={`${fieldId("stockChange")}-error`} text={errorText("stockChange")} />
-          </div>
+          <StockChangeField
+            id={fieldId("stockChange")}
+            currentStock={shownStock ?? 0}
+            defaultDirection={values.stockDirection === "remove" ? "remove" : "add"}
+            defaultValue={values.stockChange ?? ""}
+            error={errorText("stockChange")}
+          />
         )}
           <Switch name="featured" defaultChecked={values.featured} className="lg:mt-[26px]">
             {t("form.fields.featured")}

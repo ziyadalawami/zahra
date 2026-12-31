@@ -6,7 +6,7 @@ import { waitForHydration } from "./helpers/checkout";
 import { expect, randomIp, sql, test } from "./helpers/users";
 
 // specs/011-product-inventory US1 (FR-001–FR-004, research R8, tasks T013): staff set a starting
-// stock on new products and change it on edits by a signed amount applied when saving. Runs in the
+// stock on new products and change it on edits with Add or Remove and a number, applied when saving. Runs in the
 // serial `catalog-mutating` project; it changes only products it creates.
 
 test.describe.configure({ mode: "serial", timeout: 120_000 });
@@ -28,7 +28,15 @@ function form(page: Page): Locator {
 }
 
 function changeField(page: Page): Locator {
-  return page.getByRole("textbox", { name: "Change stock by" });
+  return page.getByRole("textbox", { name: "Change stock" });
+}
+
+function direction(page: Page, name: "Add" | "Remove"): Locator {
+  return form(page).getByRole("radio", { name, exact: true });
+}
+
+function message(page: Page): Locator {
+  return form(page).locator('[data-slot="stock-message"]');
 }
 
 async function openEdit(page: Page, id: string, locale: "en" | "ar" = "en"): Promise<void> {
@@ -63,7 +71,7 @@ test("the add form asks for a starting stock (US1-6)", async ({ page }) => {
   await expect(changeField(page)).toHaveCount(0);
 });
 
-test("a signed change is added to the stock, and out-of-range or malformed changes are refused (US1-1–US1-4)", async ({
+test("stock is added or removed, and out-of-range or malformed changes are refused (US1-1–US1-4)", async ({
   page,
 }) => {
   const product = await tempProduct();
@@ -73,7 +81,11 @@ test("a signed change is added to the stock, and out-of-range or malformed chang
   await expect(form(page).locator('[data-slot="current-stock"]')).toHaveText("In stock: 20");
   await expectNoSeriousA11yIssues(page);
 
-  await changeField(page).fill("+5");
+  await expect(direction(page, "Add")).toBeChecked();
+  await changeField(page).fill("4");
+  await page.getByRole("button", { name: "One more" }).click();
+  await expect(changeField(page)).toHaveValue("5");
+  await expect(message(page)).toHaveText("After saving: 25");
   await save(page);
   await expect(page).toHaveURL(new RegExp(`/en/admin/products/${product.id}\\?saved=1$`));
   await expect(form(page).locator('[data-slot="current-stock"]')).toHaveText("In stock: 25");
@@ -82,17 +94,20 @@ test("a signed change is added to the stock, and out-of-range or malformed chang
 
   // Below 0: refused with the current stock, and the other typed values are kept.
   await page.getByLabel("Name in English").fill(`${product.nameEn} kept`);
-  await changeField(page).fill("-30");
+  await direction(page, "Remove").check();
+  await changeField(page).fill("30");
+  await expect(message(page)).toHaveText("You can remove 25 at most.");
   await save(page);
   await expect(form(page)).toContainText("That change would take the stock outside 0–9,999. There are 25 in stock now.");
-  await expect(changeField(page)).toHaveValue("-30");
+  await expect(changeField(page)).toHaveValue("30");
+  await expect(direction(page, "Remove")).toBeChecked();
   await expect(changeField(page)).toBeFocused();
   await expect(page.getByLabel("Name in English")).toHaveValue(`${product.nameEn} kept`);
   expect(await readStock(product.id)).toBe(25);
   const [row] = await sql<{ name_en: string }>("select name_en from products where id = $1", [product.id]);
   expect(row.name_en).toBe(product.nameEn);
 
-  for (const bad of ["2.5", "abc"]) {
+  for (const bad of ["2.5", "-3"]) {
     await changeField(page).fill(bad);
     // Both refusals show the same text, so wait for this save's own answer to be on the page (it
     // moves focus from Save to the field): it remounts the form and overwrites the next value typed.
@@ -100,11 +115,11 @@ test("a signed change is added to the stock, and out-of-range or malformed chang
     await save(page);
     await answered;
     await expect(changeField(page)).toBeFocused();
-    await expect(form(page)).toContainText("Enter a whole number with an optional + or −");
+    await expect(form(page)).toContainText("Enter a whole number, such as 12");
   }
 
-  // The Unicode minus and an unsigned number both work.
-  await changeField(page).fill("−4");
+  // Remove is still chosen after the refusals.
+  await changeField(page).fill("4");
   await save(page);
   // The URL already ends in ?saved=1 from the first save, so wait for the new stock instead.
   await expect(form(page).locator('[data-slot="current-stock"]')).toHaveText("In stock: 21");
@@ -124,15 +139,16 @@ test("while a save is running the fields take no typing, which the answer would 
   });
 
   const field = page.locator("#product-stockChange");
-  await field.fill("-30");
+  await direction(page, "Remove").check();
+  await field.fill("30");
   await save(page);
   await expect(page.getByRole("button", { name: "Saving" }).last()).toBeVisible();
   await field.focus();
   await page.keyboard.type("7");
-  await expect(field).toHaveValue("-30");
+  await expect(field).toHaveValue("30");
   release();
   await expect(form(page)).toContainText("That change would take the stock outside");
-  await expect(field).toHaveValue("-30");
+  await expect(field).toHaveValue("30");
   await expect(field).toBeFocused();
 });
 
@@ -143,7 +159,7 @@ test("orders placed while the form is open don't make the stock change stale (US
   await waitForHydration(page);
   // Two units sell meanwhile (an order, or another admin's change).
   await setStock(product.id, 18);
-  await changeField(page).fill("+5");
+  await changeField(page).fill("5");
   await save(page);
   await expect(page).toHaveURL(/\?saved=1$/);
   expect(await readStock(product.id)).toBe(23);
@@ -154,11 +170,12 @@ test("stock changes work without JavaScript and with Arabic digits", async ({ br
   const page = await noJsAdmin(browser, baseURL);
   await openEdit(page, product.id, "ar");
   await expect(form(page).locator('[data-slot="current-stock"]')).toHaveText("المتوفر في المخزون: 20");
-  await page.getByRole("textbox", { name: "تعديل المخزون بمقدار" }).fill("٣");
+  await page.getByRole("textbox", { name: "تعديل المخزون" }).fill("٣");
   await save(page, "ar");
   await expect(page).toHaveURL(/\?saved=1$/);
   expect(await readStock(product.id)).toBe(23);
-  await page.getByRole("textbox", { name: "تعديل المخزون بمقدار" }).fill("-100");
+  await form(page).getByRole("radio", { name: "إزالة", exact: true }).check();
+  await page.getByRole("textbox", { name: "تعديل المخزون" }).fill("100");
   await save(page, "ar");
   await expect(form(page)).toContainText("المتوفر الآن 23");
   expect(await readStock(product.id)).toBe(23);

@@ -51,8 +51,8 @@ existing cart live region.
   sell now".
 - **Edit**:
   - read-only text "In stock: N";
-  - a "Change stock by" `Input` (`inputMode="text"`, so a sign can be typed on phones) with the
-    hint "For example +12 after a delivery, or -3 for wilted flowers";
+  - "Change stock" (`StockChangeField`, 2026-12-31): Add or Remove, a plain number with − and +
+    buttons, and a line with the stock after saving;
   - the field error shows the current stock.
 - The fields sit in their own fieldset after "Price".
 
