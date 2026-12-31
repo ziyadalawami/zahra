@@ -65,14 +65,15 @@ word, the basket icon.
       - Account and auth: tabs, empty states, the auth card
       - Admin: none, staff tools stay still
       Order planned 2026-12-31, one step at a time; the owner says when the next one starts:
-      1. **Smooth scrolling.** Measure what stutters on the home page, in Zen and in Chrome, then fix the
-         cause. Done when the owner scrolls it in Zen and it feels soft.
-      2. **"Made for your moments", endless.** Scrolling down moves the row one way, up the other, and it
-         never reaches an end (it now arrives when the row reaches the top of the screen, which feels like a
-         hard stop). It glides on after the scroll stops, a little longer after a fast one, up to a gentle top
-         speed. The page itself never stops. Three working mocks with different softness; the owner picks one,
-         and its speeds become the rule for the rest. Phones keep the swipe; motion off keeps a still row.
-      3. **What else should move.** The owner runs `/find-animation-opportunities` and picks from its list.
+      1. **Smooth scrolling.** Done 2026-12-31: the page itself was smooth, the moments row ticked (step 2), and
+         the gift envelope held the page too long, so its hold was cut to about half.
+      2. **"Made for your moments", endless.** Built 2026-12-31. The owner picked "Middle", then had it smoothed
+         so a wheel's notches aren't felt, and asked for moving it by hand and an endless swipe on phones. Its
+         speeds (`SOFTNESS`) are the rule for the rest. The page itself never stops; motion off keeps a still row.
+      3. **What else should move.** First the shelf's "Pause movement": nobody can tell what it does, because
+         the swaying it stops is hardly noticeable (owner, 2026-12-31). Drop it, or make the movement worth
+         pausing; without the button, nothing may keep moving by itself for more than 5 seconds.
+         Then the owner runs `/find-animation-opportunities` and picks from its list.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
       5. **Review.** `/review-animations`, the full tests, then merge.

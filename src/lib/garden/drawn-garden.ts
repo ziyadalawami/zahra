@@ -27,6 +27,8 @@ export type GardenOptions = {
   startAt: number;
   /** Finished clumps that rise from the ground, on every screen: for a garden that also moves. */
   clumps?: boolean;
+  /** The garden's end meets its start: what moves it may stand a canvas one width further on. */
+  loops?: boolean;
 };
 
 const DEGREES = 180 / Math.PI;
@@ -362,6 +364,11 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
     paintSome();
   }
 
+  /** Where `x` stands nearest to `place` in a garden that goes round. */
+  function nearest(x: number, place: number) {
+    return x - width * Math.round((x - place) / width);
+  }
+
   function step(now: number) {
     const elapsed = Math.min(40, now - lastFrame || 16);
     lastFrame = now;
@@ -375,14 +382,15 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
     const screenEnd = isWide ? screenStart + window.innerWidth + 120 : width;
     for (const flower of flowers) {
       const { stem } = flower;
-      if (stem.x < screenStart || stem.x > screenEnd) continue;
+      const x = options.loops ? nearest(stem.x, (screenStart + screenEnd) / 2) : stem.x;
+      if (x < screenStart || x > screenEnd) continue;
       if (flower.grown < 1) {
         flower.bornAt ||= now + flower.wait;
         flower.grown = easeOutCubic((now - flower.bornAt) / 1300);
         moving = true;
       }
       // Flowers part round the pointer: those on its left lean left, those on its right lean right.
-      const distance = stem.x - pointerX;
+      const distance = x - pointerX;
       const nearness = Math.exp(-(distance * distance) / (options.reach * options.reach));
       const level = clamp((pointerY - (ground - stem.height - 70)) / 60);
       const push = nearness * level * Math.min(1, Math.abs(distance) / 22) * options.push;

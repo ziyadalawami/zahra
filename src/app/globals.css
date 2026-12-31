@@ -1426,11 +1426,11 @@
   height: calc(600 * var(--wz));
 }
 /*
- * The flow, all in CSS, so it works from the first paint and stays smooth while the page is still
- * loading (it was a script's work, and people had scrolled past before the script started). From
- * `lg` it follows the page: it sets off once most of the first photo is in view and has arrived
- * when the row reaches the top of the screen, slow at both ends. Swiped by hand, only the flowers
- * behind drift. A browser that can't tie an animation to the scroll gets the row to swipe.
+ * The flow. From `lg`, with motion on, a script moves the row while the page scrolls (moments-row.tsx):
+ * endless, one way going down and the other going up, gliding on softly when the page rests. On every
+ * screen the same script lets a hand move it (`data-endless`). Until it starts the row stands at its
+ * beginning, and on phones it swipes like any row, with the flowers behind drifting in CSS. Without
+ * JavaScript, or with motion off, it stays that plain row.
  */
 .moments-track {
   --flow: -1;
@@ -1438,57 +1438,60 @@
     --flow: 1;
   }
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (width < 64rem) {
     .moments-row {
       container-type: inline-size;
       scroll-timeline: --moments-swipe inline;
-      view-timeline: --moments-pass block;
-    }
-    .moments-track {
-      --way: calc((var(--row) - 100cqw) * var(--flow));
     }
     .moments-far {
-      --share: -0.12;
-      animation: moments-flow linear both;
+      --way: calc((var(--row) - 100cqw) * var(--flow));
+      animation: moments-drift linear both;
       animation-timeline: --moments-swipe;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
-    .moments-row {
-      overflow: hidden;
-    }
-    .moments-track,
-    .moments-far,
-    .moments-near,
-    .moment-label {
-      animation: moments-flow cubic-bezier(0.3333, 0, 0.6667, 1) both;
-      animation-timeline: --moments-pass;
-      animation-range: entry-crossing 72% exit-crossing 0%;
-    }
-    .moments-track {
-      --share: 1;
-    }
-    /* The flowers behind come more slowly than the photos, those in front a little faster. */
-    .moments-far {
-      --share: -0.14;
-    }
-    .moments-near,
-    .moment-label {
-      --share: 0.07;
-    }
+}
+@keyframes moments-drift {
+  to {
+    transform: translateX(calc(var(--way) * -0.12));
   }
 }
-@keyframes moments-flow {
-  from {
-    transform: none;
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (width >= 64rem) {
+  .moments-row {
+    overflow: hidden;
   }
-  to {
-    transform: translateX(calc(var(--way) * var(--share)));
+}
+.moments-row[data-endless] {
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  .moments-track,
+  .moments-far,
+  .moments-near {
+    will-change: transform;
+  }
+  .moments-far {
+    animation: none;
+  }
+  /* While it moves, photos passing under a resting mouse don't zoom, and their tilt for that zoom
+     (`photo-steady`) rests: it made Firefox draw each of them the slow way on every frame. */
+  &[data-moving] .moment {
+    pointer-events: none;
+    img {
+      rotate: none;
+    }
+  }
+  &[data-dragging] {
+    cursor: grabbing;
   }
 }
 .moments-garden {
   height: calc(var(--garden-height) * var(--wz));
+}
+/* Its canvases may stand one row further on (use-endless-row.ts): cut it only at the ground. */
+.moments-garden[data-clumps] {
+  clip-path: inset(-60px -110% 0);
 }
 .moment {
   --x: calc(var(--x-phone) / var(--row-phone));

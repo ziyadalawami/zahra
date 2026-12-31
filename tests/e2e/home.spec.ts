@@ -198,7 +198,7 @@ test.describe("home page (US4)", () => {
   });
 
   for (const locale of ["en", "ar"] as const) {
-    test(`on desktop the moments pass as the page scrolls, and the page never stops (${locale})`, async ({ browser }) => {
+    test(`on desktop the moments pass without an end as the page scrolls, and by hand (${locale})`, async ({ browser }) => {
       const context = await browser.newContext({
         reducedMotion: "no-preference",
         viewport: { width: 1440, height: 900 },
@@ -210,25 +210,63 @@ test.describe("home page (US4)", () => {
       const photos = row.locator("li");
       await expect(photos).toHaveCount(5);
       const start = await row.evaluate((element) => element.getBoundingClientRect().top + window.scrollY - 700);
+      // How far the row has come, and its length: it goes round when it gets there.
       const sign = locale === "ar" ? 1 : -1;
-      const shifts: number[] = [];
+      const come = async () =>
+        sign * (await row.locator(".moments-track").evaluate((track) => new DOMMatrix(getComputedStyle(track).transform).e));
+      const length = await row.locator(".moments-track").evaluate((track) => (track as HTMLElement).offsetWidth);
+      const rested = () => expect(row).not.toHaveAttribute("data-moving", "", { timeout: 10_000 });
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start);
+      await rested();
       await page.mouse.move(700, 450);
+      const shifts = [await come()];
       for (let turn = 0; turn < 7; turn += 1) {
         const before = await page.evaluate(() => window.scrollY);
         await page.mouse.wheel(0, 100);
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before + 100);
         await page.waitForTimeout(60);
-        shifts.push(
-          sign * (await row.locator(".moments-track").evaluate((track) => new DOMMatrix(getComputedStyle(track).transform).e)),
-        );
+        shifts.push(await come());
       }
+      // It glides on once the page rests, and stops by itself.
+      await rested();
+      shifts.push(await come());
       expect(shifts).toEqual([...shifts].sort((a, b) => a - b));
-      expect(shifts.at(-1)!).toBeGreaterThan(400);
-      await expect(photos.last()).toBeInViewport({ ratio: 0.9 });
-      // The way back is the same.
-      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start);
-      await expect(photos.first()).toBeInViewport({ ratio: 0.2 });
+      expect(shifts.at(-1)! - shifts[0]).toBeGreaterThan(400);
+      expect(shifts.at(-1)! - shifts.at(-2)!).toBeGreaterThan(100);
+      // Going up moves it the other way.
+      await page.mouse.wheel(0, -100);
+      await expect.poll(come).toBeLessThan(shifts.at(-1)! - 20);
+      await rested();
+
+      // By hand: it follows the mouse, and stays where it is held before it is let go.
+      const box = (await row.boundingBox())!;
+      const held = await come();
+      await page.mouse.move(700, box.y + 100);
+      await page.mouse.down();
+      await page.mouse.move(700 + sign * 200, box.y + 100, { steps: 5 });
+      await page.waitForTimeout(200);
+      await page.mouse.up();
+      await rested();
+      expect(await come()).toBeCloseTo(held + 200, 0);
+      // The arrow keys take it past its end, where the first photo comes round again.
+      await row.focus();
+      let last = await come();
+      let wentRound = false;
+      for (let press = 0; press < Math.ceil(length / (1440 * 0.3)) + 1; press += 1) {
+        await page.keyboard.press(locale === "ar" ? "ArrowLeft" : "ArrowRight");
+        await expect(row).toHaveAttribute("data-moving", "");
+        await rested();
+        const now = await come();
+        if (now < last) wentRound = true;
+        last = now;
+        await expect
+          .poll(() => photos.evaluateAll((all) => all.filter((photo) => {
+            const { left, right } = photo.getBoundingClientRect();
+            return right > 0 && left < window.innerWidth;
+          }).length))
+          .toBeGreaterThanOrEqual(3);
+      }
+      expect(wentRound).toBe(true);
       await context.close();
     });
 

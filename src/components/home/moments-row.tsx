@@ -6,6 +6,7 @@ import { DrawnGarden } from "@/components/garden/drawn-garden";
 import { getDirection } from "@/i18n/locale-config";
 import type { GardenHeight } from "@/lib/garden/garden-plan";
 import { isBeforePhoto, MOMENTS_GARDEN_HEIGHT, MOMENTS_WIDTH } from "@/lib/home/moments-flow";
+import { useEndlessRow } from "@/lib/home/use-endless-row";
 import { whenIdle } from "@/lib/motion/when-idle";
 import { useDesktop, useMotionWelcome } from "@/lib/motion/use-motion";
 
@@ -18,24 +19,23 @@ type MomentsRowProps = {
 
 /**
  * The garden of "Made for your moments" (specs/030-home-depth-motion FR-020 to FR-022, research R6,
- * mock look A). It is a row that scrolls sideways by hand: swiped, or moved with the arrow keys. On
- * desktop with motion on it follows the page instead, which never stops for it: the photos pass while
- * the page scrolls on, with flowers behind and in front moving at their own pace. All of that
- * movement is CSS (globals.css, "Moments"); nothing here waits for it or drives it.
+ * mock look A). A row without an end that is moved by hand: dragged, swiped, or with the arrow keys.
+ * On desktop the photos also pass while the page scrolls on, with flowers behind and in front moving
+ * at their own pace (`useEndlessRow`). The page never stops for it. With motion off, or without
+ * JavaScript, it is a plain row that scrolls sideways.
  */
 export function MomentsRow({ label, children }: MomentsRowProps) {
   const row = useRef<HTMLDivElement>(null);
   const isRtl = getDirection(useLocale()) === "rtl";
   const desktop = useDesktop();
   const moves = useMotionWelcome();
-  // The same question the CSS asks. False on the server, where the first two are.
-  const flows = desktop && moves && CSS.supports("animation-timeline: view()");
+  // The same question the CSS asks. False on the server.
+  const flows = desktop && moves;
+  useEndlessRow(row, { active: moves, followsPage: desktop, isRtl });
 
   useEffect(() => {
     const element = row.current;
     if (!flows || !element) return;
-    // Swiped by hand before the window grew to desktop size.
-    element.scrollLeft = 0;
     // The photos pass within one screen of scrolling, which is too short to fetch them on the way.
     return whenIdle(() => {
       for (const photo of element.querySelectorAll("img")) photo.loading = "eager";
@@ -57,7 +57,7 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
       data-garden-area=""
       role="group"
       aria-label={label}
-      tabIndex={flows ? undefined : 0}
+      tabIndex={0}
       className="moments-row scrollbar-none"
       style={
         {
@@ -81,6 +81,7 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
             push={0.2}
             reach={230}
             startAt={0.1}
+            loops={moves}
           />
         </div>
         {children}
@@ -97,6 +98,7 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
             push={0.46}
             reach={160}
             startAt={0.1}
+            loops={moves}
           />
         </div>
       </div>
