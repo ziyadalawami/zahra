@@ -995,8 +995,9 @@
 /*
  * Walls (wall-decor.tsx, 030 FR-011, mock `.wall-leaf`, `.wall-light`, `.thing`): the soft shadows
  * on the home page's walls and the plants that stand along them. `--u` is the mock's unit: every
- * plant, flower and vase is measured in it. What sways by itself rests while it is off the screen or
- * the page scrolls (`data-away`, sway-rest.tsx) and when the visitor pauses it (`data-still`, shelf-pause.tsx).
+ * plant, flower and vase is measured in it. What sways by itself does it once,
+ * like a breeze passing, and then rests: it moves only while it is seen and the page is still
+ * (`data-seen`, sway-once.tsx), and for less than 5 seconds, so nobody needs a button to stop it.
  */
 :root {
   --u: 0.6px;
@@ -1014,7 +1015,7 @@
 .wall-leaf {
   opacity: 0.15;
   transform-origin: 0 0;
-  animation: sway-leaf 11s ease-in-out infinite alternate;
+  animation: sway-leaf 4.6s ease-in-out;
   &:dir(rtl) {
     transform-origin: 100% 0;
   }
@@ -1036,46 +1037,32 @@
 }
 .wall-light {
   opacity: 0.2;
-  animation: sway-light 14s ease-in-out infinite alternate;
+  animation: sway-light 3.6s ease-in-out;
 }
+/* Each leans once and settles where it rests, so nothing jumps or swings like a pendulum. */
 @keyframes sway-leaf {
-  from {
-    rotate: -1.1deg;
-  }
-  to {
-    rotate: 1.5deg;
+  40% {
+    rotate: 1.4deg;
   }
 }
+/* Light doesn't sway: it comes up, as when the sun leaves a cloud. */
 @keyframes sway-light {
   from {
-    translate: -6px 0;
-  }
-  to {
-    translate: 8px 3px;
+    opacity: 0.04;
   }
 }
 @keyframes sway-flower {
-  from {
-    rotate: -0.7deg;
-  }
-  to {
-    rotate: 0.8deg;
+  40% {
+    rotate: 1.8deg;
   }
 }
-/* Above the animations set further down, whose shorthand would start them again. */
-[data-sway][data-away],
-[data-away] [data-sway],
-[data-still] [data-sway] {
+/* Above the animations set further down, whose shorthand would start them. */
+[data-sway]:not([data-seen], [data-seen] *) {
   animation-play-state: paused !important;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   [data-sway] {
     animation: none !important;
-  }
-}
-@media (prefers-reduced-motion: reduce), (scripting: none) {
-  .shelf-pause {
-    display: none;
   }
 }
 .wall-plant {
@@ -1264,15 +1251,17 @@
   transform-origin: inherit;
 }
 .shelf-sway[data-sway] {
-  animation: sway-flower 6.5s ease-in-out infinite alternate;
+  /* Once it has grown, and one after another, as the breeze goes along the shelf. */
+  animation: sway-flower 3.4s ease-in-out 0.9s;
 }
-.shelf-place:nth-child(2n) .shelf-sway[data-sway] {
-  animation-duration: 7.6s;
-  animation-delay: -3s;
+.shelf-place:nth-child(2) .shelf-sway[data-sway] {
+  animation-delay: 1.05s;
 }
-.shelf-place:nth-child(3n) .shelf-sway[data-sway] {
-  animation-duration: 8.4s;
-  animation-delay: -5s;
+.shelf-place:nth-child(3) .shelf-sway[data-sway] {
+  animation-delay: 1.2s;
+}
+.shelf-place:nth-child(4) .shelf-sway[data-sway] {
+  animation-delay: 1.35s;
 }
 @media (hover: hover) {
   .shelf-button:hover + .shelf-picture .shelf-flower {

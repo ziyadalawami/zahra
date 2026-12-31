@@ -200,8 +200,9 @@ the steps and tap the footer flowers.
   stand on the shelf.
 - **FR-036**: In each place, products staff marked as featured MUST come first. A place keeps its own vase, so it
   only holds products that fit it, and two featured products that need the same vase follow each other.
-- **FR-037**: The section MUST link to all products and offer "Pause movement", which stops the page's
-  decorative movement until it is pressed again.
+- **FR-037** (changed 2026-12-31): The section MUST link to all products. The page's decorative movement plays
+  once when it is seen, for less than 5 seconds, and then rests. It replaced "Pause movement", because nobody
+  could tell what that button stopped.
 - **FR-038**: The current sample products that suit the shelf MUST get their cut-out pictures in this
   feature. Staff can't add one yet, so a product they create stays off the shelf.
 - **FR-039**: The flowers MUST stand in the mock's three drawn vases, each of which can later be swapped

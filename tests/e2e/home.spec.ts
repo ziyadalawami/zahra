@@ -151,8 +151,6 @@ test.describe("home page (US4)", () => {
       await expect(place.getByRole("status")).toHaveText(`${nameOf(slug)} is on the shelf now`);
       await expect(place.locator(".shelf-layer")).toHaveCount(1);
     }
-    // Nothing moves by itself, so there is nothing to pause.
-    await expect(page.locator('[data-slot="shelf-pause"]')).toBeHidden();
   });
 
   test("quick taps leave one flower with its own tag, and the shelf keeps its height", async ({ browser }) => {
@@ -172,28 +170,28 @@ test.describe("home page (US4)", () => {
     await context.close();
   });
 
-  test("Pause movement stops what moves by itself, and Play movement starts it", async ({ browser }) => {
+  test("the shelf's flowers sway once when they are seen, then rest", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "no-preference" });
     const page = await context.newPage();
     await page.goto("/en");
-    // Everything that runs for ever. The links' loading bars run only while their link loads.
-    const running = () =>
-      page.evaluate(
-        () =>
-          document
-            .getAnimations()
-            .filter(
-              (animation) =>
-                animation.playState === "running" &&
-                animation.effect?.getTiming().iterations === Infinity,
-            ).length,
-      );
-    await page.getByRole("button", { name: "Pause movement" }).scrollIntoViewIfNeeded();
-    await expect.poll(running).toBeGreaterThan(0);
-    await page.getByRole("button", { name: "Pause movement" }).click();
-    await expect.poll(running).toBe(0);
-    await page.getByRole("button", { name: "Play movement" }).click();
-    await expect.poll(running).toBeGreaterThan(0);
+    const sway = page.locator('[data-slot="shelf-place"] .shelf-sway[data-sway]').first();
+    const state = () => sway.evaluate((flower) => flower.getAnimations()[0]?.playState ?? "rested");
+    // It waits until it is seen.
+    expect(await state()).toBe("paused");
+    await sway.scrollIntoViewIfNeeded();
+    await expect.poll(state).toBe("running");
+    await expect.poll(state).toBe("rested");
+    // Nothing on the page runs for ever, or by itself for more than 5 seconds.
+    const longest = await page.evaluate(() =>
+      Math.max(
+        0,
+        ...document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSAnimation && animation.animationName.startsWith("sway-"))
+          .map((animation) => Number(animation.effect!.getComputedTiming().endTime)),
+      ),
+    );
+    expect(longest).toBeLessThan(5000);
     await context.close();
   });
 
@@ -297,7 +295,6 @@ test.describe("home page (US4)", () => {
     const row = page.locator('[data-slot="moments-row"]');
     await expect(row.getByRole("img")).toHaveCount(5);
     await expect(page.locator('[data-slot="shelf-flower"]')).toHaveCount(0);
-    await expect(page.locator('[data-slot="shelf-pause"]')).toBeHidden();
     const tags = page.locator('[data-slot="shelf-tag"]');
     await expect(tags).toHaveCount(4);
     await tags.nth(1).click();

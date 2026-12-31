@@ -140,7 +140,9 @@ one flower and its own tag.
 
 ## R11. "Pause movement"
 
-**Decision**: it stops everything on the page that moves by itself: the swaying flowers, leaf shadows and window light.
+**Removed 2026-12-31**: what swayed for ever now sways once and rests (`sway-once.tsx`), so there is nothing to pause.
+
+**Decision at first**: it stops everything on the page that moves by itself: the swaying flowers, leaf shadows and window light.
 What answers the shopper (scroll, tap, hover) still works. It isn't remembered for the next visit. It is hidden without
 JavaScript and with motion turned off, when nothing moves by itself. Sections off the screen are paused in any case.
 

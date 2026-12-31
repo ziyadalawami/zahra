@@ -3,7 +3,6 @@ import { Price } from "@/components/catalog/price";
 import { ButtonLink } from "@/components/layout/button-link";
 import type { FilledShelfPlace } from "@/lib/home/shelf-places";
 import { SectionHeading } from "./section-heading";
-import { ShelfPause } from "./shelf-pause";
 import { ShelfPlace } from "./shelf-place";
 import { WindowLight } from "./wall-decor";
 
@@ -38,12 +37,9 @@ export async function StudioShelf({ places }: StudioShelfProps) {
           body={t("body")}
           bodyClassName="max-w-[420px]"
         />
-        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 lg:mt-0 lg:shrink-0">
-          <ShelfPause pauseLabel={t("pause")} playLabel={t("play")} />
-          <ButtonLink href="/shop" variant="outline">
-            {t("viewAll")}
-          </ButtonLink>
-        </div>
+        <ButtonLink href="/shop" variant="outline" className="mt-3 lg:mt-0">
+          {t("viewAll")}
+        </ButtonLink>
       </div>
       <ul className="shelf lg:page-wrap">
         {places.map(({ place, vase, flowers }, order) => (

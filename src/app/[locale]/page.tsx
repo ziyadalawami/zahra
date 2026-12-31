@@ -6,7 +6,7 @@ import { NoteBand } from "@/components/home/note-band";
 import { ShopByOccasion } from "@/components/home/shop-by-occasion";
 import { StudioShelf } from "@/components/home/studio-shelf";
 import { StudioSteps } from "@/components/home/studio-steps";
-import { SwayRest } from "@/components/home/sway-rest";
+import { SwayOnce } from "@/components/home/sway-once";
 import { ThreadToCard } from "@/components/home/thread-to-card";
 import { WindowCover } from "@/components/home/window-cover";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -56,7 +56,7 @@ export default async function HomePage({ params }: PageProps) {
       <StudioSteps />
       <ThreadToCard />
       <NoteBand />
-      <SwayRest />
+      <SwayOnce />
     </>
   );
 }

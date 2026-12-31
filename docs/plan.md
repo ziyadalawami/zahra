@@ -70,10 +70,9 @@ word, the basket icon.
       2. **"Made for your moments", endless.** Built 2026-12-31. The owner picked "Middle", then had it smoothed
          so a wheel's notches aren't felt, and asked for moving it by hand and an endless swipe on phones. Its
          speeds (`SOFTNESS`) are the rule for the rest. The page itself never stops; motion off keeps a still row.
-      3. **What else should move.** First the shelf's "Pause movement": nobody can tell what it does, because
-         the swaying it stops is hardly noticeable (owner, 2026-12-31). Drop it, or make the movement worth
-         pausing; without the button, nothing may keep moving by itself for more than 5 seconds.
-         Then the owner runs `/find-animation-opportunities` and picks from its list.
+      3. **What else should move.** The shelf's "Pause movement" is gone (2026-12-31): the flowers and
+         leaf shadows lean once when seen and the window light comes up like the sun (owner's pick), then all rest. Nothing may move by itself for more than 5 seconds.
+         Next the owner runs `/find-animation-opportunities` and picks from its list.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
       5. **Review.** `/review-animations`, the full tests, then merge.
