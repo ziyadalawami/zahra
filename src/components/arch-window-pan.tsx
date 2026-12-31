@@ -5,9 +5,6 @@ import { useEffect, useRef, type ReactNode } from "react";
 type ArchWindowPanProps = {
   children: ReactNode;
   className?: string;
-  /** How far the photo pans each way, as a share of the window's own size. */
-  panX?: number;
-  panY?: number;
 };
 
 /** How far the photo can pan, as a share of the window's own size: kept under the 4% margin
@@ -28,7 +25,7 @@ const DRIFT_MS = 180;
  * pan is set on this one element; its CSS (`.arch-window-pan`) enlarges it. Pointers that can't
  * hover, reduced motion and no JavaScript leave the photo still.
  */
-export function ArchWindowPan({ children, className, panX = PAN_X, panY = PAN_Y }: ArchWindowPanProps) {
+export function ArchWindowPan({ children, className }: ArchWindowPanProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,7 +51,7 @@ export function ArchWindowPan({ children, className, panX = PAN_X, panY = PAN_Y 
         x = targetX;
         y = targetY;
       }
-      pane.style.translate = `${(x * -panX).toFixed(3)}% ${(y * -panY).toFixed(3)}%`;
+      pane.style.translate = `${(x * -PAN_X).toFixed(3)}% ${(y * -PAN_Y).toFixed(3)}%`;
       if (settled) {
         frame = 0;
         last = 0;
@@ -82,7 +79,7 @@ export function ArchWindowPan({ children, className, panX = PAN_X, panY = PAN_Y 
       area.removeEventListener("pointermove", move);
       area.removeEventListener("pointerleave", leave);
     };
-  }, [panX, panY]);
+  }, []);
 
   return (
     <div ref={ref} className={className}>

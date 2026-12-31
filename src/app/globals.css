@@ -842,22 +842,41 @@
 }
 
 /*
- * Shop window (home-hero.tsx, 025 research R3, board `HeroSill`). Below 1024 px the section fills the
- * screen under the header and the window takes what the words leave: 520 px at most, 200 px at
- * least, so the button is on the first screen in both languages. A screen under 640 px (a phone on
- * its side) gets a 240 px window and scrolls; one of 920 px or more has room for the full window.
- * On desktop the window is 560 px (wider screens: the same shape) and gives way on low screens, so
- * the sill and the words under it (`--words`) stay on the first screen. The bars are drawn as shadows round the
- * panes, with a fine lit edge and a soft inner shade, as real glass set in wood.
+ * Home hero (home-hero.tsx, hero round 2026-12-31, mocks C and D). Below 1024 px the photo stands in
+ * the arch of the logo, with a fine gold line round its top, and fades into the ground. The section
+ * fills the screen under the header and the arch takes what the words leave: 600 px at most, 200 px
+ * at least, so the button is on the first screen in both languages. A screen under 640 px (a phone on
+ * its side) gets a 240 px arch and scrolls; one of 920 px or more has room for a full one.
+ * From 1024 px the photo fills the first screen and the words stand on it. The veil darkens their
+ * corner and the strip behind the header.
  */
 @media (width < 64rem) {
   .home-hero {
     display: flex;
     flex-direction: column;
-    padding-bottom: 40px;
+    padding-bottom: 32px;
   }
   .home-hero-window {
     flex: 0 0 240px;
+    margin-inline: 16px;
+    border-radius: 50% 50% 0 0 / min(50vw - 16px, 280px) min(50vw - 16px, 280px) 0 0;
+    background: var(--pomegranate);
+  }
+  .home-hero-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+    border-radius: inherit;
+    mask-image: linear-gradient(#000 20%, transparent 55%);
+  }
+  .home-hero-veil {
+    background: linear-gradient(
+      to top,
+      var(--pomegranate) 1%,
+      color-mix(in srgb, var(--pomegranate) 72%, transparent) 12%,
+      transparent 36%
+    );
   }
   @media (height >= 640px) {
     .home-hero {
@@ -865,7 +884,7 @@
     }
     .home-hero-window {
       flex: 1 0 200px;
-      max-height: 520px;
+      max-height: 600px;
     }
   }
   @media (height >= 920px) {
@@ -873,38 +892,64 @@
       min-height: 0;
     }
     .home-hero-window {
-      flex: 0 0 520px;
+      flex: 0 0 560px;
     }
   }
 }
 @media (width >= 64rem) {
-  .home-hero {
-    --words: 244px;
-    &:lang(ar) {
-      --words: 278px;
+  .home-hero-window {
+    /* The words need 480 px; past 80vw the photo would be a tall strip of its middle. */
+    height: clamp(480px, calc(100svh - var(--hero-top)), max(560px, 80vw));
+  }
+  .home-hero-veil {
+    --words-side: 0%;
+    background:
+      linear-gradient(color-mix(in srgb, var(--pomegranate) 80%, transparent), transparent 17%),
+      radial-gradient(
+        ellipse 62% 78% at var(--words-side) 100%,
+        color-mix(in srgb, var(--studio-dark) 92%, transparent) 20%,
+        color-mix(in srgb, var(--studio-dark) 56%, transparent) 58%,
+        transparent
+      ),
+      linear-gradient(to top, color-mix(in srgb, var(--studio-dark) 55%, transparent), transparent 30%);
+  }
+  [dir="rtl"] .home-hero-veil {
+    --words-side: 100%;
+  }
+}
+/* Where the hero begins: under the header, or from 1024 px behind it. There the header is clear at
+   the top of the home page and its ground returns as the page scrolls, all in CSS, so it is so from
+   the first paint. A browser without scroll timelines keeps the solid header above the photo. */
+:root {
+  --hero-top: calc(var(--header-h) + var(--offline-notice-height, 0px));
+}
+@supports (animation-timeline: scroll()) {
+  @media (width >= 64rem) {
+    :root {
+      --hero-top: var(--offline-notice-height, 0px);
+    }
+    [data-over-photo] > header {
+      background: transparent;
+    }
+    [data-over-photo] > header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--pomegranate);
+      animation: header-ground linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 36vh;
+    }
+    .window-cover {
+      margin-top: calc(-1 * var(--header-h));
     }
   }
-  .home-hero-window {
-    height: clamp(
-      320px,
-      calc(100svh - var(--header-h) - var(--offline-notice-height, 0px) - var(--words)),
-      max(560px, 38.9vw)
-    );
+}
+@keyframes header-ground {
+  from {
+    opacity: 0;
   }
-}
-.window-panes > * {
-  box-shadow:
-    0 0 0 7px var(--pomegranate),
-    inset 0 0 0 1px color-mix(in srgb, var(--gold) 34%, transparent),
-    inset 0 0 70px color-mix(in srgb, var(--studio-dark) 50%, transparent);
-}
-.window-names {
-  text-shadow:
-    0 1px 0 color-mix(in srgb, var(--studio-dark) 55%, transparent),
-    0 0 18px color-mix(in srgb, var(--gold) 25%, transparent);
-}
-.window-sill {
-  box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--studio-dark) 70%, transparent);
 }
 
 /*
@@ -1323,12 +1368,12 @@
   background: linear-gradient(var(--pomegranate) 60%, transparent 60%);
 }
 .window-cover > .home-hero {
-  scroll-margin-top: calc(var(--header-h) + var(--offline-notice-height, 0px));
+  scroll-margin-top: var(--hero-top);
 }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (width >= 360px) and (height >= 660px) {
   .window-cover:not([data-too-tall]) > .home-hero {
     position: sticky;
-    top: calc(var(--header-h) + var(--offline-notice-height, 0px));
+    top: var(--hero-top);
   }
   /* While the wall covers it, the photo drifts up a little and the window grows dark. */
   @supports (animation-timeline: scroll()) {
