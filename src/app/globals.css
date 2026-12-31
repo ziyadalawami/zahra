@@ -1575,23 +1575,34 @@ main[data-home] [data-slot="error-scene"] {
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(1.25rem);
+    transform: translateY(var(--enter-rise));
   }
 }
 .hero-photo-enter {
   animation: hero-photo-settle 2.4s var(--ease-out) both;
 }
+.hero-enter {
+  --enter-time: 900ms;
+  --enter-step: 120ms;
+  --enter-rise: 1.25rem;
+}
+/* Pages people come back to while they shop: the same rise in about 0.6 s (animation round, 2027-01-01). */
+.hero-enter-short {
+  --enter-time: 500ms;
+  --enter-step: 60ms;
+  --enter-rise: 0.75rem;
+}
 .hero-enter > * {
-  animation: hero-rise 0.9s var(--ease-out) both;
+  animation: hero-rise var(--enter-time) var(--ease-out) both;
 }
 .hero-enter > :nth-child(2) {
-  animation-delay: 0.12s;
+  animation-delay: var(--enter-step);
 }
 .hero-enter > :nth-child(3) {
-  animation-delay: 0.24s;
+  animation-delay: calc(2 * var(--enter-step));
 }
 .hero-enter > :nth-child(4) {
-  animation-delay: 0.36s;
+  animation-delay: calc(3 * var(--enter-step));
 }
 /* The category tabs stay still: moving between them brings a new opening each time (026). */
 .hero-enter > [data-slot="opening-tabs"] {
@@ -2797,13 +2808,37 @@ html[data-page-behind] {
  * The review form's star rating (specs/017-product-reviews contracts/ui-reviews.md "RatingInput"):
  * five native radios in reading order. Without JavaScript the stars follow the checked radio with
  * CSS alone: every star fills once one is chosen, then the stars after the chosen one empty again.
- * DOM order is reading order, so this works in both directions.
+ * DOM order is reading order, so this works in both directions. Stars fill one after another
+ * (`--n` is the star's place) and empty together, quicker; the pressed star dips (animation round,
+ * 2027-01-01).
  */
+[data-slot="rating-star"] {
+  fill: var(--primary);
+  fill-opacity: 0;
+  transition:
+    fill-opacity 100ms ease,
+    color 100ms ease,
+    transform 200ms var(--ease-out);
+}
 [data-slot="rating-input"]:has(input:checked) [data-slot="rating-star"] {
-  fill: currentColor;
+  fill-opacity: 1;
   color: var(--primary);
+  transition:
+    fill-opacity 150ms ease calc(var(--n) * 30ms),
+    color 150ms ease calc(var(--n) * 30ms),
+    transform 200ms var(--ease-out);
 }
 [data-slot="rating-input"] label:has(input:checked) ~ label [data-slot="rating-star"] {
-  fill: none;
+  fill-opacity: 0;
   color: var(--muted-foreground);
+  transition:
+    fill-opacity 100ms ease,
+    color 100ms ease,
+    transform 200ms var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="rating-input"] label:active [data-slot="rating-star"] {
+    transform: scale(0.9);
+    transition-duration: 100ms, 100ms, 110ms;
+  }
 }

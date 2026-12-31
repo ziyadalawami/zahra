@@ -84,6 +84,8 @@ word, the basket icon.
          - Keep everything else that moves. Stay still: totals, delivery day and time, sections on scroll,
            account tabs, the product page's small photos.
          Home and About built 2027-01-01 from the mocks (still drawings and arches, addition 4).
+         Shop and product built 2027-01-01 (short openings, addition 5, and the photo dots change like the
+         occasions'). The openings of cart, checkout and account are done with them.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
       5. **Review.** `/review-animations`, the full tests, then merge.

@@ -1,5 +1,6 @@
 import { StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { FieldError } from "@/components/checkout/field-parts";
 import { MAX_RATING } from "@/lib/reviews/review-rules";
 
@@ -31,6 +32,7 @@ export function RatingInput({ defaultValue, error, id = "review-rating" }: Ratin
         {Array.from({ length: MAX_RATING }, (_, index) => index + 1).map((value) => (
           <label
             key={value}
+            style={{ "--n": value - 1 } as CSSProperties}
             className="relative grid size-12 cursor-pointer place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:text-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
           >
             <input type="radio" name="rating" value={value} defaultChecked={defaultValue === value} className="sr-only" />
