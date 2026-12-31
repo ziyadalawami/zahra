@@ -289,11 +289,12 @@ export function ProductForm({
   })();
 
   // A remount on every answer re-applies the echoed values (React resets a form after an action).
+  // It would wipe anything typed since the save, so the form is inert until the answer is here.
   const formKey = state.nonce ?? "initial";
 
   return (
     <div data-slot="product-form" className="flex flex-col gap-4">
-      <form key={formKey} id={FORM_ID} action={formAction} noValidate className="flex flex-col gap-4">
+      <form key={formKey} id={FORM_ID} action={formAction} inert={pending} noValidate className="flex flex-col gap-4">
       {/* The default button for Enter, so Enter saves instead of the no-JS photo upload. */}
       <button type="submit" name="intent" value="save" tabIndex={-1} aria-hidden="true" className="sr-only">
         {productId ? t("form.save") : t("form.create")}

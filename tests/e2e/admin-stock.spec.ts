@@ -94,11 +94,12 @@ test("a signed change is added to the stock, and out-of-range or malformed chang
 
   for (const bad of ["2.5", "abc"]) {
     await changeField(page).fill(bad);
-    // Both refusals show the same text, so wait for this save's own answer: a late answer would
-    // remount the form and overwrite the next value typed.
+    // Both refusals show the same text, so wait for this save's own answer to be on the page (it
+    // moves focus from Save to the field): it remounts the form and overwrites the next value typed.
     const answered = page.waitForResponse((response) => response.request().method() === "POST");
     await save(page);
     await answered;
+    await expect(changeField(page)).toBeFocused();
     await expect(form(page)).toContainText("Enter a whole number with an optional + or −");
   }
 
@@ -108,6 +109,31 @@ test("a signed change is added to the stock, and out-of-range or malformed chang
   // The URL already ends in ?saved=1 from the first save, so wait for the new stock instead.
   await expect(form(page).locator('[data-slot="current-stock"]')).toHaveText("In stock: 21");
   expect(await readStock(product.id)).toBe(21);
+});
+
+test("while a save is running the fields take no typing, which the answer would wipe", async ({ page }) => {
+  const product = await tempProduct();
+  await signUpAdminAndLogIn(page);
+  await openEdit(page, product.id);
+  await waitForHydration(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/admin/products/**", async (route) => {
+    if (route.request().method() === "POST") await held;
+    await route.continue();
+  });
+
+  const field = page.locator("#product-stockChange");
+  await field.fill("-30");
+  await save(page);
+  await expect(page.getByRole("button", { name: "Saving" }).last()).toBeVisible();
+  await field.focus();
+  await page.keyboard.type("7");
+  await expect(field).toHaveValue("-30");
+  release();
+  await expect(form(page)).toContainText("That change would take the stock outside");
+  await expect(field).toHaveValue("-30");
+  await expect(field).toBeFocused();
 });
 
 test("orders placed while the form is open don't make the stock change stale (US1-5, FR-003)", async ({ page }) => {
