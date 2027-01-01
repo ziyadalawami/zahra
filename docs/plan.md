@@ -98,9 +98,10 @@ word, the basket icon.
       5. **Review.** `/review-animations` run 2027-01-01: the stars filled late when a rating changed, and some
          hover effects could stick on phones; both fixed. `/simplify` and the full tests
          passed the same day.
-- [ ] **Finish (once, after the animation round):** `/fix-layout-shift` and `/break-ui` on home, shop, product,
-      cart, checkout and My orders, in both languages. Both done
-      2027-01-01. Left: the PageSpeed check on the live site.
+- [x] **Finish (once, after the animation round):** `/fix-layout-shift` and `/break-ui` on home, shop, product,
+      cart, checkout and My orders, in both languages. Then the
+      PageSpeed check on the live site. All done 2027-01-01: home, shop and a product page score 98 to 100 on a
+      phone and 100 on desktop.
 
 ### Notes for building (found on the canvas)
 
