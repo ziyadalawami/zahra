@@ -66,7 +66,7 @@ export function LoginForm({ next, reason, wishlistProduct, google }: LoginFormPr
   return (
     <AuthFrame heading={t.rich("login.heading", { em: (chunks) => <em>{chunks}</em> })} lead={t("login.lead")}>
       {reason ? (
-        <Alert role="status" data-slot="login-reason" icon={LockIcon} className="mb-5">
+        <Alert still role="status" data-slot="login-reason" icon={LockIcon} className="mb-5">
           <AlertDescription>{t(`login.reasons.${reason}`)}</AlertDescription>
         </Alert>
       ) : null}

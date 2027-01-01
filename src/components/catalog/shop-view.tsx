@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { ActiveFilters } from "@/components/catalog/active-filters";
 import { CategoryNav, type TabCount } from "@/components/catalog/category-nav";
@@ -9,8 +8,9 @@ import { ListingSort } from "@/components/catalog/listing-sort";
 import { ListingSummary } from "@/components/catalog/listing-summary";
 import { ProductGrid } from "@/components/catalog/product-grid";
 import { SameDayTile } from "@/components/catalog/same-day-tile";
+import { ShopHeading, ShopOpeningRoom, shopOpeningWords } from "@/components/catalog/shop-opening-room";
 import { ShopResultsShell } from "@/components/catalog/shop-results-shell";
-import { PageOpening, type PageCrumb } from "@/components/layout/page-opening";
+import { PageOpening } from "@/components/layout/page-opening";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { CategoryView, OccasionView } from "@/lib/catalog/localize";
@@ -19,16 +19,10 @@ import { EMPTY_QUERY, hasFewMatches, isActive, toQueryString, withoutFilters } f
 import { formatCount } from "@/lib/locale-format";
 
 type ShopViewProps = {
-  /** The page heading with its accent word: the shop's, or the category's. */
-  heading: ReactNode;
-  /** One line under the heading. */
-  intro: string;
-  /** The path above the heading on a category page (Shop / Bouquets). */
-  crumbs?: readonly PageCrumb[];
   categories: readonly CategoryView[];
   occasions: readonly OccasionView[];
   /** `null` when all categories are showing. */
-  currentCategorySlug: string | null;
+  currentCategory: CategoryView | null;
   listing: ListingData;
 };
 
@@ -40,12 +34,9 @@ type ShopViewProps = {
  * category look the same: the filters in the sheet, four products a row (owner, 2026-12-23).
  */
 export async function ShopView({
-  heading,
-  intro,
-  crumbs,
   categories,
   occasions,
-  currentCategorySlug,
+  currentCategory,
   listing,
 }: ShopViewProps) {
   const { query, facets, products, window, currency, categoryCounts } = listing;
@@ -53,8 +44,9 @@ export async function ShopView({
   const tFilters = await getTranslations("filters");
   const tSearch = await getTranslations("search");
   const format = await getFormatter();
-  const inCategory = currentCategorySlug !== null;
-  const basePath = inCategory ? `/shop/${currentCategorySlug}` : "/shop";
+  const inCategory = currentCategory !== null;
+  const basePath = inCategory ? `/shop/${currentCategory.slug}` : "/shop";
+  const { heading, intro } = await shopOpeningWords(currentCategory);
   const active = isActive(query);
   const filterOccasions = occasions.map(({ slug, name }) => ({ slug, name }));
   const tabCount = (count: number): TabCount => ({
@@ -64,7 +56,13 @@ export async function ShopView({
 
   return (
     <>
-      <PageOpening id="shop-title" title={heading} lead={intro} crumbs={crumbs}>
+      <PageOpening
+        id="shop-title"
+        title={<ShopHeading parts={heading} />}
+        lead={intro}
+        crumbs={currentCategory ? [{ href: "/shop", label: t("title") }, { label: currentCategory.name }] : undefined}
+        room={<ShopOpeningRoom categories={categories} />}
+      >
         <div data-slot="opening-tabs" className="mt-8">
           <CategoryNav
             label={t("categoriesLabel")}
@@ -74,7 +72,7 @@ export async function ShopView({
               ...category,
               count: tabCount(categoryCounts.bySlug[category.slug] ?? 0),
             }))}
-            currentSlug={currentCategorySlug}
+            currentSlug={currentCategory?.slug ?? null}
             preserveQuery={toQueryString(query)}
           />
         </div>

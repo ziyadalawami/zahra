@@ -7,7 +7,7 @@ import { ShopByOccasion } from "@/components/home/shop-by-occasion";
 import { StudioShelf } from "@/components/home/studio-shelf";
 import { StudioSteps } from "@/components/home/studio-steps";
 import { SwayOnce } from "@/components/home/sway-once";
-import { ThreadToCard } from "@/components/home/thread-to-card";
+import { PhoneThreadToCard } from "@/components/home/thread-to-card";
 import { WindowCover } from "@/components/home/window-cover";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { localizeName, localizeOccasion } from "@/lib/catalog/localize";
@@ -54,7 +54,7 @@ export default async function HomePage({ params }: PageProps) {
       <ShopByOccasion occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))} />
       <StudioShelf places={shelfPlaces(shelfProducts.map((row) => ({ ...row, name: localizeName(row, locale) })))} />
       <StudioSteps />
-      <ThreadToCard />
+      <PhoneThreadToCard />
       <NoteBand />
       <SwayOnce />
     </>

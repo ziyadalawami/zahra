@@ -29,7 +29,13 @@ export function RelatedProducts({ products, category }: RelatedProductsProps) {
           <h2 id="related-title" className="type-h2">
             {t.rich("title", { em: (chunks) => <em>{chunks}</em> })}
           </h2>
-          <ButtonLink href={`/shop/${category.slug}`} variant="outline" size="sm">
+          <ButtonLink
+            href={`/shop/${category.slug}`}
+            variant="outline"
+            size="sm"
+            // A long category name takes a second line instead of leaving the screen.
+            className="h-auto min-h-11 max-w-full py-2 text-start whitespace-normal"
+          >
             {t("seeAll", { category: category.name })}
           </ButtonLink>
         </div>

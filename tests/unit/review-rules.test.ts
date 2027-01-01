@@ -71,6 +71,11 @@ describe("reviewerDisplayName (FR-021, research R12)", () => {
     expect(reviewerDisplayName("  Layla   Hassan ")).toBe("Layla H.");
     expect(reviewerDisplayName("   ")).toBe("");
   });
+
+  it("never shows an email typed as the name", () => {
+    expect(reviewerDisplayName("layla@example.com")).toBe("L.");
+    expect(reviewerDisplayName("layla@example.com Hassan")).toBe("L. H.");
+  });
 });
 
 describe("decideReviewSubmission (FR-009a)", () => {
