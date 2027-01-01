@@ -99,7 +99,8 @@ word, the basket icon.
          hover effects could stick on phones; both fixed. `/simplify` and the full tests
          passed the same day.
 - [ ] **Finish (once, after the animation round):** `/fix-layout-shift` and `/break-ui` on home, shop, product,
-      cart, checkout and My orders, in both languages. Then the PageSpeed check on the live site.
+      cart, checkout and My orders, in both languages. Both done
+      2027-01-01. Left: the PageSpeed check on the live site.
 
 ### Notes for building (found on the canvas)
 
