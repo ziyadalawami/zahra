@@ -90,7 +90,7 @@ export async function FlowerGallery() {
                       className={cn("object-cover photo-zoom", photo.focus)}
                     />
                   </div>
-                  <span className={cn("moment-label", index % 2 === 1 ? "start-[62%]" : "start-[12%]")}>
+                  <span className={cn("moment-label", index % 2 === 1 ? "start-[40%]" : "start-[12%]")}>
                     {t(`labels.${photo.id}`)}
                   </span>
                 </li>

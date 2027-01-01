@@ -288,6 +288,42 @@ test.describe("home page (US4)", () => {
     });
   }
 
+  test("a touch phone swipes the moments itself, without an end, and no label covers another", async ({ browser }) => {
+    for (const locale of ["en", "ar"] as const) {
+      const context = await browser.newContext({
+        reducedMotion: "no-preference",
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      await page.goto(`/${locale}`);
+      const row = page.locator('[data-slot="moments-row"]');
+      await row.scrollIntoViewIfNeeded();
+      await expect(row).toHaveAttribute("data-swipes", "");
+      await expect(row).toHaveCSS("overflow-x", "auto");
+      for (const way of [1, -1]) {
+        // Two rows on, in steps of half a screen.
+        for (let step = 0; step < 15; step += 1) {
+          await row.evaluate((element, by) => element.scrollBy({ left: by, behavior: "instant" }), way * 195);
+          const seen = () =>
+            row.evaluate((element) => {
+              const boxes = (selector: string) =>
+                [...element.querySelectorAll(selector)].map((item) => item.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+              const labels = boxes(".moment-label");
+              return {
+                photos: boxes(".moment").filter(({ left, right }) => right > 0 && left < window.innerWidth).length,
+                smallestGap: Math.min(...labels.slice(1).map((label, index) => label.left - labels[index].right)),
+              };
+            });
+          await expect.poll(async () => (await seen()).photos, `${locale}, step ${step}`).toBeGreaterThan(0);
+          expect((await seen()).smallestGap, `${locale}, step ${step}`).toBeGreaterThanOrEqual(12);
+        }
+      }
+      await context.close();
+    }
+  });
+
   test("without JavaScript every moment, shelf tag and step is there", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const page = await context.newPage();

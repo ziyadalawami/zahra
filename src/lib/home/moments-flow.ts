@@ -80,3 +80,8 @@ export function nextRowMotion(motion: RowMotion, scrolled: number, seconds: numb
 export function wrap(value: number, length: number): number {
   return ((value % length) + length) % length;
 }
+
+/** The lap in which a piece whose middle is at `middle` stands nearest to `centre`. */
+export function lapNear(middle: number, centre: number, length: number): number {
+  return Math.round((centre - middle) / length);
+}

@@ -7,8 +7,9 @@ import { getDirection } from "@/i18n/locale-config";
 import type { GardenHeight } from "@/lib/garden/garden-plan";
 import { isBeforePhoto, MOMENTS_GARDEN_HEIGHT, MOMENTS_WIDTH } from "@/lib/home/moments-flow";
 import { useEndlessRow } from "@/lib/home/use-endless-row";
+import { useSwipedRow } from "@/lib/home/use-swiped-row";
 import { whenIdle } from "@/lib/motion/when-idle";
-import { useDesktop, useMotionWelcome } from "@/lib/motion/use-motion";
+import { useDesktop, useMotionWelcome, useTouch } from "@/lib/motion/use-motion";
 
 type MomentsRowProps = {
   /** Names the row for screen readers and says how to move it. */
@@ -21,7 +22,7 @@ type MomentsRowProps = {
  * The garden of "Made for your moments" (specs/030-home-depth-motion FR-020 to FR-022, research R6,
  * mock look A). A row without an end that is moved by hand: dragged, swiped, or with the arrow keys.
  * On desktop the photos also pass while the page scrolls on, with flowers behind and in front moving
- * at their own pace (`useEndlessRow`). The page never stops for it. With motion off, or without
+ * at their own pace (`useEndlessRow`). A touch phone swipes it itself (`useSwipedRow`). The page never stops for it. With motion off, or without
  * JavaScript, it is a plain row that scrolls sideways.
  */
 export function MomentsRow({ label, children }: MomentsRowProps) {
@@ -31,7 +32,11 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
   const moves = useMotionWelcome();
   // The same question the CSS asks. False on the server.
   const flows = desktop && moves;
-  useEndlessRow(row, { active: moves, followsPage: desktop, isRtl });
+  // On a touch phone the browser scrolls the row: no script is as smooth.
+  const touch = useTouch();
+  const swipes = touch && !desktop;
+  useEndlessRow(row, { active: moves && !swipes, followsPage: desktop, isRtl });
+  useSwipedRow(row, { active: moves && swipes, isRtl });
 
   useEffect(() => {
     const element = row.current;

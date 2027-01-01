@@ -16,6 +16,7 @@ function mediaQuery(query: string) {
 
 /** Tailwind's `lg`, the site's one switch from phone to desktop (024 FR-002). */
 const DESKTOP = mediaQuery("(width >= 64rem)");
+const TOUCH = mediaQuery("(pointer: coarse)");
 const MOTION = mediaQuery("(prefers-reduced-motion: no-preference)");
 
 function useMedia({ listen, matches }: ReturnType<typeof mediaQuery>): boolean {
@@ -28,6 +29,11 @@ function useMedia({ listen, matches }: ReturnType<typeof mediaQuery>): boolean {
  */
 export function useMotionWelcome(): boolean {
   return useMedia(MOTION);
+}
+
+/** Whether a finger is the main pointer. False on the server. */
+export function useTouch(): boolean {
+  return useMedia(TOUCH);
 }
 
 /** Whether the desktop layout shows. False on the server, like the phone-first CSS. */

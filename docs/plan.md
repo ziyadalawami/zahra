@@ -70,6 +70,8 @@ word, the basket icon.
       2. **"Made for your moments", endless.** Built 2026-12-31. The owner picked "Middle", then had it smoothed
          so a wheel's notches aren't felt, and asked for moving it by hand and an endless swipe on phones. Its
          speeds (`SOFTNESS`) are the rule for the rest. The page itself never stops; motion off keeps a still row.
+         On a real phone the owner still saw it blur and two labels overlap (2027-01-01): touch phones now scroll
+         the row themselves, and the labels of the second and fourth photos stand further in.
       3. **What else should move.** The shelf's "Pause movement" is gone (2026-12-31): the flowers and
          leaf shadows lean once when seen and the window light comes up like the sun (owner's pick), then all rest. Nothing may move by itself for more than 5 seconds.
          `/find-animation-opportunities` run 2027-01-01 over the shop's pages, with a look at what already moves.

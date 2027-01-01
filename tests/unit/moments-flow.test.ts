@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBeforePhoto, MOMENT_PLACES, MOMENTS_WIDTH, nextRowMotion, SOFTNESS, STILL, wrap, type RowMotion } from "@/lib/home/moments-flow";
+import { isBeforePhoto, lapNear, MOMENT_PLACES, MOMENTS_WIDTH, nextRowMotion, SOFTNESS, STILL, wrap, type RowMotion } from "@/lib/home/moments-flow";
 
 // specs/030-home-depth-motion FR-020: the flowers stay low in front of the photos.
 describe("isBeforePhoto", () => {
@@ -52,6 +52,16 @@ describe("nextRowMotion", () => {
     const moving = run(STILL, [...Array<number>(30).fill(20), ...rest(20)]);
     expect(run(moving, [-1, ...rest(30)]).row).toBeGreaterThan(run(moving, rest(31)).row * 0.85);
     expect(run(moving, Array<number>(30).fill(-20)).row).toBeLessThan(0);
+  });
+});
+
+describe("lapNear", () => {
+  it("stands a piece within half a row of the middle of the screen, whichever way it is swiped", () => {
+    for (const centre of [-5000, -701, 0, 195, 1400, 9000]) {
+      for (const middle of [20, 700, 1410]) {
+        expect(Math.abs(middle + lapNear(middle, centre, 1435) * 1435 - centre)).toBeLessThanOrEqual(1435 / 2);
+      }
+    }
   });
 });
 

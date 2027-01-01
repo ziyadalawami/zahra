@@ -1413,9 +1413,9 @@
 }
 /*
  * The flow. From `lg`, with motion on, a script moves the row while the page scrolls (moments-row.tsx):
- * endless, one way going down and the other going up, gliding on softly when the page rests. On every
- * screen the same script lets a hand move it (`data-endless`). Until it starts the row stands at its
- * beginning, and on phones it swipes like any row, with the flowers behind drifting in CSS. Without
+ * endless, one way going down and the other going up, gliding on softly when the page rests. With a
+ * mouse the same script lets a hand move it (`data-endless`). Until it starts the row stands at its
+ * beginning. Touch phones swipe it like any row, with the flowers behind drifting in CSS. Without
  * JavaScript, or with motion off, it stays that plain row.
  */
 .moments-track {
@@ -1470,6 +1470,31 @@
   }
   &[data-dragging] {
     cursor: grabbing;
+  }
+}
+/*
+ * On touch phones the browser scrolls the row (use-swiped-row.ts). It gets `--laps` rows of room on
+ * each side, and the photos and flowers always stand in the lap on the screen.
+ */
+.moments-row[data-swipes] {
+  --room: calc((2 * var(--laps) + 1) * var(--row));
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: var(--room);
+    height: 1px;
+    pointer-events: none;
+  }
+  .moments-track {
+    inset-inline-start: calc(var(--laps) * var(--row));
+  }
+  .moments-far {
+    --way: calc((var(--room) - 100cqw) * var(--flow));
+  }
+  .moments-garden[data-clumps] {
+    clip-path: inset(-60px calc(var(--room) * -1) 0);
   }
 }
 .moments-garden {
