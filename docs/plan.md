@@ -88,6 +88,8 @@ word, the basket icon.
          occasions'). The openings of cart, checkout and account are done with them.
          Cart and checkout built 2027-01-01 (additions 1 to 3; 3 covers every form with errors under its fields).
          The notices open the same way now, so they also do in Firefox and Zen.
+         Account and login built 2027-01-01: the tick (6) fades in instead of drawing itself (owner, from the mocks).
+         That was the last group; next is `/review-animations`.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
       5. **Review.** `/review-animations`, the full tests, then merge.
