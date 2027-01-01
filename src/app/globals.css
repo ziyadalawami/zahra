@@ -822,7 +822,7 @@
   &:where(.group:focus-visible *) {
     scale: 1.03;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:where(.group:hover *) {
       scale: 1.03;
     }
@@ -1260,7 +1260,7 @@
 .shelf-place:nth-child(4) .shelf-sway[data-sway] {
   animation-delay: 1.35s;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .shelf-button:hover + .shelf-picture .shelf-flower {
     translate: 0 calc(-5 * var(--u));
   }
@@ -1334,7 +1334,7 @@
 .shelf-tag[data-changing] .shelf-tag-words {
   opacity: 0;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .shelf-tag:hover {
     translate: 0 -2px;
   }
@@ -2271,16 +2271,6 @@ html[data-wait-photo] .hero-photo-enter {
   }
 }
 
-/*
- * Order placed and empty states (design-motion 2026-11-29, "trace", checked against the animate
- * skill). Rare moments, so they may take a little longer. Right after checkout the order page's
- * heading, details, hint and progress rise in one after another (500 ms, 80 ms apart) and the
- * current step's ring draws itself around it. The empty cart, wishlist and orders pages are seen
- * more often, so they are quicker: icon, words and button follow each other (400 ms, 60 ms apart)
- * while the icon draws its line. The dash pattern lives only in the keyframe, so nothing stays
- * cut once it ends. Plain CSS on first render, so it works without JavaScript. With reduced motion
- * the parts only fade and nothing draws.
- */
 /* Result tick (login pages, animation round 2027-01-01): a quiet fade with a small grow. */
 .result-tick {
   animation: tick-in 400ms var(--ease-out) 120ms backwards;
@@ -2299,6 +2289,17 @@ html[data-wait-photo] .hero-photo-enter {
     animation-name: soft-fade;
   }
 }
+
+/*
+ * Order placed and empty states (design-motion 2026-11-29, "trace", checked against the animate
+ * skill). Rare moments, so they may take a little longer. Right after checkout the order page's
+ * heading, details, hint and progress rise in one after another (500 ms, 80 ms apart) and the
+ * current step's ring draws itself around it. The empty cart, wishlist and orders pages are seen
+ * more often, so they are quicker: icon, words and button follow each other (400 ms, 60 ms apart)
+ * while the icon draws its line. The dash pattern lives only in the keyframe, so nothing stays
+ * cut once it ends. Plain CSS on first render, so it works without JavaScript. With reduced motion
+ * the parts only fade and nothing draws.
+ */
 @keyframes soft-rise {
   from {
     opacity: 0;
@@ -2861,10 +2862,11 @@ html[data-page-behind] {
  * five native radios in reading order. Without JavaScript the stars follow the checked radio with
  * CSS alone: every star fills once one is chosen, then the stars after the chosen one empty again.
  * DOM order is reading order, so this works in both directions. Stars fill one after another
- * (`--n` is the star's place) and empty together, quicker; the pressed star dips (animation round,
- * 2027-01-01).
+ * (`--n` is the star's place), or at once from the keyboard, and empty together, quicker; the
+ * pressed star dips (animation round, 2027-01-01).
  */
 [data-slot="rating-star"] {
+  --wait: calc(var(--n) * 20ms);
   fill: var(--primary);
   fill-opacity: 0;
   transition:
@@ -2876,9 +2878,12 @@ html[data-page-behind] {
   fill-opacity: 1;
   color: var(--primary);
   transition:
-    fill-opacity 150ms ease calc(var(--n) * 30ms),
-    color 150ms ease calc(var(--n) * 30ms),
+    fill-opacity 150ms ease var(--wait),
+    color 150ms ease var(--wait),
     transform 200ms var(--ease-out);
+}
+[data-slot="rating-input"]:has(input:focus-visible) [data-slot="rating-star"] {
+  --wait: 0ms;
 }
 [data-slot="rating-input"] label:has(input:checked) ~ label [data-slot="rating-star"] {
   fill-opacity: 0;

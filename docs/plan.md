@@ -95,7 +95,8 @@ word, the basket icon.
          That was the last group; next is `/review-animations`.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
-      5. **Review.** `/review-animations`, the full tests, then merge.
+      5. **Review.** `/review-animations` run 2027-01-01: the stars filled late when a rating changed, and some
+         hover effects could stick on phones; both fixed. Left: the full tests, then merge.
 - [ ] **Finish (once, after the animation round):** `/fix-layout-shift` and `/break-ui` on home, shop, product,
       cart, checkout and My orders, in both languages. Then the PageSpeed check on the live site.
 
