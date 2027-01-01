@@ -116,7 +116,7 @@ export function PlaceOrderForm({
               {t.rich("payment.methodLegend", { em: (chunks) => <em>{chunks}</em> })}
             </h2>
             {cardAllowed ? (
-              <Alert data-slot="payment-test-mode" className="mt-4 text-sm">
+              <Alert still data-slot="payment-test-mode" className="mt-4 text-sm">
                 <AlertDescription>{t("payment.testModeNotice")}</AlertDescription>
               </Alert>
             ) : (
@@ -143,20 +143,22 @@ export function PlaceOrderForm({
               </PaymentOption>
             </fieldset>
 
-            <label
-              data-slot="cod-confirm"
-              className="mt-5 flex items-start gap-3 text-[15px] text-foreground group-has-[[value=CARD]:checked]/payment:hidden"
-            >
-              <input
-                type="checkbox"
-                name="codConfirmed"
-                aria-required="true"
-                aria-describedby={formError === "confirmationRequired" ? "place-order-error" : undefined}
-                aria-invalid={formError === "confirmationRequired" ? true : undefined}
-                className="mt-px size-5 shrink-0 accent-primary"
-              />
-              <span>{confirmLabel}</span>
-            </label>
+            {/* Closed while a card is chosen (globals.css, "Folds"). */}
+            <div className="fold" data-rest="" data-long="">
+              <div>
+                <label data-slot="cod-confirm" className="mt-5 flex items-start gap-3 text-[15px] text-foreground">
+                  <input
+                    type="checkbox"
+                    name="codConfirmed"
+                    aria-required="true"
+                    aria-describedby={formError === "confirmationRequired" ? "place-order-error" : undefined}
+                    aria-invalid={formError === "confirmationRequired" ? true : undefined}
+                    className="mt-px size-5 shrink-0 accent-primary"
+                  />
+                  <span>{confirmLabel}</span>
+                </label>
+              </div>
+            </div>
           </form>
         ) : null}
       </div>

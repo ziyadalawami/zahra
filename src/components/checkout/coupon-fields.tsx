@@ -9,6 +9,7 @@ import { TextLink } from "@/components/layout/text-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Unfold } from "@/components/ui/unfold";
 import { retryAfterMinutes } from "@/lib/auth/throttle";
 import type { AppliedCoupon, CouponPageNotice, CouponRefusal } from "@/lib/coupons/action-state";
 import { formatStorePrice } from "@/lib/money";
@@ -65,89 +66,95 @@ export function CouponFields({
 
   return (
     <div data-slot="coupon-fields" className="mt-4 flex flex-col">
-      {showField ? (
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-        <div className="flex min-w-0 flex-col gap-[6px]">
-          <Label htmlFor="coupon-code">{t("label")}</Label>
-          <Input
-            ref={inputRef}
-            id="coupon-code"
-            name="code"
-            size="sm"
-            dir="ltr"
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            maxLength={64}
-            defaultValue={typed}
-            onKeyDown={(event) => {
-              if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-              const apply = event.currentTarget.form?.querySelector<HTMLButtonElement>('[data-slot="coupon-apply"]');
-              if (!apply) return;
-              event.preventDefault();
-              if (!apply.disabled) event.currentTarget.form?.requestSubmit(apply);
-            }}
-            aria-invalid={refusal?.fieldError ? true : undefined}
-            aria-describedby={errorText ? "coupon-error" : notice ? "coupon-notice" : undefined}
-            className="border-muted-foreground"
-          />
-        </div>
-        <ApplyCoupon label={t("apply")} pendingLabel={t("applying")} />
-      </div>
-      ) : null}
+      <Unfold id="coupon-field">
+        {showField ? (
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+            <div className="flex min-w-0 flex-col gap-[6px]">
+              <Label htmlFor="coupon-code">{t("label")}</Label>
+              <Input
+                ref={inputRef}
+                id="coupon-code"
+                name="code"
+                size="sm"
+                dir="ltr"
+                autoCapitalize="characters"
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={64}
+                defaultValue={typed}
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                  const apply = event.currentTarget.form?.querySelector<HTMLButtonElement>('[data-slot="coupon-apply"]');
+                  if (!apply) return;
+                  event.preventDefault();
+                  if (!apply.disabled) event.currentTarget.form?.requestSubmit(apply);
+                }}
+                aria-invalid={refusal?.fieldError ? true : undefined}
+                aria-describedby={errorText ? "coupon-error" : notice ? "coupon-notice" : undefined}
+                className="border-muted-foreground"
+              />
+            </div>
+            <ApplyCoupon label={t("apply")} pendingLabel={t("applying")} />
+          </div>
+        ) : null}
+      </Unfold>
 
       {/* Errors and notices are announced, with or without JavaScript (018 contracts/ui-coupons.md). */}
-      <div aria-live="polite" className="flex flex-col items-start *:mt-2">
-        {errorText ? (
-          <>
-            <p id="coupon-error" className="text-[13px] font-medium text-destructive">
-              <span data-slot="coupon-error">{errorText}</span>
-              {detailsSaved ? (
-                <span data-slot="coupon-not-added" className="mt-1 block text-foreground">
-                  {t("notAdded")}
-                </span>
+      <div aria-live="polite">
+        <Unfold id="coupon-message">
+          {errorText ? (
+            <div className="flex flex-col items-start *:mt-2">
+              <p id="coupon-error" className="text-[13px] font-medium text-destructive">
+                <span data-slot="coupon-error">{errorText}</span>
+                {detailsSaved ? (
+                  <span data-slot="coupon-not-added" className="mt-1 block text-foreground">
+                    {t("notAdded")}
+                  </span>
+                ) : null}
+              </p>
+              {error === "belowMinimum" ? (
+                <TextLink kind="single" href="/shop" data-slot="coupon-keep-shopping">
+                  {t("keepShopping")}
+                  <PendingLinkIndicator />
+                </TextLink>
               ) : null}
+            </div>
+          ) : notice ? (
+            <p id="coupon-notice" data-slot="coupon-notice" className="mt-2 text-[13px] text-muted-foreground">
+              {t(`notice.${notice}`)}
             </p>
-            {error === "belowMinimum" ? (
-              <TextLink kind="single" href="/shop" data-slot="coupon-keep-shopping">
-                {t("keepShopping")}
-                <PendingLinkIndicator />
-              </TextLink>
-            ) : null}
-          </>
-        ) : notice ? (
-          <p id="coupon-notice" data-slot="coupon-notice" className="text-[13px] text-muted-foreground">
-            {t(`notice.${notice}`)}
-          </p>
-        ) : null}
+          ) : null}
+        </Unfold>
       </div>
 
-      {applied ? (
-        <div
-          data-slot="coupon-applied"
-          className="mt-[14px] flex items-center gap-[10px] rounded-md bg-accent px-3 text-sm text-foreground"
-        >
-          <CheckIcon strokeWidth={1.25} className="size-[18px] shrink-0 text-success" aria-hidden="true" />
-          <p ref={appliedRef} tabIndex={-1} className="min-w-0 flex-1 rounded-sm py-[10px] break-words">
-            {t.rich("applied", {
-              code: () => (
-                <bdi dir="ltr" className="font-medium">
-                  {applied.code}
-                </bdi>
-              ),
-              amount: price(applied.amountMinor),
-            })}
-          </p>
-          <RemoveCoupon label={t("remove")} pendingLabel={t("removing")} />
-        </div>
-      ) : removable ? (
-        <div data-slot="coupon-stale" className="mt-[14px] flex items-center justify-between gap-3 text-sm">
-          <bdi dir="ltr" className="min-w-0 font-medium break-words text-muted-foreground line-through">
-            {removable}
-          </bdi>
-          <RemoveCoupon label={t("remove")} pendingLabel={t("removing")} />
-        </div>
-      ) : null}
+      <Unfold id="coupon-code-in-use">
+        {applied ? (
+          <div
+            data-slot="coupon-applied"
+            className="mt-[14px] flex items-center gap-[10px] rounded-md bg-accent px-3 text-sm text-foreground"
+          >
+            <CheckIcon strokeWidth={1.25} className="size-[18px] shrink-0 text-success" aria-hidden="true" />
+            <p ref={appliedRef} tabIndex={-1} className="min-w-0 flex-1 rounded-sm py-[10px] break-words">
+              {t.rich("applied", {
+                code: () => (
+                  <bdi dir="ltr" className="font-medium">
+                    {applied.code}
+                  </bdi>
+                ),
+                amount: price(applied.amountMinor),
+              })}
+            </p>
+            <RemoveCoupon label={t("remove")} pendingLabel={t("removing")} />
+          </div>
+        ) : removable ? (
+          <div data-slot="coupon-stale" className="mt-[14px] flex items-center justify-between gap-3 text-sm">
+            <bdi dir="ltr" className="min-w-0 font-medium break-words text-muted-foreground line-through">
+              {removable}
+            </bdi>
+            <RemoveCoupon label={t("remove")} pendingLabel={t("removing")} />
+          </div>
+        ) : null}
+      </Unfold>
     </div>
   );
 }

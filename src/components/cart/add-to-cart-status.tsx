@@ -10,23 +10,25 @@ export function AddToCartStatus({ state, productName }: AddToCartStatusProps) {
   const t = useTranslations("cart");
   if (state.status === "idle") return null;
   return (
-    <p
-      role="status"
-      data-slot="add-to-cart-status"
-      className={cn("reveal text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
-    >
-      {state.status === "error"
-        ? t(`errors.${state.error}`)
-        : state.notice === "stockCapped"
-          ? t("toast.stockCapped", { name: state.productName ?? productName, available: state.available ?? 0 })
-          : t(state.notice === "addedCapped" ? "toast.addedCapped" : "toast.added", {
-              name: state.productName ?? productName,
-            })}{" "}
-      {state.status === "success" ? (
-        <Link href="/cart" className="text-link-inline">
-          {t("toast.viewCart")}
-        </Link>
-      ) : null}
-    </p>
+    <div className="fold">
+      <p
+        role="status"
+        data-slot="add-to-cart-status"
+        className={cn("text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
+      >
+        {state.status === "error"
+          ? t(`errors.${state.error}`)
+          : state.notice === "stockCapped"
+            ? t("toast.stockCapped", { name: state.productName ?? productName, available: state.available ?? 0 })
+            : t(state.notice === "addedCapped" ? "toast.addedCapped" : "toast.added", {
+                name: state.productName ?? productName,
+              })}{" "}
+        {state.status === "success" ? (
+          <Link href="/cart" className="text-link-inline">
+            {t("toast.viewCart")}
+          </Link>
+        ) : null}
+      </p>
+    </div>
   );
 }

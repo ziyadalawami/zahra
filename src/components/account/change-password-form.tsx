@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { UnfoldScope } from "@/components/ui/unfold";
 import { useActionState, useEffect } from "react";
 import { changePasswordAction } from "@/app/[locale]/account/actions";
 import { PasswordField } from "@/components/auth/password-field";
@@ -55,40 +56,42 @@ export function ChangePasswordForm() {
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="flex max-w-[460px] flex-col gap-[18px]">
-      <input type="hidden" name="locale" value={locale} />
+    <UnfoldScope>
+      <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="flex max-w-[460px] flex-col gap-[18px]">
+        <input type="hidden" name="locale" value={locale} />
 
-      {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("password.changed")}</AccountStatus> : null}
-      {state.status === "error" && state.formError ? (
-        <AccountFormError focusKey={state.nonce}>
-          {state.formError === "tooManyAttempts"
-            ? t("errors.tooManyAttempts", { minutes: retryAfterMinutes(state.retryAfterSeconds ?? 60) })
-            : t("errors.unexpected")}
-        </AccountFormError>
-      ) : null}
+        {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("password.changed")}</AccountStatus> : null}
+        {state.status === "error" && state.formError ? (
+          <AccountFormError focusKey={state.nonce}>
+            {state.formError === "tooManyAttempts"
+              ? t("errors.tooManyAttempts", { minutes: retryAfterMinutes(state.retryAfterSeconds ?? 60) })
+              : t("errors.unexpected")}
+          </AccountFormError>
+        ) : null}
 
-      <PasswordField
-        id={FIELD_IDS.currentPassword}
-        name="currentPassword"
-        label={t("password.current")}
-        autoComplete="current-password"
-        maxLength={PASSWORD_MAX_LENGTH}
-        error={errorText("currentPassword")}
-      />
-      <PasswordField
-        id={FIELD_IDS.newPassword}
-        name="newPassword"
-        label={t("password.new")}
-        autoComplete="new-password"
-        maxLength={PASSWORD_MAX_LENGTH}
-        hint={t("password.rules")}
-        error={errorText("newPassword")}
-      />
+        <PasswordField
+          id={FIELD_IDS.currentPassword}
+          name="currentPassword"
+          label={t("password.current")}
+          autoComplete="current-password"
+          maxLength={PASSWORD_MAX_LENGTH}
+          error={errorText("currentPassword")}
+        />
+        <PasswordField
+          id={FIELD_IDS.newPassword}
+          name="newPassword"
+          label={t("password.new")}
+          autoComplete="new-password"
+          maxLength={PASSWORD_MAX_LENGTH}
+          hint={t("password.rules")}
+          error={errorText("newPassword")}
+        />
 
-      <TextLink kind="single" href="/forgot-password" className="self-start text-[15px]">
-        {t("password.forgotLink")}
-      </TextLink>
-      <AccountSubmitButton label={t("password.submit")} pendingLabel={t("password.submitting")} variant="outline" />
-    </form>
+        <TextLink kind="single" href="/forgot-password" className="self-start text-[15px]">
+          {t("password.forgotLink")}
+        </TextLink>
+        <AccountSubmitButton label={t("password.submit")} pendingLabel={t("password.submitting")} variant="outline" />
+      </form>
+    </UnfoldScope>
   );
 }

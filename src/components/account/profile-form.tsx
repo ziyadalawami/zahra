@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { UnfoldScope } from "@/components/ui/unfold";
 import { useActionState, useEffect } from "react";
 import { updateProfileAction } from "@/app/[locale]/account/actions";
 import { TextField } from "@/components/checkout/address-fields";
@@ -63,42 +64,44 @@ export function ProfileForm({ defaults, email }: ProfileFormProps) {
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="flex flex-col gap-[18px]">
-      <input type="hidden" name="locale" value={locale} />
+    <UnfoldScope>
+      <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="flex flex-col gap-[18px]">
+        <input type="hidden" name="locale" value={locale} />
 
-      {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("details.saved")}</AccountStatus> : null}
-      {state.status === "error" && state.formError ? (
-        <AccountFormError focusKey={state.nonce}>{t("errors.unexpected")}</AccountFormError>
-      ) : null}
+        {state.status === "success" ? <AccountStatus focusKey={state.nonce}>{t("details.saved")}</AccountStatus> : null}
+        {state.status === "error" && state.formError ? (
+          <AccountFormError focusKey={state.nonce}>{t("errors.unexpected")}</AccountFormError>
+        ) : null}
 
-      <TextField label={t("details.name")} name="name" field={field("name")} autoComplete="name" dir="auto" />
+        <TextField label={t("details.name")} name="name" field={field("name")} autoComplete="name" dir="auto" />
 
-      {/* Never a field (009 FR-006): plain text in the look of one that is switched off. */}
-      <div className="flex flex-col gap-[6px]">
-        <span className="text-sm font-medium text-foreground">{t("details.email")}</span>
-        <span
-          data-slot="account-email"
-          className="flex min-h-[52px] items-center rounded-md border border-input bg-field-off px-[14px] py-3 text-muted-foreground"
-        >
-          <bdi dir="ltr" className="break-all">
-            {email}
-          </bdi>
-        </span>
-        <span className="text-[13px] leading-[1.45] text-muted-foreground">{t("details.emailHint")}</span>
-      </div>
+        {/* Never a field (009 FR-006): plain text in the look of one that is switched off. */}
+        <div className="flex flex-col gap-[6px]">
+          <span className="text-sm font-medium text-foreground">{t("details.email")}</span>
+          <span
+            data-slot="account-email"
+            className="flex min-h-[52px] items-center rounded-md border border-input bg-field-off px-[14px] py-3 text-muted-foreground"
+          >
+            <bdi dir="ltr" className="break-all">
+              {email}
+            </bdi>
+          </span>
+          <span className="text-[13px] leading-[1.45] text-muted-foreground">{t("details.emailHint")}</span>
+        </div>
 
-      <TextField
-        label={t("details.phone")}
-        name="phone"
-        field={field("phone")}
-        hint={t("details.phoneHint")}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel"
-        dir="ltr"
-      />
+        <TextField
+          label={t("details.phone")}
+          name="phone"
+          field={field("phone")}
+          hint={t("details.phoneHint")}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          dir="ltr"
+        />
 
-      <AccountSubmitButton label={t("details.submit")} pendingLabel={t("details.submitting")} />
-    </form>
+        <AccountSubmitButton label={t("details.submit")} pendingLabel={t("details.submitting")} />
+      </form>
+    </UnfoldScope>
   );
 }

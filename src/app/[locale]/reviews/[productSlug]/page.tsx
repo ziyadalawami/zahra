@@ -89,7 +89,7 @@ export default async function WriteReviewPage({ params }: PageProps) {
                   {t("form.statusLabel")} <ReviewStatusBadge status={review.status} />
                 </p>
                 {reasonText ? (
-                  <Alert variant="warning">
+                  <Alert still variant="warning">
                     <AlertDescription>{reasonText}</AlertDescription>
                   </Alert>
                 ) : null}

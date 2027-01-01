@@ -8,7 +8,7 @@ import { MAX_ORDERS_PER_DAY, MAX_OPEN_ORDERS, type OrderLimitError } from "@/lib
 export async function OrderLimitNotice({ kind }: { kind: OrderLimitError }) {
   const t = await getTranslations("checkout.limits");
   return (
-    <Alert role="status" data-slot="order-limit-notice">
+    <Alert still role="status" data-slot="order-limit-notice">
       <AlertTitle>{t("title")}</AlertTitle>
       <AlertDescription className="flex flex-col gap-3">
         <p>{kind === "pendingLimit" ? t("pending", { max: MAX_OPEN_ORDERS }) : t("daily", { max: MAX_ORDERS_PER_DAY })}</p>

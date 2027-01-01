@@ -162,24 +162,22 @@ export function WishlistHeartForm({ productSlug, productName, variant, onWishlis
         </button>
       )}
       {!hydrated && state.status !== "idle" ? (
-        <p
-          role="status"
-          data-slot="wishlist-heart-status"
-          className={cn(
-            "reveal order-last text-sm leading-6",
-            variant === "page" && "basis-full",
-            state.status === "error" ? "text-destructive" : "text-muted-foreground",
-          )}
-        >
-          {state.status === "error"
-            ? t(`errors.${state.error}`)
-            : t(state.saved ? "status.saved" : "status.removed", { name: state.productName ?? productName })}{" "}
-          {state.status === "success" && state.saved ? (
-            <Link href="/wishlist" className="text-link-inline">
-              {t("status.viewWishlist")}
-            </Link>
-          ) : null}
-        </p>
+        <div className={cn("fold order-last", variant === "page" && "basis-full")}>
+          <p
+            role="status"
+            data-slot="wishlist-heart-status"
+            className={cn("text-sm leading-6", state.status === "error" ? "text-destructive" : "text-muted-foreground")}
+          >
+            {state.status === "error"
+              ? t(`errors.${state.error}`)
+              : t(state.saved ? "status.saved" : "status.removed", { name: state.productName ?? productName })}{" "}
+            {state.status === "success" && state.saved ? (
+              <Link href="/wishlist" className="text-link-inline">
+                {t("status.viewWishlist")}
+              </Link>
+            ) : null}
+          </p>
+        </div>
       ) : null}
     </form>
   );

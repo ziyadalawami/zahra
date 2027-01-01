@@ -86,6 +86,8 @@ word, the basket icon.
          Home and About built 2027-01-01 from the mocks (still drawings and arches, addition 4).
          Shop and product built 2027-01-01 (short openings, addition 5, and the photo dots change like the
          occasions'). The openings of cart, checkout and account are done with them.
+         Cart and checkout built 2027-01-01 (additions 1 to 3; 3 covers every form with errors under its fields).
+         The notices open the same way now, so they also do in Firefox and Zen.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
       5. **Review.** `/review-animations`, the full tests, then merge.

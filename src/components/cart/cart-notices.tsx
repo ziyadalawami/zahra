@@ -27,7 +27,7 @@ export function CartNotices({ notices }: { notices: readonly CartPageNotice[] })
 
   // Dismissing failed: unfold again so the error shows.
   useEffect(() => {
-    if (state.status === "error") formRef.current?.closest('[data-slot="cart-notices-fold"]')?.removeAttribute("data-leaving");
+    if (state.status === "error") formRef.current?.closest('[data-slot="cart-notices-fold"]')?.removeAttribute("data-shut");
   }, [state]);
 
   return (
@@ -53,7 +53,7 @@ export function CartNotices({ notices }: { notices: readonly CartPageNotice[] })
           action={formAction}
           onSubmit={
             hydrated
-              ? (event) => event.currentTarget.closest('[data-slot="cart-notices-fold"]')?.setAttribute("data-leaving", "")
+              ? (event) => event.currentTarget.closest('[data-slot="cart-notices-fold"]')?.setAttribute("data-shut", "")
               : undefined
           }
         >

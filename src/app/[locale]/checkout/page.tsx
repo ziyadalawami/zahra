@@ -88,7 +88,7 @@ export default async function CheckoutPage({ params, searchParams }: PageProps) 
       // Every slot is off or full on every date (spec Edge Cases).
       content = (
         <div className={NOTICE_ONLY}>
-          <Alert role="status" data-slot="delivery-unavailable">
+          <Alert still role="status" data-slot="delivery-unavailable">
             <AlertDescription>{t("slot.unavailableEverywhere")}</AlertDescription>
           </Alert>
         </div>

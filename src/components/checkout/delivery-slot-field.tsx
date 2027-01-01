@@ -112,7 +112,7 @@ export function DeliverySlotField({
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <FieldError id={field.errorId} error={field.error} />
+      <FieldError id={field.errorId} error={field.error} flush />
     </fieldset>
   );
 }

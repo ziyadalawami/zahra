@@ -67,7 +67,7 @@ export async function MyReviewsList({ items }: { items: readonly MyReviewItem[] 
               className="mt-3"
             />
             {review.status === "REJECTED" && review.rejectReason ? (
-              <Alert variant="warning" data-slot="review-reason" className="mt-3 text-sm">
+              <Alert still variant="warning" data-slot="review-reason" className="mt-3 text-sm">
                 <AlertDescription>
                   {t("reason.label", { reason: t(`reason.${rejectReasonKey(review.rejectReason)}`) })} {t("reason.editAgain")}
                 </AlertDescription>

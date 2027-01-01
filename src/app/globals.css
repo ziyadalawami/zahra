@@ -2179,62 +2179,70 @@ html[data-wait-photo] .hero-photo-enter {
 }
 
 /*
- * Notices (design-motion 2026-11-29, "unfold", checked against the animate skill): every Alert sits
- * in a `.reveal` wrapper, and the status lines shown without JavaScript are one. When one appears,
- * its space opens (220 ms) so what follows glides down instead of jumping, and the notice fades in
- * inside it a beat after. `@starting-style` runs it on the first render, so it needs no JavaScript.
- * The clip margin keeps a focused notice's outline visible. With reduced motion the space opens at
- * once.
+ * Folds (animation round 2027-01-01; unfold.tsx, alert.tsx): a part that comes or goes opens its
+ * space, so what follows glides instead of jumping, and its content fades in a beat after. It
+ * closes a little quicker. The space is a grid row, which every browser can animate; Firefox can't
+ * animate a height to `auto`. `@starting-style` plays it for what is new in the page, without
+ * JavaScript too; `data-rest` marks what was there already. The 4 px of padding, taken back by the
+ * margin, keep a focus outline from being cut off. With reduced motion the space opens at once.
  */
-.reveal {
-  interpolate-size: allow-keywords;
-  /* Inside a flex or grid parent an item's minimum height is its content, which would stop it
-     starting from zero. */
-  min-block-size: 0;
-  overflow: clip;
-  overflow-clip-margin: 0.25rem;
-  transition: block-size 220ms var(--ease-out);
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 220ms var(--ease-out);
+  &:not([data-slot="charges-discount-row"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  &[data-long] {
+    transition-duration: 250ms;
+  }
+  > * {
+    min-block-size: 0;
+    margin: -4px;
+    padding: 4px;
+    overflow: clip;
+    transition: opacity 200ms var(--ease-out) 60ms;
+  }
 }
-.reveal > [data-slot="alert"],
-p.reveal {
-  transition: opacity 200ms var(--ease-out) 60ms;
-}
-p.reveal {
-  transition:
-    block-size 220ms var(--ease-out),
-    opacity 200ms var(--ease-out) 60ms;
+/*
+ * The box to tick for cash follows the payment choice in CSS, so it works without JavaScript.
+ * `:where` keeps this pair weaker than the `@starting-style` below; without it nothing folds away.
+ */
+.fold[data-shut],
+:where([data-slot="payment-method"]:has([value="CARD"]:checked)) ~ .fold {
+  grid-template-rows: 0fr;
+  transition-duration: 200ms;
+  > * {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 120ms ease,
+      visibility 0s 120ms;
+  }
 }
 @starting-style {
-  .reveal {
-    block-size: 0;
+  .fold:not([data-rest], [data-shut]) {
+    grid-template-rows: 0fr;
+    > * {
+      opacity: 0;
+    }
   }
-  .reveal > [data-slot="alert"],
-  p.reveal {
-    opacity: 0;
+  .fold[data-shut]:not([data-rest]) {
+    grid-template-rows: 1fr;
+    > * {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    transition: none;
+@media (scripting: none) {
+  .fold[data-noscript-open] {
+    grid-template-rows: 1fr;
+    > * {
+      opacity: 1;
+      visibility: visible;
+    }
   }
-}
-
-/*
- * Folding away (design-motion 2026-11-30): a dismissed notice is the reverse of its unfolding.
- * It fades (150 ms) as its space closes (220 ms), so what follows glides up instead of jumping.
- * The component sets `data-leaving`. With reduced motion it only fades.
- */
-.fold-away {
-  interpolate-size: allow-keywords;
-  overflow: clip;
-  overflow-clip-margin: 0.25rem;
-  transition:
-    block-size 220ms var(--ease-out),
-    opacity 150ms var(--ease-out);
-}
-.fold-away[data-leaving] {
-  block-size: 0;
-  opacity: 0;
 }
 
 /*
