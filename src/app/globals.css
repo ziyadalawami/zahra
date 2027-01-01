@@ -1386,8 +1386,7 @@
 /*
  * Moments (flower-gallery.tsx, moments-row.tsx, 030 research R6, mock `.walk`, `.track`, `.stake`):
  * five photos standing in a drawn garden. Everything is measured in one unit, `--wz`, which shrinks
- * a little on low desktop screens. The row's sizes come from moments-flow.ts through its `style`. It
- * scrolls sideways by hand unless it follows the page.
+ * a little on low desktop screens. The row's sizes come from moments-flow.ts through its `style`.
  */
 .moments-row {
   --wz: 0.62px;
@@ -1415,7 +1414,7 @@
  * The flow. From `lg`, with motion on, a script moves the row while the page scrolls (moments-row.tsx):
  * endless, one way going down and the other going up, gliding on softly when the page rests. With a
  * mouse the same script lets a hand move it (`data-endless`). Until it starts the row stands at its
- * beginning. Touch phones swipe it like any row, with the flowers behind drifting in CSS. Without
+ * beginning. Touch phones scroll it themselves (`data-swipes`), the flowers behind drifting in CSS. Without
  * JavaScript, or with motion off, it stays that plain row.
  */
 .moments-track {
@@ -1439,7 +1438,7 @@
 }
 @keyframes moments-drift {
   to {
-    transform: translateX(calc(var(--way) * -0.12));
+    transform: translateX(calc(var(--way) * var(--far-drift) * -1));
   }
 }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (width >= 64rem) {
@@ -2215,10 +2214,8 @@ html[data-wait-photo] .hero-photo-enter {
 .fold {
   display: grid;
   grid-template-rows: 1fr;
+  grid-template-columns: var(--fold-columns, minmax(0, 1fr));
   transition: grid-template-rows 220ms var(--ease-out);
-  &:not([data-slot="charges-discount-row"]) {
-    grid-template-columns: minmax(0, 1fr);
-  }
   &[data-long] {
     transition-duration: 250ms;
   }
@@ -2866,32 +2863,29 @@ html[data-page-behind] {
  * pressed star dips (animation round, 2027-01-01).
  */
 [data-slot="rating-star"] {
-  --wait: calc(var(--n) * 20ms);
+  --fill: 100ms;
+  --wait: 0ms;
   fill: var(--primary);
   fill-opacity: 0;
   transition:
-    fill-opacity 100ms ease,
-    color 100ms ease,
+    fill-opacity var(--fill) ease var(--wait),
+    color var(--fill) ease var(--wait),
     transform 200ms var(--ease-out);
 }
 [data-slot="rating-input"]:has(input:checked) [data-slot="rating-star"] {
+  --fill: 150ms;
+  --wait: calc(var(--n) * 20ms);
   fill-opacity: 1;
   color: var(--primary);
-  transition:
-    fill-opacity 150ms ease var(--wait),
-    color 150ms ease var(--wait),
-    transform 200ms var(--ease-out);
 }
 [data-slot="rating-input"]:has(input:focus-visible) [data-slot="rating-star"] {
   --wait: 0ms;
 }
 [data-slot="rating-input"] label:has(input:checked) ~ label [data-slot="rating-star"] {
+  --fill: 100ms;
+  --wait: 0ms;
   fill-opacity: 0;
   color: var(--muted-foreground);
-  transition:
-    fill-opacity 100ms ease,
-    color 100ms ease,
-    transform 200ms var(--ease-out);
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-slot="rating-input"] label:active [data-slot="rating-star"] {

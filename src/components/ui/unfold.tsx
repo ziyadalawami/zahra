@@ -36,7 +36,7 @@ export function Fold({ open, openWithoutScript = false, long = false, children }
 type Memory = { shown: Map<string, unknown>; started: boolean };
 /** Written only in effects, so never on the server. */
 const acrossPages = new Map<string, Memory>();
-const UnfoldMemory = createContext<RefObject<Memory | null> | null>(null);
+const UnfoldMemory = createContext<RefObject<Memory> | null>(null);
 
 /**
  * Remembers what was showing for the folds inside it. It stands outside a form that is made anew
@@ -45,11 +45,13 @@ const UnfoldMemory = createContext<RefObject<Memory | null> | null>(null);
  * anew: the new scope is drawn while the old one is still there, so it reads the old one's memory.
  */
 export function UnfoldScope({ across, children }: { across?: string; children: ReactNode }) {
-  const [kept] = useState(() => (across ? (acrossPages.get(across) ?? null) : null));
-  const memory = useRef<Memory | null>(kept);
+  const [first] = useState<Memory>(
+    () => (across ? acrossPages.get(across) : undefined) ?? { shown: new Map(), started: false },
+  );
+  const memory = useRef(first);
   useEffect(() => {
     // After the folds' own effects: from here on, what appears is new.
-    const now = { shown: memory.current?.shown ?? new Map<string, unknown>(), started: true };
+    const now = { ...memory.current, started: true };
     memory.current = now;
     if (!across) return;
     acrossPages.set(across, now);
@@ -81,7 +83,6 @@ export function useUnfold<T>(id: string, content: T | null) {
   const leaving = !here && last !== null;
   useEffect(() => {
     if (!memory) return;
-    memory.current ??= { shown: new Map(), started: false };
     if (here) memory.current.shown.set(id, content);
     else memory.current.shown.delete(id);
   }, [memory, id, here, content]);

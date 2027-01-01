@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { nextRowMotion, SOFTNESS, STILL, wrap, type RowMotion } from "./moments-flow";
+import { nextRowMotion, shareIn, SOFTNESS, STILL, wrap, type RowMotion } from "./moments-flow";
+import { findLayers, standInLap, watchLayers } from "./moments-pieces";
 
 /** Slower than this it has stopped, in px/s: nobody can see it move. */
 const STOPPED = 3;
@@ -19,18 +20,15 @@ const THROW_WITHIN = 80;
 const KEY_SHARE = 0.3;
 /** Seconds in which steps of a wheel or key become one movement. */
 const PUSH_TIME = 0.12;
+/** Seconds over which the speed of a hand is evened out. */
+const HAND_TIME = 0.04;
 
 type Piece = { element: HTMLElement; start: number; end: number; isRound: boolean };
 
-/**
- * Stands a piece one row further on, or back in its place. A photo takes a margin: a transform would
- * shut its label in with it, behind the flowers in front.
- */
-function stand(piece: Piece, isRound: boolean, length: number, isRtl: boolean) {
+/** Stands a piece one row further on, or back in its place. */
+function stand(piece: Piece, isRound: boolean, isRtl: boolean) {
   piece.isRound = isRound;
-  const { style } = piece.element;
-  if (piece.element instanceof HTMLCanvasElement) style.translate = isRound ? `${isRtl ? -length : length}px 0` : "";
-  else style.marginInlineStart = isRound ? `${length}px` : "";
+  standInLap(piece.element, isRound ? 1 : 0, isRtl);
 }
 
 type EndlessRow = {
@@ -50,11 +48,9 @@ type EndlessRow = {
  */
 export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, followsPage, isRtl }: EndlessRow) {
   useEffect(() => {
-    const row = ref.current;
-    const track = row?.querySelector<HTMLElement>(".moments-track");
-    const far = track?.querySelector<HTMLElement>(".moments-far");
-    const near = track?.querySelector<HTMLElement>(".moments-near");
-    if (!row || !track || !far || !near || !active) return;
+    const layers = findLayers(ref.current);
+    if (!layers || !active) return;
+    const { row, track, far, near } = layers;
 
     const flow = isRtl ? 1 : -1;
     let length = 0;
@@ -87,7 +83,7 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
     const goRound = (pieces: Piece[], offset: number) => {
       for (const piece of pieces) {
         const isRound = piece.end + OVERHANG < offset;
-        if (isRound !== piece.isRound) stand(piece, isRound, length, isRtl);
+        if (isRound !== piece.isRound) stand(piece, isRound, isRtl);
       }
     };
     const place = () => {
@@ -101,13 +97,13 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
     };
     const measureAll = () => {
       const before = length;
-      length = track.offsetWidth;
+      length = track.getBoundingClientRect().width;
       if (before > 0) {
         at *= length / before;
         farAt *= length / before;
       }
       // Everything back in its first place, so it is measured there.
-      for (const piece of [...photos, ...farTiles, ...nearTiles]) stand(piece, false, length, isRtl);
+      for (const piece of [...photos, ...farTiles, ...nearTiles]) stand(piece, false, isRtl);
       photos = measure(track.querySelectorAll<HTMLElement>("li"));
       farTiles = measure(far.querySelectorAll<HTMLElement>("canvas"));
       nearTiles = measure(near.querySelectorAll<HTMLElement>("canvas"));
@@ -117,7 +113,7 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
     const step = (now: number) => {
       const seconds = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       const scroll = window.scrollY;
-      const push = pushed * (1 - Math.exp(-seconds / PUSH_TIME));
+      const push = pushed * shareIn(seconds, PUSH_TIME);
       pushed = Math.abs(pushed) < 0.5 ? 0 : pushed - push;
       if (!held?.drags) motion = nextRowMotion(motion, followsPage ? scroll - lastScroll : 0, seconds);
       lastTime = now;
@@ -179,7 +175,7 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
       }
       const moved = flow * (event.clientX - held.x);
       const seconds = Math.max(0.001, (event.timeStamp - held.time) / 1000);
-      const speed = motion.row + (moved / seconds - motion.row) * (1 - Math.exp(-seconds / 0.04));
+      const speed = motion.row + (moved / seconds - motion.row) * shareIn(seconds, HAND_TIME);
       motion = { page: 0, aim: speed, row: speed };
       dragged += moved;
       held.x = event.clientX;
@@ -205,11 +201,7 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
       (entries) => {
         isNear = entries.at(-1)?.isIntersecting ?? false;
         lastScroll = window.scrollY;
-        if (isNear) {
-          // They come in sideways, too fast to be fetched on the way.
-          for (const photo of track.querySelectorAll("img")) photo.loading = "eager";
-          return;
-        }
+        if (isNear) return;
         cancelAnimationFrame(frame);
         frame = 0;
         delete row.dataset.moving;
@@ -218,10 +210,7 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
       },
       { rootMargin: "15% 0px" },
     );
-    const sizes = new ResizeObserver(measureAll);
-    const drawings = new MutationObserver(measureAll);
-    sizes.observe(track);
-    for (const garden of track.querySelectorAll(".drawn-garden")) drawings.observe(garden, { childList: true });
+    const unwatch = watchLayers(track, measureAll);
     watch.observe(row);
     window.addEventListener("scroll", onScroll, { passive: true });
     row.addEventListener("pointerdown", take);
@@ -235,8 +224,7 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
     return () => {
       cancelAnimationFrame(frame);
       watch.disconnect();
-      sizes.disconnect();
-      drawings.disconnect();
+      unwatch();
       window.removeEventListener("scroll", onScroll);
       row.removeEventListener("pointerdown", take);
       row.removeEventListener("pointermove", drag);
@@ -249,7 +237,7 @@ export function useEndlessRow(ref: RefObject<HTMLElement | null>, { active, foll
       delete row.dataset.moving;
       delete row.dataset.dragging;
       for (const element of [track, far, near]) element.style.transform = "";
-      for (const piece of [...photos, ...farTiles, ...nearTiles]) stand(piece, false, length, isRtl);
+      for (const piece of [...photos, ...farTiles, ...nearTiles]) stand(piece, false, isRtl);
     };
   }, [ref, active, followsPage, isRtl]);
 }

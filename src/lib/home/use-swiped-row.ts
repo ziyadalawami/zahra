@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
-import { lapNear, wrap } from "./moments-flow";
+import { FAR_DRIFT, lapNear, wrap } from "./moments-flow";
+import { findLayers, standInLap, watchLayers } from "./moments-pieces";
 
 /** Rows of room on each side of where it starts: nobody swipes that far before it leaves the screen. */
 const LAPS = 24;
-/** How much more slowly the flowers behind pass: `moments-drift` in globals.css. */
-const FAR_DRIFT = 0.12;
 
 type Piece = { element: HTMLElement; middle: number; lap: number };
 
@@ -18,11 +17,9 @@ type Piece = { element: HTMLElement; middle: number; lap: number };
  */
 export function useSwipedRow(ref: RefObject<HTMLElement | null>, { active, isRtl }: { active: boolean; isRtl: boolean }) {
   useEffect(() => {
-    const row = ref.current;
-    const track = row?.querySelector<HTMLElement>(".moments-track");
-    const far = track?.querySelector<HTMLElement>(".moments-far");
-    const near = track?.querySelector<HTMLElement>(".moments-near");
-    if (!row || !track || !far || !near || !active) return;
+    const layers = findLayers(ref.current);
+    if (!layers || !active) return;
+    const { row, track, far } = layers;
 
     const drift = CSS.supports("animation-timeline: scroll()") ? FAR_DRIFT : 0;
     let length = 0;
@@ -37,10 +34,7 @@ export function useSwipedRow(ref: RefObject<HTMLElement | null>, { active, isRtl
     const stand = (piece: Piece, lap: number) => {
       if (piece.lap === lap) return;
       piece.lap = lap;
-      const { style } = piece.element;
-      // A photo takes a margin: a transform would shut its label in with it, behind the flowers in front.
-      if (piece.element instanceof HTMLCanvasElement) style.translate = lap ? `calc(${isRtl ? -lap : lap} * var(--row)) 0` : "";
-      else style.marginInlineStart = lap ? `calc(${lap} * var(--row))` : "";
+      standInLap(piece.element, lap, isRtl);
     };
     const place = () => {
       const offset = scrolled();
@@ -53,7 +47,7 @@ export function useSwipedRow(ref: RefObject<HTMLElement | null>, { active, isRtl
         const middle = element.offsetLeft + element.offsetWidth / 2;
         return { element, middle: isRtl ? length - middle : middle, lap: 0 };
       });
-    const measureAll = () => {
+    const measureRow = () => {
       const before = length;
       const at = before > 0 ? wrap(scrolled(), before) / before : 0;
       length = track.getBoundingClientRect().width;
@@ -63,6 +57,9 @@ export function useSwipedRow(ref: RefObject<HTMLElement | null>, { active, isRtl
       behind = measure(far.querySelectorAll<HTMLElement>("canvas"));
       // Setting the offset stops a swipe, so only when the old one is no longer right.
       if (before > 0 && before !== length) scrollTo((LAPS + at) * length);
+    };
+    const measureAll = () => {
+      measureRow();
       place();
     };
 
@@ -70,32 +67,23 @@ export function useSwipedRow(ref: RefObject<HTMLElement | null>, { active, isRtl
     const from = scrolled();
     row.style.setProperty("--laps", String(LAPS));
     row.dataset.swipes = "";
-    measureAll();
+    measureRow();
     scrollTo(LAPS * length + from);
     place();
 
     const watch = new IntersectionObserver(
       (entries) => {
-        if (entries.at(-1)?.isIntersecting) {
-          // They come in sideways, too fast to be fetched on the way.
-          for (const photo of track.querySelectorAll("img")) photo.loading = "eager";
-          return;
-        }
         // Out of sight, back to the middle lap.
-        scrollTo(LAPS * length + wrap(scrolled(), length));
+        if (!entries.at(-1)?.isIntersecting) scrollTo(LAPS * length + wrap(scrolled(), length));
       },
       { rootMargin: "15% 0px" },
     );
-    const sizes = new ResizeObserver(measureAll);
-    const drawings = new MutationObserver(measureAll);
-    sizes.observe(track);
-    for (const garden of track.querySelectorAll(".drawn-garden")) drawings.observe(garden, { childList: true });
+    const unwatch = watchLayers(track, measureAll);
     watch.observe(row);
     row.addEventListener("scroll", place, { passive: true });
     return () => {
       watch.disconnect();
-      sizes.disconnect();
-      drawings.disconnect();
+      unwatch();
       row.removeEventListener("scroll", place);
       const at = wrap(scrolled(), length);
       for (const piece of [...passing, ...behind]) stand(piece, 0);

@@ -54,13 +54,16 @@ export const SOFTNESS = {
   round: 0.22,
 } as const;
 
+/** How much more slowly the flowers behind pass on a phone that swipes the row itself (`--far-drift`). */
+export const FAR_DRIFT = 0.12;
+
 /** In px/s, below zero on the way back: the page's speed, evened out; the speed the row makes for; its own. */
 export type RowMotion = { page: number; aim: number; row: number };
 
 export const STILL: RowMotion = { page: 0, aim: 0, row: 0 };
 
 /** How much of a change that takes `time` is made in `seconds`. */
-const shareIn = (seconds: number, time: number) => 1 - Math.exp(-seconds / time);
+export const shareIn = (seconds: number, time: number) => 1 - Math.exp(-seconds / time);
 
 /** The row's motion after `seconds` in which the page scrolled by `scrolled` px. */
 export function nextRowMotion(motion: RowMotion, scrolled: number, seconds: number): RowMotion {

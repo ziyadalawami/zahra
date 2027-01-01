@@ -44,7 +44,7 @@ const PETAL_TURNS = [0, 72, 144, 216, 288];
 /** A small five-petal flower; `size` is from its centre to the middle of a petal. */
 function Blossom({ x, y, size }: { x: number; y: number; size: number }) {
   return (
-    <g>
+    <>
       {PETAL_TURNS.map((turn) => (
         <ellipse
           key={turn}
@@ -57,7 +57,7 @@ function Blossom({ x, y, size }: { x: number; y: number; size: number }) {
         />
       ))}
       <circle cx={x} cy={y} r={size * 0.28} className="fill-pomegranate stroke-none" />
-    </g>
+    </>
   );
 }
 
@@ -81,11 +81,6 @@ function Bud({ x, y, width }: { x: number; y: number; width: number }) {
       className="fill-drawing-petal"
     />
   );
-}
-
-/** A bow. */
-function Bow({ d }: { d: string }) {
-  return <path d={d} className="fill-card" />;
 }
 
 /** A crate of fresh stems. */
@@ -138,7 +133,7 @@ export function ArrangeDrawing() {
       <Leaf x={144} y={108} length={22} turn={-20} />
       <Rose x={149} y={75.5} width={32} className="fill-drawing-petal" />
       <Rose x={130} y={92.1} width={28} className="fill-secondary" />
-      <Bow d="M 130 132 C 116 122 110 138 130 134 C 150 138 144 122 130 132 Z" />
+      <path d="M 130 132 C 116 122 110 138 130 134 C 150 138 144 122 130 132 Z" className="fill-card" />
       <path d="M 129 135 Q 124 146 118 154 M 131 135 Q 137 146 144 152" />
       <g transform="translate(194 164) rotate(-12)">
         <Blade hole={0} d="M 4 2 L 30 9" />
@@ -151,10 +146,10 @@ export function ArrangeDrawing() {
 /** Half of the scissors, with the height of its finger hole. */
 function Blade({ hole, d }: { hole: number; d: string }) {
   return (
-    <g>
+    <>
       <circle cx={0} cy={hole} r={4.5} className="fill-card" />
       <path d={d} />
-    </g>
+    </>
   );
 }
 
@@ -171,12 +166,10 @@ export function WrapDrawing() {
       <Rose x={130} y={82.4} width={26} className="fill-secondary" />
       <path d="M 84 88 L 176 88 L 130 174 Z" className="fill-kraft-light" />
       <path d="M 102 88 L 130 174 M 158 88 L 136 162" />
-      <g>
-        <path d="M 148 118 Q 162 126 170 130" />
-        <g transform="rotate(8 188 138)">
-          <path d="M 170 126 H 206 V 150 H 170 Z" className="fill-card" />
-          <path d="M 176 135 H 198 M 176 141 H 192" opacity={0.6} />
-        </g>
+      <path d="M 148 118 Q 162 126 170 130" />
+      <g transform="rotate(8 188 138)">
+        <path d="M 170 126 H 206 V 150 H 170 Z" className="fill-card" />
+        <path d="M 176 135 H 198 M 176 141 H 192" opacity={0.6} />
       </g>
     </Drawing>
   );
@@ -188,15 +181,13 @@ export function DeliverDrawing() {
     <Drawing>
       <path d="M 30 176 L 230 176" opacity={0.5} />
       <path d="M 124 176 V 82 A 38 38 0 0 1 200 82 V 176" className="fill-paper" />
-      <g>
-        <path d="M 134 176 V 86 A 28 28 0 0 1 190 86 V 176" className="fill-paper" />
-        <path d="M 134 128 H 190" opacity={0.6} />
-        <circle cx={182} cy={134} r={2.2} className="fill-pomegranate stroke-none" />
-      </g>
+      <path d="M 134 176 V 86 A 28 28 0 0 1 190 86 V 176" className="fill-paper" />
+      <path d="M 134 128 H 190" opacity={0.6} />
+      <circle cx={182} cy={134} r={2.2} className="fill-pomegranate stroke-none" />
       <path d="M 114 176 H 210 V 182 H 114 Z" className="fill-kraft-light" />
       <path d="M 60 140 H 104 V 176 H 60 Z" className="fill-secondary" />
       <path d="M 82 140 V 176 M 60 154 H 104" />
-      <Bow d="M 82 140 C 70 128 66 140 82 140 C 98 140 94 128 82 140 Z" />
+      <path d="M 82 140 C 70 128 66 140 82 140 C 98 140 94 128 82 140 Z" className="fill-card" />
       <path d="M 214 176 L 216 160 H 232 L 234 176 Z" className="fill-kraft-light" />
       <path d="M 224 160 Q 221 148 222 136" />
       <Leaf x={223} y={150} length={12} turn={-40} />

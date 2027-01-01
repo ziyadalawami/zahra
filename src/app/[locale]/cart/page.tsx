@@ -57,14 +57,7 @@ export default async function CartPage({ params, searchParams }: PageProps) {
           <AlertDescription>{t("notices.stockChanged")}</AlertDescription>
         </Alert>
       ) : null}
-      {cart.notices.length > 0 ? (
-        // Folds away when dismissed (globals.css, "Folds"); the margin is inside, so it goes too.
-        <div data-slot="cart-notices-fold" className="fold" data-rest="">
-          <div className="pb-8">
-            <CartNotices notices={cart.notices} />
-          </div>
-        </div>
-      ) : null}
+      {cart.notices.length > 0 ? <CartNotices notices={cart.notices} /> : null}
     </>
   );
 

@@ -5,10 +5,11 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { DrawnGarden } from "@/components/garden/drawn-garden";
 import { getDirection } from "@/i18n/locale-config";
 import type { GardenHeight } from "@/lib/garden/garden-plan";
-import { isBeforePhoto, MOMENTS_GARDEN_HEIGHT, MOMENTS_WIDTH } from "@/lib/home/moments-flow";
+import { FAR_DRIFT, isBeforePhoto, MOMENTS_GARDEN_HEIGHT, MOMENTS_WIDTH } from "@/lib/home/moments-flow";
 import { useEndlessRow } from "@/lib/home/use-endless-row";
 import { useSwipedRow } from "@/lib/home/use-swiped-row";
 import { whenIdle } from "@/lib/motion/when-idle";
+import { whenNear } from "@/lib/motion/when-near";
 import { useDesktop, useMotionWelcome, useTouch } from "@/lib/motion/use-motion";
 
 type MomentsRowProps = {
@@ -30,8 +31,6 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
   const isRtl = getDirection(useLocale()) === "rtl";
   const desktop = useDesktop();
   const moves = useMotionWelcome();
-  // The same question the CSS asks. False on the server.
-  const flows = desktop && moves;
   // On a touch phone the browser scrolls the row: no script is as smooth.
   const touch = useTouch();
   const swipes = touch && !desktop;
@@ -40,12 +39,14 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
 
   useEffect(() => {
     const element = row.current;
-    if (!flows || !element) return;
-    // The photos pass within one screen of scrolling, which is too short to fetch them on the way.
-    return whenIdle(() => {
+    if (!moves || !element) return;
+    // The photos come in sideways, too fast to be fetched on the way.
+    const fetchAll = () => {
       for (const photo of element.querySelectorAll("img")) photo.loading = "eager";
-    });
-  }, [flows]);
+    };
+    // On desktop the page's scroll moves them, and one screen of it is too short to wait for.
+    return desktop ? whenIdle(fetchAll) : whenNear(element, "15% 0px", fetchAll);
+  }, [desktop, moves]);
 
   /** Low in front of a photo, `clear` between two; in the mock's units. */
   const tall =
@@ -69,6 +70,7 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
           "--row-phone": MOMENTS_WIDTH.phone,
           "--row-desktop": MOMENTS_WIDTH.desktop,
           "--garden-height": MOMENTS_GARDEN_HEIGHT,
+          "--far-drift": FAR_DRIFT,
         } as CSSProperties
       }
     >
@@ -86,7 +88,7 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
             push={0.2}
             reach={230}
             startAt={0.1}
-            loops={moves}
+            loops
           />
         </div>
         {children}
@@ -103,7 +105,7 @@ export function MomentsRow({ label, children }: MomentsRowProps) {
             push={0.46}
             reach={160}
             startAt={0.1}
-            loops={moves}
+            loops
           />
         </div>
       </div>

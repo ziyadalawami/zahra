@@ -13,7 +13,7 @@ export function DiscountRow({ children }: { children: { label: ReactNode; amount
   return (
     <div
       data-slot="charges-discount-row"
-      className="fold grid-cols-[minmax(0,1fr)_auto] gap-x-3 text-success"
+      className="fold [--fold-columns:minmax(0,1fr)_auto] gap-x-3 text-success"
       data-rest={rest ? "" : undefined}
       data-shut={shut ? "" : undefined}
       inert={shut}
