@@ -57,7 +57,7 @@ word, the basket icon.
       - Step drawings move on hover, footer flowers lean from the cursor or a tap: small rewards that never
         get in the way.
       - A pause button, and a finished still version for people who turn motion off.
-- [ ] **🎬 Animation round (once, after 029).** Until then the site's existing motion stays as it is.
+- [x] **🎬 Animation round (once, after 029).** Until then the site's existing motion stays as it is.
       `/find-animation-opportunities`, then `/animate`, then `/review-animations`. Places to look:
       - Home and About: hero entrance, occasion strip (Home's own movement came with 030)
       - Shop and product: gallery, heart, add to cart, filter sheet, phone menu
@@ -96,7 +96,8 @@ word, the basket icon.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
       5. **Review.** `/review-animations` run 2027-01-01: the stars filled late when a rating changed, and some
-         hover effects could stick on phones; both fixed. Left: the full tests, then merge.
+         hover effects could stick on phones; both fixed. `/simplify` and the full tests
+         passed the same day.
 - [ ] **Finish (once, after the animation round):** `/fix-layout-shift` and `/break-ui` on home, shop, product,
       cart, checkout and My orders, in both languages. Then the PageSpeed check on the live site.
 
