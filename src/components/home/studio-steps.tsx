@@ -6,6 +6,7 @@ import { formatStepNumber } from "@/lib/locale-format";
 import { cn } from "@/lib/utils";
 import { SectionHeading } from "./section-heading";
 import { ArrangeDrawing, DeliverDrawing, PickDrawing, WrapDrawing } from "./step-drawings";
+import { DesktopThreadToCard } from "./thread-to-card";
 
 type StepId = "pick" | "arrange" | "wrap" | "deliver";
 
@@ -16,11 +17,15 @@ const STEPS: readonly { id: StepId; drawing: ReactNode }[] = [
   { id: "deliver", drawing: <DeliverDrawing /> },
 ];
 
-/** The dotted rose thread: down the page between the rows on phones, across the steps on desktop. */
+/**
+ * The dotted rose thread: down the page between the rows on phones, across the steps on desktop. There
+ * it comes in from the side of the page, however wide, and ends heading down, where
+ * `DesktopThreadToCard` takes over.
+ */
 const PHONE_THREAD =
   "M 86 -16 L 86 88 C 86 188 272 164 272 264 C 272 364 86 340 86 440 C 86 540 272 516 272 616 L 272 712";
 const DESKTOP_THREAD =
-  "M -64 150 C 60 70, 150 70, 164 120 S 330 200, 492 120 S 700 60, 820 120 S 1000 200, 1148 120 S 1300 70, 1376 140";
+  "M -704 110 C -500 40, -188 230, -64 150 S 150 70, 164 120 S 330 200, 492 120 S 700 60, 820 120 S 1000 200, 1148 120 S 1345 70, 1345 150";
 
 /**
  * "How a bouquet is made" (specs/025-home-and-story FR-017, research R9, board `Final`): four
@@ -32,7 +37,7 @@ export async function StudioSteps() {
   const t = await getTranslations("home.steps");
   const format = await getFormatter();
   return (
-    <section data-slot="home-steps" aria-labelledby="home-steps-title" data-garden-area="" className="skip-offscreen relative isolate overflow-x-clip bg-background [--section-height:1200px]">
+    <section data-slot="home-steps" aria-labelledby="home-steps-title" data-garden-area="" className="skip-offscreen relative isolate overflow-x-clip lg:z-1 bg-background [--section-height:1200px]">
       <DrawnGarden
         layer="wall"
         className="-z-1 h-[170px] lg:h-[260px]"
@@ -56,7 +61,8 @@ export async function StudioSteps() {
             </ButtonLink>
           }
         />
-        <div className="relative mt-9 lg:mt-16">
+        {/* On tablets the rows keep to a column, so each drawing stays beside its words. */}
+        <div className="relative mx-auto mt-9 max-w-[560px] [--thread-height:min(230px,calc((100vw-224px)*0.191))] lg:mt-16 lg:max-w-none">
           <svg
             aria-hidden="true"
             focusable="false"
@@ -71,10 +77,11 @@ export async function StudioSteps() {
             focusable="false"
             viewBox="-64 0 1440 230"
             preserveAspectRatio="none"
-            className="pointer-events-none absolute start-[-64px] top-0 hidden h-[min(230px,calc((100vw-224px)*0.191))] w-[calc(100%+128px)] lg:block rtl:-scale-x-100"
+            className="pointer-events-none absolute start-[-64px] top-0 hidden h-(--thread-height) overflow-visible w-[calc(100%+128px)] lg:block rtl:-scale-x-100"
           >
             <path d={DESKTOP_THREAD} vectorEffect="non-scaling-stroke" className="dotted-thread" />
           </svg>
+          <DesktopThreadToCard />
           <ol className="lg:grid lg:grid-cols-4 lg:gap-8">
             {STEPS.map(({ id, drawing }, index) => (
               <li
@@ -110,7 +117,7 @@ export async function StudioSteps() {
             ))}
           </ol>
         </div>
-        <div className="mt-8 lg:hidden">
+        <div className="mt-8 flex justify-center lg:hidden">
           <ButtonLink href="/about" variant="outline" className="fit-button">
             {t("cta")}
           </ButtonLink>
