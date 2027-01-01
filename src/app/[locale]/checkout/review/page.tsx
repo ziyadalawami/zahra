@@ -12,6 +12,7 @@ import { OrderSummary } from "@/components/checkout/order-summary";
 import { PageOpening } from "@/components/layout/page-opening";
 import { PlaceOrderForm } from "@/components/checkout/place-order-form";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { UnfoldScope } from "@/components/ui/unfold";
 import { redirect } from "@/i18n/navigation";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { readCartRows } from "@/lib/cart/cart-store";
@@ -157,20 +158,23 @@ export default async function CheckoutReviewPage({ params, searchParams }: PageP
                 <CouponNotice refused={refused} currency={env.STORE_CURRENCY} />
               </div>
             ) : null}
-            <CouponForm
-              checkoutKey={draft.checkoutKey}
-              currency={env.STORE_CURRENCY}
-              applied={discount}
-              removable={refused?.code}
-              notice={couponNotice}
-            />
-            <DeliveryCharges
-              totals={totals}
-              currency={env.STORE_CURRENCY}
-              discount={discount}
-              totalSlot="checkout-total"
-              className="mt-[14px]"
-            />
+            {/* Applying and removing redirect here again; the coupon still opens and leaves softly. */}
+            <UnfoldScope across="checkout-review">
+              <CouponForm
+                checkoutKey={draft.checkoutKey}
+                currency={env.STORE_CURRENCY}
+                applied={discount}
+                removable={refused?.code}
+                notice={couponNotice}
+              />
+              <DeliveryCharges
+                totals={totals}
+                currency={env.STORE_CURRENCY}
+                discount={discount}
+                totalSlot="checkout-total"
+                className="mt-[14px]"
+              />
+            </UnfoldScope>
           </>
         }
         checkoutKey={draft.checkoutKey}

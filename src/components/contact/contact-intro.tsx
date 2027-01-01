@@ -16,6 +16,7 @@ export async function ContactIntro() {
     <PageOpening
       id="contact-title"
       slot="contact-intro"
+      slow
       title={<span className="block max-w-[14ch]">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
       lead={<span className="block max-w-[480px] pt-[2px]">{t("body")}</span>}
       media={

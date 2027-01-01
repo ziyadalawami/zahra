@@ -42,7 +42,7 @@ export default async function VerifyEmailPage({ params }: PageProps) {
       const verified = result.kind === "verified";
       return (
         <AuthFrame heading={t.rich(verified ? "verifiedHeading" : "alreadyVerifiedHeading", { em })}>
-          <ResultTick />
+          <ResultTick withCard />
           <p className="text-center">{t(verified ? "verifiedBody" : "alreadyVerifiedBody")}</p>
           <ButtonLink href="/login" className="mt-6 w-full">
             {t("logIn")}

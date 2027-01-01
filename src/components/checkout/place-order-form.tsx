@@ -8,6 +8,7 @@ import { PendingLinkIndicator } from "@/components/layout/pending-link-indicator
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard } from "@/components/ui/choice-card";
+import { Fold } from "@/components/ui/unfold";
 import { Link } from "@/i18n/navigation";
 import { INITIAL_CHECKOUT_ACTION_STATE, type CheckoutActionState } from "@/lib/checkout/action-state";
 import { useCheckoutFormErrorText } from "./field-parts";
@@ -116,7 +117,7 @@ export function PlaceOrderForm({
               {t.rich("payment.methodLegend", { em: (chunks) => <em>{chunks}</em> })}
             </h2>
             {cardAllowed ? (
-              <Alert data-slot="payment-test-mode" className="mt-4 text-sm">
+              <Alert still data-slot="payment-test-mode" className="mt-4 text-sm">
                 <AlertDescription>{t("payment.testModeNotice")}</AlertDescription>
               </Alert>
             ) : (
@@ -143,20 +144,20 @@ export function PlaceOrderForm({
               </PaymentOption>
             </fieldset>
 
-            <label
-              data-slot="cod-confirm"
-              className="mt-5 flex items-start gap-3 text-[15px] text-foreground group-has-[[value=CARD]:checked]/payment:hidden"
-            >
-              <input
-                type="checkbox"
-                name="codConfirmed"
-                aria-required="true"
-                aria-describedby={formError === "confirmationRequired" ? "place-order-error" : undefined}
-                aria-invalid={formError === "confirmationRequired" ? true : undefined}
-                className="mt-px size-5 shrink-0 accent-primary"
-              />
-              <span>{confirmLabel}</span>
-            </label>
+            {/* Closed while a card is chosen (globals.css, "Folds"). */}
+            <Fold open long>
+              <label data-slot="cod-confirm" className="mt-5 flex items-start gap-3 text-[15px] text-foreground">
+                <input
+                  type="checkbox"
+                  name="codConfirmed"
+                  aria-required="true"
+                  aria-describedby={formError === "confirmationRequired" ? "place-order-error" : undefined}
+                  aria-invalid={formError === "confirmationRequired" ? true : undefined}
+                  className="mt-px size-5 shrink-0 accent-primary"
+                />
+                <span>{confirmLabel}</span>
+              </label>
+            </Fold>
           </form>
         ) : null}
       </div>

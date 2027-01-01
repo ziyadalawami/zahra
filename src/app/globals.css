@@ -55,7 +55,6 @@
   --shelf-edge: #4A2830;
   --shelf-foot: #3F2129;
   --sill-foot: #B3966E;
-  --drawing-hall: #F6D9A4;
   /* 028: the status labels' grounds, and a field that can't be changed. */
   --sky: #E3E8F0;
   --sky-foreground: #34455E;
@@ -81,7 +80,6 @@
   /* Slow photo and decoration motion (hover zooms, the logo's turn): one gentle, strong ease-out
      so every photo moves the same way (animation review 2026-12-01). */
   --ease-photo: cubic-bezier(0.33, 1, 0.68, 1);
-  --ease-ink: cubic-bezier(0.45, 0.05, 0.55, 0.95);
 }
 @media (width >= 64rem) {
   :root {
@@ -150,7 +148,6 @@
   --color-shelf-edge: var(--shelf-edge);
   --color-shelf-foot: var(--shelf-foot);
   --color-sill-foot: var(--sill-foot);
-  --color-drawing-hall: var(--drawing-hall);
   --color-sky: var(--sky);
   --color-sky-foreground: var(--sky-foreground);
   --color-sage: var(--sage);
@@ -825,7 +822,7 @@
   &:where(.group:focus-visible *) {
     scale: 1.03;
   }
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     &:where(.group:hover *) {
       scale: 1.03;
     }
@@ -995,8 +992,9 @@
 /*
  * Walls (wall-decor.tsx, 030 FR-011, mock `.wall-leaf`, `.wall-light`, `.thing`): the soft shadows
  * on the home page's walls and the plants that stand along them. `--u` is the mock's unit: every
- * plant, flower and vase is measured in it. What sways by itself rests while it is off the screen or
- * the page scrolls (`data-away`, sway-rest.tsx) and when the visitor pauses it (`data-still`, shelf-pause.tsx).
+ * plant, flower and vase is measured in it. What sways by itself does it once,
+ * like a breeze passing, and then rests: it moves only while it is seen and the page is still
+ * (`data-seen`, sway-once.tsx), and for less than 5 seconds, so nobody needs a button to stop it.
  */
 :root {
   --u: 0.6px;
@@ -1014,7 +1012,7 @@
 .wall-leaf {
   opacity: 0.15;
   transform-origin: 0 0;
-  animation: sway-leaf 11s ease-in-out infinite alternate;
+  animation: sway-leaf 4.6s ease-in-out;
   &:dir(rtl) {
     transform-origin: 100% 0;
   }
@@ -1036,46 +1034,32 @@
 }
 .wall-light {
   opacity: 0.2;
-  animation: sway-light 14s ease-in-out infinite alternate;
+  animation: sway-light 3.6s ease-in-out;
 }
+/* Each leans once and settles where it rests, so nothing jumps or swings like a pendulum. */
 @keyframes sway-leaf {
-  from {
-    rotate: -1.1deg;
-  }
-  to {
-    rotate: 1.5deg;
+  40% {
+    rotate: 1.4deg;
   }
 }
+/* Light doesn't sway: it comes up, as when the sun leaves a cloud. */
 @keyframes sway-light {
   from {
-    translate: -6px 0;
-  }
-  to {
-    translate: 8px 3px;
+    opacity: 0.04;
   }
 }
 @keyframes sway-flower {
-  from {
-    rotate: -0.7deg;
-  }
-  to {
-    rotate: 0.8deg;
+  40% {
+    rotate: 1.8deg;
   }
 }
-/* Above the animations set further down, whose shorthand would start them again. */
-[data-sway][data-away],
-[data-away] [data-sway],
-[data-still] [data-sway] {
+/* Above the animations set further down, whose shorthand would start them. */
+[data-sway]:not([data-seen], [data-seen] *) {
   animation-play-state: paused !important;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (scripting: none) {
   [data-sway] {
     animation: none !important;
-  }
-}
-@media (prefers-reduced-motion: reduce), (scripting: none) {
-  .shelf-pause {
-    display: none;
   }
 }
 .wall-plant {
@@ -1264,17 +1248,19 @@
   transform-origin: inherit;
 }
 .shelf-sway[data-sway] {
-  animation: sway-flower 6.5s ease-in-out infinite alternate;
+  /* Once it has grown, and one after another, as the breeze goes along the shelf. */
+  animation: sway-flower 3.4s ease-in-out 0.9s;
 }
-.shelf-place:nth-child(2n) .shelf-sway[data-sway] {
-  animation-duration: 7.6s;
-  animation-delay: -3s;
+.shelf-place:nth-child(2) .shelf-sway[data-sway] {
+  animation-delay: 1.05s;
 }
-.shelf-place:nth-child(3n) .shelf-sway[data-sway] {
-  animation-duration: 8.4s;
-  animation-delay: -5s;
+.shelf-place:nth-child(3) .shelf-sway[data-sway] {
+  animation-delay: 1.2s;
 }
-@media (hover: hover) {
+.shelf-place:nth-child(4) .shelf-sway[data-sway] {
+  animation-delay: 1.35s;
+}
+@media (hover: hover) and (pointer: fine) {
   .shelf-button:hover + .shelf-picture .shelf-flower {
     translate: 0 calc(-5 * var(--u));
   }
@@ -1348,7 +1334,7 @@
 .shelf-tag[data-changing] .shelf-tag-words {
   opacity: 0;
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .shelf-tag:hover {
     translate: 0 -2px;
   }
@@ -1400,8 +1386,7 @@
 /*
  * Moments (flower-gallery.tsx, moments-row.tsx, 030 research R6, mock `.walk`, `.track`, `.stake`):
  * five photos standing in a drawn garden. Everything is measured in one unit, `--wz`, which shrinks
- * a little on low desktop screens. The row's sizes come from moments-flow.ts through its `style`. It
- * scrolls sideways by hand unless it follows the page.
+ * a little on low desktop screens. The row's sizes come from moments-flow.ts through its `style`.
  */
 .moments-row {
   --wz: 0.62px;
@@ -1426,11 +1411,11 @@
   height: calc(600 * var(--wz));
 }
 /*
- * The flow, all in CSS, so it works from the first paint and stays smooth while the page is still
- * loading (it was a script's work, and people had scrolled past before the script started). From
- * `lg` it follows the page: it sets off once most of the first photo is in view and has arrived
- * when the row reaches the top of the screen, slow at both ends. Swiped by hand, only the flowers
- * behind drift. A browser that can't tie an animation to the scroll gets the row to swipe.
+ * The flow. From `lg`, with motion on, a script moves the row while the page scrolls (moments-row.tsx):
+ * endless, one way going down and the other going up, gliding on softly when the page rests. With a
+ * mouse the same script lets a hand move it (`data-endless`). Until it starts the row stands at its
+ * beginning. Touch phones scroll it themselves (`data-swipes`), the flowers behind drifting in CSS. Without
+ * JavaScript, or with motion off, it stays that plain row.
  */
 .moments-track {
   --flow: -1;
@@ -1438,57 +1423,85 @@
     --flow: 1;
   }
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (width < 64rem) {
     .moments-row {
       container-type: inline-size;
       scroll-timeline: --moments-swipe inline;
-      view-timeline: --moments-pass block;
-    }
-    .moments-track {
-      --way: calc((var(--row) - 100cqw) * var(--flow));
     }
     .moments-far {
-      --share: -0.12;
-      animation: moments-flow linear both;
+      --way: calc((var(--row) - 100cqw) * var(--flow));
+      animation: moments-drift linear both;
       animation-timeline: --moments-swipe;
     }
   }
-  @media (prefers-reduced-motion: no-preference) and (width >= 64rem) {
-    .moments-row {
-      overflow: hidden;
-    }
-    .moments-track,
-    .moments-far,
-    .moments-near,
-    .moment-label {
-      animation: moments-flow cubic-bezier(0.3333, 0, 0.6667, 1) both;
-      animation-timeline: --moments-pass;
-      animation-range: entry-crossing 72% exit-crossing 0%;
-    }
-    .moments-track {
-      --share: 1;
-    }
-    /* The flowers behind come more slowly than the photos, those in front a little faster. */
-    .moments-far {
-      --share: -0.14;
-    }
-    .moments-near,
-    .moment-label {
-      --share: 0.07;
-    }
+}
+@keyframes moments-drift {
+  to {
+    transform: translateX(calc(var(--way) * var(--far-drift) * -1));
   }
 }
-@keyframes moments-flow {
-  from {
-    transform: none;
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (width >= 64rem) {
+  .moments-row {
+    overflow: hidden;
   }
-  to {
-    transform: translateX(calc(var(--way) * var(--share)));
+}
+.moments-row[data-endless] {
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  .moments-track,
+  .moments-far,
+  .moments-near {
+    will-change: transform;
+  }
+  .moments-far {
+    animation: none;
+  }
+  /* While it moves, photos passing under a resting mouse don't zoom, and their tilt for that zoom
+     (`photo-steady`) rests: it made Firefox draw each of them the slow way on every frame. */
+  &[data-moving] .moment {
+    pointer-events: none;
+    img {
+      rotate: none;
+    }
+  }
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+}
+/*
+ * On touch phones the browser scrolls the row (use-swiped-row.ts). It gets `--laps` rows of room on
+ * each side, and the photos and flowers always stand in the lap on the screen.
+ */
+.moments-row[data-swipes] {
+  --room: calc((2 * var(--laps) + 1) * var(--row));
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    width: var(--room);
+    height: 1px;
+    pointer-events: none;
+  }
+  .moments-track {
+    inset-inline-start: calc(var(--laps) * var(--row));
+  }
+  .moments-far {
+    --way: calc((var(--room) - 100cqw) * var(--flow));
+  }
+  .moments-garden[data-clumps] {
+    clip-path: inset(-60px calc(var(--room) * -1) 0);
   }
 }
 .moments-garden {
   height: calc(var(--garden-height) * var(--wz));
+}
+/* Its canvases may stand one row further on (use-endless-row.ts): cut it only at the ground. */
+.moments-garden[data-clumps] {
+  clip-path: inset(-60px -110% 0);
 }
 .moment {
   --x: calc(var(--x-phone) / var(--row-phone));
@@ -1543,121 +1556,6 @@
 }
 
 /*
- * Step drawings (step-drawings.tsx, step-stage.tsx, 030 FR-040, mock `ink.js`). The pen draws a step
- * once if it wasn't on the screen yet (`data-pen`); then its scene plays while the pointer is on it,
- * or without a mouse while it is in the middle of the screen (`data-playing`).
- */
-.ink {
-  stroke: var(--pomegranate);
-  stroke-width: 0.82;
-}
-.ink-move,
-.ink-bow,
-.ink-spin,
-.ink-door {
-  transition: transform 900ms var(--ease-photo);
-}
-.ink-move {
-  transition-delay: calc(var(--i) * 55ms);
-}
-[data-playing] {
-  .ink-move {
-    transform: translate(var(--x), var(--y)) rotate(var(--r));
-  }
-  .ink-bow {
-    transform: scale(1.32);
-  }
-  .ink-spin {
-    transform: rotate(36deg);
-  }
-  .ink-door {
-    transform: skewY(-7deg) scaleX(0.36);
-  }
-  .ink-swing {
-    animation: ink-swing 2600ms var(--ease-ink);
-  }
-  .ink-blade {
-    animation: ink-snip 1100ms ease-in-out 2;
-  }
-}
-@keyframes ink-swing {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  22% {
-    transform: rotate(11deg);
-  }
-  50% {
-    transform: rotate(-7deg);
-  }
-  76% {
-    transform: rotate(3deg);
-  }
-}
-@keyframes ink-snip {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-  45% {
-    transform: rotate(var(--snip));
-  }
-}
-@media (width >= 64rem) {
-  [data-pen] .ink :is(path, ellipse, circle) {
-    stroke-dasharray: 1 2;
-    stroke-dashoffset: 1.02;
-    stroke-opacity: 0;
-    fill-opacity: 0;
-  }
-  /* The line in 900 ms, and its colour over the last 600 ms, in one animation: the four drawings
-     have 138 lines, and each animation costs the page work on every frame. */
-  [data-pen="drawing"] .ink :is(path, ellipse, circle) {
-    animation: ink-pen 1160ms var(--ease-ink) var(--n) forwards;
-  }
-}
-/* Line by line was too much for a slow phone while it scrolls: there the pen crosses the drawing in
-   one sweep, from the side the reader starts. */
-@media (width < 64rem) {
-  [data-pen] .ink {
-    --unseen: inset(-10% 110% -10% -10%);
-    clip-path: var(--unseen);
-    &:dir(rtl) {
-      --unseen: inset(-10% -10% -10% 110%);
-    }
-  }
-  [data-pen="drawing"] .ink {
-    animation: ink-sweep 1300ms var(--ease-ink) forwards;
-  }
-}
-@keyframes ink-sweep {
-  from {
-    clip-path: var(--unseen);
-  }
-  to {
-    clip-path: inset(-10%);
-  }
-}
-@keyframes ink-pen {
-  1% {
-    stroke-opacity: 1;
-  }
-  48% {
-    fill-opacity: 0;
-    animation-timing-function: ease;
-  }
-  78% {
-    stroke-dashoffset: 0;
-  }
-  to {
-    stroke-dashoffset: 0;
-    stroke-opacity: 1;
-    fill-opacity: 1;
-  }
-}
-
-/*
  * Footer (site-footer.tsx, 030 research R8). On the home page its top is a wide arch that covers the
  * foot of the dark gift section, which makes room for it (`--footer-arch`). Elsewhere the ground
  * above is light and would show in the corners, so the top stays straight. `ShopChrome` marks the
@@ -1701,23 +1599,34 @@ main[data-home] [data-slot="error-scene"] {
 @keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(1.25rem);
+    transform: translateY(var(--enter-rise));
   }
 }
 .hero-photo-enter {
   animation: hero-photo-settle 2.4s var(--ease-out) both;
 }
+.hero-enter {
+  --enter-time: 900ms;
+  --enter-step: 120ms;
+  --enter-rise: 1.25rem;
+}
+/* Pages people come back to while they shop: the same rise in about 0.6 s (animation round, 2027-01-01). */
+.hero-enter-short {
+  --enter-time: 500ms;
+  --enter-step: 60ms;
+  --enter-rise: 0.75rem;
+}
 .hero-enter > * {
-  animation: hero-rise 0.9s var(--ease-out) both;
+  animation: hero-rise var(--enter-time) var(--ease-out) both;
 }
 .hero-enter > :nth-child(2) {
-  animation-delay: 0.12s;
+  animation-delay: var(--enter-step);
 }
 .hero-enter > :nth-child(3) {
-  animation-delay: 0.24s;
+  animation-delay: calc(2 * var(--enter-step));
 }
 .hero-enter > :nth-child(4) {
-  animation-delay: 0.36s;
+  animation-delay: calc(3 * var(--enter-step));
 }
 /* The category tabs stay still: moving between them brings a new opening each time (026). */
 .hero-enter > [data-slot="opening-tabs"] {
@@ -1727,6 +1636,7 @@ main[data-home] [data-slot="error-scene"] {
    wait at their first frame for the fonts, and the photo's settle for the photo, so neither plays
    while the page is still arriving. Only the start moves. */
 html[data-wait-fonts] .hero-enter > *,
+html[data-wait-fonts] .result-tick,
 html[data-wait-photo] .hero-photo-enter {
   animation-play-state: paused;
 }
@@ -1751,10 +1661,24 @@ html[data-wait-photo] .hero-photo-enter {
 
 /*
  * Occasion strip (occasion-strip.tsx, 025 research R4 and R5): only the current occasion's text
- * shows. Without JavaScript nothing could switch it, so every text shows with its occasion's name,
+ * shows. The texts share one place, so nothing under them moves, and fade over from one to the next
+ * (200 ms) with the name's line and the dots (animation round, 2027-01-01). Without JavaScript nothing could switch it, so every text shows with its occasion's name,
  * and the name buttons and the shared link, which would do nothing or lead to one occasion, go.
  */
-.occasion-strip-text:not([data-current]),
+.occasion-strip-texts {
+  display: grid;
+}
+.occasion-strip-text {
+  grid-area: 1 / 1;
+  transition: opacity 200ms ease 60ms;
+}
+.occasion-strip-text:not([data-current]) {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms ease,
+    visibility 0s 120ms;
+}
 .occasion-strip-name {
   display: none;
 }
@@ -1763,8 +1687,12 @@ html[data-wait-photo] .hero-photo-enter {
   .occasion-strip-shop {
     display: none;
   }
-  .occasion-strip-text:not([data-current]) {
+  .occasion-strip-texts {
     display: block;
+  }
+  .occasion-strip-text:not([data-current]) {
+    opacity: 1;
+    visibility: visible;
   }
   .occasion-strip-text + .occasion-strip-text {
     margin-top: 12px;
@@ -1775,11 +1703,48 @@ html[data-wait-photo] .hero-photo-enter {
 }
 
 /*
+ * Dots under a row to swipe: the current one is three times as wide. Only transforms move, so its
+ * neighbours step aside by half of what it gains; its corners are narrowed to stay round once wide.
+ */
+.swipe-dots {
+  --aside: 6px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  &:dir(rtl) {
+    --aside: -6px;
+  }
+  > span {
+    width: 6px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ink);
+    opacity: 0.3;
+    transition:
+      transform 200ms var(--ease-out),
+      background-color 200ms ease,
+      opacity 200ms ease;
+  }
+  > span:has(~ [data-current]) {
+    transform: translateX(calc(var(--aside) * -1));
+  }
+  > [data-current] ~ span {
+    transform: translateX(var(--aside));
+  }
+  > span[data-current] {
+    transform: scaleX(3);
+    border-radius: 0.67px / 2px;
+    background: var(--primary);
+    opacity: 1;
+  }
+}
+
+/*
  * Gift envelope (note-band.tsx, 025 research R8, board `Final` .e2). At rest it is open: the string
  * gone, the flap folded back behind the card, the card standing out of it. The flap is two sheets
  * turning together: the outside faces you while it is closed, the inside once it is open, so the
  * card passes in front of it. Where scroll-driven animations work, motion is welcome and the screen
- * is tall enough, the section grows to a little over two screens and its stage holds still while
+ * is tall enough, the section grows to under two screens and its stage holds still while
  * the scroll plays it, both ways: the string slips off, the envelope settles as its flap folds back,
  * and the card rises. Only transform and opacity move: drawing the string out, or a glow behind the
  * envelope, made the browser repaint on every frame (measured 2026-12-22).
@@ -1893,7 +1858,7 @@ html[data-wait-photo] .hero-photo-enter {
       --env-rest: 262px;
       --env-w: clamp(200px, calc((var(--stage-h) - var(--env-rest)) / 1.05), var(--env-max));
       view-timeline: --gift block;
-      height: calc(230svh + var(--footer-arch));
+      height: calc(170svh + var(--footer-arch));
     }
     .gift-stage {
       position: sticky;
@@ -2239,62 +2204,87 @@ html[data-wait-photo] .hero-photo-enter {
 }
 
 /*
- * Notices (design-motion 2026-11-29, "unfold", checked against the animate skill): every Alert sits
- * in a `.reveal` wrapper, and the status lines shown without JavaScript are one. When one appears,
- * its space opens (220 ms) so what follows glides down instead of jumping, and the notice fades in
- * inside it a beat after. `@starting-style` runs it on the first render, so it needs no JavaScript.
- * The clip margin keeps a focused notice's outline visible. With reduced motion the space opens at
- * once.
+ * Folds (animation round 2027-01-01; unfold.tsx, alert.tsx): a part that comes or goes opens its
+ * space, so what follows glides instead of jumping, and its content fades in a beat after. It
+ * closes a little quicker. The space is a grid row, which every browser can animate; Firefox can't
+ * animate a height to `auto`. `@starting-style` plays it for what is new in the page, without
+ * JavaScript too; `data-rest` marks what was there already. The 4 px of padding, taken back by the
+ * margin, keep a focus outline from being cut off. With reduced motion the space opens at once.
  */
-.reveal {
-  interpolate-size: allow-keywords;
-  /* Inside a flex or grid parent an item's minimum height is its content, which would stop it
-     starting from zero. */
-  min-block-size: 0;
-  overflow: clip;
-  overflow-clip-margin: 0.25rem;
-  transition: block-size 220ms var(--ease-out);
+.fold {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: var(--fold-columns, minmax(0, 1fr));
+  transition: grid-template-rows 220ms var(--ease-out);
+  &[data-long] {
+    transition-duration: 250ms;
+  }
+  > * {
+    min-block-size: 0;
+    margin: -4px;
+    padding: 4px;
+    overflow: clip;
+    transition: opacity 200ms var(--ease-out) 60ms;
+  }
 }
-.reveal > [data-slot="alert"],
-p.reveal {
-  transition: opacity 200ms var(--ease-out) 60ms;
-}
-p.reveal {
-  transition:
-    block-size 220ms var(--ease-out),
-    opacity 200ms var(--ease-out) 60ms;
+/*
+ * The box to tick for cash follows the payment choice in CSS, so it works without JavaScript.
+ * `:where` keeps this pair weaker than the `@starting-style` below; without it nothing folds away.
+ */
+.fold[data-shut],
+:where([data-slot="payment-method"]:has([value="CARD"]:checked)) ~ .fold {
+  grid-template-rows: 0fr;
+  transition-duration: 200ms;
+  > * {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 120ms ease,
+      visibility 0s 120ms;
+  }
 }
 @starting-style {
-  .reveal {
-    block-size: 0;
+  .fold:not([data-rest], [data-shut]) {
+    grid-template-rows: 0fr;
+    > * {
+      opacity: 0;
+    }
   }
-  .reveal > [data-slot="alert"],
-  p.reveal {
-    opacity: 0;
+  .fold[data-shut]:not([data-rest]) {
+    grid-template-rows: 1fr;
+    > * {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .reveal {
-    transition: none;
+@media (scripting: none) {
+  .fold[data-noscript-open] {
+    grid-template-rows: 1fr;
+    > * {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 }
 
-/*
- * Folding away (design-motion 2026-11-30): a dismissed notice is the reverse of its unfolding.
- * It fades (150 ms) as its space closes (220 ms), so what follows glides up instead of jumping.
- * The component sets `data-leaving`. With reduced motion it only fades.
- */
-.fold-away {
-  interpolate-size: allow-keywords;
-  overflow: clip;
-  overflow-clip-margin: 0.25rem;
-  transition:
-    block-size 220ms var(--ease-out),
-    opacity 150ms var(--ease-out);
+/* Result tick (login pages, animation round 2027-01-01): a quiet fade with a small grow. */
+.result-tick {
+  animation: tick-in 400ms var(--ease-out) 120ms backwards;
+  &[data-with-card] {
+    animation-delay: 300ms;
+  }
 }
-.fold-away[data-leaving] {
-  block-size: 0;
-  opacity: 0;
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-tick {
+    animation-name: soft-fade;
+  }
 }
 
 /*
@@ -2787,12 +2777,6 @@ html[data-page-behind] {
   background: linear-gradient(to right, var(--tabs-ground), transparent);
 }
 
-/* The arch window (ArchWindow, home occasions and Contact): the pane is enlarged so the pan
-   (at most 3% by 1.8%, eased in script) never shows an edge. */
-.arch-window-pan {
-  scale: 1.08;
-}
-
 /*
  * The home page's occasion index (shop-by-occasion.tsx, redesign 2026-11-25, the board's rows since 025). The row marked
  * `data-current` (the first at load, then the one last pointed at or focused, OccasionIndex) has
@@ -2865,10 +2849,6 @@ html[data-page-behind] {
     scale: 1;
     transition: opacity 200ms linear;
   }
-  .arch-window-pan {
-    scale: 1;
-    translate: none;
-  }
   .occasion-index-row:is(:hover, :focus-visible) .occasion-index-text {
     translate: none !important;
   }
@@ -2878,13 +2858,38 @@ html[data-page-behind] {
  * The review form's star rating (specs/017-product-reviews contracts/ui-reviews.md "RatingInput"):
  * five native radios in reading order. Without JavaScript the stars follow the checked radio with
  * CSS alone: every star fills once one is chosen, then the stars after the chosen one empty again.
- * DOM order is reading order, so this works in both directions.
+ * DOM order is reading order, so this works in both directions. Stars fill one after another
+ * (`--n` is the star's place), or at once from the keyboard, and empty together, quicker; the
+ * pressed star dips (animation round, 2027-01-01).
  */
+[data-slot="rating-star"] {
+  --fill: 100ms;
+  --wait: 0ms;
+  fill: var(--primary);
+  fill-opacity: 0;
+  transition:
+    fill-opacity var(--fill) ease var(--wait),
+    color var(--fill) ease var(--wait),
+    transform 200ms var(--ease-out);
+}
 [data-slot="rating-input"]:has(input:checked) [data-slot="rating-star"] {
-  fill: currentColor;
+  --fill: 150ms;
+  --wait: calc(var(--n) * 20ms);
+  fill-opacity: 1;
   color: var(--primary);
 }
+[data-slot="rating-input"]:has(input:focus-visible) [data-slot="rating-star"] {
+  --wait: 0ms;
+}
 [data-slot="rating-input"] label:has(input:checked) ~ label [data-slot="rating-star"] {
-  fill: none;
+  --fill: 100ms;
+  --wait: 0ms;
+  fill-opacity: 0;
   color: var(--muted-foreground);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="rating-input"] label:active [data-slot="rating-star"] {
+    transform: scale(0.9);
+    transition-duration: 100ms, 100ms, 110ms;
+  }
 }

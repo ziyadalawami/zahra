@@ -57,7 +57,7 @@ word, the basket icon.
       - Step drawings move on hover, footer flowers lean from the cursor or a tap: small rewards that never
         get in the way.
       - A pause button, and a finished still version for people who turn motion off.
-- [ ] **🎬 Animation round (once, after 029).** Until then the site's existing motion stays as it is.
+- [x] **🎬 Animation round (once, after 029).** Until then the site's existing motion stays as it is.
       `/find-animation-opportunities`, then `/animate`, then `/review-animations`. Places to look:
       - Home and About: hero entrance, occasion strip (Home's own movement came with 030)
       - Shop and product: gallery, heart, add to cart, filter sheet, phone menu
@@ -65,17 +65,39 @@ word, the basket icon.
       - Account and auth: tabs, empty states, the auth card
       - Admin: none, staff tools stay still
       Order planned 2026-12-31, one step at a time; the owner says when the next one starts:
-      1. **Smooth scrolling.** Measure what stutters on the home page, in Zen and in Chrome, then fix the
-         cause. Done when the owner scrolls it in Zen and it feels soft.
-      2. **"Made for your moments", endless.** Scrolling down moves the row one way, up the other, and it
-         never reaches an end (it now arrives when the row reaches the top of the screen, which feels like a
-         hard stop). It glides on after the scroll stops, a little longer after a fast one, up to a gentle top
-         speed. The page itself never stops. Three working mocks with different softness; the owner picks one,
-         and its speeds become the rule for the rest. Phones keep the swipe; motion off keeps a still row.
-      3. **What else should move.** The owner runs `/find-animation-opportunities` and picks from its list.
+      1. **Smooth scrolling.** Done 2026-12-31: the page itself was smooth, the moments row ticked (step 2), and
+         the gift envelope held the page too long, so its hold was cut to about half.
+      2. **"Made for your moments", endless.** Built 2026-12-31. The owner picked "Middle", then had it smoothed
+         so a wheel's notches aren't felt, and asked for moving it by hand and an endless swipe on phones. Its
+         speeds (`SOFTNESS`) are the rule for the rest. The page itself never stops; motion off keeps a still row.
+         On a real phone the owner still saw it blur and two labels overlap (2027-01-01): touch phones now scroll
+         the row themselves, and the labels of the second and fourth photos stand further in. On a laptop the
+         drawn flowers under the mouse slowed the scroll, so they hold still until it stops.
+      3. **What else should move.** The shelf's "Pause movement" is gone (2026-12-31): the flowers and
+         leaf shadows lean once when seen and the window light comes up like the sun (owner's pick), then all rest. Nothing may move by itself for more than 5 seconds.
+         `/find-animation-opportunities` run 2027-01-01 over the shop's pages, with a look at what already moves.
+         The owner took all the recommended picks:
+         - Remove: the step drawings' pen and their hover scene (broken lines for a second, and the parts come
+           apart; the owner disliked both), and the arched windows' photos following the mouse (like the hero's).
+         - Shorten: page openings to about 0.6 s on shop, cart, checkout and account pages. Home, About and
+           Contact stay slow.
+         - Add: (1) checkout's new address fields and cash confirmation open softly, (2) coupon and discount line,
+           (3) errors under fields, (4) the phone occasions' text and dots, (5) review stars fill one by one,
+           (6) the tick after a verified email or a new password draws itself.
+         - Keep everything else that moves. Stay still: totals, delivery day and time, sections on scroll,
+           account tabs, the product page's small photos.
+         Home and About built 2027-01-01 from the mocks (still drawings and arches, addition 4).
+         Shop and product built 2027-01-01 (short openings, addition 5, and the photo dots change like the
+         occasions'). The openings of cart, checkout and account are done with them.
+         Cart and checkout built 2027-01-01 (additions 1 to 3; 3 covers every form with errors under its fields).
+         The notices open the same way now, so they also do in Firefox and Zen.
+         Account and login built 2027-01-01: the tick (6) fades in instead of drawing itself (owner, from the mocks).
+         That was the last group; next is `/review-animations`.
       4. **Build the picks** with `/animate`, one group at a time, mocks first, in the order above: Home and
          About, shop and product, cart and checkout, account and login. Each is looked at before the next.
-      5. **Review.** `/review-animations`, the full tests, then merge.
+      5. **Review.** `/review-animations` run 2027-01-01: the stars filled late when a rating changed, and some
+         hover effects could stick on phones; both fixed. `/simplify` and the full tests
+         passed the same day.
 - [ ] **Finish (once, after the animation round):** `/fix-layout-shift` and `/break-ui` on home, shop, product,
       cart, checkout and My orders, in both languages. Then the PageSpeed check on the live site.
 
@@ -89,3 +111,5 @@ word, the basket icon.
 
 - Let staff upload a product's cut-out picture for the home page shelf (from 030).
 - Real photos of the three empty vases on the shelf, to replace the drawn ones (from 030).
+- A short `docs/design.md`: the design rules moved out of CLAUDE.md (which then points to it), plus a
+  motion part. Best after the moments row is picked, because its speeds become the motion rule.

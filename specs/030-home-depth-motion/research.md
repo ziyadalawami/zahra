@@ -140,11 +140,16 @@ one flower and its own tag.
 
 ## R11. "Pause movement"
 
-**Decision**: it stops everything on the page that moves by itself: the swaying flowers, leaf shadows and window light.
+**Removed 2026-12-31**: what swayed for ever now sways once and rests (`sway-once.tsx`), so there is nothing to pause.
+
+**Decision at first**: it stops everything on the page that moves by itself: the swaying flowers, leaf shadows and window light.
 What answers the shopper (scroll, tap, hover) still works. It isn't remembered for the next visit. It is hidden without
 JavaScript and with motion turned off, when nothing moves by itself. Sections off the screen are paused in any case.
 
 ## R12. The step drawings
+
+**Removed 2027-01-01** (animation round, the owner's choice): the pen, the scenes and `StepStage`. The drawings stay
+as below, drawn by the server and still. What follows is how it was.
 
 **Decision**: `step-drawings.tsx` is redrawn from `ink.js`: the same lines, split into parts that can move. They are still
 drawn by the server, finished. A small client wrapper starts the pen only if the step isn't on the screen yet, so

@@ -66,7 +66,8 @@ off.
 ## R6. Occasions on desktop
 
 **Decision**: keep `OccasionIndex` and its CSS, restyled to the board's rows. `ArchWindow` loses its
-outline and sill, which the boards don't draw, and keeps its pan.
+outline and sill, which the boards don't draw, and keeps its pan
+(removed 2027-01-01: the photo holds still).
 
 ## R7. This week's picks
 

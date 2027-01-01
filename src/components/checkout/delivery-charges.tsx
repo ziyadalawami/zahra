@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { OrderTotals } from "@/lib/checkout/order-pricing";
 import { formatStorePrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { DiscountRow } from "./discount-row";
 
 /**
  * Subtotal, delivery fee ("Free delivery" at 0) and total (specs/012-delivery-slots-fee FR-012,
@@ -38,16 +39,14 @@ export function DeliveryCharges({
       <Row label={t("subtotal")} slot="charges-subtotal">
         {price(totals.subtotalMinor)}
       </Row>
-      {discount ? (
-        <Row
-          label={t.rich("discount", { code: () => <bdi dir="ltr">{discount.code}</bdi> })}
-          slot="charges-discount"
-          rowSlot="charges-discount-row"
-          className="text-success"
-        >
-          {t.rich("discountAmount", { amount: () => price(discount.amountMinor) })}
-        </Row>
-      ) : null}
+      <DiscountRow>
+        {discount
+          ? {
+              label: t.rich("discount", { code: () => <bdi dir="ltr">{discount.code}</bdi> }),
+              amount: t.rich("discountAmount", { amount: () => price(discount.amountMinor) }),
+            }
+          : null}
+      </DiscountRow>
       <Row label={t("deliveryFee")} slot="charges-delivery-fee">
         {totals.deliveryFeeMinor === 0 ? t("freeDelivery") : price(totals.deliveryFeeMinor)}
       </Row>
@@ -65,18 +64,16 @@ export function DeliveryCharges({
 function Row({
   label,
   slot,
-  rowSlot,
   className,
   children,
 }: {
   label: ReactNode;
   slot: string;
-  rowSlot?: string;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <div data-slot={rowSlot} className={cn("flex items-baseline justify-between gap-3 py-2", className)}>
+    <div className={cn("flex items-baseline justify-between gap-3 py-2", className)}>
       <dt className="min-w-0 break-words">{label}</dt>
       <dd data-slot={slot} className="shrink-0 tabular-nums">
         {children}

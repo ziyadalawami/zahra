@@ -3,7 +3,6 @@ import { Price } from "@/components/catalog/price";
 import { DrawnGarden } from "@/components/garden/drawn-garden";
 import { ShelfPlace } from "@/components/home/shelf-place";
 import { PickDrawing } from "@/components/home/step-drawings";
-import { StepStage } from "@/components/home/step-stage";
 import { SHELF_FLOWERS, SHELF_PLACES } from "@/lib/home/shelf-flowers";
 
 /** Sample prices, in minor units. */
@@ -11,7 +10,7 @@ const PRICE_MINOR = 1200;
 
 /**
  * The home page's studio shelf, a step drawing and a drawn garden (specs/030-home-depth-motion), for
- * the style guide: tap a flower, and point at the drawing and the garden.
+ * the style guide: tap a flower, and point at the garden.
  */
 export async function ShelfSample() {
   const [t, tGuide] = await Promise.all([getTranslations("home"), getTranslations("styleGuide")]);
@@ -37,11 +36,9 @@ export async function ShelfSample() {
           ))}
         </ul>
       </div>
-      <ol className="max-w-[300px]">
-        <StepStage order={0}>
-          <PickDrawing />
-        </StepStage>
-      </ol>
+      <div className="max-w-[300px]">
+        <PickDrawing />
+      </div>
       <div data-garden-area="" className="relative h-[220px] overflow-clip bg-accent">
         <DrawnGarden
           layer="front"

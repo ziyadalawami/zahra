@@ -151,8 +151,6 @@ test.describe("home page (US4)", () => {
       await expect(place.getByRole("status")).toHaveText(`${nameOf(slug)} is on the shelf now`);
       await expect(place.locator(".shelf-layer")).toHaveCount(1);
     }
-    // Nothing moves by itself, so there is nothing to pause.
-    await expect(page.locator('[data-slot="shelf-pause"]')).toBeHidden();
   });
 
   test("quick taps leave one flower with its own tag, and the shelf keeps its height", async ({ browser }) => {
@@ -172,33 +170,33 @@ test.describe("home page (US4)", () => {
     await context.close();
   });
 
-  test("Pause movement stops what moves by itself, and Play movement starts it", async ({ browser }) => {
+  test("the shelf's flowers sway once when they are seen, then rest", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "no-preference" });
     const page = await context.newPage();
     await page.goto("/en");
-    // Everything that runs for ever. The links' loading bars run only while their link loads.
-    const running = () =>
-      page.evaluate(
-        () =>
-          document
-            .getAnimations()
-            .filter(
-              (animation) =>
-                animation.playState === "running" &&
-                animation.effect?.getTiming().iterations === Infinity,
-            ).length,
-      );
-    await page.getByRole("button", { name: "Pause movement" }).scrollIntoViewIfNeeded();
-    await expect.poll(running).toBeGreaterThan(0);
-    await page.getByRole("button", { name: "Pause movement" }).click();
-    await expect.poll(running).toBe(0);
-    await page.getByRole("button", { name: "Play movement" }).click();
-    await expect.poll(running).toBeGreaterThan(0);
+    const sway = page.locator('[data-slot="shelf-place"] .shelf-sway[data-sway]').first();
+    const state = () => sway.evaluate((flower) => flower.getAnimations()[0]?.playState ?? "rested");
+    // It waits until it is seen.
+    expect(await state()).toBe("paused");
+    await sway.scrollIntoViewIfNeeded();
+    await expect.poll(state).toBe("running");
+    await expect.poll(state).toBe("rested");
+    // Nothing on the page runs for ever, or by itself for more than 5 seconds.
+    const longest = await page.evaluate(() =>
+      Math.max(
+        0,
+        ...document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSAnimation && animation.animationName.startsWith("sway-"))
+          .map((animation) => Number(animation.effect!.getComputedTiming().endTime)),
+      ),
+    );
+    expect(longest).toBeLessThan(5000);
     await context.close();
   });
 
   for (const locale of ["en", "ar"] as const) {
-    test(`on desktop the moments pass as the page scrolls, and the page never stops (${locale})`, async ({ browser }) => {
+    test(`on desktop the moments pass without an end as the page scrolls, and by hand (${locale})`, async ({ browser }) => {
       const context = await browser.newContext({
         reducedMotion: "no-preference",
         viewport: { width: 1440, height: 900 },
@@ -210,25 +208,63 @@ test.describe("home page (US4)", () => {
       const photos = row.locator("li");
       await expect(photos).toHaveCount(5);
       const start = await row.evaluate((element) => element.getBoundingClientRect().top + window.scrollY - 700);
+      // How far the row has come, and its length: it goes round when it gets there.
       const sign = locale === "ar" ? 1 : -1;
-      const shifts: number[] = [];
+      const come = async () =>
+        sign * (await row.locator(".moments-track").evaluate((track) => new DOMMatrix(getComputedStyle(track).transform).e));
+      const length = await row.locator(".moments-track").evaluate((track) => (track as HTMLElement).offsetWidth);
+      const rested = () => expect(row).not.toHaveAttribute("data-moving", "", { timeout: 10_000 });
       await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start);
+      await rested();
       await page.mouse.move(700, 450);
+      const shifts = [await come()];
       for (let turn = 0; turn < 7; turn += 1) {
         const before = await page.evaluate(() => window.scrollY);
         await page.mouse.wheel(0, 100);
         await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before + 100);
         await page.waitForTimeout(60);
-        shifts.push(
-          sign * (await row.locator(".moments-track").evaluate((track) => new DOMMatrix(getComputedStyle(track).transform).e)),
-        );
+        shifts.push(await come());
       }
+      // It glides on once the page rests, and stops by itself.
+      await rested();
+      shifts.push(await come());
       expect(shifts).toEqual([...shifts].sort((a, b) => a - b));
-      expect(shifts.at(-1)!).toBeGreaterThan(400);
-      await expect(photos.last()).toBeInViewport({ ratio: 0.9 });
-      // The way back is the same.
-      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), start);
-      await expect(photos.first()).toBeInViewport({ ratio: 0.2 });
+      expect(shifts.at(-1)! - shifts[0]).toBeGreaterThan(400);
+      expect(shifts.at(-1)! - shifts.at(-2)!).toBeGreaterThan(100);
+      // Going up moves it the other way.
+      await page.mouse.wheel(0, -100);
+      await expect.poll(come).toBeLessThan(shifts.at(-1)! - 20);
+      await rested();
+
+      // By hand: it follows the mouse, and stays where it is held before it is let go.
+      const box = (await row.boundingBox())!;
+      const held = await come();
+      await page.mouse.move(700, box.y + 100);
+      await page.mouse.down();
+      await page.mouse.move(700 + sign * 200, box.y + 100, { steps: 5 });
+      await page.waitForTimeout(200);
+      await page.mouse.up();
+      await rested();
+      expect(await come()).toBeCloseTo(held + 200, 0);
+      // The arrow keys take it past its end, where the first photo comes round again.
+      await row.focus();
+      let last = await come();
+      let wentRound = false;
+      for (let press = 0; press < Math.ceil(length / (1440 * 0.3)) + 1; press += 1) {
+        await page.keyboard.press(locale === "ar" ? "ArrowLeft" : "ArrowRight");
+        await expect(row).toHaveAttribute("data-moving", "");
+        await rested();
+        const now = await come();
+        if (now < last) wentRound = true;
+        last = now;
+        await expect
+          .poll(() => photos.evaluateAll((all) => all.filter((photo) => {
+            const { left, right } = photo.getBoundingClientRect();
+            return right > 0 && left < window.innerWidth;
+          }).length))
+          .toBeGreaterThanOrEqual(3);
+      }
+      expect(wentRound).toBe(true);
       await context.close();
     });
 
@@ -252,6 +288,42 @@ test.describe("home page (US4)", () => {
     });
   }
 
+  test("a touch phone swipes the moments itself, without an end, and no label covers another", async ({ browser }) => {
+    for (const locale of ["en", "ar"] as const) {
+      const context = await browser.newContext({
+        reducedMotion: "no-preference",
+        viewport: { width: 390, height: 844 },
+        isMobile: true,
+        hasTouch: true,
+      });
+      const page = await context.newPage();
+      await page.goto(`/${locale}`);
+      const row = page.locator('[data-slot="moments-row"]');
+      await row.scrollIntoViewIfNeeded();
+      await expect(row).toHaveAttribute("data-swipes", "");
+      await expect(row).toHaveCSS("overflow-x", "auto");
+      for (const way of [1, -1]) {
+        // Two rows on, in steps of half a screen.
+        for (let step = 0; step < 15; step += 1) {
+          await row.evaluate((element, by) => element.scrollBy({ left: by, behavior: "instant" }), way * 195);
+          const seen = () =>
+            row.evaluate((element) => {
+              const boxes = (selector: string) =>
+                [...element.querySelectorAll(selector)].map((item) => item.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+              const labels = boxes(".moment-label");
+              return {
+                photos: boxes(".moment").filter(({ left, right }) => right > 0 && left < window.innerWidth).length,
+                smallestGap: Math.min(...labels.slice(1).map((label, index) => label.left - labels[index].right)),
+              };
+            });
+          await expect.poll(async () => (await seen()).photos, `${locale}, step ${step}`).toBeGreaterThan(0);
+          expect((await seen()).smallestGap, `${locale}, step ${step}`).toBeGreaterThanOrEqual(12);
+        }
+      }
+      await context.close();
+    }
+  });
+
   test("without JavaScript every moment, shelf tag and step is there", async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
     const page = await context.newPage();
@@ -259,7 +331,6 @@ test.describe("home page (US4)", () => {
     const row = page.locator('[data-slot="moments-row"]');
     await expect(row.getByRole("img")).toHaveCount(5);
     await expect(page.locator('[data-slot="shelf-flower"]')).toHaveCount(0);
-    await expect(page.locator('[data-slot="shelf-pause"]')).toBeHidden();
     const tags = page.locator('[data-slot="shelf-tag"]');
     await expect(tags).toHaveCount(4);
     await tags.nth(1).click();

@@ -36,17 +36,20 @@ type PageOpeningProps = {
   mediaAlign?: "center" | "end" | "tag";
   /** No room at the foot, for a page whose first photo starts inside the band (About, 025 R11). */
   flush?: boolean;
+  /** The slower entrance of the pages that tell the store's story (About, Contact). */
+  slow?: boolean;
 };
 
 /**
  * The dark opening of the shopping, cart, checkout, account and privacy pages (specs/024-brand-
  * foundation contracts/pieces.md "Page opening", kit `.op`, research R10): a pomegranate band
  * under the header with an optional path of links, the page's heading in paper with its accent
- * word in gold, and an optional lead. The words rise in once on load (`hero-enter`, the old opening's entrance; motion waits for the round after the redesign).
+ * word in gold, and an optional lead. The words rise in once on load, in about 0.6 s
+ * (`hero-enter-short`), or slower with `slow`.
  * The shop's category tabs sit inside the band as `children` (026), and so do the checkout
  * steps (027) and the links between the account pages (028).
  */
-export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = false, lead, crumbs, above, children, slot, leadSlot, media, mediaAlign = "center", flush = false }: PageOpeningProps) {
+export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = false, lead, crumbs, above, children, slot, leadSlot, media, mediaAlign = "center", flush = false, slow = false }: PageOpeningProps) {
   const path = crumbs && crumbs.length > 0 ? <PageCrumbs crumbs={crumbs} className={besideCrumbs ? "mb-[10px]" : "mb-[18px]"} /> : null;
   const titled = (
     <>
@@ -77,6 +80,7 @@ export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = 
     </>
   );
   const frame = cn("page-wrap pt-7 lg:pt-10", flush ? "pb-0" : "pb-10 lg:pb-16");
+  const entrance = cn("hero-enter", !slow && "hero-enter-short");
   return (
     <section data-slot={slot} data-ground="dark" aria-labelledby={id} className="bg-pomegranate text-paper">
       {media ? (
@@ -91,11 +95,11 @@ export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = 
             mediaAlign === "center" ? "lg:items-center" : "lg:items-end",
           )}
         >
-          <div className="hero-enter">{words}</div>
+          <div className={entrance}>{words}</div>
           {media}
         </div>
       ) : (
-        <div data-slot="page-opening" className={cn(frame, "hero-enter")}>
+        <div data-slot="page-opening" className={cn(frame, entrance)}>
           {words}
         </div>
       )}

@@ -7,6 +7,7 @@ import { AccountFormError, AccountSubmitButton } from "@/components/account/acco
 import { FieldError } from "@/components/checkout/field-parts";
 import { ButtonLink } from "@/components/layout/button-link";
 import { Textarea } from "@/components/ui/textarea";
+import { UnfoldScope } from "@/components/ui/unfold";
 import {
   INITIAL_REVIEW_ACTION_STATE,
   type ReviewActionState,
@@ -69,49 +70,51 @@ export function ReviewForm({ productSlug, displayName, existing }: ReviewFormPro
   const bodyError = errorText(fieldErrors.body);
 
   return (
-    <form
-      key={state.nonce ?? "initial"}
-      action={formAction}
-      inert={pending}
-      noValidate
-      encType="multipart/form-data"
-      data-slot="review-form"
-      className="panel mt-5 flex flex-col gap-7 p-7"
-    >
-      <input type="hidden" name="locale" value={locale} />
-      <input type="hidden" name="productSlug" value={productSlug} />
-      {existing ? <input type="hidden" name="expectedSubmittedAt" value={existing.submittedAt} /> : null}
+    <UnfoldScope>
+      <form
+        key={state.nonce ?? "initial"}
+        action={formAction}
+        inert={pending}
+        noValidate
+        encType="multipart/form-data"
+        data-slot="review-form"
+        className="panel mt-5 flex flex-col gap-7 p-7"
+      >
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="productSlug" value={productSlug} />
+        {existing ? <input type="hidden" name="expectedSubmittedAt" value={existing.submittedAt} /> : null}
 
-      {errorState && (errorState.formError || hasFieldErrors) ? (
-        <AccountFormError focusKey={state.nonce}>
-          {errorState.formError ? errorText(errorState.formError) : t("form.errorSummary")}
-        </AccountFormError>
-      ) : null}
+        {errorState && (errorState.formError || hasFieldErrors) ? (
+          <AccountFormError focusKey={state.nonce}>
+            {errorState.formError ? errorText(errorState.formError) : t("form.errorSummary")}
+          </AccountFormError>
+        ) : null}
 
-      <RatingInput defaultValue={values.rating} error={errorText(fieldErrors.rating)} />
+        <RatingInput defaultValue={values.rating} error={errorText(fieldErrors.rating)} />
 
-      <BodyField defaultValue={values.body} error={bodyError} />
+        <BodyField defaultValue={values.body} error={bodyError} />
 
-      <ReviewPhotoPicker
-        kept={existing?.photos ?? []}
-        name={displayName}
-        error={errorText(fieldErrors.photos)}
-        photoErrors={photoErrors}
-      />
-
-      {existing ? <p className="text-[15px] text-muted-foreground">{t("form.editNote")}</p> : null}
-
-      <div className="flex flex-wrap gap-[10px]">
-        <AccountSubmitButton
-          label={existing ? t("form.submitEdit") : t("form.submit")}
-          pendingLabel={t("form.pending")}
-          arrow={!existing}
+        <ReviewPhotoPicker
+          kept={existing?.photos ?? []}
+          name={displayName}
+          error={errorText(fieldErrors.photos)}
+          photoErrors={photoErrors}
         />
-        <ButtonLink href="/reviews" variant="outline" arrow={false}>
-          {t("form.cancel")}
-        </ButtonLink>
-      </div>
-    </form>
+
+        {existing ? <p className="text-[15px] text-muted-foreground">{t("form.editNote")}</p> : null}
+
+        <div className="flex flex-wrap gap-[10px]">
+          <AccountSubmitButton
+            label={existing ? t("form.submitEdit") : t("form.submit")}
+            pendingLabel={t("form.pending")}
+            arrow={!existing}
+          />
+          <ButtonLink href="/reviews" variant="outline" arrow={false}>
+            {t("form.cancel")}
+          </ButtonLink>
+        </div>
+      </form>
+    </UnfoldScope>
   );
 }
 

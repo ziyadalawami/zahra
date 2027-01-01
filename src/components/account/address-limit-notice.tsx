@@ -6,7 +6,7 @@ import { SAVED_ADDRESS_LIMIT } from "@/lib/account/address-rules";
 export async function AddressLimitNotice() {
   const t = await getTranslations("account.addresses");
   return (
-    <Alert role="status" data-slot="address-limit">
+    <Alert still role="status" data-slot="address-limit">
       <AlertDescription>{t("limitReached", { max: SAVED_ADDRESS_LIMIT })}</AlertDescription>
     </Alert>
   );

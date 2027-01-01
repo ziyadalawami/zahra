@@ -218,12 +218,11 @@ export function ProductGallery({ images, productSlug }: ProductGalleryProps) {
         ) : null}
       </div>
       {/* Phones: where the swipe is (board `.dots-ph`). */}
-      <div aria-hidden="true" data-slot="product-gallery-dots" className="mt-3 flex justify-center gap-[6px] lg:hidden">
+      <div aria-hidden="true" data-slot="product-gallery-dots" className="swipe-dots mt-3 lg:hidden!">
         {images.map((image, index) => (
           <span
             key={image.path}
             data-current={index === selected || undefined}
-            className="h-1 w-[6px] rounded-[2px] bg-ink/30 data-current:w-[18px] data-current:bg-primary"
           />
         ))}
       </div>

@@ -18,6 +18,7 @@ export async function AboutHero() {
         title={<span className="block max-w-[15ch]">{t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}</span>}
         lead={<span className="block max-w-[520px] pt-[2px]">{t("body")}</span>}
         flush
+        slow
       />
       <div className="bg-linear-to-b from-pomegranate from-55% to-background to-55%">
         <div className="page-wrap pt-9 lg:pt-14">

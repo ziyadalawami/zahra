@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { UnfoldScope } from "@/components/ui/unfold";
 import { useActionState, useEffect } from "react";
 import { createAddressAction, updateAddressAction } from "@/app/[locale]/account/actions";
 import { TextAreaField, TextField } from "@/components/checkout/address-fields";
@@ -92,57 +93,59 @@ export function SavedAddressForm({ addressId, defaults }: SavedAddressFormProps)
   }
 
   return (
-    <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="panel flex flex-col gap-5 p-7">
-      <input type="hidden" name="locale" value={locale} />
-      {addressId ? <input type="hidden" name="addressId" value={addressId} /> : null}
+    <UnfoldScope>
+      <form key={state.nonce ?? "initial"} action={formAction} inert={pending} noValidate className="panel flex flex-col gap-5 p-7">
+        <input type="hidden" name="locale" value={locale} />
+        {addressId ? <input type="hidden" name="addressId" value={addressId} /> : null}
 
-      {formError ? (
-        <AccountFormError focusKey={state.nonce}>
-          {formError === "limit" ? t("notices.limit", { max: SAVED_ADDRESS_LIMIT }) : t("errors.unexpected")}
-        </AccountFormError>
-      ) : null}
+        {formError ? (
+          <AccountFormError focusKey={state.nonce}>
+            {formError === "limit" ? t("notices.limit", { max: SAVED_ADDRESS_LIMIT }) : t("errors.unexpected")}
+          </AccountFormError>
+        ) : null}
 
-      <TextField label={t("addressForm.label")} name="label" field={field("label")} hint={t("addressForm.labelHint")} dir="auto" />
+        <TextField label={t("addressForm.label")} name="label" field={field("label")} hint={t("addressForm.labelHint")} dir="auto" />
 
-      <hr className="border-border" />
+        <hr className="border-border" />
 
-      <fieldset className="grid min-w-0 gap-5 lg:grid-cols-2 lg:gap-4">
-        <legend className="sr-only">{tCheckout("recipient.heading")}</legend>
-        <TextField label={tCheckout("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" dir="auto" />
-        <TextField
-          label={tCheckout("recipient.phone")}
-          name="recipientPhone"
-          field={field("recipientPhone")}
-          hint={tCheckout("recipient.phoneHint")}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          dir="ltr"
-        />
-      </fieldset>
+        <fieldset className="grid min-w-0 gap-5 lg:grid-cols-2 lg:gap-4">
+          <legend className="sr-only">{tCheckout("recipient.heading")}</legend>
+          <TextField label={tCheckout("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" dir="auto" />
+          <TextField
+            label={tCheckout("recipient.phone")}
+            name="recipientPhone"
+            field={field("recipientPhone")}
+            hint={tCheckout("recipient.phoneHint")}
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
+          />
+        </fieldset>
 
-      <fieldset className="flex min-w-0 flex-col gap-5">
-        <legend className="sr-only">{tCheckout("address.heading")}</legend>
-        <TextField
-          label={tCheckout("address.street")}
-          name="addressStreet"
-          field={field("addressStreet")}
-          autoComplete="address-line1"
-          dir="auto"
-        />
-        <div className="grid gap-5 lg:grid-cols-2 lg:gap-4">
-          <TextField label={tCheckout("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" dir="auto" />
-          <TextField label={tCheckout("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" dir="auto" />
+        <fieldset className="flex min-w-0 flex-col gap-5">
+          <legend className="sr-only">{tCheckout("address.heading")}</legend>
+          <TextField
+            label={tCheckout("address.street")}
+            name="addressStreet"
+            field={field("addressStreet")}
+            autoComplete="address-line1"
+            dir="auto"
+          />
+          <div className="grid gap-5 lg:grid-cols-2 lg:gap-4">
+            <TextField label={tCheckout("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" dir="auto" />
+            <TextField label={tCheckout("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" dir="auto" />
+          </div>
+          <TextAreaField label={tCheckout("address.notes")} name="addressNotes" field={field("addressNotes")} hint={tCheckout("address.notesHint")} />
+        </fieldset>
+
+        <div className="flex flex-wrap gap-[10px] pt-1">
+          <AccountSubmitButton label={t("addressForm.submit")} pendingLabel={t("addressForm.submitting")} />
+          <ButtonLink href="/account#addresses" variant="outline" arrow={false}>
+            {t("addressForm.cancel")}
+          </ButtonLink>
         </div>
-        <TextAreaField label={tCheckout("address.notes")} name="addressNotes" field={field("addressNotes")} hint={tCheckout("address.notesHint")} />
-      </fieldset>
-
-      <div className="flex flex-wrap gap-[10px] pt-1">
-        <AccountSubmitButton label={t("addressForm.submit")} pendingLabel={t("addressForm.submitting")} />
-        <ButtonLink href="/account#addresses" variant="outline" arrow={false}>
-          {t("addressForm.cancel")}
-        </ButtonLink>
-      </div>
-    </form>
+      </form>
+    </UnfoldScope>
   );
 }

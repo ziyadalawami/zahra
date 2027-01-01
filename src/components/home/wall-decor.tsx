@@ -11,8 +11,7 @@ import { cn } from "@/lib/utils";
 /**
  * What hangs and stands along the home page's walls (specs/030-home-depth-motion FR-011, mock
  * `.wall-leaf`, `.wall-light`, `.thing`): pictures only, hidden from screen readers and taking no
- * clicks. The shadows sway slowly until the visitor pauses them (`ShelfPause`) or they leave the
- * screen (`SwayRest`). CSS in globals.css under "Walls".
+ * clicks. When first seen, the leaves sway once and the light comes up (`SwayOnce`), then both rest. CSS in globals.css under "Walls".
  */
 
 /** A soft shadow of leaves. It grows from one side of its section; `className` places it. */

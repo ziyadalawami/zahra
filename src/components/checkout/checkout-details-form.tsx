@@ -7,6 +7,7 @@ import { useFormStatus } from "react-dom";
 import { saveCheckoutDetailsAction } from "@/app/[locale]/checkout/actions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Fold, UnfoldScope } from "@/components/ui/unfold";
 import { TextAreaField, TextField } from "./address-fields";
 import { CouponFields } from "./coupon-fields";
 import { CouponNotice } from "./coupon-notice";
@@ -207,141 +208,136 @@ export function CheckoutDetailsForm({
   return (
     <>
       <form id={ADDRESS_FORM_ID} method="get" action={`/${locale}/checkout`} />
-      <form
-        key={formKey}
-        ref={formRef}
-        action={formAction}
-        inert={pending}
-        noValidate
-        data-slot="checkout-details"
-        className={TWO_COLUMNS}
-      >
-        <ContinueOnEnter />
-        <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="addressSource" value={address === "new" ? "new" : "saved"} />
-        {coupon.carried && coupon.applied ? <input type="hidden" name="carriedCode" value={coupon.applied.code} /> : null}
+      <UnfoldScope>
+        <form
+          key={formKey}
+          ref={formRef}
+          action={formAction}
+          inert={pending}
+          noValidate
+          data-slot="checkout-details"
+          className={TWO_COLUMNS}
+        >
+          <ContinueOnEnter />
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="addressSource" value={address === "new" ? "new" : "saved"} />
+          {coupon.carried && coupon.applied ? <input type="hidden" name="carriedCode" value={coupon.applied.code} /> : null}
 
-        <div className="min-w-0">
-          {notice}
-          {formError ? (
-            <Alert ref={formErrorRef} tabIndex={-1} role="alert" variant="destructive" className="mb-8">
-              <AlertDescription>{formErrorText(formError)}</AlertDescription>
-            </Alert>
-          ) : null}
+          <div className="min-w-0">
+            {notice}
+            {formError ? (
+              <Alert ref={formErrorRef} tabIndex={-1} role="alert" variant="destructive" className="mb-8">
+                <AlertDescription>{formErrorText(formError)}</AlertDescription>
+              </Alert>
+            ) : null}
 
-          <div className="relative">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute start-[21px] top-6 bottom-[260px] hidden border-s-2 border-dotted border-primary/60 lg:block"
-            />
-            <FormSection number={1} headingId="checkout-who" heading={t("recipient.heading")}>
-              <label className="mb-[18px] flex min-h-11 items-center gap-3 text-[15px] text-foreground">
-                <input
-                  type="checkbox"
-                  name="recipientIsBuyer"
-                  defaultChecked={values.recipientIsBuyer === "on"}
-                  onChange={(event) => {
-                    if (event.target.checked) fillFromAccount();
-                  }}
-                  className="size-5 shrink-0 accent-primary"
-                />
-                {t("recipient.isBuyer")}
-              </label>
-              <div className="grid gap-4 lg:grid-cols-2">
-                <TextField label={t("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" dir="auto" />
-                <TextField
-                  label={t("recipient.phone")}
-                  name="recipientPhone"
-                  field={field("recipientPhone")}
-                  hint={t("recipient.phoneHint")}
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel"
-                  dir="ltr"
-                />
-              </div>
-            </FormSection>
-
-            <FormSection number={2} headingId="checkout-address" heading={t("address.heading")}>
-              {addresses.length > 0 ? (
-                <SavedAddressPicker addresses={addresses} selected={address} onChoose={chooseAddress} formId={ADDRESS_FORM_ID} />
-              ) : null}
+            <div className="relative">
               <div
-                data-slot="address-fields"
-                className={cn(
-                  "gap-4 lg:grid-cols-2",
-                  addresses.length > 0 && "mt-5",
-                  showAddress ? "grid" : "hidden noscript:grid",
-                )}
-              >
-                <div className="lg:col-span-2">
-                  <TextField label={t("address.street")} name="addressStreet" field={field("addressStreet")} autoComplete="address-line1" dir="auto" />
-                </div>
-                <TextField label={t("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" dir="auto" />
-                <TextField label={t("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" dir="auto" />
-                <div className="lg:col-span-2">
-                  <TextAreaField label={t("address.notes")} name="addressNotes" field={field("addressNotes")} hint={t("address.notesHint")} />
-                </div>
-              </div>
-              <label
-                hidden={address !== "new"}
-                data-slot="save-address"
-                className="mt-2 flex min-h-11 items-center gap-3 text-[15px] text-foreground [&[hidden]]:hidden"
-              >
-                <input
-                  type="checkbox"
-                  name="saveAddress"
-                  defaultChecked={values.saveAddress === "on"}
-                  className="size-5 shrink-0 accent-primary"
-                />
-                {t("saveAddress")}
-              </label>
-            </FormSection>
-
-            <FormSection number={3} headingId="checkout-when" heading={t("date.heading")}>
-              <DeliveryFields
-                dateField={field("deliveryDate")}
-                slotField={field("deliverySlot")}
-                options={date}
-                slots={slots}
-                availability={availability}
+                aria-hidden="true"
+                className="pointer-events-none absolute start-[21px] top-6 bottom-[260px] hidden border-s-2 border-dotted border-primary/60 lg:block"
               />
-            </FormSection>
+              <FormSection number={1} headingId="checkout-who" heading={t("recipient.heading")}>
+                <label className="mb-[18px] flex min-h-11 items-center gap-3 text-[15px] text-foreground">
+                  <input
+                    type="checkbox"
+                    name="recipientIsBuyer"
+                    defaultChecked={values.recipientIsBuyer === "on"}
+                    onChange={(event) => {
+                      if (event.target.checked) fillFromAccount();
+                    }}
+                    className="size-5 shrink-0 accent-primary"
+                  />
+                  {t("recipient.isBuyer")}
+                </label>
+                <div className="grid gap-4 lg:grid-cols-2">
+                  <TextField label={t("recipient.name")} name="recipientName" field={field("recipientName")} autoComplete="name" dir="auto" />
+                  <TextField
+                    label={t("recipient.phone")}
+                    name="recipientPhone"
+                    field={field("recipientPhone")}
+                    hint={t("recipient.phoneHint")}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    dir="ltr"
+                  />
+                </div>
+              </FormSection>
 
-            <FormSection number={4} headingId="checkout-gift" heading={t("gift.heading")}>
-              <GiftMessageField field={field("giftMessage")} />
-            </FormSection>
-          </div>
-        </div>
+              <FormSection number={2} headingId="checkout-address" heading={t("address.heading")}>
+                {addresses.length > 0 ? (
+                  <SavedAddressPicker addresses={addresses} selected={address} onChoose={chooseAddress} formId={ADDRESS_FORM_ID} />
+                ) : null}
+                <Fold open={showAddress} openWithoutScript long>
+                  <div data-slot="address-fields" className={cn("grid gap-4 lg:grid-cols-2", addresses.length > 0 && "mt-5")}>
+                    <div className="lg:col-span-2">
+                      <TextField label={t("address.street")} name="addressStreet" field={field("addressStreet")} autoComplete="address-line1" dir="auto" />
+                    </div>
+                    <TextField label={t("address.area")} name="addressArea" field={field("addressArea")} autoComplete="address-level3" dir="auto" />
+                    <TextField label={t("address.city")} name="addressCity" field={field("addressCity")} autoComplete="address-level2" dir="auto" />
+                    <div className="lg:col-span-2">
+                      <TextAreaField label={t("address.notes")} name="addressNotes" field={field("addressNotes")} hint={t("address.notesHint")} />
+                    </div>
+                  </div>
+                </Fold>
+                <Fold open={address === "new"} long>
+                  <label data-slot="save-address" className="mt-2 flex min-h-11 items-center gap-3 text-[15px] text-foreground">
+                    <input
+                      type="checkbox"
+                      name="saveAddress"
+                      defaultChecked={values.saveAddress === "on"}
+                      className="size-5 shrink-0 accent-primary"
+                    />
+                    {t("saveAddress")}
+                  </label>
+                </Fold>
+              </FormSection>
 
-        <SummaryTag heading={t("cart.heading")} headingId="checkout-cart-heading">
-          {products}
-          {coupon.refused ? (
-            <div className="mt-4">
-              <CouponNotice refused={coupon.refused} currency={currency} />
+              <FormSection number={3} headingId="checkout-when" heading={t("date.heading")}>
+                <DeliveryFields
+                  dateField={field("deliveryDate")}
+                  slotField={field("deliverySlot")}
+                  options={date}
+                  slots={slots}
+                  availability={availability}
+                />
+              </FormSection>
+
+              <FormSection number={4} headingId="checkout-gift" heading={t("gift.heading")}>
+                <GiftMessageField field={field("giftMessage")} />
+              </FormSection>
             </div>
-          ) : null}
-          <CouponFields
-            currency={currency}
-            applied={coupon.applied}
-            removable={coupon.refused?.code}
-            notice={coupon.notice}
-            refusal={coupon.refusal}
-            detailsSaved={coupon.detailsSaved}
-            typed={values.code}
-            inputRef={couponInputRef}
-            appliedRef={couponAppliedRef}
-          />
-          <DeliveryCharges
-            totals={coupon.totals}
-            currency={currency}
-            discount={coupon.applied}
-            totalSlot="checkout-total"
-            className="mt-[14px]"
-          />
-          <ContinueButton label={t("submit")} pendingLabel={t("submitting")} />
-        </SummaryTag>
-      </form>
+          </div>
+
+          <SummaryTag heading={t("cart.heading")} headingId="checkout-cart-heading">
+            {products}
+            {coupon.refused ? (
+              <div className="mt-4">
+                <CouponNotice refused={coupon.refused} currency={currency} />
+              </div>
+            ) : null}
+            <CouponFields
+              currency={currency}
+              applied={coupon.applied}
+              removable={coupon.refused?.code}
+              notice={coupon.notice}
+              refusal={coupon.refusal}
+              detailsSaved={coupon.detailsSaved}
+              typed={values.code}
+              inputRef={couponInputRef}
+              appliedRef={couponAppliedRef}
+            />
+            <DeliveryCharges
+              totals={coupon.totals}
+              currency={currency}
+              discount={coupon.applied}
+              totalSlot="checkout-total"
+              className="mt-[14px]"
+            />
+            <ContinueButton label={t("submit")} pendingLabel={t("submitting")} />
+          </SummaryTag>
+        </form>
+      </UnfoldScope>
     </>
   );
 }

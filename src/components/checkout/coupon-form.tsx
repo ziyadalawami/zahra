@@ -20,7 +20,8 @@ type CouponFormProps = {
 /**
  * The coupon on the review step, in its own form (specs/018-discount-coupons FR-007–FR-011,
  * contracts/ui-coupons.md "CouponForm"). The action is passed straight to `useActionState`, so it
- * works without JavaScript; a refusal remounts the form with the typed code and the reason.
+ * works without JavaScript; a refusal remounts the form with the typed code and the reason. The review page
+ * puts one `UnfoldScope` round it and the totals.
  */
 export function CouponForm({ checkoutKey, currency, applied, removable = null, notice }: CouponFormProps) {
   const locale = useLocale();

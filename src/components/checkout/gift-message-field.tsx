@@ -58,7 +58,7 @@ export function GiftMessageField({ field }: { field: FieldState }) {
       <p data-slot="gift-counter-live" aria-live="polite" className="sr-only">
         {remaining <= ANNOUNCE_WITHIN ? counterText : ""}
       </p>
-      <FieldError id={field.errorId} error={field.error} />
+      <FieldError id={field.errorId} error={field.error} flush />
     </div>
   );
 }

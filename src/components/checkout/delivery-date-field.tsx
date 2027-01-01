@@ -145,7 +145,7 @@ export function DeliveryDateField({
       <p id={hintId} data-slot="delivery-date-hint" className="mt-[10px] text-[13px] text-muted-foreground">
         {options.hint}
       </p>
-      <FieldError id={field.errorId} error={field.error} />
+      <FieldError id={field.errorId} error={field.error} flush />
     </div>
   );
 }

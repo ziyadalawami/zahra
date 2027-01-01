@@ -67,10 +67,17 @@ export function AuthFrame({ heading, lead, result, entrance = true, children }: 
   );
 }
 
-/** The round tick over a result that went well (board `AuthVerified`). Decoration. */
-export function ResultTick() {
+/**
+ * The round tick over a result that went well (board `AuthVerified`). Decoration. It fades in
+ * (globals.css, "Result tick"); `withCard` is for a page that opens on it, a beat after the card.
+ */
+export function ResultTick({ withCard = false }: { withCard?: boolean }) {
   return (
-    <span aria-hidden="true" className="mx-auto mb-[18px] grid size-14 place-items-center rounded-full bg-sage text-success">
+    <span
+      aria-hidden="true"
+      data-with-card={withCard ? "" : undefined}
+      className="result-tick mx-auto mb-[18px] grid size-14 place-items-center rounded-full bg-sage text-success"
+    >
       <CheckIcon strokeWidth={1.25} className="size-[26px]" />
     </span>
   );

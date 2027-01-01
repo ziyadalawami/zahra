@@ -58,7 +58,6 @@ export const COLOR_TOKENS = [
   { name: "shelf-edge", labelKey: "shelfEdge", value: "#4A2830", group: "brand" },
   { name: "shelf-foot", labelKey: "shelfFoot", value: "#3F2129", group: "brand" },
   { name: "sill-foot", labelKey: "sillFoot", value: "#B3966E", group: "brand" },
-  { name: "drawing-hall", labelKey: "drawingHall", value: "#F6D9A4", group: "brand" },
   { name: "primary", labelKey: "primary", value: "#A24A5B", group: "brand" },
   { name: "primary-foreground", labelKey: "primaryForeground", value: "#FCF8F6", group: "brand" },
   { name: "input", labelKey: "input", value: "#958581", group: "brand" },

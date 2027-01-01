@@ -116,10 +116,10 @@ the steps and tap the footer flowers.
 
 **Acceptance Scenarios**:
 
-1. **Given** the steps come into view for the first time, **When** the shopper looks at them, **Then**
-   each drawing is drawn once by a pen and then rests.
-2. **Given** a desktop, **When** the shopper points at a step, **Then** its drawing moves. **Given** a
-   phone, **Then** the drawing moves when its step reaches the middle of the screen.
+1. **Given** the steps come into view, **When** the shopper looks at them, **Then** the four drawings
+   are there, finished.
+2. **Given** a desktop or a phone, **When** the shopper points at a step or scrolls past it, **Then** its
+   drawing stays still (changed 2027-01-01).
 3. **Given** the footer on a desktop, **When** the cursor passes the flowers, **Then** the ones near it
    lean away and come back. **Given** a phone, **Then** only a tap bends them, never scrolling.
 4. **Given** any shop page, **When** the shopper uses the footer's links, **Then** they work as today,
@@ -200,8 +200,9 @@ the steps and tap the footer flowers.
   stand on the shelf.
 - **FR-036**: In each place, products staff marked as featured MUST come first. A place keeps its own vase, so it
   only holds products that fit it, and two featured products that need the same vase follow each other.
-- **FR-037**: The section MUST link to all products and offer "Pause movement", which stops the page's
-  decorative movement until it is pressed again.
+- **FR-037** (changed 2026-12-31): The section MUST link to all products. The page's decorative movement plays
+  once when it is seen, for less than 5 seconds, and then rests. It replaced "Pause movement", because nobody
+  could tell what that button stopped.
 - **FR-038**: The current sample products that suit the shelf MUST get their cut-out pictures in this
   feature. Staff can't add one yet, so a product they create stays off the shelf.
 - **FR-039**: The flowers MUST stand in the mock's three drawn vases, each of which can later be swapped
@@ -209,8 +210,8 @@ the steps and tap the footer flowers.
 
 **Drawings**
 
-- **FR-040**: The four step drawings MUST be drawn once when they first come into view, then move when
-  pointed at on desktop, or when they reach the middle of the screen on phones.
+- **FR-040**: The four step drawings MUST stand still. (Changed 2027-01-01, the owner's choice: a pen
+  drew them and they moved on hover, which showed broken lines and pulled the bouquet apart.)
 - **FR-041**: The dotted thread between the steps MUST run on to the gift envelope.
 - **FR-042**: The footer MUST show drawn flowers in front of the store's name on every shop page. They
   lean away from the cursor, and on touch screens only a tap bends them.

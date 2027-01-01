@@ -55,9 +55,7 @@ const NEW_PIECE_FILES = [
   // 030 home page depth and motion
   "src/components/garden/drawn-garden.tsx",
   "src/components/home/moments-row.tsx",
-  "src/components/home/shelf-pause.tsx",
   "src/components/home/shelf-place.tsx",
-  "src/components/home/step-stage.tsx",
   "src/components/home/studio-shelf.tsx",
   "src/components/home/thread-to-card.tsx",
   "src/components/home/wall-decor.tsx",

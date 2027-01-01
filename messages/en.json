@@ -109,8 +109,6 @@
       "title": "On the <em>studio shelf</em>",
       "body": "Bouquets, single flowers and plants from the shop. Tap a flower and another grows in its place.",
       "viewAll": "See all products",
-      "pause": "Pause movement",
-      "play": "Play movement",
       "swap": "{name}, swap it for another",
       "now": "{name} is on the shelf now"
     }
@@ -909,7 +907,6 @@
       "shelfEdge": "Shelf, edge",
       "shelfFoot": "Shelf, foot",
       "sillFoot": "Sill, foot",
-      "drawingHall": "Lit hall in drawings",
       "primary": "Rose",
       "primaryForeground": "On rose",
       "input": "Field edge",

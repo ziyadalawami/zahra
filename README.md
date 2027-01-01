@@ -126,7 +126,7 @@ the Arabic site mirrors the whole layout right to left, and the logo pairs the t
 
 ## How it's built
 
-- **Spec first.** Each of the 29 features has its own specification, plan, research notes and
+- **Spec first.** Around 30 features, each with its own specification, plan, research notes and
   contracts in [`specs/`](specs/), written with [Spec Kit](https://github.com/github/spec-kit)
   before any code. The project's principles live in
   [`.specify/memory/constitution.md`](.specify/memory/constitution.md).

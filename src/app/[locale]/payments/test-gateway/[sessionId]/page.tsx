@@ -45,7 +45,7 @@ export default async function FakeGatewayPage({ params }: PageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-lg flex-col gap-6 px-4 py-10 sm:px-6 sm:py-14">
-      <Alert data-slot="test-gateway-banner">
+      <Alert still data-slot="test-gateway-banner">
         <AlertDescription>{t("banner")}</AlertDescription>
       </Alert>
       <h1 className="font-display text-4xl text-foreground">{t("title")}</h1>

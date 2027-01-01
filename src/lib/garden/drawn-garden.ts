@@ -7,7 +7,8 @@ import { planGarden, type FlowerKind, type GardenHeight, type GardenStem } from 
  * its leaves and head ride on it. The garden is painted on a row of canvases, so to the browser it is
  * a few flat pictures it can slide about, and only a canvas whose flowers move is painted again: as
  * SVG it was thousands of shapes to follow, which made scrolling heavy. Nothing runs unless
- * something is moving. Loaded by `DrawnGarden` only when its place comes near the screen.
+ * something is moving, and while the page or the garden's own row moves the flowers hold as they
+ * stand: painting them then made the scroll lag under a mouse. Loaded by `DrawnGarden` only when its place comes near the screen.
  */
 type GardenSize = { density: number; size: number; tall: GardenHeight };
 
@@ -27,6 +28,8 @@ export type GardenOptions = {
   startAt: number;
   /** Finished clumps that rise from the ground, on every screen: for a garden that also moves. */
   clumps?: boolean;
+  /** The garden's end meets its start: what moves it may stand a canvas one width further on. */
+  loops?: boolean;
 };
 
 const DEGREES = 180 / Math.PI;
@@ -267,6 +270,7 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
   let paintTimer = 0;
   let frame = 0;
   let lastFrame = 0;
+  /** Where the pointer is in the window. */
   let pointerX = 0;
   let pointerY = 0;
   /** 0 to 1: how much the pointer is felt, easing to `pointerWanted`. */
@@ -362,29 +366,42 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
     paintSome();
   }
 
+  /** Where `x` stands nearest to `place` in a garden that goes round. */
+  function nearest(x: number, place: number) {
+    return x - width * Math.round((x - place) / width);
+  }
+
   function step(now: number) {
     const elapsed = Math.min(40, now - lastFrame || 16);
     lastFrame = now;
     let moving = false;
     const bendShare = 1 - Math.exp(-elapsed / 230);
     const bloomShare = 1 - Math.exp(-elapsed / 420);
-    pointerFelt += (pointerWanted - pointerFelt) * (1 - Math.exp(-elapsed / 170));
-    // Only a garden wider than the screen has flowers beside it; asking costs a layout.
+    const box = host.getBoundingClientRect();
+    const isSeen = box.bottom > 0 && box.top < window.innerHeight;
+    const holds = stillIn() > 0;
+    const leans = isSeen && !holds;
+    if (leans) pointerFelt += (pointerWanted - pointerFelt) * (1 - Math.exp(-elapsed / 170));
+    const overX = pointerX - box.left;
+    const overY = pointerY - box.top;
+    // Only a garden wider than the screen has flowers beside it.
     const isWide = width > window.innerWidth;
-    const screenStart = isWide ? -host.getBoundingClientRect().left - 60 : 0;
+    const screenStart = isWide ? -box.left - 60 : 0;
     const screenEnd = isWide ? screenStart + window.innerWidth + 120 : width;
     for (const flower of flowers) {
       const { stem } = flower;
-      if (stem.x < screenStart || stem.x > screenEnd) continue;
+      const x = options.loops ? nearest(stem.x, (screenStart + screenEnd) / 2) : stem.x;
+      if (x < screenStart || x > screenEnd) continue;
       if (flower.grown < 1) {
         flower.bornAt ||= now + flower.wait;
         flower.grown = easeOutCubic((now - flower.bornAt) / 1300);
         moving = true;
       }
+      if (!leans) continue;
       // Flowers part round the pointer: those on its left lean left, those on its right lean right.
-      const distance = stem.x - pointerX;
+      const distance = x - overX;
       const nearness = Math.exp(-(distance * distance) / (options.reach * options.reach));
-      const level = clamp((pointerY - (ground - stem.height - 70)) / 60);
+      const level = clamp((overY - (ground - stem.height - 70)) / 60);
       const push = nearness * level * Math.min(1, Math.abs(distance) / 22) * options.push;
       const bendTo = pointerFelt * push * (distance < 0 ? -1 : 1);
       const left = bendTo - flower.bend;
@@ -410,7 +427,8 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
       );
       if (changed) paintTile(tile);
     }
-    if (Math.abs(pointerWanted - pointerFelt) > 0.004) moving = true;
+    if (holds) wakeOnceStill();
+    else if (leans && Math.abs(pointerWanted - pointerFelt) > 0.004) moving = true;
     if (painted && flowers.every((flower) => flower.grown === 1)) grown = 1;
     frame = moving ? requestAnimationFrame(step) : 0;
   }
@@ -418,6 +436,7 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
   function wake() {
     // Before it has started, the pointer must not make it grow where nobody sees it.
     if (frame || !started) return;
+    if (grown === 1 && stillIn() > 0) return wakeOnceStill();
     lastFrame = performance.now();
     frame = requestAnimationFrame(step);
   }
@@ -435,12 +454,26 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
     cleanups.push(() => area.removeEventListener(name, run));
   }
 
-  let lastScroll = 0;
+  let lastScroll = -STILL_MS;
+  /** How long until the page may count as still, in ms. A row that moves by itself says so (`data-moving`). */
+  function stillIn() {
+    return Math.max(STILL_MS - (performance.now() - lastScroll), area.dataset.moving === undefined ? 0 : 100);
+  }
   /** Runs once the page has stopped scrolling. */
   function whenStill(run: () => void) {
-    const left = STILL_MS - (performance.now() - lastScroll);
+    const left = stillIn();
     if (left > 0) later(() => whenStill(run), left + 20);
     else run();
+  }
+
+  let waits = false;
+  function wakeOnceStill() {
+    if (waits) return;
+    waits = true;
+    whenStill(() => {
+      waits = false;
+      wake();
+    });
   }
 
   function grow() {
@@ -483,13 +516,11 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
   });
 
   if (!still) {
-    if (touch) {
-      const note = () => {
-        lastScroll = performance.now();
-      };
-      window.addEventListener("scroll", note, { passive: true });
-      cleanups.push(() => window.removeEventListener("scroll", note));
-    }
+    const note = () => {
+      lastScroll = performance.now();
+    };
+    window.addEventListener("scroll", note, { passive: true });
+    cleanups.push(() => window.removeEventListener("scroll", note));
 
     const watch = new IntersectionObserver(
       (entries) => {
@@ -503,9 +534,8 @@ export function growGarden(host: HTMLElement, area: HTMLElement, options: Garden
 
     const feel = (event: MouseEvent) => {
       if (!started) return;
-      const box = host.getBoundingClientRect();
-      pointerX = event.clientX - box.left;
-      pointerY = event.clientY - box.top;
+      pointerX = event.clientX;
+      pointerY = event.clientY;
       pointerWanted = 1;
       wake();
     };

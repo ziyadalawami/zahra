@@ -86,6 +86,9 @@ test.describe("home hero (US1)", () => {
 
     await page.locator('[data-slot="home-occasions"] a').first().focus();
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: "instant" }));
+    // The moments row comes first: the arrow keys move it.
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator(".moments-row")).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(hero.getByRole("link")).toBeFocused();
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
