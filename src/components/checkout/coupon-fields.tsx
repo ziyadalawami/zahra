@@ -173,10 +173,16 @@ function ApplyCoupon({ label, pendingLabel }: { label: string; pendingLabel: str
       disabled={pending}
       aria-busy={mine}
       data-slot="coupon-apply"
-      className="border-muted-foreground bg-card"
+      className="relative border-muted-foreground bg-card"
     >
-      {mine ? <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" /> : null}
-      {mine ? pendingLabel : label}
+      {/* The label keeps its place under the spinner, so the button and the field keep their width. */}
+      <span className={mine ? "invisible" : undefined}>{label}</span>
+      {mine ? (
+        <span className="absolute inset-0 grid place-items-center">
+          <LoaderCircleIcon strokeWidth={1.25} className="animate-spin" aria-hidden="true" />
+          <span className="sr-only">{pendingLabel}</span>
+        </span>
+      ) : null}
     </Button>
   );
 }

@@ -19,6 +19,11 @@ type PageOpeningProps = {
   lead?: ReactNode;
   /** The path of links above the title (a category page: Shop / Bouquets). */
   crumbs?: readonly PageCrumb[];
+  /**
+   * Unseen stand-ins for the words of pages that share this opening. The words keep room for the
+   * tallest, so the children stay in place from one page to the next (the shop's tabs).
+   */
+  room?: ReactNode;
   /** Over the title: the thanks for a payment (027). */
   above?: ReactNode;
   /** Under the lead, inside the band: the category tabs, a count, the privacy page's date. */
@@ -49,7 +54,7 @@ type PageOpeningProps = {
  * The shop's category tabs sit inside the band as `children` (026), and so do the checkout
  * steps (027) and the links between the account pages (028).
  */
-export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = false, lead, crumbs, above, children, slot, leadSlot, media, mediaAlign = "center", flush = false, slow = false }: PageOpeningProps) {
+export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = false, lead, crumbs, room, above, children, slot, leadSlot, media, mediaAlign = "center", flush = false, slow = false }: PageOpeningProps) {
   const path = crumbs && crumbs.length > 0 ? <PageCrumbs crumbs={crumbs} className={besideCrumbs ? "mb-[10px]" : "mb-[18px]"} /> : null;
   const titled = (
     <>
@@ -62,7 +67,7 @@ export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = 
           {lead}
         </p>
       ) : null}
-      {children}
+      {room ? null : children}
     </>
   );
   const words = (
@@ -81,6 +86,19 @@ export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = 
   );
   const frame = cn("page-wrap pt-7 lg:pt-10", flush ? "pb-0" : "pb-10 lg:pb-16");
   const entrance = cn("hero-enter", !slow && "hero-enter-short");
+  const held = room ? (
+    <>
+      <div className="grid *:[grid-area:1/1]">
+        <div className={cn("min-w-0", entrance)}>{words}</div>
+        <div aria-hidden="true" className="invisible grid min-w-0 *:min-w-0 *:[grid-area:1/1]">
+          {room}
+        </div>
+      </div>
+      {children}
+    </>
+  ) : (
+    words
+  );
   return (
     <section data-slot={slot} data-ground="dark" aria-labelledby={id} className="bg-pomegranate text-paper">
       {media ? (
@@ -99,8 +117,8 @@ export function PageOpening({ id, title, titleClassName, beside, besideCrumbs = 
           {media}
         </div>
       ) : (
-        <div data-slot="page-opening" className={cn(frame, entrance)}>
-          {words}
+        <div data-slot="page-opening" className={cn(frame, !room && entrance)}>
+          {held}
         </div>
       )}
     </section>

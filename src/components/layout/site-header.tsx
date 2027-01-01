@@ -30,7 +30,8 @@ export async function SiteHeader() {
 
         <MainNav className="hidden lg:flex" />
 
-        <div className="flex items-center justify-end">
+        {/* Phones keep room for all three buttons: on a slow connection they can arrive one by one. */}
+        <div className="flex min-w-[132px] items-center lg:min-w-0 lg:justify-end">
           <LanguageSwitch className="me-3 hidden lg:inline-flex" />
           <HeaderSearchToggle>
             <SearchOccasions />

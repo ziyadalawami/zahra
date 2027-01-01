@@ -34,6 +34,8 @@ const OPTION_KEYS: Record<ShopSort, "recommended" | "priceAsc" | "priceDesc" | "
  * change navigates at once inside the shared shop transition; one made before the page is ready is
  * applied as soon as it is. Changing the
  * sort leaves out the page number, so the list starts at page 1 (FR-011).
+ * On phones the label is for screen readers only, and the form never drops to a second line: a
+ * longer choice would push the products down.
  */
 export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
   const t = useTranslations("listing.sort");
@@ -64,12 +66,12 @@ export function ListingSort({ query, basePath, idPrefix }: ListingSortProps) {
       action={getPathname({ locale, href: basePath })}
       method="get"
       data-slot="listing-sort"
-      className="ms-auto flex items-center gap-[10px]"
+      className="ms-auto flex min-w-0 grow basis-0 items-center justify-end gap-[10px] lg:grow-0 lg:basis-auto"
     >
       {hidden.map(([key, value], index) => (
         <input key={`${key}-${index}`} type="hidden" name={key} value={value} />
       ))}
-      <Label htmlFor={selectId} className="label-text whitespace-nowrap text-muted-foreground">
+      <Label htmlFor={selectId} className="label-text sr-only whitespace-nowrap text-muted-foreground lg:not-sr-only">
         {t("label")}
       </Label>
       <div className="relative min-w-0">

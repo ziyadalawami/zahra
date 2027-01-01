@@ -36,7 +36,6 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 /** Every product, narrowed by the search and filters in the address (specs/005 US2, US3). */
 export default async function ShopPage({ params, searchParams }: PageProps) {
   const locale = await resolveLocale(params);
-  const t = await getTranslations({ locale, namespace: "shop" });
   const [categories, occasions, shop] = await Promise.all([
     getShopCategories(),
     getShopOccasions(),
@@ -48,11 +47,9 @@ export default async function ShopPage({ params, searchParams }: PageProps) {
 
   return (
     <ShopView
-      heading={t.rich("heading", { em: (chunks) => <em>{chunks}</em> })}
-      intro={t("intro")}
       categories={categories.map((category) => localizeCategory(category, locale))}
       occasions={occasions.map((occasion) => localizeOccasion(occasion, locale))}
-      currentCategorySlug={null}
+      currentCategory={null}
       listing={shop}
     />
   );
