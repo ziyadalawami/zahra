@@ -7,12 +7,12 @@ import { cn } from "@/lib/utils";
 
 /**
  * The boards' chip (specs/026-shop-and-product contracts/sections.md, `.chip`): 40 px high with
- * 8 px corners, and a tap area of 44 px. `ChipLink` goes somewhere (an occasion, a search);
+ * 8 px corners, and a tap area of 44 px; words too long for the screen take a second line. `ChipLink` goes somewhere (an occasion, a search);
  * `ChipCheckbox` is a real checkbox drawn as a chip, so it works without JavaScript, and turns rose
  * when chosen; `ChipRadio` is the same for one choice of a few. Labels come in as props.
  */
 const CHIP_CLASSES =
-  "relative inline-flex h-10 max-w-full items-center gap-2 rounded-md border border-pomegranate/[.22] bg-card px-[14px] text-sm text-ink transition-colors duration-150";
+  "relative inline-flex min-h-10 max-w-full items-center gap-2 rounded-md border border-pomegranate/[.22] bg-card px-[14px] py-1 text-sm text-ink transition-colors duration-150";
 
 /** A chip that is a link: its tap area is drawn by `::after`. The shop's removable chips use it too. */
 export const LINK_CHIP_CLASSES = cn(
@@ -41,7 +41,7 @@ export function ChipLink({ href, onClick, children }: ChipLinkProps) {
       data-slot="chip"
       className={cn(LINK_CHIP_CLASSES, "hover:border-ink")}
     >
-      <span className="truncate">{children}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
       <PendingLinkIndicator />
     </Link>
   );
@@ -73,9 +73,9 @@ function ChipInput({ id, type, color, children, ...input }: ChipCheckboxProps & 
       )}
     >
       {/* The input itself covers the chip and a little above and below it, unseen. */}
-      <input id={id} type={type} {...input} className="absolute inset-x-0 -inset-y-[3px] h-11 w-full cursor-pointer opacity-0" />
+      <input id={id} type={type} {...input} className="absolute inset-x-0 -inset-y-[3px] h-[calc(100%+6px)] w-full cursor-pointer opacity-0" />
       {color ? <ChipSwatch color={color} /> : null}
-      <span className="truncate">{children}</span>
+      <span className="min-w-0 wrap-anywhere">{children}</span>
     </label>
   );
 }

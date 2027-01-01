@@ -117,9 +117,10 @@ export function CartLineShell({ slug, name, category, quantity, photo, unitPrice
       aria-busy={pending || undefined}
       className={cn(
         // Phones: the stepper and the total side by side, "Remove" under them. From `lg`: "Remove"
-        // at the end of the stepper's row, and the total in a column of its own. The last row takes
+        // at the end of the stepper's row, and the total in a column of its own, wide enough
+        // for any usual total, so "Remove" stands in one line down the cart. The last row takes
         // what the photo is taller by, so the words stay together at the top.
-        "grid grid-cols-[88px_minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_auto_1fr] gap-x-[14px] border-b border-border py-5 transition-opacity duration-150 lg:grid-cols-[112px_minmax(0,1fr)_auto] lg:gap-x-6",
+        "grid grid-cols-[88px_minmax(0,1fr)_auto] grid-rows-[auto_auto_auto_auto_1fr] gap-x-[14px] border-b border-border py-5 transition-opacity duration-150 lg:grid-cols-[112px_minmax(0,1fr)_minmax(104px,auto)] lg:gap-x-6",
         pending && "opacity-60",
       )}
     >
@@ -174,7 +175,7 @@ export function CartLineShell({ slug, name, category, quantity, photo, unitPrice
           />
         </form>
       )}
-      <p className="col-start-3 row-start-2 mt-[10px] self-center text-[17px] font-medium text-foreground tabular-nums lg:row-start-1 lg:mt-0 lg:self-start">
+      <p className="col-start-3 row-start-2 mt-[10px] self-center text-[17px] font-medium text-foreground tabular-nums lg:row-start-1 lg:mt-0 lg:self-start lg:justify-self-end">
         <span className="sr-only">{t("line.lineTotal")} </span>
         <span data-slot="cart-line-total">{lineTotal}</span>
       </p>

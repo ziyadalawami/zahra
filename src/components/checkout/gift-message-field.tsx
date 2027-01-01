@@ -18,8 +18,8 @@ const ANNOUNCE_WITHIN = 20;
  */
 export function GiftMessageField({ field }: { field: FieldState }) {
   const t = useTranslations("checkout.gift");
-  const [length, setLength] = useState(() => countCodePoints(field.defaultValue));
-  const remaining = GIFT_MESSAGE_MAX - length;
+  const [message, setMessage] = useState(field.defaultValue);
+  const remaining = GIFT_MESSAGE_MAX - countCodePoints(message);
   const hintId = `${field.id}-hint`;
   const counterId = `${field.id}-counter`;
   const counterText = t("remaining", { count: Math.max(remaining, 0) });
@@ -30,18 +30,25 @@ export function GiftMessageField({ field }: { field: FieldState }) {
         <label htmlFor={field.id} className="sr-only">
           {t("label")}
         </label>
-        <textarea
-          id={field.id}
-          name="giftMessage"
-          dir="auto"
-          rows={4}
-          placeholder={t("placeholder")}
-          className="mt-[6px] block min-h-[104px] w-full resize-none bg-transparent font-display text-[19px] leading-[1.45] font-light text-foreground outline-none placeholder:text-muted-foreground"
-          defaultValue={field.defaultValue}
-          onChange={(event) => setLength(countCodePoints(event.target.value))}
-          aria-invalid={field.error ? true : undefined}
-          aria-describedby={[hintId, counterId, field.error ? field.errorId : undefined].filter(Boolean).join(" ")}
-        />
+        {/* The field grows with its words: an unseen copy of them, in the same place, sets the height.
+            (`field-sizing: content` doesn't work in every browser.) */}
+        <div
+          data-message={message}
+          className="mt-[6px] grid grid-cols-[minmax(0,1fr)] font-display text-[19px] leading-[1.45] font-light *:[grid-area:1/1] after:invisible after:[grid-area:1/1] after:wrap-break-word after:whitespace-pre-wrap after:content-[attr(data-message)_'_']"
+        >
+          <textarea
+            id={field.id}
+            name="giftMessage"
+            dir="auto"
+            rows={4}
+            placeholder={t("placeholder")}
+            className="min-h-[104px] w-full resize-none bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+            defaultValue={field.defaultValue}
+            onChange={(event) => setMessage(event.target.value)}
+            aria-invalid={field.error ? true : undefined}
+            aria-describedby={[hintId, counterId, field.error ? field.errorId : undefined].filter(Boolean).join(" ")}
+          />
+        </div>
       </GiftEnvelope>
       <div className="mt-[10px] flex flex-wrap items-start justify-between gap-x-4 gap-y-1 text-[13px]">
         <p id={hintId} className="text-muted-foreground">

@@ -83,13 +83,15 @@ function firstGrapheme(word: string): string {
 
 /**
  * The public reviewer name (FR-021, research R12): the first name and the initial of the last
- * name ("Layla H.", "ليلى ح."), never the full name or email. One word is shown as it is.
+ * name ("Layla H.", "ليلى ح."), never the full name or email. One word is shown as it is,
+ * unless it is an email typed as the name: that shows only its first letter ("L.").
  */
 export function reviewerDisplayName(name: string): string {
   const words = name.trim().split(/\s+/u).filter(Boolean);
   if (words.length === 0) return "";
-  if (words.length === 1) return words[0];
-  return `${words[0]} ${firstGrapheme(words[words.length - 1])}.`;
+  const first = words[0].includes("@") ? `${firstGrapheme(words[0]).toUpperCase()}.` : words[0];
+  if (words.length === 1) return first;
+  return `${first} ${firstGrapheme(words[words.length - 1])}.`;
 }
 
 export type SubmissionDecision = { ok: true } | { ok: false; error: "tooManySubmissions" };
